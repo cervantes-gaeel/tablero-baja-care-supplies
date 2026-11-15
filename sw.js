@@ -3,7 +3,7 @@
    instalar y abrir sin conexion, y usa network-first para los datos de la
    hoja de Google. Sube el numero de CACHE_NAME cada vez que cambien los
    archivos de la app, para que los dispositivos reciban la version nueva. */
-var CACHE_NAME = "bcs-tablero-v2";
+var CACHE_NAME = "bcs-tablero-v3";
 var SHELL = [
   "/",
   "/index.html",

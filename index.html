@@ -692,15 +692,38 @@ function localeKey(l,i){
 }
 function fmtVal(v){ return (typeof v==="number")?money(v):String(v==null?"":v); }
 
+/* La siembra y la lectura de parámetros son tolerantes a fallos: si
+   Firestore no responde, el tablero sigue con los valores embebidos y
+   reintenta UNA vez en segundo plano. Un fallo aquí nunca bloquea la
+   entrada (el login ya se completó antes de llamar a loadParams). */
+var paramsRetries=0;
+function seedParams(d){
+  return paramRef.set(d).then(function(){
+    PARAMS=d; paramsRetries=0;
+  }).catch(function(err){
+    console.error("[BCS] no se pudo sembrar parametros/principales:", err && err.code, err && err.message);
+    if(paramsRetries<1 && currentUser){
+      paramsRetries++;
+      setTimeout(function(){ if(currentUser) seedParams(d); }, 3000);
+      return;
+    }
+    toast("No se pudieron guardar los parámetros iniciales; los cambios no se guardarán hasta que se resuelva la conexión.");
+  });
+}
 function loadParams(){
   if(!db||!paramRef) return Promise.resolve();
   return paramRef.get().then(function(snap){
-    if(snap.exists){ PARAMS=normalizeParams(snap.data()); }
+    if(snap.exists){ PARAMS=normalizeParams(snap.data()); paramsRetries=0; }
     else{
-      var d=buildParamsDefaults();
-      return paramRef.set(d).then(function(){ PARAMS=d; });
+      return seedParams(buildParamsDefaults());
     }
-  }).catch(function(){
+  }).catch(function(err){
+    console.error("[BCS] no se pudieron leer los parámetros:", err && err.code, err && err.message);
+    if(paramsRetries<1 && currentUser){
+      paramsRetries++;
+      setTimeout(function(){ if(currentUser) loadParams(); }, 3000);
+      return;
+    }
     toast("No se pudieron cargar los parámetros guardados; se muestran los valores del 14 nov.");
   }).then(function(){ render(LAST_DATA||FALLBACK, LAST_LIVE, LAST_WHEN); });
 }
@@ -875,9 +898,49 @@ function showScreen(id){
     if(el) el.hidden = (x!==id);
   });
 }
-function showLoginError(msg){
+function logAuthError(where, err){
+  console.error("[BCS auth] "+where, err && err.code, err && err.message, err);
+}
+/* Mensaje en español según el código real de Firebase, para que el
+   usuario (y quien lo ayuda) sepa qué falló en lugar de ver un error
+   genérico. */
+function authErrorMessage(code){
+  switch(code){
+    case "auth/unauthorized-domain":
+      return "Este dominio no está autorizado en Firebase Auth. Pídele a Gael que lo agregue en Dominios autorizados de Authentication.";
+    case "auth/popup-closed-by-user":
+      return "Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.";
+    case "auth/popup-blocked":
+      return "El navegador bloqueó la ventana emergente. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.";
+    case "auth/cancelled-popup-request":
+      return "Ya había un inicio de sesión en curso. Espera un momento e inténtalo de nuevo.";
+    case "auth/network-request-failed":
+      return "Falló la conexión con Google. Revisa tu internet e inténtalo de nuevo.";
+    case "auth/operation-not-allowed":
+      return "El inicio de sesión con Google no está habilitado en Firebase Auth.";
+    case "auth/operation-not-supported-in-this-environment":
+      return "Este navegador no admite el inicio con Google aquí. Prueba en Chrome.";
+    case "auth/account-exists-with-different-credential":
+      return "Ese correo ya tiene cuenta con otro método de inicio de sesión.";
+    case "auth/user-cancelled":
+      return "Cancelaste el inicio de sesión. Inténtalo de nuevo.";
+    case "auth/web-storage-unsupported":
+      return "El navegador no permite guardar la sesión (almacenamiento bloqueado). Revisa la configuración de cookies e inténtalo de nuevo.";
+    default:
+      return "No se pudo iniciar sesión con Google. Inténtalo de nuevo.";
+  }
+}
+function showLoginError(msg, code){
   var e=document.getElementById("loginError");
-  e.textContent=msg; e.classList.add("show");
+  e.textContent="";
+  e.appendChild(document.createTextNode(msg));
+  if(code){
+    var c=document.createElement("div");
+    c.style.cssText="font-family:ui-monospace,monospace;font-size:12px;margin-top:6px;opacity:.9";
+    c.textContent="Código: "+code;
+    e.appendChild(c);
+  }
+  e.classList.add("show");
 }
 function startApp(user){
   if(appStarted) return; appStarted=true;
@@ -885,15 +948,23 @@ function startApp(user){
   var chip=document.getElementById("userChip");
   chip.textContent="👤 "+user.email; chip.hidden=false;
   document.getElementById("btnSignOut").hidden=false;
+  /* La pantalla del tablero se muestra ANTES de cualquier lectura de
+     datos: si Firestore o la hoja fallan, el usuario ya está dentro y
+     ve los datos guardados, no un error de login. */
   showScreen("app");
-  /* Primero el respaldo, luego parámetros guardados e intento en vivo */
-  render(FALLBACK,false);
-  loadParams();
-  loadHistorial();
-  loadLive(false);
+  try{
+    render(FALLBACK,false);
+    loadParams();
+    loadHistorial();
+    loadLive(false);
+  }catch(err){
+    console.error("[BCS] error al arrancar el tablero tras el login:", err);
+    toast("El tablero se abrió con los datos guardados; algunos datos en vivo pueden tardar en cargar.");
+  }
 }
 function signOut(){
   currentUser=null;
+  appStarted=false;
   if(window.firebase && firebase.auth) firebase.auth().signOut();
   showScreen("loginScreen");
 }
@@ -906,26 +977,62 @@ function bootAuth(){
     return;
   }
   try { firebase.initializeApp(FIREBASE_CONFIG); } catch(e){ /* ya inicializado */ }
-  db=firebase.firestore();
-  paramRef=db.doc("parametros/principales");
+  try{
+    db=firebase.firestore();
+    paramRef=db.doc("parametros/principales");
+  }catch(e){
+    /* Sin Firestore el login sigue funcionando: el tablero usa los datos
+       guardados y avisa que los cambios no se guardarán. */
+    console.error("[BCS] Firestore no disponible:", e);
+    db=null; paramRef=null;
+  }
   var auth=firebase.auth();
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(err){
+    logAuthError("setPersistence", err);
+  });
   auth.onAuthStateChanged(function(user){
     if(!user){ showScreen("loginScreen"); return; }
     var email=String(user.email||"").trim().toLowerCase();
+    console.info("[BCS auth] sesión activa:", email);
     if(ALLOWED_EMAILS.indexOf(email)>=0){ startApp(user); }
     else{
+      console.info("[BCS auth] correo fuera de la allowlist:", email);
       document.getElementById("deniedText").textContent="Tu cuenta "+user.email+" no está autorizada para ver el tablero de Baja Care Supplies.";
       showScreen("deniedScreen");
     }
   });
+  /* Resultado de un inicio con redirect (flujo principal): al volver de
+     Google la página se recarga y getRedirectResult entrega el resultado.
+     Si no hubo redirect, resuelve con null y no se muestra nada. */
+  auth.getRedirectResult().then(function(result){
+    if(result && result.user){
+      console.info("[BCS auth] redirect completado:", result.user.email);
+    }
+  }).catch(function(err){
+    if(err && err.code==="auth/no-auth-event") return;
+    logAuthError("getRedirectResult", err);
+    showLoginError(authErrorMessage(err && err.code), err && err.code);
+  });
   document.getElementById("btnGoogle").addEventListener("click",function(){
     var provider=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(function(err){
-      if(err && err.code==="auth/popup-blocked"){
-        auth.signInWithRedirect(provider);
+    provider.setCustomParameters({ prompt: "select_account" });
+    /* Flujo principal: redirect. El popup fallaba en móvil y en la PWA
+       instalada: el intercambio con Google se completaba en el servidor
+       (el usuario quedaba creado en Firebase Auth) pero la ventana
+       emergente no lograba devolver el resultado a la página, así que
+       la promesa rechazaba y se mostraba el error genérico. El redirect
+       sale de la página y vuelve a ella, sin ventana emergente, y es el
+       flujo recomendado por Firebase para móvil. */
+    auth.signInWithRedirect(provider).catch(function(err){
+      logAuthError("signInWithRedirect", err);
+      if(err && err.code==="auth/operation-not-supported-in-this-environment"){
+        /* Último recurso: popup, solo donde el redirect no aplica. */
+        auth.signInWithPopup(provider).catch(function(err2){
+          logAuthError("signInWithPopup (fallback)", err2);
+          showLoginError(authErrorMessage(err2 && err2.code), err2 && err2.code);
+        });
       } else {
-        showLoginError("No se pudo iniciar sesión con Google. Inténtalo de nuevo.");
+        showLoginError(authErrorMessage(err && err.code), err && err.code);
       }
     });
   });
