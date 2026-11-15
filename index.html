@@ -6,6 +6,15 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Tablero de Baja Care Supplies</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a2342">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baja Care">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -139,10 +148,76 @@ section{margin-top:28px}
 footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;border-radius:12px;padding:13px 18px;box-shadow:0 8px 28px rgba(10,35,66,.35);transition:transform .3s ease;z-index:99;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{transform:translate(-50%,0)}
+[hidden]{display:none!important}
+
+/* ---------- Edición de parámetros ---------- */
+.edit-btn{border:1px solid var(--line);background:#fff;color:var(--navy-3);border-radius:8px;min-height:30px;padding:2px 9px;font-size:12px;font-weight:800;cursor:pointer;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.edit-btn:hover{background:var(--soft)}
+.place .rent .edit-btn{font-size:11px;min-height:28px}
+.inline-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.inline-edit input{font-family:inherit;font-size:15px;font-weight:700;color:var(--navy);border:1.5px solid var(--navy-3);border-radius:8px;padding:8px 10px;min-height:42px;background:#fff;width:170px}
+.mini-btn{border:0;border-radius:8px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:0 12px;min-height:42px}
+.mini-btn.save{background:var(--ok);color:#fff}
+.mini-btn.cancel{background:#e7edf5;color:var(--navy)}
+.price-row.editing{flex-direction:column;align-items:stretch;gap:8px}
+.price-row.editing input{font-family:inherit;font-size:14px;font-weight:600;color:var(--navy);border:1.5px solid var(--navy-3);border-radius:8px;padding:9px 10px;min-height:42px;background:#fff;width:100%}
+.price-row .row-actions{display:flex;gap:6px;align-items:center}
+.icon-btn{border:1px solid var(--line);background:#fff;color:var(--navy-3);border-radius:8px;min-height:32px;padding:2px 10px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.icon-btn.del{color:var(--block)}
+.add-row{width:100%;margin-top:4px}
+
+/* ---------- Historial de cambios ---------- */
+.hist-list{padding:6px 0}
+.hist-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start;flex-wrap:wrap}
+.hist-item:last-child{border-bottom:0}
+.hist-main{flex:1;min-width:200px}
+.hist-campo{font-weight:700;font-size:14px;line-height:1.4}
+.hist-cambio{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5}
+.hist-cambio b{color:var(--ink)}
+.hist-meta{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;margin-left:auto}
+
+/* ---------- Pantallas de acceso ---------- */
+#loginScreen,#deniedScreen{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.login-card{width:100%;max-width:400px;text-align:center}
+.login-logo{width:84px;height:92px;margin:0 auto 18px}
+.login-card h1{margin:0 0 6px;font-size:24px;font-weight:800;line-height:1.2}
+.login-card p{margin:0 0 22px;color:#bcd0ea;font-size:14.5px;line-height:1.55}
+.login-card .sub{font-size:12.5px;color:#93aed2;margin-top:18px}
+.btn-google{background:#fff;color:#14243a;border:1px solid #dde4ee;width:100%;justify-content:center;font-size:15px}
+.btn-google:hover{background:#f5f8fc}
+.login-error{display:none;background:rgba(217,35,46,.18);border:1px solid rgba(255,255,255,.35);color:#ffd9db;border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin-bottom:16px;text-align:left}
+.login-error.show{display:block}
+.denied-icon{font-size:44px;margin-bottom:12px}
+.user-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
 
+<div id="loginScreen">
+  <div class="login-card">
+    <svg class="login-logo" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 39 7v13c0 11.5-7.4 20.2-18 25C10.4 40.2 3 31.5 3 20V7Z" fill="#d9232e"/><path d="M21 8v24M13 16h16" stroke="#fff" stroke-width="5.5" stroke-linecap="square"/></svg>
+    <h1>Tablero de Baja Care Supplies</h1>
+    <p>Gabinete de imagenología en Ensenada. Inicia sesión con tu cuenta de Google para ver el avance del proyecto.</p>
+    <div class="login-error" id="loginError" role="alert"></div>
+    <button class="btn btn-google" id="btnGoogle" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      Continuar con Google
+    </button>
+    <p class="sub">Solo los socios autorizados pueden entrar. Tu sesión se guarda en este dispositivo.</p>
+  </div>
+</div>
+
+<div id="deniedScreen" hidden>
+  <div class="login-card">
+    <div class="denied-icon">🔒</div>
+    <h1>Sin acceso a este tablero</h1>
+    <p id="deniedText">Tu cuenta de Google no está autorizada para ver el tablero de Baja Care Supplies.</p>
+    <button class="btn btn-red" id="btnSignOutDenied" type="button" style="width:100%;justify-content:center">Cerrar sesión</button>
+    <p class="sub">Si crees que deberías tener acceso, pídele a Gael que agregue tu correo a la lista de socios.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
@@ -156,6 +231,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
       <span class="status-pill" id="statusPill"><span class="dot saved" id="statusDot"></span><span id="statusText">Datos guardados</span></span>
       <button class="btn btn-red" id="btnRefresh" type="button"><span class="spin" id="spin"></span>↻ Actualizar</button>
       <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir hoja</a>
+      <span class="user-chip" id="userChip" hidden></span>
+      <button class="btn btn-ghost" id="btnSignOut" type="button" hidden>Salir</button>
     </div>
   </div>
 </header>
@@ -209,6 +286,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
         </div>
       </div>
       <p class="calc-note">El cálculo redondea hacia arriba: con el número exacto de 182.04 estudios el modelo quedaría $67 corto, por eso el tablero marca 183. Se consideran 26 días operativos al mes. El costo variable base de $1,013 sale del precio mezclado de $2,800 menos el margen registrado de $1,787 por estudio.</p>
+      <button class="btn btn-red" id="btnSaveCalc" type="button" style="margin-top:12px">Guardar estos valores en el tablero</button>
+      <p class="calc-note">Al guardar, los costos fijos, el precio mezclado y el costo variable quedan guardados en la nube y se ven igual para todo el equipo. Cada cambio queda registrado en el historial.</p>
     </div>
   </section>
 
@@ -237,16 +316,49 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
     <div class="card pend" id="pendientesList"></div>
   </section>
 
+  <section id="sec-historial">
+    <div class="sec-head"><h2>Historial de cambios</h2><span class="count" id="histCount"></span>
+      <p>Quién cambió qué parámetro dentro del portal, y cuándo. Se guardan los últimos 20 cambios.</p></div>
+    <div class="card hist-list" id="histList"></div>
+  </section>
+
 </div>
 
 <footer>
   Baja Care Supplies · Gabinete de tomografía, mastografía y rayos X en Ensenada, B.C.<br>
-  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Edita la hoja y pulsa <strong>Actualizar</strong> para ver los cambios aquí.
+  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Las rentas, los precios y los costos se editan aquí mismo con el botón <strong>✎ Editar</strong> y se guardan en la nube para todo el equipo; los demás datos se editan en la hoja y se ven al pulsar <strong>Actualizar</strong>.
 </footer>
+
+</div><!-- /#app -->
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+/* ================= Configuración de Firebase =================
+   Proyecto "tablero-baja-care-supplies" (plan Spark, sin facturación).
+   Configuración de la app web, tomada de la consola de Firebase
+   (Configuración del proyecto → Tus apps → Web). */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD0IMWg11Qxd5doiafeSjypszu0TyelwtI",
+  authDomain: "tablero-baja-care-supplies.firebaseapp.com",
+  projectId: "tablero-baja-care-supplies",
+  storageBucket: "tablero-baja-care-supplies.firebasestorage.app",
+  messagingSenderId: "580282571545",
+  appId: "1:580282571545:web:e782f867292942e7094388"
+};
+
+/* Solo estos correos pueden ver el tablero (Gael + socios). */
+var ALLOWED_EMAILS = [
+  "cervantes.gaeel@gmail.com",
+  "a.toyes@bajacs.com",
+  "m.hernandez@bajacs.com",
+  "a.espinoza@bajacs.com",
+  "mpereda@bajacs.com"
+];
+
 /* ================= Datos guardados (respaldo) =================
    Última copia tomada de la hoja el 14 de noviembre de 2026.
    Si la lectura en vivo falla, el tablero muestra estos datos. */
@@ -345,7 +457,9 @@ function toast(msg){
 
 /* ================= Render ================= */
 function render(data, live, when){
+  LAST_DATA=data; LAST_LIVE=!!live; LAST_WHEN=when||"";
   var r=data.resumen||{};
+  var P=PARAMS;
   /* Hero */
   if(r["Fase del proyecto"]) document.getElementById("faseChip").textContent="Fase: "+r["Fase del proyecto"];
   if(data.resumenNotas && data.resumenNotas["Fase del proyecto"]) document.getElementById("faseNote").textContent=data.resumenNotas["Fase del proyecto"];
@@ -358,21 +472,27 @@ function render(data, live, when){
   /* KPIs */
   var nomina=String(r["Nómina bruta mensual (MXN)"]||"");
   var nomFmt=nomina.split("-").map(function(p){var v=num(p);return v>0?"$"+v.toLocaleString("es-MX"):p.trim();}).join(" – ");
+  /* KPIs: presupuesto de la hoja; costos, precio y equilibrio de los
+     parámetros guardados en Firestore (editables en el portal). */
+  var margenP=P.precioMezclado-P.costoVariable;
+  var equi=margenP>0?Math.ceil(P.costosFijos/margenP):0;
+  var equiDia=margenP>0?(equi/26).toFixed(1):"—";
   var kpis=[
     {cls:"accent", label:"Presupuesto inicial", value:money(r["Presupuesto inicial bajo (MXN)"])+" – "+money(r["Presupuesto inicial alto (MXN)"]), note:"Rango bajo / alto del proyecto completo"},
-    {cls:"plain", label:"Costos fijos mensuales", value:money(r["Costos fijos mensuales (MXN)"]), note:"Nómina bruta incluida: "+nomFmt+" / mes"},
-    {cls:"accent", label:"Punto de equilibrio", value:esc(r["Punto de equilibrio (estudios/mes)"]||"")+" estudios/mes", note:"≈ "+esc(r["Estudios por día en equilibrio"]||"")+" al día · "+esc((data.resumenNotas||{})["Punto de equilibrio (estudios/mes)"]||"")},
-    {cls:"plain", label:"Precio mezclado", value:money(r["Precio mezclado por estudio (MXN)"])+" / estudio", note:"Margen por estudio: "+money(r["Margen por estudio (MXN)"])}
+    {cls:"plain", label:"Costos fijos mensuales", value:money(P.costosFijos), note:"Nómina bruta incluida: "+nomFmt+" / mes · Editable en el portal", edit:"costosFijos", editLabel:"Costos fijos mensuales"},
+    {cls:"accent", label:"Punto de equilibrio", value:(equi>0?equi.toLocaleString("es-MX")+" estudios/mes":"—"), note:"≈ "+equiDia+" al día · Se recalcula con los valores editados"},
+    {cls:"plain", label:"Precio mezclado", value:money(P.precioMezclado)+" / estudio", note:"Margen por estudio: "+money(margenP)+" · Editable en el portal", edit:"precioMezclado", editLabel:"Precio mezclado por estudio"}
   ];
   document.getElementById("kpis").innerHTML=kpis.map(function(k){
-    return '<div class="kpi '+k.cls+'"><div class="k-label">'+esc(k.label)+'</div><div class="k-value">'+k.value+'</div><div class="k-note">'+esc(k.note)+'</div></div>';
+    var btn=k.edit?' <button type="button" class="edit-btn" data-edit="'+k.edit+'" data-label="'+esc(k.editLabel||k.label)+'">✎ Editar</button>':"";
+    return '<div class="kpi '+k.cls+'"><div class="k-label">'+esc(k.label)+'</div><div class="k-value">'+k.value+btn+'</div><div class="k-note">'+esc(k.note)+'</div></div>';
   }).join("");
 
-  /* Sincroniza calculadora con el Resumen */
-  var fijos=num(r["Costos fijos mensuales (MXN)"]), precio=num(r["Precio mezclado por estudio (MXN)"]), margen=num(r["Margen por estudio (MXN)"]);
-  if(fijos>0) document.getElementById("inFijos").value=fijos;
-  if(precio>0){document.getElementById("inPrecio").value=precio; document.getElementById("rgPrecio").value=precio;}
-  if(precio>0&&margen>0) document.getElementById("inVariable").value=precio-margen;
+  /* Sincroniza calculadora con los parámetros guardados */
+  document.getElementById("inFijos").value=P.costosFijos;
+  document.getElementById("inPrecio").value=P.precioMezclado;
+  document.getElementById("rgPrecio").value=P.precioMezclado;
+  document.getElementById("inVariable").value=P.costoVariable;
   calc();
 
   /* Avances */
@@ -382,12 +502,17 @@ function render(data, live, when){
     return '<div class="tl-item"><div class="tl-date">'+fmtFecha(a.Fecha)+'</div><div class="tl-body"><div class="tl-title">'+esc(a.Avance)+'</div><div class="tl-meta">'+esc(a["Quién"]||"")+'</div></div>'+badgeFor(a.Estado)+'</div>';
   }).join("") || '<div class="tl-item"><div class="tl-body">Sin avances registrados.</div></div>';
 
-  /* Locales */
+  /* Locales: la renta se toma de los parámetros guardados (editable). */
   var lo=data.locales||[];
   document.getElementById("localesCount").textContent=lo.length+" opciones";
-  document.getElementById("localesGrid").innerHTML=lo.map(function(l){
+  document.getElementById("localesGrid").innerHTML=lo.map(function(l,i){
+    var key=localeKey(l,i);
+    var renta=P.rentas[key];
+    var rentHtml=(typeof renta==="number")
+      ? money(renta)+' <small>/ mes</small> <button type="button" class="edit-btn" data-edit="rentas.'+key+'" data-label="Renta: '+esc(l.Local)+'">✎ Editar</button>'
+      : money(l["Renta mensual (MXN)"])+' <small>/ mes</small>';
     return '<article class="card place"><h3>'+esc(l.Local)+'</h3><div class="addr">'+esc(l["Dirección"])+'</div>'
-      +'<div class="rent">'+money(l["Renta mensual (MXN)"])+' <small>/ mes</small></div>'
+      +'<div class="rent">'+rentHtml+'</div>'
       +'<dl><dt>Superficie</dt><dd>'+esc(l["m²"])+' m²</dd><dt>Contacto</dt><dd>'+esc(l.Contacto)+'</dd><dt>Uso de suelo</dt><dd>'+esc(l["Uso de suelo médico"])+'</dd></dl>'
       +(l.Notas?'<div class="notes">'+esc(l.Notas)+'</div>':'')+'</article>';
   }).join("");
@@ -409,13 +534,16 @@ function render(data, live, when){
     alertBox.innerHTML="<strong>⚠ "+esc(alerta["Opción"])+" — no confiable:</strong> "+esc(alerta.Estado)+". Dirección registrada: "+esc(alerta["Dirección"])+". Tel. "+esc(alerta.Contacto)+".";
   } else { alertBox.style.display="none"; }
 
-  /* Precios */
-  var pr=data.precios||[];
+  /* Precios: se toman de los parámetros guardados (editables, con
+     agregar y quitar). La hoja ya no es la fuente de estos valores. */
+  var pr=P.precios||[];
   document.getElementById("preciosCount").textContent=pr.length+" conceptos";
-  document.getElementById("preciosList").innerHTML=pr.map(function(p){
-    var por=String(p.Rango||"").toLowerCase().indexOf("por cotizar")===0;
-    return '<div class="price-row"><div class="p-name">'+esc(p.Concepto)+(p.Nota?'<small>'+esc(p.Nota)+'</small>':'')+'</div><div class="p-val'+(por?" por":"")+'">'+esc(p.Rango)+'</div></div>';
-  }).join("");
+  document.getElementById("preciosList").innerHTML=pr.map(function(p,i){
+    var por=String(p.rango||"").toLowerCase().indexOf("por cotizar")===0;
+    return '<div class="price-row" data-precio-idx="'+i+'"><div class="p-name">'+esc(p.concepto)+(p.nota?'<small>'+esc(p.nota)+'</small>':'')+'</div><div class="p-val'+(por?" por":"")+'">'+esc(p.rango)+'</div>'
+      +'<div class="row-actions"><button type="button" class="icon-btn" data-edit-precio="'+i+'">✎ Editar</button><button type="button" class="icon-btn del" data-del-precio="'+i+'" aria-label="Quitar concepto">✕ Quitar</button></div></div>';
+  }).join("")
+  +'<div style="padding:12px 16px"><button type="button" class="btn btn-ghost add-row" data-add-precio style="border:1px solid var(--line);color:var(--navy)">＋ Agregar concepto</button></div>';
 
   /* Pendientes */
   var pe=data.pendientes||[];
@@ -502,9 +630,328 @@ function loadLive(manual){
 }
 document.getElementById("btnRefresh").addEventListener("click",function(){loadLive(true);});
 
-/* Arranque: primero el respaldo, luego intenta en vivo */
-render(FALLBACK,false);
-loadLive(false);
+/* ================= Parámetros editables (Firestore) =================
+   Los valores que se editan dentro del portal (rentas de los 3 locales,
+   conceptos de Precios de referencia, costos fijos, precio mezclado y
+   costo variable) viven en Firestore: colección `parametros`, documento
+   `parametros/principales`. Al cargar, se leen de Firestore; si el
+   documento no existe, se siembra UNA sola vez con los datos embebidos
+   del 14 nov 2026 (FALLBACK). Cada cambio se registra en la colección
+   `cambios` (bitácora: quién, cuándo, qué campo, anterior → nuevo). */
+var db=null;
+var paramRef=null;
+var currentUser=null;
+var LAST_DATA=null, LAST_LIVE=false, LAST_WHEN="";
+
+function buildParamsDefaults(){
+  var fijos=num(FALLBACK.resumen["Costos fijos mensuales (MXN)"]);
+  var precio=num(FALLBACK.resumen["Precio mezclado por estudio (MXN)"]);
+  var margen=num(FALLBACK.resumen["Margen por estudio (MXN)"]);
+  var precios=(FALLBACK.precios||[]).map(function(p){
+    return {concepto:p.Concepto||"", rango:p.Rango||"", nota:p.Nota||""};
+  });
+  precios.push({concepto:"Mantenimiento del equipo", rango:"Por cotizar", nota:"Mantenimiento preventivo y correctivo del tomógrafo"});
+  return {
+    costosFijos: fijos,
+    precioMezclado: precio,
+    costoVariable: (precio>0&&margen>0)?(precio-margen):1013,
+    rentas: { bahia:75000, cortez:60000, mision:18500 },
+    precios: precios
+  };
+}
+var PARAMS=buildParamsDefaults();
+
+function normalizeParams(data){
+  var d=buildParamsDefaults();
+  if(!data) return d;
+  if(typeof data.costosFijos==="number") d.costosFijos=data.costosFijos;
+  if(typeof data.precioMezclado==="number") d.precioMezclado=data.precioMezclado;
+  if(typeof data.costoVariable==="number") d.costoVariable=data.costoVariable;
+  if(data.rentas){ ["bahia","cortez","mision"].forEach(function(k){ if(typeof data.rentas[k]==="number") d.rentas[k]=data.rentas[k]; }); }
+  if(Array.isArray(data.precios)&&data.precios.length){
+    d.precios=data.precios.map(function(p){ return {concepto:String(p.concepto||""), rango:String(p.rango||""), nota:String(p.nota||"")}; });
+  }
+  return d;
+}
+function getParam(path){
+  var parts=path.split("."), o=PARAMS;
+  for(var i=0;i<parts.length;i++){ if(o==null) return undefined; o=o[parts[i]]; }
+  return o;
+}
+function setParam(path, value){
+  var parts=path.split("."), o=PARAMS;
+  for(var i=0;i<parts.length-1;i++){ o=o[parts[i]]; }
+  o[parts[parts.length-1]]=value;
+}
+function localeKey(l,i){
+  var n=String((l&&l.Local)||"");
+  if(n.indexOf("Bahía")>=0) return "bahia";
+  if(n.indexOf("Cortéz")>=0) return "cortez";
+  if(n.indexOf("Misión")>=0) return "mision";
+  return ["bahia","cortez","mision"][i]||"bahia";
+}
+function fmtVal(v){ return (typeof v==="number")?money(v):String(v==null?"":v); }
+
+function loadParams(){
+  if(!db||!paramRef) return Promise.resolve();
+  return paramRef.get().then(function(snap){
+    if(snap.exists){ PARAMS=normalizeParams(snap.data()); }
+    else{
+      var d=buildParamsDefaults();
+      return paramRef.set(d).then(function(){ PARAMS=d; });
+    }
+  }).catch(function(){
+    toast("No se pudieron cargar los parámetros guardados; se muestran los valores del 14 nov.");
+  }).then(function(){ render(LAST_DATA||FALLBACK, LAST_LIVE, LAST_WHEN); });
+}
+function logChange(campo, anterior, nuevo, accion){
+  if(!db) return Promise.resolve();
+  return db.collection("cambios").add({
+    email: currentUser?currentUser.email:"",
+    fecha: firebase.firestore.FieldValue.serverTimestamp(),
+    campo: campo,
+    valorAnterior: String(anterior==null?"":anterior),
+    valorNuevo: String(nuevo==null?"":nuevo),
+    accion: accion
+  }).catch(function(){ /* la bitácora es secundaria; el cambio ya se guardó */ });
+}
+function saveParam(path, value, label){
+  var oldVal=getParam(path);
+  if(oldVal===value){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); return Promise.resolve(); }
+  if(!paramRef){ toast("No se pudo guardar: sin conexión a la base de datos."); return Promise.resolve(); }
+  var update={}; update[path]=value;
+  update.actualizadoPor=currentUser?currentUser.email:"";
+  update.actualizadoEn=firebase.firestore.FieldValue.serverTimestamp();
+  return paramRef.update(update).then(function(){
+    setParam(path, value);
+    return logChange(label, fmtVal(oldVal), fmtVal(value), "modificar");
+  }).then(function(){
+    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
+    loadHistorial();
+    toast("Guardado: "+label);
+  }).catch(function(){
+    toast("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.");
+    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
+  });
+}
+function persistPrecios(){
+  if(!paramRef) return Promise.reject(new Error("sin firestore"));
+  return paramRef.update({
+    precios: PARAMS.precios,
+    actualizadoPor: currentUser?currentUser.email:"",
+    actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+/* ---------- Edición en línea ---------- */
+function openNumberEditor(btn, path, label){
+  var host=btn.parentElement;
+  var current=getParam(path);
+  host.innerHTML='<span class="inline-edit"><input type="number" min="0" step="1" value="'+current+'" inputmode="numeric" aria-label="'+esc(label)+'">'
+    +'<button type="button" class="mini-btn save">Guardar</button>'
+    +'<button type="button" class="mini-btn cancel">Cancelar</button></span>';
+  var input=host.querySelector("input");
+  input.focus(); input.select();
+  host.querySelector(".save").addEventListener("click", function(){
+    var v=num(input.value);
+    if(!(v>0)){ toast("Escribe un número mayor que 0."); input.focus(); return; }
+    saveParam(path, v, label);
+  });
+  host.querySelector(".cancel").addEventListener("click", function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
+  input.addEventListener("keydown", function(ev){
+    if(ev.key==="Enter"){ host.querySelector(".save").click(); }
+    if(ev.key==="Escape"){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); }
+  });
+}
+function openPrecioEditor(rowEl, idx, isNew){
+  var p=PARAMS.precios[idx];
+  if(!p) return;
+  rowEl.classList.add("editing");
+  rowEl.innerHTML='<input type="text" data-f="concepto" placeholder="Concepto" value="'+esc(p.concepto)+'" aria-label="Concepto">'
+    +'<input type="text" data-f="rango" placeholder="Rango o precio (ej. $1,250 - $2,600 o Por cotizar)" value="'+esc(p.rango)+'" aria-label="Rango o precio">'
+    +'<input type="text" data-f="nota" placeholder="Nota (opcional)" value="'+esc(p.nota)+'" aria-label="Nota">'
+    +'<div class="row-actions"><button type="button" class="mini-btn save">Guardar</button><button type="button" class="mini-btn cancel">Cancelar</button></div>';
+  var conceptoInput=rowEl.querySelector('[data-f="concepto"]');
+  conceptoInput.focus();
+  rowEl.querySelector(".save").addEventListener("click", function(){
+    var np={
+      concepto: rowEl.querySelector('[data-f="concepto"]').value.trim(),
+      rango: rowEl.querySelector('[data-f="rango"]').value.trim(),
+      nota: rowEl.querySelector('[data-f="nota"]').value.trim()
+    };
+    if(!np.concepto){ toast("Escribe el nombre del concepto."); conceptoInput.focus(); return; }
+    if(!np.rango) np.rango="Por cotizar";
+    var oldP=PARAMS.precios[idx];
+    PARAMS.precios[idx]=np;
+    var campo="Precio: "+np.concepto;
+    var anterior=isNew?"—":(oldP.concepto+" — "+oldP.rango);
+    var nuevo=np.concepto+" — "+np.rango;
+    persistPrecios().then(function(){ return logChange(campo, anterior, nuevo, isNew?"agregar":"modificar"); })
+      .then(function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); loadHistorial(); toast(isNew?"Concepto agregado":"Guardado: "+np.concepto); })
+      .catch(function(){ toast("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."); render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
+  });
+  rowEl.querySelector(".cancel").addEventListener("click", function(){
+    if(isNew){ PARAMS.precios.splice(idx,1); }
+    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
+  });
+}
+function addPrecio(){
+  PARAMS.precios.push({concepto:"", rango:"Por cotizar", nota:""});
+  render(LAST_DATA, LAST_LIVE, LAST_WHEN);
+  var rows=document.querySelectorAll(".price-row");
+  var last=rows[rows.length-1];
+  if(last) openPrecioEditor(last, PARAMS.precios.length-1, true);
+}
+function deletePrecio(idx){
+  var p=PARAMS.precios[idx];
+  if(!p) return;
+  if(!window.confirm("¿Quitar \""+p.concepto+"\" de Precios de referencia? Quedará registrado en el historial.")) return;
+  PARAMS.precios.splice(idx,1);
+  persistPrecios().then(function(){ return logChange("Precio: "+p.concepto, p.concepto+" — "+p.rango, "—", "quitar"); })
+    .then(function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); loadHistorial(); toast("Concepto eliminado: "+p.concepto); })
+    .catch(function(){ toast("No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo."); render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
+}
+function saveCalcValues(){
+  var fijos=num(document.getElementById("inFijos").value);
+  var precio=num(document.getElementById("inPrecio").value);
+  var variable=num(document.getElementById("inVariable").value);
+  if(!(fijos>0&&precio>0&&variable>=0)||(precio-variable)<=0){ toast("Revisa los valores: el precio debe ser mayor que el costo variable."); return; }
+  var jobs=[];
+  if(fijos!==PARAMS.costosFijos) jobs.push(saveParam("costosFijos", fijos, "Costos fijos mensuales"));
+  if(precio!==PARAMS.precioMezclado) jobs.push(saveParam("precioMezclado", precio, "Precio mezclado por estudio"));
+  if(variable!==PARAMS.costoVariable) jobs.push(saveParam("costoVariable", variable, "Costo variable por estudio"));
+  if(!jobs.length){ toast("No hay cambios para guardar."); return; }
+  Promise.all(jobs).then(function(){ toast("Valores guardados en el tablero."); });
+}
+document.addEventListener("click", function(e){
+  var eb=e.target.closest("[data-edit]");
+  if(eb){ openNumberEditor(eb, eb.getAttribute("data-edit"), eb.getAttribute("data-label")||"Valor"); return; }
+  var ep=e.target.closest("[data-edit-precio]");
+  if(ep){ var row=ep.closest(".price-row"); openPrecioEditor(row, Number(ep.getAttribute("data-edit-precio")), false); return; }
+  var dp=e.target.closest("[data-del-precio]");
+  if(dp){ deletePrecio(Number(dp.getAttribute("data-del-precio"))); return; }
+  if(e.target.closest("[data-add-precio]")){ addPrecio(); }
+});
+document.getElementById("btnSaveCalc").addEventListener("click", saveCalcValues);
+
+/* ---------- Bitácora (Historial de cambios) ---------- */
+function loadHistorial(){
+  var list=document.getElementById("histList");
+  if(!db){
+    list.innerHTML='<div class="hist-item"><div class="hist-main">El historial se carga cuando la conexión con la base de datos esté lista.</div></div>';
+    return;
+  }
+  db.collection("cambios").orderBy("fecha","desc").limit(20).get().then(function(snap){
+    var items=[];
+    snap.forEach(function(d){ items.push(d.data()); });
+    renderHistorial(items);
+  }).catch(function(){
+    list.innerHTML='<div class="hist-item"><div class="hist-main">No se pudo cargar el historial.</div></div>';
+  });
+}
+function renderHistorial(items){
+  var list=document.getElementById("histList");
+  document.getElementById("histCount").textContent=items.length+" cambios";
+  if(!items.length){
+    list.innerHTML='<div class="hist-item"><div class="hist-main">Aún no hay cambios registrados. Cuando alguien edite un parámetro, aparecerá aquí.</div></div>';
+    return;
+  }
+  list.innerHTML=items.map(function(c){
+    var f=(c.fecha&&c.fecha.toDate)?c.fecha.toDate():null;
+    var fecha=f?f.toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"ahora mismo";
+    var badge=c.accion==="agregar"?"badge-ok":(c.accion==="quitar"?"badge-block":"badge-info");
+    return '<div class="hist-item"><div class="hist-main"><div class="hist-campo">'+esc(c.campo||"")+'</div>'
+      +'<div class="hist-cambio"><b>'+esc(c.valorAnterior||"—")+'</b> → <b>'+esc(c.valorNuevo||"—")+'</b></div></div>'
+      +'<span class="badge '+badge+'">'+esc(c.accion||"")+'</span>'
+      +'<div class="hist-meta">'+esc(c.email||"")+'<br>'+esc(fecha)+'</div></div>';
+  }).join("");
+}
+
+/* ================= Autenticación y arranque ================= */
+var appStarted = false;
+function showScreen(id){
+  ["loginScreen","deniedScreen","app"].forEach(function(x){
+    var el=document.getElementById(x);
+    if(el) el.hidden = (x!==id);
+  });
+}
+function showLoginError(msg){
+  var e=document.getElementById("loginError");
+  e.textContent=msg; e.classList.add("show");
+}
+function startApp(user){
+  if(appStarted) return; appStarted=true;
+  currentUser=user;
+  var chip=document.getElementById("userChip");
+  chip.textContent="👤 "+user.email; chip.hidden=false;
+  document.getElementById("btnSignOut").hidden=false;
+  showScreen("app");
+  /* Primero el respaldo, luego parámetros guardados e intento en vivo */
+  render(FALLBACK,false);
+  loadParams();
+  loadHistorial();
+  loadLive(false);
+}
+function signOut(){
+  currentUser=null;
+  if(window.firebase && firebase.auth) firebase.auth().signOut();
+  showScreen("loginScreen");
+}
+function bootAuth(){
+  var configured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.length>10 && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId;
+  if(!configured || typeof firebase==="undefined" || !firebase.auth){
+    showLoginError("La autenticación aún no está configurada. Pídele a Gael que complete la configuración de inicio de sesión.");
+    document.getElementById("btnGoogle").disabled=true;
+    showScreen("loginScreen");
+    return;
+  }
+  try { firebase.initializeApp(FIREBASE_CONFIG); } catch(e){ /* ya inicializado */ }
+  db=firebase.firestore();
+  paramRef=db.doc("parametros/principales");
+  var auth=firebase.auth();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  auth.onAuthStateChanged(function(user){
+    if(!user){ showScreen("loginScreen"); return; }
+    var email=String(user.email||"").trim().toLowerCase();
+    if(ALLOWED_EMAILS.indexOf(email)>=0){ startApp(user); }
+    else{
+      document.getElementById("deniedText").textContent="Tu cuenta "+user.email+" no está autorizada para ver el tablero de Baja Care Supplies.";
+      showScreen("deniedScreen");
+    }
+  });
+  document.getElementById("btnGoogle").addEventListener("click",function(){
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function(err){
+      if(err && err.code==="auth/popup-blocked"){
+        auth.signInWithRedirect(provider);
+      } else {
+        showLoginError("No se pudo iniciar sesión con Google. Inténtalo de nuevo.");
+      }
+    });
+  });
+  document.getElementById("btnSignOut").addEventListener("click",signOut);
+  document.getElementById("btnSignOutDenied").addEventListener("click",signOut);
+}
+
+/* Huella / Face ID (passkeys, WebAuthn): NO implementado a propósito.
+   Firebase Authentication no tiene proveedor nativo de passkeys: añadir
+   huella o Face ID exige un backend propio (Cloud Functions que corran
+   la ceremonia WebAuthn y emitan tokens personalizados de Firebase) o
+   una extensión de terceros, y este proyecto está en plan Spark sin
+   facturación (la extensión oficial de WebAuthn exige Blaze). El login
+   de Google sigue siendo la única vía de entrada. Nota práctica: si la
+   cuenta de Google del socio ya tiene su propio passkey (g.co/passkeys),
+   el inicio de sesión de Google puede pedirle la huella o el Face ID
+   directamente, sin que la app haga nada. */
+
+/* PWA: registra el service worker */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js").catch(function(){/* sin SW, la app sigue funcionando */});
+  });
+}
+
+bootAuth();
 </script>
 </body>
 </html>
