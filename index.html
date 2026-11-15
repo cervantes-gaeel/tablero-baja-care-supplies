@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tablero de Baja Care Supplies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a2342; --navy-2:#0e2f57; --navy-3:#123a6b;
+  --red:#d9232e; --red-dark:#b91c26;
+  --ink:#14243a; --muted:#5b6b82; --line:#dde4ee;
+  --bg:#eef2f7; --card:#ffffff; --soft:#f5f8fc;
+  --ok:#177245; --ok-bg:#e6f4ec; --warn:#9a6200; --warn-bg:#fdf1d7;
+  --block:#b91c26; --block-bg:#fdecec;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--navy-3)}
+button{min-height:44px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 14px rgba(10,35,66,.35)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{flex:0 0 auto;width:42px;height:46px}
+.brand-name{font-weight:800;font-size:17px;letter-spacing:.02em;line-height:1.1}
+.brand-sub{font-size:11px;color:#bcd0ea;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5b942;flex:0 0 auto}
+.dot.live{background:#3ecf7a}.dot.saved{background:#f5b942}
+.btn{border:0;border-radius:10px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:0 16px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:active{background:var(--red-dark)}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid #fff}
+.btn[disabled]{opacity:.6;cursor:wait}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:none}
+.spinning .spin{display:inline-block;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff}
+.hero-in{max-width:1120px;margin:0 auto;padding:22px 16px 26px}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,5.4vw,38px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
+.hero p{margin:0;color:#c4d6ee;font-size:15px;line-height:1.55;max-width:640px}
+.fase-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.fase-chip{background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 14px}
+.fase-note{color:#bcd0ea;font-size:13px;font-weight:600}
+.updated{margin-top:14px;font-size:12.5px;color:#93aed2;font-weight:600}
+
+/* KPI grid */
+.kpis{max-width:1120px;margin:-2px auto 0;padding:18px 16px 4px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 3px rgba(10,35,66,.05)}
+.kpi .k-label{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .k-value{font-size:clamp(20px,4.6vw,27px);font-weight:800;color:var(--navy);margin-top:5px;line-height:1.15}
+.kpi .k-note{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+.kpi.accent{border-top:4px solid var(--red)}
+.kpi.plain{border-top:4px solid var(--navy)}
+
+/* ---------- Layout / sections ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:10px 16px 40px}
+section{margin-top:28px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h2{margin:0;font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.sec-head .count{background:var(--navy);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+.sec-head p{margin:0;width:100%;color:var(--muted);font-size:13.5px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 3px rgba(10,35,66,.05)}
+
+/* Avances */
+.timeline{padding:6px 0}
+.tl-item{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border-bottom:0}
+.tl-date{flex:0 0 86px;font-size:12.5px;font-weight:700;color:var(--muted);padding-top:2px}
+.tl-body{flex:1;min-width:0}
+.tl-title{font-weight:700;font-size:15px;line-height:1.4}
+.tl-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
+.badge-ok{background:var(--ok-bg);color:var(--ok)}
+.badge-block{background:var(--block-bg);color:var(--block)}
+.badge-pend{background:var(--warn-bg);color:var(--warn)}
+.badge-info{background:#e7eefb;color:var(--navy-3)}
+
+/* Locales + almacenamiento */
+.grid-3{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+.place{padding:18px;display:flex;flex-direction:column;gap:8px}
+.place h3{margin:0;font-size:17px;font-weight:800;color:var(--navy);line-height:1.25}
+.place .addr{font-size:13.5px;color:var(--muted);line-height:1.45}
+.place .rent{font-size:24px;font-weight:800;color:var(--navy)}
+.place .rent small{font-size:12.5px;color:var(--muted);font-weight:700}
+.place dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px}
+.place dt{color:var(--muted);font-weight:700}
+.place dd{margin:0;font-weight:600}
+.place .notes{font-size:13px;line-height:1.55;color:var(--ink);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:auto}
+.alert{border:1px solid #f3c1c4;background:#fff5f5;border-radius:var(--radius);padding:14px 16px;font-size:13.5px;line-height:1.55;color:#7c1d23;margin-top:12px}
+.alert strong{color:var(--block)}
+
+/* Precios */
+.price-list{overflow:hidden}
+.price-row{display:flex;gap:14px;align-items:baseline;padding:13px 16px;border-bottom:1px solid var(--line)}
+.price-row:last-child{border-bottom:0}
+.price-row .p-name{flex:1;font-weight:700;font-size:14.5px;line-height:1.4;min-width:0}
+.price-row .p-name small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.45}
+.price-row .p-val{font-weight:800;color:var(--navy);font-size:14.5px;text-align:right;white-space:nowrap}
+.price-row .p-val.por{color:var(--warn)}
+
+/* Pendientes */
+.pend{padding:6px 0}
+.pend-item{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+.pend-item:last-child{border-bottom:0}
+.pend-item.blocking{background:#fff7f7}
+.pend-body{flex:1;min-width:0}
+.pend-title{font-weight:700;font-size:15px;line-height:1.4}
+.pend-meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+/* Calculadora */
+.calc{padding:18px}
+.calc-grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:760px){.calc-grid{grid-template-columns:1fr 1fr}}
+.calc label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+.calc input[type=number]{width:100%;font-family:inherit;font-size:17px;font-weight:700;color:var(--navy);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--soft);min-height:48px}
+.calc input[type=range]{width:100%;accent-color:var(--red);min-height:36px}
+.calc .field{margin-bottom:16px}
+.calc-result{background:var(--navy);color:#fff;border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.calc-result .big{font-size:clamp(34px,7vw,46px);font-weight:800;line-height:1}
+.calc-result .lbl{font-size:13px;color:#bcd0ea;font-weight:700}
+.calc-result .sub{font-size:14px;margin-top:8px;line-height:1.55;color:#e8f0fa}
+.calc-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+
+footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;border-radius:12px;padding:13px 18px;box-shadow:0 8px 28px rgba(10,35,66,.35);transition:transform .3s ease;z-index:99;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 39 7v13c0 11.5-7.4 20.2-18 25C10.4 40.2 3 31.5 3 20V7Z" fill="#d9232e"/><path d="M21 8v24M13 16h16" stroke="#fff" stroke-width="5.5" stroke-linecap="square"/></svg>
+      <div>
+        <div class="brand-name">BAJA CARE SUPPLIES</div>
+        <div class="brand-sub">Equipos Médicos de Baja California</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status-pill" id="statusPill"><span class="dot saved" id="statusDot"></span><span id="statusText">Datos guardados</span></span>
+      <button class="btn btn-red" id="btnRefresh" type="button"><span class="spin" id="spin"></span>↻ Actualizar</button>
+      <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir hoja</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-in">
+    <h1>Gabinete de imagenología en Ensenada</h1>
+    <p>Tomografía, mastografía y rayos X. Este tablero muestra el avance del proyecto tal como está registrado en la hoja compartida del equipo: presupuesto, locales, almacenamiento, precios y pendientes.</p>
+    <div class="fase-row">
+      <span class="fase-chip" id="faseChip">Fase: Evaluación</span>
+      <span class="fase-note" id="faseNote">Sin local aún; tomógrafo por desinstalar y trasladar</span>
+    </div>
+    <div class="updated" id="updatedLine">Datos guardados en la página · 14 de noviembre de 2026</div>
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="wrap">
+
+  <section id="sec-avances">
+    <div class="sec-head"><h2>Avances</h2><span class="count" id="avancesCount"></span>
+      <p>Lo que ya está hecho en el proyecto, en orden de fecha.</p></div>
+    <div class="card timeline" id="avancesList"></div>
+  </section>
+
+  <section id="sec-calc">
+    <div class="sec-head"><h2>Calculadora de punto de equilibrio</h2>
+      <p>Mueve los números y ve cuántos estudios al mes necesita el gabinete para cubrir sus costos fijos.</p></div>
+    <div class="card calc">
+      <div class="calc-grid">
+        <div>
+          <div class="field">
+            <label for="inFijos">Costos fijos mensuales (MXN)</label>
+            <input type="number" id="inFijos" value="325301" min="0" step="1000" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="inPrecio">Precio mezclado por estudio (MXN)</label>
+            <input type="number" id="inPrecio" value="2800" min="0" step="50" inputmode="numeric">
+            <input type="range" id="rgPrecio" min="1800" max="4000" step="50" value="2800" aria-label="Precio mezclado">
+          </div>
+          <div class="field">
+            <label for="inVariable">Costo variable por estudio (MXN)</label>
+            <input type="number" id="inVariable" value="1013" min="0" step="10" inputmode="numeric">
+          </div>
+        </div>
+        <div class="calc-result">
+          <div class="lbl">Estudios necesarios al mes</div>
+          <div class="big" id="calcEstudios">183</div>
+          <div class="sub" id="calcDetalle"></div>
+        </div>
+      </div>
+      <p class="calc-note">El cálculo redondea hacia arriba: con el número exacto de 182.04 estudios el modelo quedaría $67 corto, por eso el tablero marca 183. Se consideran 26 días operativos al mes. El costo variable base de $1,013 sale del precio mezclado de $2,800 menos el margen registrado de $1,787 por estudio.</p>
+    </div>
+  </section>
+
+  <section id="sec-locales">
+    <div class="sec-head"><h2>Locales cerca de ISSSTECALI</h2><span class="count" id="localesCount"></span>
+      <p>Candidatos en Ensenada. Ninguno está verificado todavía para uso de suelo médico, losa, ruta del gantry ni instalación eléctrica.</p></div>
+    <div class="grid-3" id="localesGrid"></div>
+  </section>
+
+  <section id="sec-almacen">
+    <div class="sec-head"><h2>Almacenamiento del tomógrafo</h2><span class="count" id="almacenCount"></span>
+      <p>Límite definido por Gael: máximo 3 × 6 m (18 m²) para guardar el equipo desarmado.</p></div>
+    <div class="grid-3" id="almacenGrid"></div>
+    <div class="alert" id="almacenAlert"></div>
+  </section>
+
+  <section id="sec-precios">
+    <div class="sec-head"><h2>Precios de referencia</h2><span class="count" id="preciosCount"></span>
+      <p>Investigación del 10 de noviembre de 2026 · Tipo de cambio de referencia: $18.63 MXN/USD.</p></div>
+    <div class="card price-list" id="preciosList"></div>
+  </section>
+
+  <section id="sec-pendientes">
+    <div class="sec-head"><h2>Pendientes</h2><span class="count" id="pendientesCount"></span>
+      <p>Lo que falta por resolver. Los marcados como bloqueantes detienen la validación de locales y la compra de espacio.</p></div>
+    <div class="card pend" id="pendientesList"></div>
+  </section>
+
+</div>
+
+<footer>
+  Baja Care Supplies · Gabinete de tomografía, mastografía y rayos X en Ensenada, B.C.<br>
+  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Edita la hoja y pulsa <strong>Actualizar</strong> para ver los cambios aquí.
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= Datos guardados (respaldo) =================
+   Última copia tomada de la hoja el 14 de noviembre de 2026.
+   Si la lectura en vivo falla, el tablero muestra estos datos. */
+var FALLBACK = {
+  resumen: {
+    "Fase del proyecto": "Evaluación",
+    "Presupuesto inicial bajo (MXN)": "3463703",
+    "Presupuesto inicial alto (MXN)": "7071102",
+    "Costos fijos mensuales (MXN)": "325301",
+    "Punto de equilibrio (estudios/mes)": "183",
+    "Estudios por día en equilibrio": "7",
+    "Precio mezclado por estudio (MXN)": "2800",
+    "Margen por estudio (MXN)": "1787",
+    "Nómina bruta mensual (MXN)": "148605 - 229064",
+    "Tipo de cambio de referencia": "18,63"
+  },
+  resumenNotas: {
+    "Fase del proyecto": "Sin local aún; tomógrafo por desinstalar y trasladar",
+    "Punto de equilibrio (estudios/mes)": "182.04 exacto; con 182 el modelo queda $67 corto",
+    "Tipo de cambio de referencia": "MXN/USD, investigación del 10 nov 2026"
+  },
+  avances: [
+    {Fecha:"2026-11-06", Avance:"Checklist de 116 tareas creado", "Quién":"Tecno / Gael", Estado:"Hecho"},
+    {Fecha:"2026-11-06", Avance:"Ficha para evaluar locales (28 criterios)", "Quién":"Tecno", Estado:"Hecho"},
+    {Fecha:"2026-11-09", Avance:"Locales cerca de ISSSTECALI identificados (3)", "Quién":"Tecno", Estado:"Hecho"},
+    {Fecha:"2026-11-10", Avance:"Precios de referencia investigados (41 renglones)", "Quién":"Tecno", Estado:"Hecho"},
+    {Fecha:"2026-11-10", Avance:"Límite de almacenamiento 3x6 m definido", "Quién":"Gael", Estado:"Hecho"},
+    {Fecha:"2026-11-11", Avance:"Prompt del video promocional de Baja Care Supplies (ES y EN)", "Quién":"Tecno", Estado:"Hecho"},
+    {Fecha:"2026-11-13", Avance:"Tablero de seguimiento creado", "Quién":"Tecno", Estado:"Hecho"},
+    {Fecha:"2026-11-13", Avance:"Tablero conectado a esta hoja como base de datos", "Quién":"Tecno", Estado:"Hecho"}
+  ],
+  locales: [
+    {Local:"Fracc. Bahía", "Dirección":"Av. México y Calle Cortez 1608", "m²":"320", "Renta mensual (MXN)":"75000", Contacto:"Century 21", "Uso de suelo médico":"Sin verificar", Notas:"2 niveles; planta baja ~160 m² por medir"},
+    {Local:"Calzada Cortéz 2170", "Dirección":"Calzada Cortéz 2170", "m²":"215", "Renta mensual (MXN)":"60000", Contacto:"MS Bienes Inmuebles", "Uso de suelo médico":"Sin verificar", Notas:"Actual Bodegón Farmacéutico; drive-thru y estacionamiento privado"},
+    {Local:"Plaza Misión", "Dirección":"Calle de los Encinos", "m²":"200", "Renta mensual (MXN)":"18500", Contacto:"Víctor Montaño (Inmuebles24)", "Uso de suelo médico":"Sin verificar", Notas:"Planta baja; entrada por área común; contrato a 3 años si hay modificaciones como blindaje"}
+  ],
+  almacenamiento: [
+    {"Opción":"MaxiSpace Ensenada", "Dirección":"Calle Huerta #168 esq. Blvd. Zertuche", "Tamaño":"10x20 ft (3.05 x 6.10 m)", Precio:"Por cotizar (llamar)", Contacto:"(646) 178 4443 / ensenada@mibodegasegura.com.mx", Estado:"Cabe en el límite 3x6"},
+    {"Opción":"Minibodegas BC", "Dirección":"Lago de Xochimilco 916", "Tamaño":"Preguntar si tienen 3x6", Precio:"Por cotizar (llamar)", Contacto:"Sin dato", Estado:"Sin tamaños ni precios publicados"},
+    {"Opción":"Ensenada Self Storage", "Dirección":"Av. López Mateos 850 / Av. Blancarte 860", "Tamaño":"Sin dato", Precio:"Sin dato", Contacto:"(646) 178 3409", Estado:"NO CONFIABLE: una fuente lo marca Permanently Closed; no usar sin verificar por teléfono"}
+  ],
+  precios: [
+    {Concepto:"Renta referencia Ensenada", Rango:"$200 - $400 / m² / mes", Nota:"Para 200 m²: $40,000 - $80,000/mes; referencia, no cotización"},
+    {Concepto:"Técnico radiólogo Ensenada", Rango:"$14,278 - $20,442 / mes", Nota:"Sueldo mensual"},
+    {Concepto:"Estudio simple", Rango:"$1,250 - $2,600", Nota:"Por estudio"},
+    {Concepto:"Estudio contrastado", Rango:"$1,950 - $4,029", Nota:"Por estudio"},
+    {Concepto:"Precio mezclado realista", Rango:"$2,300 - $3,300", Nota:"Por estudio"},
+    {Concepto:"Blindaje", Rango:"Por cotizar", Nota:"Rango anterior retirado por falta de fuente por sala"},
+    {Concepto:"Transporte del tomógrafo", Rango:"Por cotizar", Nota:""},
+    {Concepto:"Memoria analítica", Rango:"Por cotizar", Nota:""},
+    {Concepto:"Honorarios AESR", Rango:"Por cotizar", Nota:""},
+    {Concepto:"Trámites municipales Ensenada", Rango:"Por cotizar", Nota:""},
+    {Concepto:"Licencia COFEPRIS", Rango:"$9,476.16", Nota:"Resolución 60 días hábiles"}
+  ],
+  pendientes: [
+    {Pendiente:"Peso exacto y guía mecánica del tomógrafo", Responsable:"Fabricante / ingeniero de servicio", Estado:"Bloqueante", Nota:"Sin esto no se pueden validar medidas de locales"},
+    {Pendiente:"Superficie mínima según guía mecánica", Responsable:"Fabricante / ingeniero de servicio", Estado:"Bloqueante", Nota:""},
+    {Pendiente:"Aclarar si el 3x6 es para todo el equipo desarmado o por caja", Responsable:"Gael", Estado:"Pendiente", Nota:"Si no cabe en una unidad, rentar dos juntas en MaxiSpace"},
+    {Pendiente:"Medidas de cajas, altura y ancho de puerta para almacenaje", Responsable:"Ingeniero de servicio", Estado:"Pendiente", Nota:"Confirmar antes de apartar minibodega"},
+    {Pendiente:"Condiciones de almacenaje del tubo (temperatura, humedad, posición)", Responsable:"Ingeniero de servicio", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Dictamen de uso de suelo médico por escrito (Plaza Misión)", Responsable:"Víctor Montaño", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Decidir ficha: hoja del checklist o separada", Responsable:"Gael", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Decidir rediseño Calzada Cortéz 2170: tal cual o quitar el carro del frente", Responsable:"Gael", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Definir servicios de la marca para el video (venta, instalación, mantenimiento, refacciones)", Responsable:"Gael", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Cotizar blindaje, transporte, memoria analítica, AESR y trámites", Responsable:"Gael / socios", Estado:"Pendiente", Nota:""},
+    {Pendiente:"Licitación IMSS LA-50-GYR-050GYR031-N-3-2027: revisar bases antes de junta 18 nov", Responsable:"Gael", Estado:"Pendiente", Nota:"Pista: código de Sonora, probablemente fuera de giro; verificar objeto en ComprasMX"}
+  ]
+};
+
+var SHEET_ID = "1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4";
+var TABS = ["Resumen","Avances","Locales","Almacenamiento","Precios","Pendientes"];
+
+/* ================= Utilidades ================= */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(n){var v=Number(String(n).replace(/[^0-9.\-]/g,""));if(isNaN(v))return esc(n);return "$"+v.toLocaleString("es-MX",{maximumFractionDigits:0});}
+function num(n){var v=Number(String(n).replace(/[^0-9.\-]/g,""));return isNaN(v)?0:v;}
+function fmtFecha(f){
+  var m=String(f||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(!m) return esc(f);
+  var meses=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return Number(m[3])+" "+meses[Number(m[2])-1]+" "+m[1];
+}
+function badgeFor(estado){
+  var e=String(estado||"").toLowerCase();
+  if(e.indexOf("hecho")===0) return '<span class="badge badge-ok">'+esc(estado)+'</span>';
+  if(e.indexOf("bloque")===0) return '<span class="badge badge-block">'+esc(estado)+'</span>';
+  if(e.indexOf("no confiable")===0||e.indexOf("no ")===0) return '<span class="badge badge-block">No confiable</span>';
+  if(e.indexOf("cabe")===0) return '<span class="badge badge-ok">'+esc(estado)+'</span>';
+  return '<span class="badge badge-pend">'+esc(estado)+'</span>';
+}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+/* ================= Render ================= */
+function render(data, live, when){
+  var r=data.resumen||{};
+  /* Hero */
+  if(r["Fase del proyecto"]) document.getElementById("faseChip").textContent="Fase: "+r["Fase del proyecto"];
+  if(data.resumenNotas && data.resumenNotas["Fase del proyecto"]) document.getElementById("faseNote").textContent=data.resumenNotas["Fase del proyecto"];
+  document.getElementById("updatedLine").textContent = live
+    ? "Datos en vivo desde la hoja de Google · Actualizado "+when
+    : "Mostrando los últimos datos guardados en la página · 14 de noviembre de 2026";
+  var dot=document.getElementById("statusDot"), st=document.getElementById("statusText");
+  dot.className="dot "+(live?"live":"saved"); st.textContent= live?"En vivo":"Datos guardados";
+
+  /* KPIs */
+  var nomina=String(r["Nómina bruta mensual (MXN)"]||"");
+  var nomFmt=nomina.split("-").map(function(p){var v=num(p);return v>0?"$"+v.toLocaleString("es-MX"):p.trim();}).join(" – ");
+  var kpis=[
+    {cls:"accent", label:"Presupuesto inicial", value:money(r["Presupuesto inicial bajo (MXN)"])+" – "+money(r["Presupuesto inicial alto (MXN)"]), note:"Rango bajo / alto del proyecto completo"},
+    {cls:"plain", label:"Costos fijos mensuales", value:money(r["Costos fijos mensuales (MXN)"]), note:"Nómina bruta incluida: "+nomFmt+" / mes"},
+    {cls:"accent", label:"Punto de equilibrio", value:esc(r["Punto de equilibrio (estudios/mes)"]||"")+" estudios/mes", note:"≈ "+esc(r["Estudios por día en equilibrio"]||"")+" al día · "+esc((data.resumenNotas||{})["Punto de equilibrio (estudios/mes)"]||"")},
+    {cls:"plain", label:"Precio mezclado", value:money(r["Precio mezclado por estudio (MXN)"])+" / estudio", note:"Margen por estudio: "+money(r["Margen por estudio (MXN)"])}
+  ];
+  document.getElementById("kpis").innerHTML=kpis.map(function(k){
+    return '<div class="kpi '+k.cls+'"><div class="k-label">'+esc(k.label)+'</div><div class="k-value">'+k.value+'</div><div class="k-note">'+esc(k.note)+'</div></div>';
+  }).join("");
+
+  /* Sincroniza calculadora con el Resumen */
+  var fijos=num(r["Costos fijos mensuales (MXN)"]), precio=num(r["Precio mezclado por estudio (MXN)"]), margen=num(r["Margen por estudio (MXN)"]);
+  if(fijos>0) document.getElementById("inFijos").value=fijos;
+  if(precio>0){document.getElementById("inPrecio").value=precio; document.getElementById("rgPrecio").value=precio;}
+  if(precio>0&&margen>0) document.getElementById("inVariable").value=precio-margen;
+  calc();
+
+  /* Avances */
+  var av=data.avances||[];
+  document.getElementById("avancesCount").textContent=av.length+" avances";
+  document.getElementById("avancesList").innerHTML=av.map(function(a){
+    return '<div class="tl-item"><div class="tl-date">'+fmtFecha(a.Fecha)+'</div><div class="tl-body"><div class="tl-title">'+esc(a.Avance)+'</div><div class="tl-meta">'+esc(a["Quién"]||"")+'</div></div>'+badgeFor(a.Estado)+'</div>';
+  }).join("") || '<div class="tl-item"><div class="tl-body">Sin avances registrados.</div></div>';
+
+  /* Locales */
+  var lo=data.locales||[];
+  document.getElementById("localesCount").textContent=lo.length+" opciones";
+  document.getElementById("localesGrid").innerHTML=lo.map(function(l){
+    return '<article class="card place"><h3>'+esc(l.Local)+'</h3><div class="addr">'+esc(l["Dirección"])+'</div>'
+      +'<div class="rent">'+money(l["Renta mensual (MXN)"])+' <small>/ mes</small></div>'
+      +'<dl><dt>Superficie</dt><dd>'+esc(l["m²"])+' m²</dd><dt>Contacto</dt><dd>'+esc(l.Contacto)+'</dd><dt>Uso de suelo</dt><dd>'+esc(l["Uso de suelo médico"])+'</dd></dl>'
+      +(l.Notas?'<div class="notes">'+esc(l.Notas)+'</div>':'')+'</article>';
+  }).join("");
+
+  /* Almacenamiento */
+  var al=data.almacenamiento||[];
+  var normales=al.filter(function(x){return String(x.Estado||"").indexOf("NO CONFIABLE")!==0;});
+  var alerta=al.filter(function(x){return String(x.Estado||"").indexOf("NO CONFIABLE")===0;})[0];
+  document.getElementById("almacenCount").textContent=al.length+" opciones";
+  document.getElementById("almacenGrid").innerHTML=normales.map(function(x){
+    return '<article class="card place"><h3>'+esc(x["Opción"])+'</h3><div class="addr">'+esc(x["Dirección"])+'</div>'
+      +'<div class="rent" style="font-size:19px">'+esc(x.Precio)+'</div>'
+      +'<dl><dt>Tamaño</dt><dd>'+esc(x["Tamaño"])+'</dd><dt>Contacto</dt><dd>'+esc(x.Contacto)+'</dd></dl>'
+      +'<div class="notes">'+badgeFor(x.Estado)+'</div></article>';
+  }).join("");
+  var alertBox=document.getElementById("almacenAlert");
+  if(alerta){
+    alertBox.style.display="block";
+    alertBox.innerHTML="<strong>⚠ "+esc(alerta["Opción"])+" — no confiable:</strong> "+esc(alerta.Estado)+". Dirección registrada: "+esc(alerta["Dirección"])+". Tel. "+esc(alerta.Contacto)+".";
+  } else { alertBox.style.display="none"; }
+
+  /* Precios */
+  var pr=data.precios||[];
+  document.getElementById("preciosCount").textContent=pr.length+" conceptos";
+  document.getElementById("preciosList").innerHTML=pr.map(function(p){
+    var por=String(p.Rango||"").toLowerCase().indexOf("por cotizar")===0;
+    return '<div class="price-row"><div class="p-name">'+esc(p.Concepto)+(p.Nota?'<small>'+esc(p.Nota)+'</small>':'')+'</div><div class="p-val'+(por?" por":"")+'">'+esc(p.Rango)+'</div></div>';
+  }).join("");
+
+  /* Pendientes */
+  var pe=data.pendientes||[];
+  var bloq=pe.filter(function(x){return String(x.Estado||"").toLowerCase().indexOf("bloque")===0;}).length;
+  document.getElementById("pendientesCount").textContent=pe.length+" · "+bloq+" bloqueantes";
+  document.getElementById("pendientesList").innerHTML=pe.map(function(p){
+    var b=String(p.Estado||"").toLowerCase().indexOf("bloque")===0;
+    return '<div class="pend-item'+(b?" blocking":"")+'"><div class="pend-body"><div class="pend-title">'+esc(p.Pendiente)+'</div><div class="pend-meta">Responsable: '+esc(p.Responsable)+(p.Nota?" · "+esc(p.Nota):"")+'</div></div>'+badgeFor(p.Estado)+'</div>';
+  }).join("");
+}
+
+/* ================= Calculadora ================= */
+function calc(){
+  var fijos=num(document.getElementById("inFijos").value);
+  var precio=num(document.getElementById("inPrecio").value);
+  var variable=num(document.getElementById("inVariable").value);
+  var margen=precio-variable;
+  var el=document.getElementById("calcEstudios"), det=document.getElementById("calcDetalle");
+  if(margen<=0){ el.textContent="—"; det.textContent="El margen por estudio es cero o negativo: con ese precio no se cubren los costos fijos."; return; }
+  var exacto=fijos/margen, estudios=Math.ceil(exacto);
+  var porDia=(estudios/26).toFixed(1);
+  el.textContent=estudios.toLocaleString("es-MX");
+  det.innerHTML="Exacto: <strong>"+exacto.toFixed(2)+"</strong> estudios · ≈ <strong>"+porDia+" al día</strong> (26 días operativos)<br>Margen por estudio: <strong>"+money(margen)+"</strong> · Ingreso en equilibrio: <strong>"+money(estudios*precio)+"</strong>";
+}
+["inFijos","inPrecio","inVariable"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+document.getElementById("rgPrecio").addEventListener("input",function(){document.getElementById("inPrecio").value=this.value;calc();});
+document.getElementById("inPrecio").addEventListener("input",function(){document.getElementById("rgPrecio").value=this.value;});
+
+/* ================= Lectura en vivo (gviz) ================= */
+function fetchTab(tab){
+  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:json&headers=1&sheet="+encodeURIComponent(tab);
+  return fetch(url).then(function(res){
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    return res.text();
+  }).then(function(text){
+    var start=text.indexOf("{"), end=text.lastIndexOf("}");
+    if(start<0) throw new Error("Respuesta inválida");
+    var json=JSON.parse(text.substring(start,end+1));
+    var cols=(json.table.cols||[]).map(function(c){return (c.label||"").trim();});
+    var rows=(json.table.rows||[]).map(function(row){
+      var obj={};
+      (row.c||[]).forEach(function(cell,i){
+        var key=cols[i]||("Col"+(i+1));
+        var v="";
+        if(cell){ v = (cell.f!=null && cell.f!=="") ? String(cell.f) : (cell.v!=null ? String(cell.v) : ""); }
+        obj[key]=v.trim();
+      });
+      return obj;
+    }).filter(function(o){return Object.keys(o).some(function(k){return o[k]!=="";});});
+    return rows;
+  });
+}
+function rowsToResumen(rows){
+  var map={}, notas={};
+  rows.forEach(function(row){
+    var keys=Object.keys(row);
+    var concepto=row["Concepto"]||row[keys[0]];
+    var valor=row["Valor"]||row[keys[1]];
+    if(concepto){ map[concepto]=valor||""; if(row["Nota"]) notas[concepto]=row["Nota"]; }
+  });
+  return {map:map, notas:notas};
+}
+function loadLive(manual){
+  var btn=document.getElementById("btnRefresh");
+  btn.disabled=true; btn.classList.add("spinning");
+  var jobs=TABS.map(function(t){return fetchTab(t).then(function(rows){return {tab:t,rows:rows};});});
+  return Promise.all(jobs).then(function(results){
+    var byTab={}; results.forEach(function(x){byTab[x.tab]=x.rows;});
+    if(!byTab["Resumen"]||!byTab["Resumen"].length) throw new Error("Resumen vacío");
+    var res=rowsToResumen(byTab["Resumen"]);
+    var data={resumen:res.map, resumenNotas:res.notas, avances:byTab["Avances"]||[], locales:byTab["Locales"]||[], almacenamiento:byTab["Almacenamiento"]||[], precios:byTab["Precios"]||[], pendientes:byTab["Pendientes"]||[]};
+    var now=new Date();
+    var hora=now.toLocaleString("es-MX",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+    render(data,true,hora);
+    if(manual) toast("Tablero actualizado desde la hoja de Google");
+    return true;
+  }).catch(function(err){
+    render(FALLBACK,false);
+    if(manual) toast("No se pudo leer la hoja (revisa que esté compartida para ver). Se muestran los datos guardados.");
+    return false;
+  }).then(function(){
+    btn.disabled=false; btn.classList.remove("spinning");
+  });
+}
+document.getElementById("btnRefresh").addEventListener("click",function(){loadLive(true);});
+
+/* Arranque: primero el respaldo, luego intenta en vivo */
+render(FALLBACK,false);
+loadLive(false);
+</script>
+</body>
+</html>
