@@ -29,15 +29,17 @@
   --radius:14px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,svg,video{max-width:100%}
+.tl-title,.pend-title,.hist-campo,.p-name{overflow-wrap:break-word}
 a{color:var(--navy-3)}
 button{min-height:44px}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 
 /* ---------- Top bar ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 14px rgba(10,35,66,.35)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar-in{max-width:1120px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .logo{flex:0 0 auto;width:42px;height:46px}
 .brand-name{font-weight:800;font-size:17px;letter-spacing:.02em;line-height:1.1}
@@ -46,7 +48,7 @@ button{min-height:44px}
 .status-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
 .dot{width:8px;height:8px;border-radius:50%;background:#f5b942;flex:0 0 auto}
 .dot.live{background:#3ecf7a}.dot.saved{background:#f5b942}
-.btn{border:0;border-radius:10px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:0 16px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn{border:0;border-radius:10px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .btn-red{background:var(--red);color:#fff}
 .btn-red:active{background:var(--red-dark)}
 .btn-ghost{background:#fff;color:var(--navy);border:1px solid #fff}
@@ -88,6 +90,7 @@ section{margin-top:28px}
 .timeline{padding:6px 0}
 .tl-item{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
 .tl-item:last-child{border-bottom:0}
+.tl-item .badge{align-self:flex-start}
 .tl-date{flex:0 0 86px;font-size:12.5px;font-weight:700;color:var(--muted);padding-top:2px}
 .tl-body{flex:1;min-width:0}
 .tl-title{font-weight:700;font-size:15px;line-height:1.4}
@@ -189,6 +192,63 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
 .login-error.show{display:block}
 .denied-icon{font-size:44px;margin-bottom:12px}
 .user-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Responsive: móvil primero, sin desbordes ---------- */
+/* Safe-area (notch) en los contenedores principales */
+.hero-in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.kpis{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+footer{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#loginScreen,#deniedScreen{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+/* KPI en una sola columna en teléfonos angostos: las cifras largas
+   (presupuesto "$3,463,703 – $7,071,102") caben en una línea sin
+   partirse ni encimarse con el botón Editar. */
+.kpis{grid-template-columns:1fr}
+@media(min-width:480px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi .k-value{overflow-wrap:break-word}
+
+/* Barra superior compacta en móvil: sin píldora de estado (el estado
+   ya se lee en el encabezado) y sin el enlace a la hoja (queda en el
+   pie de página), para que no ocupe tres filas. */
+@media(max-width:759px){
+  .status-pill{display:none}
+  .top-actions .btn-ghost[href*="docs.google.com"]{display:none}
+  .user-chip{max-width:150px}
+  section{margin-top:22px}
+}
+@media(max-width:560px){
+  .btn-label{display:none}
+  #btnRefresh{padding:0 12px}
+  #btnSaveCalc{width:100%;justify-content:center}
+  .calc input[type=range]{min-height:44px}
+}
+
+/* Precios: la fila puede partirse en dos líneas en móvil para que el
+   valor (sin salto de línea) y los botones Editar/Quitar nunca se
+   corten ni se salgan de la tarjeta. */
+.price-row{flex-wrap:wrap}
+@media(max-width:560px){
+  .price-row .row-actions{flex-basis:100%;justify-content:flex-end}
+  /* Avances y pendientes en móvil: fecha y distintivo en la primera
+     línea, título a todo lo ancho en la segunda. Así el título no
+     queda apretado en ~110 px entre la fecha y el distintivo. */
+  .tl-item,.pend-item{flex-wrap:wrap}
+  .tl-item .badge,.pend-item .badge{margin-left:auto}
+  .tl-body,.pend-body{flex-basis:100%;order:3}
+}
+
+/* Áreas táctiles cómodas en los botones pequeños de edición */
+.edit-btn{min-height:36px;padding:2px 10px}
+.icon-btn{min-height:36px}
+.place .rent .edit-btn{min-height:36px}
+
+/* El editor en línea se adapta al ancho de la tarjeta (antes tenía
+   170 px fijos y se salía de la tarjeta KPI en móvil). */
+.inline-edit{width:100%}
+.inline-edit input{flex:1 1 140px;min-width:0;max-width:220px;width:auto}
+.toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -229,7 +289,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
     </div>
     <div class="top-actions">
       <span class="status-pill" id="statusPill"><span class="dot saved" id="statusDot"></span><span id="statusText">Datos guardados</span></span>
-      <button class="btn btn-red" id="btnRefresh" type="button"><span class="spin" id="spin"></span>↻ Actualizar</button>
+      <button class="btn btn-red" id="btnRefresh" type="button"><span class="spin" id="spin"></span>↻ <span class="btn-label">Actualizar</span></button>
       <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir hoja</a>
       <span class="user-chip" id="userChip" hidden></span>
       <button class="btn btn-ghost" id="btnSignOut" type="button" hidden>Salir</button>
@@ -326,7 +386,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);fon
 
 <footer>
   Baja Care Supplies · Gabinete de tomografía, mastografía y rayos X en Ensenada, B.C.<br>
-  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Las rentas, los precios y los costos se editan aquí mismo con el botón <strong>✎ Editar</strong> y se guardan en la nube para todo el equipo; los demás datos se editan en la hoja y se ven al pulsar <strong>Actualizar</strong>.
+  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Las rentas, los precios y los costos se editan aquí mismo con el botón <strong>✎ Editar</strong> y se guardan en la nube para todo el equipo; los demás datos se editan en la hoja y se ven al pulsar <strong>Actualizar</strong>.<br>
+  <a href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir la hoja de Google ↗</a>
 </footer>
 
 </div><!-- /#app -->
