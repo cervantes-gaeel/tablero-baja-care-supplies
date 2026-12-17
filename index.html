@@ -221,7 +221,12 @@ button.step-check:hover{border-color:var(--green);color:var(--green)}
 .user-row{border-bottom:1px solid var(--line)}
 .user-row:last-child{border-bottom:0}
 .user-row b{font-size:14.5px}
-.user-row .user-email{display:block;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.user-row .f-user-name{width:100%;height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;outline:none}
+.user-row .f-user-name:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.user-row .f-user-name::placeholder{color:var(--faint);font-weight:500}
+.user-row .user-email{display:block;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere;margin-top:5px}
+.user-save-note{display:block;color:var(--faint);font-size:12px;min-height:15px;margin-top:3px}
+.user-save-note.saved{color:#137547}
 .user-row select,.users-form select{width:100%;height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:14px}
 .user-row select:disabled{background:#f2f4f6;color:var(--muted)}
 .users-form{display:grid;grid-template-columns:1fr 1fr 190px auto;gap:12px;align-items:end}
@@ -624,7 +629,7 @@ function migrateProyectoIA(stateObj){
       if(!dup&&normalizeName(ns.title)===normalizeName(s.title)&&normalizeName(s.title))dup=ns;
     });});
     if(dup){
-      if(s.done){dup.done=true;dup.doneBy=s.doneBy||dup.doneBy;dup.doneAt=s.doneAt||dup.doneAt;}
+      if(s.done){dup.done=true;dup.doneBy=s.doneBy||dup.doneBy;dup.doneByEmail=s.doneByEmail||dup.doneByEmail;dup.doneAt=s.doneAt||dup.doneAt;}
       if(String(s.value||"").trim())dup.value=s.value;
       if(String(s.owner||"").trim())dup.owner=s.owner;
       return;
@@ -688,6 +693,60 @@ function initialsOf(full){
   var parts=shortName(full).split(/\s+/).filter(Boolean);
   if(!parts.length)return "BC";
   return parts.slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
+}
+/* Nombre editado por el Administrador en Usuarios (usuariosRoles):
+   manda sobre el nombre de Google en encabezado, Estado y fotos. */
+function registeredNameForEmail(email){
+  var entry=usersRoles[String(email||"").trim().toLowerCase()];
+  return entry&&entry.name?entry.name:"";
+}
+function currentDisplayName(){
+  if(!currentUser)return "";
+  return registeredNameForEmail(currentUser.email)||currentUser.displayName||currentUser.email||"";
+}
+function personShortName(value,email){
+  var registered=registeredNameForEmail(email);
+  if(registered)return shortName(registered);
+  var raw=String(value||"").trim();
+  if(raw.indexOf("@")>0){
+    registered=registeredNameForEmail(raw);
+    if(registered)return shortName(registered);
+  }
+  if(currentUser&&raw&&raw===currentUser.displayName){
+    registered=registeredNameForEmail(currentUser.email);
+    if(registered)return shortName(registered);
+  }
+  var lower=raw.toLowerCase();
+  if(lower==="gael"||(lower.indexOf("cervantes")>=0&&lower.indexOf("gael")>=0)){
+    registered=registeredNameForEmail(SEED_ADMIN_EMAIL);
+    if(registered)return shortName(registered);
+  }
+  return shortName(raw);
+}
+function renamePersonRecords(email,oldName,newName){
+  if(!newName)return false;
+  var changed=false;
+  function matches(value,valueEmail){
+    return (valueEmail&&String(valueEmail).trim().toLowerCase()===email)
+      ||value===email||(oldName&&value===oldName);
+  }
+  (state.projects||[]).forEach(function(project){
+    (project.stages||[]).forEach(function(stage){
+      (stage.steps||[]).forEach(function(step){
+        if(matches(step.doneBy,step.doneByEmail)&&step.doneByEmail!==email){
+          /* Solo se enlaza el correo: el nombre original se conserva
+             como respaldo si el Administrador deja el nombre vacío. */
+          step.doneByEmail=email;changed=true;
+        }
+      });
+    });
+    (project.photos||[]).forEach(function(photo){
+      if(matches(photo.addedBy,photo.addedByEmail)&&photo.addedByEmail!==email){
+        photo.addedByEmail=email;changed=true;
+      }
+    });
+  });
+  return changed;
 }
 
 function setSync(mode,msg){
@@ -769,7 +828,8 @@ function applyRemoteUsersRoles(raw){
       return changed;
     }
     var newRole=roleForEmail(email);
-    if(newRole!==currentRole){currentRole=newRole;updateUserHeader();changed=true;}
+    if(newRole!==currentRole){currentRole=newRole;changed=true;}
+    updateUserHeader();
     if(!document.getElementById("deniedScreen").classList.contains("hidden")){
       showScreen("appScreen");changed=true;
     }
@@ -780,8 +840,8 @@ function updateUserHeader(){
   if(!currentUser)return;
   var uname=document.getElementById("userName"),uav=document.getElementById("userAvatar"),
       urole=document.getElementById("userRole"),ubtn=document.getElementById("btnUsers");
-  if(uname)uname.textContent=shortName(currentUser.displayName||currentUser.email);
-  if(uav)uav.textContent=initialsOf(currentUser.displayName||currentUser.email);
+  if(uname)uname.textContent=shortName(currentDisplayName());
+  if(uav)uav.textContent=initialsOf(currentDisplayName());
   if(urole)urole.textContent=ROLE_LABELS[currentRole]||"";
   if(ubtn)ubtn.classList.toggle("hidden",currentRole!=="admin");
 }
@@ -797,7 +857,9 @@ function startSync(){
       /* Primera vez: el Administrador siembra la lista de usuarios. */
       rolesSeedWriteTried=true;persistUsersRoles();
     }
-    if(rolesChanged&&currentUser&&hasAccess(currentUser.email))render();
+    var activeName=document.activeElement;
+    var editingUserName=activeName&&activeName.classList&&activeName.classList.contains("f-user-name");
+    if(rolesChanged&&currentUser&&hasAccess(currentUser.email)&&!editingUserName)render();
     var remote=data.multiproyectos;
     if(remote&&Array.isArray(remote.projects)){
       if(remoteMigrationChanged&&!(remote.updatedAt&&remote.updatedAt>(state.updatedAt||""))){
@@ -811,7 +873,7 @@ function startSync(){
       }
       if(remote.updatedAt&&remote.updatedAt!==lastRemoteStamp&&remote.updatedAt>(state.updatedAt||"")){
         var ae=document.activeElement;
-        if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner")||ae.classList.contains("f-caption"))){
+        if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name"))){
           /* No re-renderizar mientras alguien escribe: se perderían foco y borrador. */
           deferredRemote=remote;
         }else{
@@ -869,10 +931,11 @@ function renderUsers(el){
     +'<div class="users-card"><div class="users-head"><span>Usuario</span><span>Rol</span><span>Acceso</span></div>';
   emails.forEach(function(email){
     var entry=usersRoles[email],isMe=email===myEmail;
-    var display=entry.name?shortName(entry.name):(isMe?shortName(currentUser.displayName||email):"");
     html+='<div class="user-row"><div>'
-      +(display?'<b>'+esc(display)+'</b>':'<b>'+esc(email.split("@")[0])+'</b>')
-      +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')+'</span></div>'
+      +'<input class="f-user-name" type="text" maxlength="80" placeholder="Nombre" autocomplete="off"'
+      +' data-name-for="'+esc(email)+'" aria-label="Nombre de '+esc(email)+'" value="'+esc(entry.name||"")+'">'
+      +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')+'</span>'
+      +'<span class="user-save-note" data-name-note-for="'+esc(email)+'" aria-live="polite"></span></div>'
       +'<select data-role-for="'+esc(email)+'" aria-label="Rol de '+esc(email)+'"'+(isMe?' disabled title="No puedes quitarte tu propio rol de Administrador"':'')+'>'
       +Object.keys(ROLE_LABELS).map(function(r){
           return '<option value="'+r+'"'+(entry.role===r?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
@@ -882,6 +945,7 @@ function renderUsers(el){
       +'</div>';
   });
   html+='</div>'
+    +'<p class="users-note" style="margin:-4px 0 16px">El nombre se edita directo en cada fila y se guarda solo. El correo no se edita porque es la llave de acceso: para cambiarlo, quita el acceso y agrega el correo nuevo.</p>'
     +'<div class="form-card"><h3 style="margin:0 0 4px;font-size:16px">Agregar usuario</h3>'
     +'<p class="users-note" style="margin-bottom:14px">Escribe el correo de Google con el que la persona va a entrar y elige su rol.</p>'
     +'<div class="users-form">'
@@ -900,6 +964,49 @@ function renderUsers(el){
     +'<p class="users-note" style="margin-top:10px"><b>Importante:</b> un correo nuevo agregado aquí todavía necesita que se publiquen en Firebase las reglas de <b>reglas-firestore.txt</b>. Sin eso, Firestore no le dejará leer los proyectos aunque aparezca en esta lista.</p></div>';
   el.innerHTML=html;
   document.getElementById("btnBackUsers").addEventListener("click",function(){view={name:"home",projectId:null};render();});
+  el.querySelectorAll("[data-name-for]").forEach(function(inp){
+    var email=inp.getAttribute("data-name-for");
+    var note=el.querySelector('[data-name-note-for="'+email+'"]');
+    var timer=null,focusName=usersRoles[email]?usersRoles[email].name:"",loggedName=focusName,savedName=focusName;
+    function applyName(){
+      if(!usersRoles[email])return "";
+      usersRoles[email].name=inp.value.trim();
+      saveLocalUsersRoles();
+      if(email===myEmail)updateUserHeader();
+      return usersRoles[email].name;
+    }
+    function flushName(logChange){
+      clearTimeout(timer);
+      var name=applyName();
+      if(name===savedName&&(!logChange||name===loggedName)){
+        if(note&&note.textContent){note.textContent="✓ Guardado";note.classList.add("saved");}
+        return;
+      }
+      if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+      var logEntry=null;
+      if(logChange&&name!==loggedName){
+        logEntry={campo:"Nombre de "+email,anterior:loggedName||"(sin nombre)",nuevo:name||"(sin nombre)",accion:"modificar"};
+        loggedName=name;
+        if(renamePersonRecords(email,focusName,name))persist();
+        focusName=name;
+      }
+      savedName=name;
+      persistUsersRoles(logEntry).then(function(synced){
+        if(note){
+          note.textContent=synced?"✓ Guardado":"Guardado en este equipo";
+          note.classList.toggle("saved",!!synced);
+        }
+      });
+    }
+    inp.addEventListener("focus",function(){focusName=usersRoles[email]?usersRoles[email].name:"";loggedName=focusName;savedName=focusName;});
+    inp.addEventListener("input",function(){
+      applyName();
+      if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+      clearTimeout(timer);timer=setTimeout(function(){flushName(false);},650);
+    });
+    inp.addEventListener("change",function(){flushName(true);});
+    inp.addEventListener("blur",function(){flushName(true);});
+  });
   el.querySelectorAll("[data-role-for]").forEach(function(sel){
     sel.addEventListener("change",function(){
       var email=sel.getAttribute("data-role-for"),newRole=sel.value,oldRole=usersRoles[email].role;
@@ -929,7 +1036,7 @@ function renderUsers(el){
     var name=document.getElementById("newUserName").value.trim();
     var role=document.getElementById("newUserRole").value;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Escribe un correo válido.");return;}
-    if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Cámbiale el rol en la lista.");return;}
+    if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Edita su nombre o rol directo en la lista.");return;}
     usersRoles[email]={role:role,name:name};
     persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
     render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Recuerda publicar las reglas de Firestore para correos nuevos.");
@@ -1171,7 +1278,7 @@ function renderProject(el,p){
         ? s.field
         : "Qué se acordó, qué quedó definido o el dato que deja este paso.";
       var stateText=s.done?("✓ Completado"+(s.doneAt?" · "+fmtDate(s.doneAt):"")):"Pendiente";
-      var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&s.doneBy?" · "+shortName(s.doneBy):"")]
+      var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&(s.doneBy||s.doneByEmail)?" · "+personShortName(s.doneBy,s.doneByEmail):"")]
         .filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
         +'<div class="step-row" data-step-row title="Tocar para editar">'
@@ -1183,7 +1290,7 @@ function renderProject(el,p){
         +'<div class="step-cell">'+esc(s.value||"—")+'</div>'
         +'<div class="step-cell">'+esc(s.owner||"—")+'</div>'
         +'<div class="step-state'+(s.done?" done":"")+'">'+esc(s.done?"✓ Completado":"Pendiente")
-        +(s.done&&s.doneBy?'<small> · '+esc(shortName(s.doneBy))+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
+        +(s.done&&(s.doneBy||s.doneByEmail)?'<small> · '+esc(personShortName(s.doneBy,s.doneByEmail))+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
         +'</div>'
         +gearMenu("Opciones del paso",
             '<button type="button" data-step-action="edit">'+(can("editStepTitle")?'Editar paso':'Editar información')+'</button>'
@@ -1225,7 +1332,7 @@ function renderProject(el,p){
       return '<figure class="photo-card" style="margin:0"><button type="button" class="photo-open" data-photo-index="'+pi+'" aria-label="Ver foto grande">'
         +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>'
         +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción de la foto"'+(can("editCaption")?'':' disabled')+'>'
-        +'<div class="photo-meta">'+esc(ph.addedBy?("Agregada por "+shortName(ph.addedBy)):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
+        +'<div class="photo-meta">'+esc((ph.addedBy||ph.addedByEmail)?("Agregada por "+personShortName(ph.addedBy,ph.addedByEmail)):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
         +(can("deletePhoto")?'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar foto</button>':'')+'</figcaption></figure>';
     }).join("")+'</div>';
   }
@@ -1300,7 +1407,7 @@ function renderProject(el,p){
       }
       compressImageFile(files[i],1400,0.72,140*1024).then(function(result){
         var photo={id:uid("foto"),src:result.src,caption:"",
-          addedBy:currentUser?(currentUser.displayName||currentUser.email):"",
+          addedBy:currentUser?(currentUser.displayName||currentUser.email):"",addedByEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
           addedAt:new Date().toISOString().slice(0,10)};
         p.photos.push(photo);
         if(stateWouldOverflow()){p.photos.pop();failed.push(photoLimitMessage());next(files.length);return;}
@@ -1396,6 +1503,7 @@ function renderProject(el,p){
         toast("Primero escribe el nombre del paso.");openStepId=s.id;render();
         var n2=el.querySelector('[data-step="'+s.id+'"] .f-title');if(n2)n2.focus();return;}
       s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
+      s.doneByEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
       s.doneAt=new Date().toISOString().slice(0,10);
       persist({campo:p.name+" · "+st.name+" · "+s.title,nuevo:s.value||"Completado",accion:"completar"});
       render();toast("✓ Paso completado: "+s.title);
@@ -1418,7 +1526,7 @@ function renderProject(el,p){
         else if(action==="complete")completeStep();
         else if(action==="undo"){
           if(!can("undoStep")){denyAction();return;}
-          grab();s.done=false;s.doneBy="";s.doneAt="";
+          grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
           persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
           render();
         }
