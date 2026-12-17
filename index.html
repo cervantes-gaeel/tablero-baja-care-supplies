@@ -11,9 +11,10 @@
 <link rel="icon" type="image/jpeg" sizes="32x32" href="/favicon-64.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
 <style>
-:root{--navy:#0a2342;--navy-hover:#12325c;--red:#c8102e;--green:#177245;--green-bg:#f0f7f2;--green-line:#b9d9c4;--ink:#1c2733;--muted:#5f6b78;--faint:#8a95a1;--line:#e2e6ea;--line-strong:#c9d1d9;--bg:#eef0f2;--card:#fff}
+:root{--navy:#0a2342;--navy-hover:#12325c;--red:#c8102e;--green:#177245;--green-bg:#f0f7f2;--green-line:#b9d9c4;--ink:#1c2733;--muted:#5f6b78;--faint:#68737f;--line:#e2e6ea;--line-strong:#c9d1d9;--bg:#eef0f2;--card:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%;overflow-x:hidden;scroll-padding-top:84px}
+button:focus-visible,a:focus-visible,summary:focus-visible,.step-row:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 img,video{max-width:100%}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;min-height:100vh}
 button{font-family:inherit;cursor:pointer}
@@ -65,9 +66,9 @@ header{background:var(--navy);color:#fff;border-bottom:2px solid var(--red);posi
 .btn-out:hover{background:#12325c}
 main{max-width:1180px;margin:0 auto;padding:20px 24px 56px}
 .sync-row{display:flex;justify-content:flex-end;margin-bottom:10px}
-.sync{font-size:12.5px;color:#7a5b00}
-.sync.ok{color:var(--green)}
-.sync.local{color:#9c1128}
+.sync{font-size:13.5px;font-weight:600;color:#7a5b00;background:#fff;border:1px solid var(--line-strong);border-radius:4px;padding:5px 10px}
+.sync.ok{color:var(--green);border-color:var(--green-line);background:var(--green-bg)}
+.sync.local{color:#9c1128;border-color:#efc3cb;background:#fdf1f3}
 h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .view-sub{color:var(--muted);margin:4px 0 0;font-size:14px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
@@ -91,7 +92,7 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .thumb{width:88px;height:56px;border-radius:4px;object-fit:cover;flex:0 0 88px;border:1px solid var(--line);display:block}
 .monogram{width:88px;height:56px;border-radius:4px;flex:0 0 88px;border:1px solid var(--line);background:#f2f4f6;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;letter-spacing:.02em}
 .project-text{min-width:0}
-.project-text h3{margin:0;font-size:16px;font-weight:650;line-height:1.3}
+.project-text h3{margin:0;font-size:16px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 .project-text p{margin:2px 0 0;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .project-meta{margin-top:5px;color:var(--muted);font-size:13px}
 .project-meta b{color:var(--ink);font-weight:600}
@@ -123,11 +124,12 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .head-progress{display:flex;align-items:center;gap:14px;margin-top:16px}
 .head-progress .bar{flex:1}
 .head-progress .pct{font-size:15px;font-weight:700;min-width:44px;text-align:right}
-.stage-tabs{display:flex;flex-wrap:wrap;overflow:visible;border-bottom:1px solid var(--line-strong);margin-bottom:16px}
-.stage-tab{flex:1 1 auto;min-width:0;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 14px;font-size:13.5px;color:var(--muted);text-align:left;white-space:nowrap}
+.stage-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));overflow:visible;border-bottom:1px solid var(--line-strong);margin-bottom:16px}
+.stage-tab{min-width:0;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 14px;font-size:13.5px;color:var(--muted);text-align:left;white-space:nowrap}
 .stage-tab b{font-weight:600;color:inherit}
 .stage-tab .tab-state{display:block;font-size:12px;margin-top:1px}
 .stage-tab.done{color:var(--green)}
+.stage-tab.progress{color:var(--navy)}
 .stage-tab.current{color:var(--ink);border-bottom-color:var(--navy)}
 .stage-tab.current b{font-weight:700}
 .stage-tab:hover{color:var(--ink)}
@@ -156,7 +158,7 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .step-row:hover{background:#f7f9fb}
 .step-item.done{background:var(--green-bg)}
 .step-item.done .step-row:hover{background:#e7f2ea}
-.step-check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:#fff;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
+.step-check{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line-strong);background:#fff;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
 button.step-check:hover{border-color:var(--green);color:var(--green)}
 .step-item.done .step-check{background:var(--green);border-color:var(--green);color:#fff;cursor:default}
 /* Asa para arrastrar y reordenar el paso dentro de su etapa.
@@ -198,9 +200,12 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .draft-note{color:var(--faint);font-size:12.5px;min-height:17px}
 .draft-note.saved{color:var(--green)}
 .editor-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.editor-head .draft-note{flex:1}
 /* Ruedita de configuración y su menú */
 .gear-wrap{position:relative;justify-self:end}
-.gear-btn{width:32px;height:32px;border-radius:4px;border:1px solid transparent;background:none;color:var(--muted);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.gear-btn{min-width:38px;height:38px;border-radius:4px;border:1px solid transparent;background:none;color:var(--muted);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.gear-btn .gear-label{font-size:13.5px;font-weight:600}
 .gear-btn:hover{background:#eef1f4;color:var(--ink);border-color:var(--line)}
 .gear-btn[aria-expanded="true"]{background:#eef1f4;color:var(--ink);border-color:var(--line-strong)}
 .gear-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:220px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 8px 24px rgba(10,35,66,.14);padding:5px}
@@ -242,7 +247,9 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .photo-viewer-nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .ref{font-size:14.5px;line-height:1.6;color:#33404d}
 .ref ul{margin:6px 0;padding-left:20px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:6px;padding:13px 16px;font-size:14.5px;font-weight:600;z-index:30}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:6px;padding:13px 16px;font-size:14.5px;font-weight:600;z-index:60;display:flex;align-items:center;gap:14px}
+.toast span{flex:1}
+.toast button{background:none;border:0;color:#fff;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;flex:0 0 auto}
 /* ---------- Usuarios y roles ---------- */
 .users-card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
 .users-head,.user-row{display:grid;grid-template-columns:minmax(0,1fr) 190px 130px;gap:16px;align-items:center;padding:12px 18px}
@@ -275,14 +282,16 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .comment-text{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .doc-main a{color:var(--navy);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 .doc-main a:hover{text-decoration:underline;text-underline-offset:3px}
-.btn-mini{background:none;border:0;color:#9c1128;font-size:13px;font-weight:600;padding:6px 2px;flex:0 0 auto}
+.btn-mini{background:none;border:0;color:#9c1128;font-size:13px;font-weight:600;padding:6px 8px;min-height:40px;flex:0 0 auto}
 .add-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:10px;align-items:start}
 .add-inline textarea,.add-inline input{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none;font-size:15px}
 .doc-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;margin-top:10px;align-items:start}
 .doc-form input{width:100%;height:40px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none}
 .empty-note{color:var(--faint);font-size:13.5px;margin:4px 0}
 .activity-card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.activity-item{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.activity-item{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);width:100%;text-align:left;background:#fff;border-top:0;border-left:0;border-right:0;color:var(--ink);font-size:15px}
+button.activity-item{cursor:pointer}
+button.activity-item:hover{background:#f7f9fb}
 .activity-item:last-child{border-bottom:0}
 .activity-when{color:var(--muted);font-size:13px}
 .activity-text{overflow-wrap:anywhere}
@@ -308,7 +317,10 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .print-area table{width:100%;border-collapse:collapse}
   .print-area th,.print-area td{border-bottom:1px solid #d8dee5;text-align:left;vertical-align:top;padding:6px 8px}
   .print-area th{font-size:10.5px;text-transform:uppercase;color:#5f6b78}
-  .print-note{color:#5f6b78;margin-top:18px}
+  .print-note{display:none}
+  .print-area td{overflow-wrap:anywhere}
+  .print-area tr{break-inside:avoid}
+  .print-area h2{break-after:avoid}
 }
 @media(min-width:900px){
 /* Información y Responsable comparten las mismas filas de etiqueta,
@@ -386,8 +398,8 @@ main{padding:16px 14px 48px}
 .stage{scroll-margin-top:136px}
 .stage>summary{padding:13px 14px;min-height:52px}.stage-body{padding:2px 14px 14px}
 .stage-head h3{min-width:0;overflow-wrap:anywhere}
-.stage-tabs{gap:0}
-.stage-tab{flex:1 1 33.333%;padding:9px 8px;white-space:normal;overflow-wrap:anywhere}
+.stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stage-tab{padding:9px 8px;white-space:normal;overflow-wrap:anywhere}
 .steps-head{display:none}
 .step-row{grid-template-columns:36px minmax(0,1fr) 40px;gap:10px;padding:11px 2px;min-height:56px}
 .step-row.reorderable{grid-template-columns:32px 36px minmax(0,1fr) 40px;gap:8px}
@@ -429,7 +441,7 @@ input,textarea,select{font-size:16px}
 .archived-actions{justify-content:flex-start}
 }
 @media(max-width:430px){
-.stage-tab{flex-basis:50%}
+.stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .head .brand b{font-size:14.5px}
 }
@@ -504,7 +516,7 @@ input,textarea,select{font-size:16px}
   <div class="photo-viewer-img-wrap"><img id="photoViewerImg" alt="Foto de referencia"></div>
   <div class="photo-viewer-nav"><button type="button" id="btnPrevPhoto">← Anterior</button><button type="button" id="btnNextPhoto">Siguiente →</button></div>
 </div>
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="printArea" class="print-area" aria-hidden="true"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -830,16 +842,39 @@ function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}cat
 function uid(p){return p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.remove("hidden");
-  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},3600);}
+function toast(msg,actionLabel,actionFn){var t=document.getElementById("toast");if(!t)return;
+  t.innerHTML="";var span=document.createElement("span");span.textContent=msg;t.appendChild(span);
+  if(actionLabel&&actionFn){var b=document.createElement("button");b.type="button";b.textContent=actionLabel;
+    b.addEventListener("click",function(){clearTimeout(t._h);t.classList.add("hidden");actionFn();});t.appendChild(b);}
+  t.classList.remove("hidden");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},actionFn?7000:3600);}
 function validDateValue(iso){
   if(typeof iso!=="string"||!iso)return "";
-  var d=new Date(iso.length===10?iso+"T12:00:00":iso);
-  return isNaN(d)?"":iso;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(iso)){
+    var parts=iso.split("-"),d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]),12);
+    if(d.getFullYear()!==Number(parts[0])||d.getMonth()!==Number(parts[1])-1||d.getDate()!==Number(parts[2]))return "";
+    return iso;
+  }
+  var dt=new Date(iso);
+  return isNaN(dt)?"":iso;
+}
+/* Fecha de hoy en hora local: toISOString() es UTC y en Tijuana
+   despues de las 16:00 ya marca el dia siguiente. */
+function todayLocal(){
+  var d=new Date();
+  function pad(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 }
 function fmtDate(iso){iso=validDateValue(iso);if(!iso)return"—";var d=new Date(iso.length===10?iso+"T12:00:00":iso);
   return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"});}
 
+function isDataImage(src){
+  if(typeof src!=="string"||src.length<32||src.length>2500000)return false;
+  var head=src.slice(0,30);
+  if(!/^data:image\/(jpeg|png|webp);base64,/.test(head))return false;
+  var comma=src.indexOf(",");
+  return comma>0&&/^[A-Za-z0-9+/=\r\n]+$/.test(src.slice(Math.max(comma+1,src.length-64)));
+}
 function ensureStateShape(obj){
   if(!obj||typeof obj!=="object")obj={projects:[]};
   if(!Array.isArray(obj.projects))obj.projects=[];
@@ -858,11 +893,10 @@ function ensureStateShape(obj){
     project.desc=str(project.desc,600);
     project.archived=project.archived===true;
     project.archivedAt=validDateValue(project.archivedAt);
-    project.cover=(typeof project.cover==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(project.cover))?project.cover:"";
+    project.cover=isDataImage(project.cover)?project.cover:"";
     if(!Array.isArray(project.photos))project.photos=[];
     project.photos=project.photos.filter(function(ph){
-      return ph&&typeof ph==="object"&&typeof ph.src==="string"
-        &&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph.src);
+      return ph&&typeof ph==="object"&&isDataImage(ph.src);
     }).slice(0,12);
     project.photos.forEach(function(ph){
       ph.id=safeId(ph.id,"foto");ph.caption=str(ph.caption,120);
@@ -951,7 +985,9 @@ function activityFromLog(logEntry){
   logEntry._activityLogged=true;
   var project=null;
   (state.projects||[]).forEach(function(p){
-    if(!project&&logEntry.campo&&logEntry.campo.indexOf(p.name)>=0)project=p;
+    var campo=String(logEntry.campo||"");
+    if(!project&&(campo===p.name||campo.indexOf(p.name+" · ")===0
+      ||campo.indexOf(": "+p.name)>=0&&campo.length-(campo.indexOf(": "+p.name)+2)===p.name.length))project=p;
   });
   var text=String(logEntry.campo||"Cambio");
   if(logEntry.nuevo)text+=": "+logEntry.nuevo;
@@ -1044,15 +1080,25 @@ function setSync(mode,msg){
    escribía con las reglas actuales), y cada paso completado se
    anota además en la colección `cambios`. Si Firestore rechaza la
    escritura, la app sigue con guardado local y lo dice en pantalla. */
+var writeQueue=Promise.resolve(),writesInFlight=0,lastWriteFailed=false;
+function queueWrite(fn){
+  writesInFlight++;
+  var run=writeQueue.then(fn,fn);
+  writeQueue=run.then(function(){writesInFlight--;},function(){writesInFlight--;});
+  return run;
+}
 function writeStateNow(logEntry){
   if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return Promise.resolve(false);}
-  var stamp=state.updatedAt;lastRemoteStamp=stamp;
-  return paramRef.update({
-    multiproyectos:JSON.parse(JSON.stringify(state)),
+  var snapshot=JSON.parse(JSON.stringify(state));
+  var stamp=snapshot.updatedAt;lastRemoteStamp=stamp;
+  setSync("pendiente","Guardando…");
+  return queueWrite(function(){return paramRef.update({
+    multiproyectos:snapshot,
     multiproyectosActualizadoPor:currentUser?currentUser.email:"",
     multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
   }).then(function(){
-    setSync("ok","Sincronizado con el equipo");
+    lastWriteFailed=false;
+    if(writesInFlight<=1)setSync("ok","Sincronizado con el equipo");
     if(logEntry&&db){
       db.collection("cambios").add({
         email:currentUser?currentUser.email:"",
@@ -1063,17 +1109,24 @@ function writeStateNow(logEntry){
     }
     return true;
   }).catch(function(err){
+    lastWriteFailed=true;
     console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
-    setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+    setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+"). Se reintentará al volver la conexión.");
     return false;
-  });
+  });});
 }
 function flushPersist(){
-  if(!saveTimer)return Promise.resolve(false);
-  clearTimeout(saveTimer);saveTimer=null;
-  var logEntry=pendingPersistLog;pendingPersistLog=null;
-  return writeStateNow(logEntry);
+  var p;
+  if(saveTimer){
+    clearTimeout(saveTimer);saveTimer=null;
+    var logEntry=pendingPersistLog;pendingPersistLog=null;
+    p=writeStateNow(logEntry);
+  }else p=Promise.resolve(true);
+  return p.then(function(){return writeQueue;}).then(function(){return !lastWriteFailed;});
 }
+window.addEventListener("online",function(){
+  if(lastWriteFailed&&paramRef){lastWriteFailed=false;persist();}
+});
 function persist(logEntry){
   ensureStateShape(state);
   if(logEntry)activityFromLog(logEntry);
@@ -1091,8 +1144,9 @@ function persist(logEntry){
 function persistUsersRoles(logEntry){
   saveLocalUsersRoles();
   if(!paramRef)return Promise.resolve(false);
-  return paramRef.update({
-    usuariosRoles:JSON.parse(JSON.stringify(usersRoles)),
+  var snapshotRoles=JSON.parse(JSON.stringify(usersRoles));
+  return queueWrite(function(){return paramRef.update({
+    usuariosRoles:snapshotRoles,
     usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
     usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
   }).then(function(){
@@ -1107,10 +1161,11 @@ function persistUsersRoles(logEntry){
     }
     return true;
   }).catch(function(err){
+    lastWriteFailed=true;
     console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
     setSync("local","Usuarios guardados en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
     return false;
-  });
+  });});
 }
 function applyRemoteUsersRoles(raw){
   var remote=normalizeUsersRoles(raw);
@@ -1162,7 +1217,8 @@ function startSync(){
     var didRender=false;
     if(remote&&Array.isArray(remote.projects)){
       var remoteIsEcho=!!(remote.updatedAt&&remote.updatedAt===lastRemoteStamp);
-      var remoteIsNewer=!!(remote.updatedAt&&!remoteIsEcho&&remote.updatedAt>(state.updatedAt||""));
+      var remoteIsNewer=!!(remote.updatedAt&&!remoteIsEcho&&(remote.updatedAt>(state.updatedAt||"")
+        ||(remote.updatedAt===(state.updatedAt||"")&&JSON.stringify(remote)!==JSON.stringify(state))));
       if((remoteIsNewer||remoteMigrationChanged)&&editingNow&&!remoteIsEcho){
         /* Mientras Gael edita un paso (o escribe un nombre/descripción),
            el snapshot remoto NO re-renderiza: se difiere y se fusiona
@@ -1185,11 +1241,15 @@ function startSync(){
            pestaña antes de sincronizar): subirlos en vez de perderlos. */
         persist();
       }
-      setSync("ok","Sincronizado con el equipo");
+      if(!writesInFlight&&!lastWriteFailed)setSync("ok","Sincronizado con el equipo");
     }else{
       /* Primera vez con la app nueva: se siembra el estado inicial
          en el documento existente, sin tocar los demás campos. */
       persist();
+    }
+    if(pendingHashProject&&findProject(pendingHashProject)
+        &&!document.getElementById("appScreen").classList.contains("hidden")){
+      view={name:"project",projectId:pendingHashProject};pendingHashProject=null;render();didRender=true;
     }
     if(rolesChanged&&currentUser&&hasAccess(currentUser.email)&&!didRender){
       if(isEditingDraft())deferredRolesRender=true;
@@ -1227,13 +1287,50 @@ function findProject(id){return state.projects.filter(function(p){return p.id===
 
 /* ===== Vistas ===== */
 function viewKey(){return view.name+":"+(view.projectId||"");}
+var applyingHash=false,hashInitialized=false,pendingHashProject=null;
+function hashForView(){
+  if(view.name==="project"&&view.projectId)return "#/proyecto/"+encodeURIComponent(view.projectId);
+  if(view.name==="users")return "#/usuarios";
+  if(view.name==="activity")return "#/actividad";
+  return "#/";
+}
+function viewFromHash(){
+  var h=String(location.hash||"");
+  var m=h.match(/^#\/proyecto\/(.+)$/);
+  if(m)return {name:"project",projectId:decodeURIComponent(m[1])};
+  if(h==="#/usuarios")return {name:"users",projectId:null};
+  if(h==="#/actividad")return {name:"activity",projectId:null};
+  return {name:"home",projectId:null};
+}
+function syncHash(sameView){
+  if(applyingHash)return;
+  var target=hashForView();
+  if(location.hash===target){hashInitialized=true;return;}
+  try{
+    if(!hashInitialized||sameView)history.replaceState(null,"",target);
+    else history.pushState(null,"",target);
+  }catch(e){location.hash=target;}
+  hashInitialized=true;
+}
+window.addEventListener("hashchange",function(){
+  var target=viewFromHash();
+  if(target.name==="project"&&!findProject(target.projectId)){
+    pendingHashProject=target.projectId;return;
+  }
+  if(viewKey()===target.name+":"+(target.projectId||""))return;
+  flushDeferredBeforeNavigation();
+  view=target;openStepId=null;reorderStageId=null;
+  applyingHash=true;render();applyingHash=false;
+});
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
   if(openStepId)return true;
   var ae=document.activeElement;
   return !!(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")
     ||ae.classList.contains("f-owner")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name")
-    ||ae.classList.contains("f-comment")||ae.classList.contains("f-doc-title")||ae.classList.contains("f-doc-url")));
+    ||ae.classList.contains("f-comment")||ae.classList.contains("f-doc-title")||ae.classList.contains("f-doc-url")
+    ||ae.id==="npName"||ae.id==="npDesc"||ae.id==="npStages"
+    ||ae.id==="newUserEmail"||ae.id==="newUserName"||ae.id==="newUserRole"));
 }
 function findStepInState(stepId){
   var found=null;
@@ -1274,9 +1371,11 @@ function mergeDeferredRemote(opts){
         loc.step[k]=opts.preserveStep[k];
       });
       ["comments","docs"].forEach(function(k){
+        var excluded={};
+        ((k==="comments"?opts.deletedCommentIds:opts.deletedDocIds)||[]).forEach(function(id){excluded[id]=true;});
         var byId={};
-        (loc.step[k]||[]).forEach(function(x){byId[x.id]=x;});
-        (opts.preserveStep[k]||[]).forEach(function(x){byId[x.id]=x;});
+        (loc.step[k]||[]).forEach(function(x){if(!excluded[x.id])byId[x.id]=x;});
+        (opts.preserveStep[k]||[]).forEach(function(x){if(!excluded[x.id])byId[x.id]=x;});
         loc.step[k]=Object.keys(byId).map(function(id){return byId[id];});
       });
     }else if(opts.preserveStageId){
@@ -1334,6 +1433,23 @@ function rememberOpenStages(el){
     openStageIds[d.getAttribute("data-stage-key")]=!!d.open;
   });
 }
+function captureDrafts(el){
+  var drafts={};
+  el.querySelectorAll("input,textarea,select").forEach(function(node){
+    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url/.test(node.className)
+      ?("step:"+(node.closest("[data-step]")?node.closest("[data-step]").getAttribute("data-step"):"")+":"+node.className):null);
+    if(key&&node.value)drafts[key]=node.value;
+  });
+  return drafts;
+}
+function restoreDrafts(el,drafts){
+  if(!drafts)return;
+  el.querySelectorAll("input,textarea,select").forEach(function(node){
+    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url/.test(node.className)
+      ?("step:"+(node.closest("[data-step]")?node.closest("[data-step]").getAttribute("data-step"):"")+":"+node.className):null);
+    if(key&&drafts[key]!==undefined&&!node.value)node.value=drafts[key];
+  });
+}
 function captureFocus(el){
   var ae=document.activeElement;
   if(!ae||!el.contains(ae))return null;
@@ -1374,12 +1490,13 @@ function render(opts){
   rememberOpenStages(el);
   var scrollY=window.scrollY||window.pageYOffset||0;
   var focusCap=preserve?captureFocus(el):null;
+  var draftsCap=preserve?captureDrafts(el):null;
   var anchorId=openStepId,anchorTop=null;
   if(preserve&&anchorId){
     var anchorNode=el.querySelector('[data-step="'+anchorId+'"]');
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
-  if(!sameView){openStepId=null;reorderMode=false;}
+  if(!sameView){openStepId=null;reorderStageId=null;}
   if(openStepId&&!findStepInState(openStepId))openStepId=null;
   deferredRolesRender=false;
   if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
@@ -1387,6 +1504,7 @@ function render(opts){
   else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
   else{view.name="home";view.projectId=null;renderHome(el);}
   lastViewKey=viewKey();
+  syncHash(sameView);
   if(preserve){
     var targetY=scrollY;
     if(anchorId&&anchorTop!==null){
@@ -1394,6 +1512,7 @@ function render(opts){
       if(newAnchor)targetY=scrollY+(newAnchor.getBoundingClientRect().top-anchorTop);
     }
     window.scrollTo(0,Math.max(0,targetY));
+    restoreDrafts(el,draftsCap);
     restoreFocus(el,focusCap);
   }else{
     window.scrollTo(0,0);
@@ -1415,20 +1534,21 @@ function renderUsers(el){
   emails.forEach(function(email){
     var entry=usersRoles[email],isMe=email===myEmail;
     html+='<div class="user-row"><div>'
-      +'<input class="f-user-name" type="text" maxlength="80" placeholder="Nombre" autocomplete="off"'
+      +'<input class="f-user-name" type="text" maxlength="80" placeholder="Nombre (toca para editar)" autocomplete="off"'
       +' data-name-for="'+esc(email)+'" aria-label="Nombre de '+esc(email)+'" value="'+esc(entry.name||"")+'">'
-      +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')+'</span>'
+      +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')
+      +(email===SEED_ADMIN_EMAIL?' · cuenta principal':'')+'</span>'
       +'<span class="user-save-note" data-name-note-for="'+esc(email)+'" aria-live="polite"></span></div>'
       +'<select data-role-for="'+esc(email)+'" aria-label="Rol de '+esc(email)+'"'+(isMe?' disabled title="No puedes quitarte tu propio rol de Administrador"':'')+'>'
       +Object.keys(ROLE_LABELS).map(function(r){
           return '<option value="'+r+'"'+(entry.role===r?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
       +'</select>'
       +(isMe?'<span class="users-note">Administrador principal</span>'
-             :'<button type="button" class="btn-link" data-remove-user="'+esc(email)+'" style="color:#9c1128;justify-self:start">Quitar acceso</button>')
+             :'<button type="button" class="btn-soft" data-remove-user="'+esc(email)+'" style="color:#9c1128;justify-self:start;min-height:44px">Quitar acceso</button>')
       +'</div>';
   });
   html+='</div>'
-    +'<p class="users-note" style="margin:-4px 0 16px">El nombre se edita directo en cada fila y se guarda solo. El correo no se edita porque es la llave de acceso: para cambiarlo, quita el acceso y agrega el correo nuevo.</p>'
+    +'<p class="users-note" style="margin:-4px 0 16px"><b>Para editar un nombre, toca su cuadro y escribe:</b> se guarda solo. El nombre se edita directo en cada fila y se guarda solo. El correo no se edita porque es la llave de acceso: para cambiarlo, quita el acceso y agrega el correo nuevo.</p>'
     +'<div class="form-card"><h3 style="margin:0 0 4px;font-size:16px">Agregar usuario</h3>'
     +'<p class="users-note" style="margin-bottom:14px">Escribe el correo de Google con el que la persona va a entrar y elige su rol.</p>'
     +'<div class="users-form">'
@@ -1496,6 +1616,8 @@ function renderUsers(el){
       if(email===myEmail){toast("No puedes quitarte tu propio rol de Administrador.");render();return;}
       if(oldRole==="admin"&&newRole!=="admin"&&adminCount()<=1){
         toast("Debe quedar al menos un Administrador.");render();return;}
+      if(newRole==="admin"&&oldRole!=="admin"&&!confirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?")){render();return;}
+      if(newRole!==oldRole&&!confirm("¿Cambiar el rol de "+email+" de "+ROLE_LABELS[oldRole]+" a "+ROLE_LABELS[newRole]+"? El cambio aplica de inmediato.")){render();return;}
       usersRoles[email].role=newRole;
       persistUsersRoles({campo:"Rol de "+email,anterior:ROLE_LABELS[oldRole],nuevo:ROLE_LABELS[newRole],accion:"modificar"});
       logActivity("usuario","Rol de "+email+": "+ROLE_LABELS[newRole],null);persist();
@@ -1516,12 +1638,18 @@ function renderUsers(el){
       render();toast("Acceso quitado: "+email);
     });
   });
+  ["newUserEmail","newUserName"].forEach(function(id){
+    document.getElementById(id).addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();document.getElementById("btnAddUser").click();}
+    });
+  });
   document.getElementById("btnAddUser").addEventListener("click",function(){
     var email=document.getElementById("newUserEmail").value.trim().toLowerCase();
     var name=document.getElementById("newUserName").value.trim().slice(0,80);
     var role=document.getElementById("newUserRole").value;
     if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast("Escribe un correo válido.");return;}
     if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Edita su nombre o rol directo en la lista.");return;}
+    if(role==="admin"&&!confirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?"))return;
     usersRoles[email]={role:role,name:name};
     persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
     logActivity("usuario","Usuario agregado: "+email+" ("+ROLE_LABELS[role]+")",null);persist();
@@ -1548,7 +1676,7 @@ function projectInitials(name){
   if(words.length===1)return words[0].slice(0,2).toUpperCase();
   return (words[0][0]+words[1][0]).toUpperCase();
 }
-function validPhotoSrc(src){return typeof src==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(src);}
+function validPhotoSrc(src){return isDataImage(src);}
 function projectPhotos(p){return Array.isArray(p.photos)?p.photos.filter(function(ph){return ph&&validPhotoSrc(ph.src);}):[];}
 function projectThumb(p){
   if(validPhotoSrc(p.cover))return '<img class="thumb" src="'+esc(p.cover)+'" alt="Foto de portada de '+esc(p.name)+'">';
@@ -1578,7 +1706,9 @@ function loadImageBitmap(file){
   });
 }
 function compressImageFile(file,maxDim,quality,targetBytes){
-  if(!file||!/^image\//.test(file.type||""))return Promise.reject(new Error("El archivo no es una imagen."));
+  if(!file||!/^image\//.test(file.type||""))return Promise.reject(new Error("El archivo no es una imagen. Elige una foto JPG o PNG."));
+  if(/heic|heif/i.test(file.type||"")||/\.(heic|heif)$/i.test(file.name||""))
+    return Promise.reject(new Error("Esta foto está en formato HEIC de iPhone y el navegador no siempre puede abrirla. Compártela como JPG o elige otra foto."));
   if(file.size>25*1024*1024)return Promise.reject(new Error("La foto original pesa más de 25 MB. Elige una más ligera."));
   return loadImageBitmap(file).then(function(img){
     var w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;
@@ -1609,7 +1739,7 @@ function stateWouldOverflow(){
 function photoLimitMessage(){
   return "Ya no cabe otra foto en el documento compartido (límite de seguridad de unos 880 KB para todos los proyectos). Elimina alguna foto de referencia o usa una foto más ligera.";
 }
-var viewerPhotos=[],viewerIndex=0;
+var viewerPhotos=[],viewerIndex=0,viewerReturnFocus=null;
 function showViewerPhoto(){
   var ph=viewerPhotos[viewerIndex];if(!ph)return;
   document.getElementById("photoViewerImg").src=ph.src;
@@ -1619,9 +1749,17 @@ function showViewerPhoto(){
 }
 function openPhotoViewer(photos,index){
   viewerPhotos=photos;viewerIndex=index;showViewerPhoto();
+  viewerReturnFocus=document.activeElement;
   document.getElementById("photoViewer").classList.remove("hidden");
+  document.getElementById("btnClosePhoto").focus();
 }
-function closePhotoViewer(){document.getElementById("photoViewer").classList.add("hidden");}
+function closePhotoViewer(){
+  var viewer=document.getElementById("photoViewer");
+  if(viewer.classList.contains("hidden"))return;
+  viewer.classList.add("hidden");
+  if(viewerReturnFocus&&document.contains(viewerReturnFocus))viewerReturnFocus.focus({preventScroll:true});
+  viewerReturnFocus=null;
+}
 function stageState(st,project){
   var done=st.steps.filter(function(s){return s.done;}).length;
   if(st.steps.length&&done===st.steps.length)return "done";
@@ -1639,6 +1777,8 @@ function fmtDateTime(iso){
 }
 function renderActivity(el){
   ensureStateShape(state);
+  if(activityProjectFilter&&!state.projects.some(function(p){return p.id===activityProjectFilter;}))
+    activityProjectFilter="";
   var items=state.activity.filter(function(a){
     return !activityProjectFilter||a.projectId===activityProjectFilter;
   });
@@ -1653,10 +1793,15 @@ function renderActivity(el){
     +'<div class="activity-card">';
   if(!items.length)html+='<div class="activity-item"><div class="activity-when">—</div><div class="activity-text">Todavía no hay actividad registrada.</div></div>';
   items.forEach(function(a){
-    var who=(a.actor||a.actorEmail)?personShortName(a.actor,a.actorEmail):"Equipo";
-    html+='<div class="activity-item"><div class="activity-when">'+esc(fmtDateTime(a.at))+'</div>'
+    var who=(a.actor||a.actorEmail)?personShortName(a.actor,a.actorEmail):"Sin autor registrado";
+    var openable=a.projectId&&state.projects.some(function(p){return p.id===a.projectId;});
+    var inner='<div class="activity-when">'+esc(fmtDateTime(a.at))+'</div>'
       +'<div class="activity-text">'+esc(a.text)
-      +'<small>'+esc(who)+(a.projectName?' · '+esc(a.projectName):'')+'</small></div></div>';
+      +'<small>'+esc(who)+(a.projectName?' · '+esc(a.projectName):'')
+      +(openable?' · Tocar para abrir el proyecto':'')+'</small></div>';
+    html+=openable
+      ?'<button type="button" class="activity-item" data-activity-open="'+esc(a.projectId)+'">'+inner+'</button>'
+      :'<div class="activity-item">'+inner+'</div>';
   });
   html+='</div>';
   el.innerHTML=html;
@@ -1664,6 +1809,11 @@ function renderActivity(el){
     flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
   document.getElementById("activityProject").addEventListener("change",function(){
     activityProjectFilter=this.value;render();});
+  el.querySelectorAll("[data-activity-open]").forEach(function(b){
+    b.addEventListener("click",function(){
+      flushDeferredBeforeNavigation();
+      view={name:"project",projectId:b.getAttribute("data-activity-open")};render();});
+  });
 }
 function csvCell(v){
   var t=String(v==null?"":v);
@@ -1688,7 +1838,7 @@ function exportProjectCsv(p){
   var a=document.createElement("a");
   var slug=normalizeName(p.name).replace(/\s+/g,"-")||"proyecto";
   a.href=URL.createObjectURL(blob);
-  a.download=slug+"-"+new Date().toISOString().slice(0,10)+".csv";
+  a.download=slug+"-"+todayLocal()+".csv";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
   toast("Excel descargado. Ábrelo con Excel; viene en formato CSV con acentos.");
@@ -1700,7 +1850,7 @@ function printProject(p){
     +'<p>Baja Care Supplies · Equipos Médicos de Baja California</p></div></div>'
     +'<p>'+esc(p.desc||"")+'</p>'
     +'<p><b>Avance:</b> '+c.done+' de '+c.total+' pasos ('+c.pct+'%) · <b>Etapa actual:</b> '+esc(currentStage(p))
-    +' · <b>Fecha:</b> '+esc(fmtDate(new Date().toISOString().slice(0,10)))+'</p>';
+    +' · <b>Fecha:</b> '+esc(fmtDate(todayLocal()))+'</p>';
   p.stages.forEach(function(st){
     html+='<h2>'+esc(st.name)+'</h2><table><thead><tr><th>Paso</th><th>Estado</th>'
       +'<th>Información / resultado</th><th>Responsable</th><th>Completado por</th></tr></thead><tbody>';
@@ -1725,29 +1875,32 @@ function renderHome(el){
   var archivedProjects=state.projects.filter(function(p){return p.archived;});
   var totalSteps=0,doneSteps=0,pctSum=0;
   activeProjects.forEach(function(p){var c=counts(p);totalSteps+=c.total;doneSteps+=c.done;pctSum+=c.pct;});
-  var avg=activeProjects.length?Math.round(pctSum/activeProjects.length):0;
+  var avg=totalSteps?Math.round(doneSteps*100/totalSteps):0;
   var html='<div class="page-head"><div><h2 class="view-title">Proyectos</h2>'
     +'<p class="view-sub num">'+activeProjects.length+(activeProjects.length===1?' proyecto':' proyectos')
-    +' · '+doneSteps+' de '+totalSteps+' pasos completados · avance promedio '+avg+'%</p></div>'
+    +' · '+doneSteps+' de '+totalSteps+' pasos completados · avance total '+avg+'%</p></div>'
     +(can("createProject")?'<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button>':'')+'</div>'
+    +'<div id="newProjectHost"></div>'
     +'<div class="project-list"><div class="list-head"><span>Proyecto</span><span>Avance</span><span>Última actividad</span><span></span></div>';
   activeProjects.forEach(function(p){
     var c=counts(p),last=lastActivity(p);
     html+='<button type="button" class="project-row" data-open="'+esc(p.id)+'">'
       +'<span class="project-main">'+projectThumb(p)
       +'<span class="project-text"><h3>'+esc(p.name)+'</h3>'
-      +'<p>'+esc(p.desc||"Sin descripción.")+'</p>'
+      +'<p title="'+esc(p.desc||"")+'">'+esc(p.desc||"Sin descripción.")+'</p>'
       +'<span class="project-meta">Etapa actual: <b>'+esc(currentStage(p))+'</b> · '+p.stages.length+' etapas</span>'
       +'</span></span>'
       +'<span class="progress-cell"><span class="progress-top"><span class="num">'+c.done+' de '+c.total+' pasos</span><span class="pct num">'+c.pct+'%</span></span>'
-      +'<span class="bar" style="display:block"><i style="width:'+c.pct+'%"></i></span></span>'
+      +'<span class="bar" role="progressbar" aria-valuenow="'+c.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de '+esc(p.name)+'" style="display:block"><i style="width:'+c.pct+'%"></i></span></span>'
       +'<span class="activity-cell">'+(last?esc(fmtDate(last)):'—')+'</span>'
       +'<span class="row-chevron">›</span></button>';
   });
   if(!activeProjects.length)html+='<div class="project-row" style="cursor:default"><span class="project-main"><span class="project-text"><h3>Sin proyectos activos</h3><p>Crea un proyecto nuevo o restaura uno archivado.</p></span></span><span></span><span></span><span></span></div>';
   html+='</div>';
-  if(archivedProjects.length){
+  {
     html+='<details class="archived-section"><summary>Proyectos archivados ('+archivedProjects.length+')</summary>';
+    if(!archivedProjects.length)
+      html+='<p class="empty-note" style="padding:8px 2px">No hay proyectos archivados. Al archivar un proyecto desde sus Opciones, aparecerá aquí y podrás restaurarlo.</p>';
     archivedProjects.forEach(function(p){
       var c=counts(p);
       html+='<div class="archived-row"><div><b>'+esc(p.name)+'</b>'
@@ -1759,7 +1912,6 @@ function renderHome(el){
     });
     html+='</details>';
   }
-  html+='<div id="newProjectHost"></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-open]").forEach(function(b){
     b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open")};render();});
@@ -1786,14 +1938,23 @@ function showNewProjectForm(){
   if(!can("createProject")){denyAction();return;}
   var host=document.getElementById("newProjectHost");
   host.innerHTML='<div class="form-card" style="margin-top:14px">'
-    +'<label for="npName">Nombre del proyecto</label><input id="npName" placeholder="Ej. Gabinete de rayos X en Mexicali">'
-    +'<label for="npDesc">Descripción corta</label><input id="npDesc" placeholder="Qué es y dónde">'
+    +'<h3 style="margin:0 0 4px;font-size:17px">Nuevo proyecto</h3>'
+    +'<p class="hint" style="margin:0 0 8px">Ponle nombre y etapas; los pasos los llenas dentro del proyecto.</p>'
+    +'<label for="npName">Nombre del proyecto</label><input id="npName" maxlength="160" placeholder="Ej. Gabinete de rayos X en Mexicali">'
+    +'<label for="npDesc">Descripción corta</label><input id="npDesc" maxlength="600" placeholder="Qué es y dónde">'
     +'<label for="npStages">Etapas (una por renglón)</label>'
     +'<textarea id="npStages" rows="4">1. Definición\n2. Preparación\n3. Ejecución\n4. Cierre</textarea>'
     +'<p class="hint">Cada etapa nace con un primer paso que puedes editar. Dentro del proyecto puedes agregar más etapas y pasos.</p>'
     +'<div class="form-actions"><button type="button" class="btn-main" id="npCreate">Crear proyecto</button>'
     +'<button type="button" class="btn-soft" id="npCancel">Cancelar</button></div></div>';
-  document.getElementById("npName").focus();
+  var npNameEl=document.getElementById("npName");
+  host.scrollIntoView({behavior:"smooth",block:"nearest"});
+  npNameEl.focus({preventScroll:true});
+  ["npName","npDesc"].forEach(function(id){
+    document.getElementById(id).addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();document.getElementById("npCreate").click();}
+    });
+  });
   document.getElementById("npCancel").addEventListener("click",render);
   document.getElementById("npCreate").addEventListener("click",function(){
     var name=document.getElementById("npName").value.trim().slice(0,160);
@@ -1817,7 +1978,7 @@ function showNewProjectForm(){
    saturar la lista; "Reordenar pasos" las muestra en todos los
    pasos y "Listo" las oculta otra vez. */
 var openStepId=null;
-var reorderMode=false;
+var reorderStageId=null;
 function closeGearMenus(except){
   document.querySelectorAll(".gear-menu").forEach(function(m){
     if(m!==except){m.classList.add("hidden");
@@ -1853,23 +2014,29 @@ function bindGearMenus(root){
     });
   }
 }
-function gearMenu(label,items){
-  return '<div class="gear-wrap"><button type="button" class="gear-btn" data-gear aria-haspopup="menu" aria-expanded="false" aria-label="'+esc(label)+'" title="'+esc(label)+'">⚙</button>'
+function gearMenu(label,items,visibleLabel){
+  return '<div class="gear-wrap"><button type="button" class="gear-btn" data-gear aria-haspopup="menu" aria-expanded="false" aria-label="'+esc(label)+'" title="'+esc(label)+'">⚙'
+    +(visibleLabel?'<span class="gear-label">'+esc(visibleLabel)+'</span>':'')+'</button>'
     +'<div class="gear-menu hidden" role="menu">'+items+'</div></div>';
 }
-function toggleReorderMode(){
+function toggleReorderMode(stageId){
   if(!can("reorderStep")){denyAction();return;}
-  reorderMode=!reorderMode;
-  if(reorderMode)openStepId=null;
+  var turningOn=reorderStageId!==stageId;
+  reorderStageId=turningOn?stageId:null;
+  if(turningOn){
+    openStepId=null;
+    var proj=view.projectId?findProject(view.projectId):null;
+    if(proj)openStageIds[stageKey(proj.id,stageId)]=true;
+  }
   closeGearMenus();
   render();
-  if(reorderMode)toast("Modo reordenar: arrastra las asitas ⋮⋮. Toca Listo para salir.");
+  if(turningOn)toast("Arrastra cada paso desde ⋮⋮ para cambiar su orden. Toca Listo para salir.");
+  else toast("Orden guardado.");
 }
 
 function renderProject(el,p){
   var c=counts(p);
   var canReorder=can("reorderStep");
-  var showHandles=canReorder&&reorderMode;
   var last=lastActivity(p);
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
     +'<section class="project-head"><div class="project-head-top"><div class="cover-wrap">'+projectThumb(p)
@@ -1882,26 +2049,31 @@ function renderProject(el,p){
         +(can("coverPhoto")&&validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
         +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>':'')
         +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':'')
-        +(canReorder?'<button type="button" data-project-action="reorder">'+(reorderMode?'Listo (salir de reordenar)':'Reordenar pasos')+'</button>':'')
+        +(canReorder?'<button type="button" data-project-action="reorder">'+(reorderStageId?'Listo (salir de reordenar)':'Reordenar pasos de la etapa actual')+'</button>':'')
         +(can("exportProject")?'<div class="gear-sep"></div>'
           +'<button type="button" data-project-action="export-csv">Exportar a Excel</button>'
           +'<button type="button" data-project-action="export-pdf">Exportar / imprimir PDF</button>':'')
         +(can("archiveProject")?'<div class="gear-sep"></div>'
           +'<button type="button" data-project-action="'+(p.archived?'restore-project':'archive-project')+'">'
           +(p.archived?'Restaurar proyecto':'Archivar proyecto')+'</button>':'')
-        +(currentRole==="admin"?'<div class="gear-sep"></div><button type="button" class="danger" data-project-action="delete-project">Borrar proyecto</button>':''))
+        +(currentRole==="admin"?'<div class="gear-sep"></div><button type="button" class="danger" data-project-action="delete-project">Borrar proyecto</button>':''),"Opciones")
     +'</div>'
     +'<div class="head-meta">'
     +'<div><span>Etapa actual</span><b>'+esc(currentStage(p))+'</b></div>'
     +'<div><span>Pasos</span><b class="num">'+c.done+' de '+c.total+' completados</b></div>'
     +'<div><span>Etapas</span><b class="num">'+p.stages.length+'</b></div>'
     +'<div><span>Última actividad</span><b>'+(last?esc(fmtDate(last)):'—')+'</b></div>'
-    +'</div><div class="head-progress"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
+    +'</div><div style="margin-top:12px"><button type="button" class="btn-link" id="btnGotoPhotos">Fotos de referencia ('+projectPhotos(p).length+') ↓</button></div>'
+    +'<div class="head-progress"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
     +'<div class="pct num">'+c.pct+'%</div></div></section>'
     +'<nav class="stage-tabs" aria-label="Etapas del proyecto">'
     +p.stages.map(function(st,si){
         var stateName=stageState(st,p);
-        var label=stateName==="done"?"✓ Completada":stateName==="current"?"Etapa actual":"Pendiente";
+        var doneCount=st.steps.filter(function(x){return x.done;}).length;
+        if(stateName!=="done"&&doneCount>0)stateName="progress";
+        var label=stateName==="done"?"✓ Completada"
+          :doneCount>0?("En curso · "+doneCount+" de "+st.steps.length)
+          :stateName==="current"?"Etapa actual":"Pendiente";
         var clean=st.name.replace(/^\d+\.\s*/,"");
         return '<button type="button" class="stage-tab '+stateName+'" data-goto="'+esc(st.id)+'">'
           +'<b>'+(si+1)+'. '+esc(clean)+'</b><span class="tab-state">'+label+'</span></button>';
@@ -1910,6 +2082,10 @@ function renderProject(el,p){
   p.stages.forEach(function(st,si){
     var sc={total:st.steps.length,done:st.steps.filter(function(s){return s.done;}).length};
     sc.pct=sc.total?Math.round(sc.done*100/sc.total):0;
+    var showHandles=canReorder&&reorderStageId===st.id;
+    var stageLabel=sc.total&&sc.done===sc.total?"Completada"
+      :sc.done>0?("En curso · "+sc.done+" de "+sc.total)
+      :(currentStageObj(p)&&currentStageObj(p).id===st.id)?"Etapa actual":"Pendiente";
     var stageDone=sc.total&&sc.done===sc.total;
     var sKey=stageKey(p.id,st.id);
     var open=Object.prototype.hasOwnProperty.call(openStageIds,sKey)
@@ -1917,7 +2093,7 @@ function renderProject(el,p){
       :(currentStageObj(p)&&currentStageObj(p).id===st.id);
     html+='<details id="stage-'+esc(st.id)+'" data-stage-key="'+esc(sKey)+'" class="stage'+(stageDone?" done-stage":"")+'"'+(open?" open":"")+'>'
       +'<summary><div class="stage-head"><div class="stage-num">'+(stageDone?"✓":(si+1))+'</div>'
-      +'<h3>'+esc(st.name)+'<small>'+(stageDone?"Completada":(currentStageObj(p)&&currentStageObj(p).id===st.id)?"Etapa actual":"Pendiente")+'</small></h3>'
+      +'<h3>'+esc(st.name)+'<small>'+esc(stageLabel)+'</small></h3>'
       +'<div class="stage-count num">'+sc.done+"/"+sc.total+' pasos</div>'
       +(can("editStage")?gearMenu("Opciones de la etapa",
           '<button type="button" data-stage-action="rename" data-stage-id="'+esc(st.id)+'">Renombrar etapa</button>'
@@ -1930,9 +2106,9 @@ function renderProject(el,p){
       +'<div class="stage-body'+(showHandles?" reorder-mode":"")+'">'
       +(canReorder&&st.steps.length>1
         ?'<div class="stage-toolbar"><span class="reorder-hint">'
-          +(reorderMode?'Arrastra las asitas ⋮⋮ para ordenar los pasos.':'')
-          +'</span><button type="button" class="btn-reorder'+(reorderMode?" active":"")+'" data-reorder-toggle aria-pressed="'+(reorderMode?"true":"false")+'">'
-          +(reorderMode?'Listo':'Reordenar pasos')+'</button></div>'
+          +(showHandles?'Arrastra cada paso desde ⋮⋮ para cambiar su orden.':'')
+          +'</span><button type="button" class="btn-reorder'+(showHandles?" active":"")+'" data-reorder-toggle="'+esc(st.id)+'" aria-pressed="'+(showHandles?"true":"false")+'">'
+          +(showHandles?'Listo':'Reordenar pasos')+'</button></div>'
         :'')
       +'<div class="steps-head'+(showHandles?" reorderable":"")+'">'+(showHandles?'<span></span>':'')+'<span></span><span>Paso</span><span>Información / resultado</span><span>Responsable</span><span>Estado</span><span></span></div>'
       +'<ol class="steps-list">';
@@ -1945,10 +2121,10 @@ function renderProject(el,p){
       var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&(s.doneBy||s.doneByEmail)?" · "+personShortName(s.doneBy,s.doneByEmail):"")]
         .filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
-        +'<div class="step-row'+(showHandles?" reorderable":"")+'" data-step-row title="'+(reorderMode?"Arrastrar la asita para reordenar":"Tocar para editar")+'">'
+        +'<div class="step-row'+(showHandles?" reorderable":"")+'" data-step-row tabindex="0" role="button" aria-label="'+esc((s.title||"Paso sin nombre")+(openStepId===s.id?". Cerrar editor":". Abrir editor"))+'" aria-expanded="'+(openStepId===s.id?"true":"false")+'" title="'+(showHandles?"Arrastra desde ⋮⋮ para reordenar":"Tocar para editar")+'">'
         +(showHandles?'<button type="button" class="drag-handle" data-drag-handle aria-label="Arrastrar para reordenar paso" title="Arrastrar para reordenar">⋮⋮</button>':'')
         +(s.done
-          ?'<span class="step-check" aria-label="Completado">✓</span>'
+          ?'<button type="button" class="step-check" data-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
           :'<button type="button" class="step-check" data-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
         +'<div style="min-width:0"><div class="step-name'+(s.title?"":" unnamed")+'">'+esc(s.title||"Paso sin nombre")+'</div>'
         +(((s.comments||[]).length||(s.docs||[]).length)
@@ -1956,8 +2132,8 @@ function renderProject(el,p){
               (s.docs||[]).length?((s.docs||[]).length+((s.docs||[]).length===1?' documento':' documentos')):'']
               .filter(Boolean).join(' · ')+'</div>':'')
         +'<div class="step-meta-mobile">'+esc(metaMobile)+'</div></div>'
-        +'<div class="step-cell">'+esc(s.value||"—")+'</div>'
-        +'<div class="step-cell">'+esc(s.owner||"—")+'</div>'
+        +'<div class="step-cell">'+esc(s.value||"Sin información todavía")+'</div>'
+        +'<div class="step-cell">'+esc(s.owner||"Sin responsable")+'</div>'
         +'<div class="step-state'+(s.done?" done":"")+'">'+esc(s.done?"✓ Completado":"Pendiente")
         +(s.done&&(s.doneBy||s.doneByEmail)?'<small> · '+esc(personShortName(s.doneBy,s.doneByEmail))+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
         +'</div>'
@@ -1979,15 +2155,17 @@ function renderProject(el,p){
         +'</div>';
       if(openStepId===s.id){
         html+='<div class="step-editor">'
+          +'<div class="editor-head"><span class="draft-note" aria-live="polite">Se guarda solo al escribir.</span>'
+          +'<button type="button" class="btn-link" data-step-close>Cerrar</button></div>'
           +'<label class="field"><span>Nombre del paso</span>'
-          +'<input class="f-title" type="text" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"'+(can("editStepTitle")?'':' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')+'></label>'
+          +'<input class="f-title" type="text" maxlength="240" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"'+(can("editStepTitle")?'':' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')+'></label>'
           +(isGenericTitle?'<div class="field-help" style="margin-top:5px">Este es un paso de ejemplo: cambia el nombre por el paso real de esta etapa.</div>':'')
           +'<div class="owner-row"><label class="field"><span>Información / resultado de este paso</span>'
           +'<div class="field-help">'+esc(infoHelp)+'</div>'
-          +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" placeholder="Escribe aquí el resultado" value="'+esc(s.value||"")+'"></label>'
+          +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" maxlength="2000" placeholder="Escribe aquí el resultado" value="'+esc(s.value||"")+'"></label>'
           +'<label class="field"><span>Responsable</span>'
           +'<div class="field-help">Quién lo hace o lo confirma.</div>'
-          +'<input class="f-owner" type="text" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label></div>'
+          +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label></div>'
           +'<div class="step-subsection"><h4>Documentos</h4>'
           +((s.docs||[]).length?(s.docs||[]).map(function(d){
               var mine=currentUser&&d.authorEmail===String(currentUser.email||"").trim().toLowerCase();
@@ -2020,17 +2198,18 @@ function renderProject(el,p){
             +'<button type="button" class="btn-soft" data-add-comment>Comentar</button></div>':'')
           +'</div>'
           +'<div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
-          +'<button type="button" class="btn-link" data-step-close>Cerrar</button></div>'
+          +'<button type="button" class="btn-link" data-step-close>Listo, cerrar</button></div>'
           +'</div>';
       }
       html+='</li>';
     });
-    html+='</ol>'+(can("addStep")?'<div class="add-row"><button type="button" class="btn-link" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>':'')
+    html+='</ol>'+(st.steps.length?'':'<p class="empty-note" style="padding:10px 4px">Esta etapa todavía no tiene pasos.</p>')
+      +(can("addStep")?'<div class="add-row"><button type="button" class="btn-link" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>':'')
       +'</div></details>';
   });
   if(can("addStage"))html+='<button type="button" class="btn-soft" id="btnAddStage">+ Agregar etapa</button>';
   var refs=projectPhotos(p);
-  html+='<section class="photos-section"><div class="photos-head"><div><h3>Fotos de referencia</h3>'
+  html+='<section class="photos-section" id="photosSection"><div class="photos-head"><div><h3>Fotos de referencia</h3>'
     +'<p class="num">'+refs.length+' de '+MAX_REFERENCE_PHOTOS+' fotos · se comprimen automáticamente para sincronizar con el equipo</p></div>'
     +(can("addPhotos")?'<button type="button" class="btn-soft" id="btnAddPhotos">+ Agregar fotos</button>':'')+'</div>'
     +'<input type="file" id="referencePhotosInput" accept="image/*" multiple class="hidden">';
@@ -2059,9 +2238,13 @@ function renderProject(el,p){
   }
   el.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click",function(){flushDeferredBeforeNavigation();openStepId=null;view={name:"home",projectId:null};render();});
+  var gotoPhotos=document.getElementById("btnGotoPhotos");
+  if(gotoPhotos)gotoPhotos.addEventListener("click",function(){
+    var sec=document.getElementById("photosSection");
+    if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});});
   bindGearMenus(el);
   el.querySelectorAll("[data-reorder-toggle]").forEach(function(b){
-    b.addEventListener("click",function(e){e.stopPropagation();toggleReorderMode();});
+    b.addEventListener("click",function(e){e.stopPropagation();toggleReorderMode(b.getAttribute("data-reorder-toggle"));});
   });
   el.querySelectorAll("[data-stage-action]").forEach(function(b){
     b.addEventListener("click",function(e){
@@ -2073,6 +2256,9 @@ function renderProject(el,p){
       if(action==="rename"){
         var name=prompt("Nombre de la etapa:",st.name);
         if(!name||!name.trim()||name.trim()===st.name)return;
+        name=name.trim().slice(0,160);
+        if(p.stages.some(function(x){return x.id!==st.id&&normalizeName(x.name)===normalizeName(name);})){
+          toast("Ya hay otra etapa con ese nombre en este proyecto.");return;}
         var oldName=st.name;st.name=name.trim();
         logActivity("etapa","Etapa renombrada: "+oldName+" → "+st.name,p);
         persist({campo:p.name+" · Etapa",anterior:oldName,nuevo:st.name,accion:"modificar",_activityLogged:true});
@@ -2139,7 +2325,7 @@ function renderProject(el,p){
         state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
         logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
         persist({campo:"Proyecto borrado: "+deletedName,anterior:pc.total+" paso(s)",nuevo:"Proyecto borrado",accion:"borrar",_activityLogged:true});
-        openStepId=null;reorderMode=false;view={name:"home",projectId:null};render();
+        openStepId=null;reorderStageId=null;view={name:"home",projectId:null};render();
         toast("Proyecto borrado: "+deletedName);
       }
       else if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
@@ -2152,17 +2338,21 @@ function renderProject(el,p){
       }
       else if(action==="add-photos"){var bap=document.getElementById("btnAddPhotos");if(bap)bap.click();}
       else if(action==="add-stage"){var bas=document.getElementById("btnAddStage");if(bas)bas.click();}
-      else if(action==="reorder"){toggleReorderMode();}
+      else if(action==="reorder"){
+        var cur=reorderStageId||(currentStageObj(p)&&currentStageObj(p).id)
+          ||(p.stages.filter(function(x){return x.steps.length>1;})[0]||{}).id;
+        if(cur)toggleReorderMode(cur);else toast("No hay una etapa con más de un paso para reordenar.");
+      }
       else if(action==="export-csv"){if(!can("exportProject")){denyAction();return;}exportProjectCsv(p);}
       else if(action==="export-pdf"){if(!can("exportProject")){denyAction();return;}printProject(p);}
       else if(action==="archive-project"){
         if(!can("archiveProject")){denyAction();return;}
         if(!confirm("¿Archivar el proyecto “"+p.name+"”? Saldrá de la lista principal y podrás restaurarlo desde Proyectos archivados."))return;
-        p.archived=true;p.archivedAt=new Date().toISOString().slice(0,10);
+        p.archived=true;p.archivedAt=todayLocal();
         p.archivedBy=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
         logActivity("archivar","Proyecto archivado: "+p.name,p);
         persist({campo:"Proyecto archivado: "+p.name,nuevo:"Archivado",accion:"modificar",_activityLogged:true});
-        openStepId=null;reorderMode=false;view={name:"home",projectId:null};render();
+        openStepId=null;reorderStageId=null;view={name:"home",projectId:null};render();
         toast("Proyecto archivado: "+p.name);
       }
       else if(action==="restore-project"){
@@ -2203,7 +2393,7 @@ function renderProject(el,p){
       compressImageFile(files[i],1400,0.72,140*1024).then(function(result){
         var photo={id:uid("foto"),src:result.src,caption:"",
           addedBy:currentUser?(currentUser.displayName||currentUser.email):"",addedByEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
-          addedAt:new Date().toISOString().slice(0,10)};
+          addedAt:todayLocal()};
         p.photos.push(photo);
         if(stateWouldOverflow()){p.photos.pop();failed.push(photoLimitMessage());next(files.length);return;}
         added++;next(i+1);
@@ -2248,6 +2438,9 @@ function renderProject(el,p){
     if(!can("addStage")){denyAction();return;}
     var name=prompt("Nombre de la nueva etapa:","Etapa nueva");
     if(!name||!name.trim())return;
+    name=name.trim().slice(0,160);
+    if(p.stages.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
+      toast("Ya hay una etapa con ese nombre en este proyecto.");return;}
     var newStage={id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"","Información / resultado de este paso")]};
     if(!mergeDeferredRemote({addStage:newStage,addStageProjectId:p.id}))p.stages.push(newStage);
     openStageIds[stageKey(p.id,newStage.id)]=true;
@@ -2300,7 +2493,7 @@ function renderProject(el,p){
     }
     function openEditor(focusTitle){
       if(openStepId===s.id&&!focusTitle){closeEditor();return;}
-      reorderMode=false;
+      reorderStageId=null;
       openStepId=s.id;
       openStageIds[stageKey(p.id,st.id)]=true;
       render();
@@ -2322,10 +2515,16 @@ function renderProject(el,p){
         if(n2){try{n2.focus({preventScroll:true});}catch(e){n2.focus();}}return;}
       s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
       s.doneByEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
-      s.doneAt=new Date().toISOString().slice(0,10);
+      s.doneAt=todayLocal();
       mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
       persist({campo:p.name+" · "+st.name+" · "+s.title,nuevo:s.value||"Completado",accion:"completar"});
-      render();toast("✓ Paso completado: "+s.title);
+      render();
+      toast("✓ Paso completado: "+s.title,"Deshacer",function(){
+        var loc=findStepInState(s.id);if(!loc||!loc.step.done)return;
+        loc.step.done=false;loc.step.doneBy="";loc.step.doneByEmail="";loc.step.doneAt="";
+        persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
+        render();toast("Paso regresado a pendiente.");
+      });
     }
     /* Reordenar pasos (Administrador/Supervisor): arrastrando con el
        asa ⋮⋮, con Subir/Bajar en la ruedita, o moviendo el paso a
@@ -2383,6 +2582,12 @@ function renderProject(el,p){
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Comentario: "+text.slice(0,120),accion:"comentar",_activityLogged:true});
       render();toast("Comentario agregado.");
+      var box2=el.querySelector('[data-step="'+s.id+'"] .f-comment');
+      if(box2)box2.focus({preventScroll:true});
+    });
+    var commentBox=node.querySelector(".f-comment");
+    if(commentBox)commentBox.addEventListener("keydown",function(e){
+      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(addCommentBtn)addCommentBtn.click();}
     });
     node.querySelectorAll("[data-delete-comment]").forEach(function(b){
       b.addEventListener("click",function(e){
@@ -2392,7 +2597,9 @@ function renderProject(el,p){
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
         if(!confirm("¿Borrar este comentario?"))return;
         grab();
-        s.comments=(s.comments||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-comment");});
+        var deletedCommentId=b.getAttribute("data-delete-comment");
+        s.comments=(s.comments||[]).filter(function(x){return x.id!==deletedCommentId;});
+        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,deletedCommentIds:[deletedCommentId]});
         persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),nuevo:"Comentario borrado",accion:"borrar"});
         render();toast("Comentario borrado.");
       });
@@ -2404,10 +2611,11 @@ function renderProject(el,p){
       grab();
       var titleBox=node.querySelector(".f-doc-title"),urlBox=node.querySelector(".f-doc-url");
       var url=urlBox?urlBox.value.trim():"";
+      if(url&&!/^[a-z][a-z0-9+.-]*:/i.test(url)&&/^[^\s]+\.[^\s]+$/.test(url))url="https://"+url;
       var parsed=null;
       try{parsed=new URL(url);}catch(err){parsed=null;}
       if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:")||parsed.username||parsed.password||url.length>2000){
-        toast("Pega un link válido que empiece con https://");
+        toast("Pega un link válido, ej. drive.google.com/… o https://…");
         if(urlBox)urlBox.focus();
         return;
       }
@@ -2416,11 +2624,18 @@ function renderProject(el,p){
       s.docs.push({id:uid("doc"),title:title||parsed.hostname,url:parsed.href,
         author:currentUser?(currentUser.displayName||currentUser.email):"",
         authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
-        at:new Date().toISOString().slice(0,10)});
+        at:todayLocal()});
       logActivity("documento","Documento agregado en "+(s.title||"Paso sin nombre")+": "+(title||parsed.hostname),p);
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Documento: "+(title||parsed.href),accion:"crear",_activityLogged:true});
       render();toast("Documento agregado.");
+      var title2=el.querySelector('[data-step="'+s.id+'"] .f-doc-title');
+      if(title2)title2.focus({preventScroll:true});
+    });
+    node.querySelectorAll(".f-doc-title,.f-doc-url").forEach(function(inp){
+      inp.addEventListener("keydown",function(e){
+        if(e.key==="Enter"){e.preventDefault();if(addDocBtn)addDocBtn.click();}
+      });
     });
     node.querySelectorAll("[data-delete-doc]").forEach(function(b){
       b.addEventListener("click",function(e){
@@ -2430,26 +2645,44 @@ function renderProject(el,p){
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
         if(!confirm("¿Eliminar este documento del paso? El archivo original no se borra, solo el link."))return;
         grab();
-        s.docs=(s.docs||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-doc");});
+        var deletedDocId=b.getAttribute("data-delete-doc");
+        s.docs=(s.docs||[]).filter(function(x){return x.id!==deletedDocId;});
+        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,deletedDocIds:[deletedDocId]});
         persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),nuevo:"Documento eliminado",accion:"borrar"});
         render();toast("Documento eliminado.");
       });
     });
     var row=node.querySelector("[data-step-row]");
+    row.addEventListener("keydown",function(e){
+      if(e.key!=="Enter"&&e.key!==" ")return;
+      if(e.target!==row)return;
+      e.preventDefault();if(showHandles)return;grab();openEditor(false);
+    });
     row.addEventListener("click",function(e){
-      if(reorderMode)return;
-      if(e.target.closest(".gear-wrap")||e.target.closest("[data-step-complete]")
+      if(reorderStageId===st.id)return;
+      if(e.target.closest(".gear-wrap")||e.target.closest("[data-step-complete]")||e.target.closest("[data-step-undo]")
         ||e.target.closest("[data-drag-handle]"))return;
       grab();openEditor(false);
+    });
+    var undoCheck=node.querySelector("[data-step-undo]");
+    if(undoCheck)undoCheck.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(reorderStageId===st.id)return;
+      if(!can("undoStep")){toast("Este paso está completado. Un Supervisor o Administrador puede desmarcarlo desde la ruedita ⚙.");return;}
+      if(!confirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente."))return;
+      grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
+      render();toast("Paso regresado a pendiente.");
     });
     var check=node.querySelector("[data-step-complete]");
     if(check)check.addEventListener("click",function(e){
       e.stopPropagation();
-      if(reorderMode)return;
+      if(reorderStageId===st.id)return;
       completeStep();
     });
-    var closeBtn=node.querySelector("[data-step-close]");
-    if(closeBtn)closeBtn.addEventListener("click",function(){closeEditor();});
+    node.querySelectorAll("[data-step-close]").forEach(function(cb){
+      cb.addEventListener("click",function(){closeEditor();});});
     node.querySelectorAll("[data-step-action]").forEach(function(b){
       b.addEventListener("click",function(e){
         e.stopPropagation();
@@ -2546,6 +2779,7 @@ function renderProject(el,p){
           handle.removeEventListener("pointermove",onMove);
           handle.removeEventListener("pointerup",onUp);
           handle.removeEventListener("pointercancel",onCancel);
+          handle.removeEventListener("lostpointercapture",onCancel);
           node.classList.remove("dragging");
           node.style.transform="";
           document.body.classList.remove("dragging-step");
@@ -2560,6 +2794,7 @@ function renderProject(el,p){
         handle.addEventListener("pointermove",onMove);
         handle.addEventListener("pointerup",onUp);
         handle.addEventListener("pointercancel",onCancel);
+        handle.addEventListener("lostpointercapture",onCancel);
       });
     }
   });
@@ -2713,7 +2948,13 @@ function init(){
     var finish=function(){
       if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
       currentUser=null;currentRole=null;view={name:"home",projectId:null};
-      auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});
+      openStepId=null;reorderStageId=null;deferredRemote=null;lastRemoteStamp="";
+      /* En un equipo compartido no debe quedar el cache de proyectos
+         ni de usuarios para la siguiente persona que entre. */
+      try{localStorage.removeItem(LS_KEY);localStorage.removeItem(USERS_LS_KEY);}catch(e){}
+      state=ensureStateShape(seedState());usersRoles=seedUsersRoles();usersRolesFromRemote=false;
+      auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");})
+        .catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
     };
     flushPersist().then(finish,finish);
   }
@@ -2732,7 +2973,15 @@ function init(){
   document.getElementById("btnNextPhoto").addEventListener("click",function(){
     viewerIndex=(viewerIndex+1)%viewerPhotos.length;showViewerPhoto();});
   document.getElementById("photoViewer").addEventListener("click",function(e){if(e.target===this)closePhotoViewer();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closePhotoViewer();});
+  document.addEventListener("keydown",function(e){
+    var viewer=document.getElementById("photoViewer");
+    if(viewer.classList.contains("hidden"))return;
+    if(e.key==="Escape")closePhotoViewer();
+    else if(e.key==="ArrowRight"&&viewerPhotos.length>1){
+      viewerIndex=(viewerIndex+1)%viewerPhotos.length;showViewerPhoto();}
+    else if(e.key==="ArrowLeft"&&viewerPhotos.length>1){
+      viewerIndex=(viewerIndex-1+viewerPhotos.length)%viewerPhotos.length;showViewerPhoto();}
+  });
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})
       .then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(){});
@@ -2767,6 +3016,9 @@ function init(){
       function enterApp(user){
         currentUser=user;
         currentRole=roleForEmail(user.email)||"colaborador";
+        var target=viewFromHash();
+        if(target.name==="project"&&!findProject(target.projectId))pendingHashProject=target.projectId;
+        else view=target;
         updateUserHeader();
         showScreen("appScreen");render();startSync();
       }

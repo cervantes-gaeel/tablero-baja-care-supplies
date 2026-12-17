@@ -1,11 +1,14 @@
 /* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
    Sube CACHE_NAME cuando cambien los archivos de la app.
-   v20 (17 dic 2026): auditoría de bugs (actividad sin duplicar, estado corrupto/IDs, Excel sin fórmulas, renombrar/borrar proyecto, fusión remota sin perder comentarios); v19: comentarios por paso, actividad reciente, documentos por paso, exportar Excel/PDF, renombrar/reordenar/borrar etapas y archivar proyectos; v18: modo Reordenar pasos (asitas ⋮⋮ ocultas hasta activar "Reordenar pasos", arrastrar dentro de la etapa, Subir/Bajar y Mover a etapa en la ruedita, solo Administrador/Supervisor); v17 (17 dic 2026): editar pasos sin saltar arriba (scroll, etapas abiertas, editor y foco se conservan; snapshot remoto se difiere y fusiona) y vista móvil completa sin scroll horizontal; v16: video del login siempre se reproduce (sin bloqueo por animaciones desactivadas, play forzado por JS, cache-bust ?v=16); v15 video del logo en el login en vez de foto de fachada; v14 editar nombre de usuarios existentes; v13 nombre corto en Estado, login con foto de fachada, usuarios y roles (Administrador/Supervisor/Colaborador); v12 pasos en lista con ruedita de opciones y botones simplificados; v11 foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
+   v21 (17 dic 2026): segunda auditoría código+UX (fecha local, cola de escrituras, deshacer completado, borradores que sobreviven render remoto, foco/teclado, caché local se limpia al salir); v20: auditoría de bugs (actividad sin duplicar, estado corrupto/IDs, Excel sin fórmulas, renombrar/borrar proyecto, fusión remota sin perder comentarios); v19: comentarios por paso, actividad reciente, documentos por paso, exportar Excel/PDF, renombrar/reordenar/borrar etapas y archivar proyectos; v18: modo Reordenar pasos (asitas ⋮⋮ ocultas hasta activar "Reordenar pasos", arrastrar dentro de la etapa, Subir/Bajar y Mover a etapa en la ruedita, solo Administrador/Supervisor); v17 (17 dic 2026): editar pasos sin saltar arriba (scroll, etapas abiertas, editor y foco se conservan; snapshot remoto se difiere y fusiona) y vista móvil completa sin scroll horizontal; v16: video del login siempre se reproduce (sin bloqueo por animaciones desactivadas, play forzado por JS, cache-bust ?v=16); v15 video del logo en el login en vez de foto de fachada; v14 editar nombre de usuarios existentes; v13 nombre corto en Estado, login con foto de fachada, usuarios y roles (Administrador/Supervisor/Colaborador); v12 pasos en lista con ruedita de opciones y botones simplificados; v11 foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
    con parámetros, para no atrapar el regreso de Google (auth) ni
    servir una versión vieja del HTML. */
-var CACHE_NAME = "bcs-proyectos-v20";
+var CACHE_NAME = "bcs-proyectos-v21";
 var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg","/fachada-ensenada.jpg","/login-video-poster.jpg"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
+self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){
+  /* Un asset faltante no debe tumbar todo el service worker. */
+  return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){});}));
+}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
   if(e.request.method!=="GET")return;
@@ -23,8 +26,14 @@ self.addEventListener("fetch",function(e){
     }));
     return;
   }
-  /* Cualquier URL con parámetros no se cachea. */
-  if(url.search)return;
+  /* Cualquier URL con parámetros no se cachea, salvo assets del
+     shell con cache-bust (poster del login): red y respaldo cache. */
+  if(url.search){
+    if(SHELL.indexOf(url.pathname)>=0){
+      e.respondWith(fetch(e.request).catch(function(){return caches.match(url.pathname);}));
+    }
+    return;
+  }
   /* Estáticos del shell: red primero y se refresca la copia. */
   e.respondWith(fetch(e.request).then(function(res){
     if(res&&res.ok&&SHELL.indexOf(url.pathname)>=0){
