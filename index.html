@@ -124,19 +124,34 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .head-progress{display:flex;align-items:center;gap:14px;margin-top:16px}
 .head-progress .bar{flex:1}
 .head-progress .pct{font-size:15px;font-weight:700;min-width:44px;text-align:right}
-/* Pestañas de etapas: cuadrícula pareja (columnas fijas según ancho)
-   y nombres largos en máximo 2 líneas con ellipsis, para que una
-   etiqueta nunca se encime sobre la pestaña vecina. El estado
-   (En curso / Pendiente / Completada) siempre queda visible abajo. */
-.stage-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;border-bottom:1px solid var(--line-strong);margin-bottom:16px}
-.stage-tab{display:flex;flex-direction:column;min-width:0;max-width:100%;overflow:hidden;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 14px;font-size:13.5px;line-height:1.3;color:var(--muted);text-align:left;white-space:normal}
-.stage-tab b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;min-height:2.6em;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;font-weight:600;color:inherit}
-.stage-tab .tab-state{display:block;margin-top:auto;padding-top:2px;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage-tab.done{color:var(--green)}
-.stage-tab.progress{color:var(--navy)}
-.stage-tab.current{color:var(--ink);border-bottom-color:var(--navy)}
+/* Etapas como tarjetas-botón: superficie blanca, borde visible,
+   flecha de abrir y barra de avance, para que se entienda a la
+   primera que cada etapa se toca para abrirla. Cuadrícula pareja
+   (columnas fijas según ancho) y nombres largos en máximo 2 líneas
+   con ellipsis, para que una etiqueta nunca se encime sobre la
+   tarjeta vecina. El estado siempre queda visible abajo. */
+.stage-tabs-title{font-size:15px;font-weight:650;margin:0 0 10px;line-height:1.3}
+.stage-tabs-title span{color:var(--muted);font-weight:400;font-size:13.5px}
+.stage-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;margin-bottom:16px}
+.stage-tab{display:flex;flex-direction:column;min-width:0;max-width:100%;min-height:84px;overflow:hidden;background:var(--card);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 1px 2px rgba(10,35,66,.06);padding:12px 14px;font-size:13.5px;line-height:1.3;color:var(--ink);text-align:left;white-space:normal;cursor:pointer}
+.stage-tab:hover{border-color:var(--navy);background:#f7f9fb}
+.stage-tab:active{background:#eef1f4}
+.stage-tab:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.stage-tab .tab-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.stage-tab b{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;min-height:2.6em;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;font-weight:650;color:var(--ink)}
+.stage-tab .tab-chevron{flex:0 0 auto;color:var(--faint);font-size:18px;line-height:1.1;font-weight:600}
+.stage-tab:hover .tab-chevron{color:var(--navy)}
+.stage-tab.open .tab-chevron{transform:rotate(90deg);color:var(--navy)}
+.stage-tab .tab-state{display:block;margin-top:auto;padding-top:4px;font-size:12.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-tab .tab-bar{display:block;height:5px;margin-top:8px;background:#e6eaee;border-radius:3px;overflow:hidden}
+.stage-tab .tab-bar>i{display:block;height:100%;background:var(--navy)}
+.stage-tab.done{background:var(--green-bg);border-color:var(--green-line)}
+.stage-tab.done .tab-state{color:var(--green);font-weight:600}
+.stage-tab.done .tab-bar>i{background:var(--green)}
+.stage-tab.progress .tab-state{color:var(--navy);font-weight:600}
+.stage-tab.current,.stage-tab.open{border-color:var(--navy);background:#eef3f8;box-shadow:inset 3px 0 0 var(--navy)}
 .stage-tab.current b{font-weight:700}
-.stage-tab:hover{color:var(--ink)}
+.stage-tab.done.open{background:var(--green-bg);border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:0 0 14px;scroll-margin-top:76px}
 .stage>summary{list-style:none;cursor:pointer;padding:14px 18px}
 .stage>summary::-webkit-details-marker{display:none}
@@ -208,7 +223,7 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .editor-head .draft-note{flex:1}
 /* Ruedita de configuración y su menú */
 .gear-wrap{position:relative;justify-self:end}
-.gear-btn{min-width:38px;height:38px;border-radius:4px;border:1px solid transparent;background:none;color:var(--muted);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.gear-btn{min-width:38px;height:38px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;cursor:pointer}
 .gear-btn .gear-label{font-size:13.5px;font-weight:600}
 .gear-btn:hover{background:#eef1f4;color:var(--ink);border-color:var(--line)}
 .gear-btn[aria-expanded="true"]{background:#eef1f4;color:var(--ink);border-color:var(--line-strong)}
@@ -403,8 +418,8 @@ main{padding:16px 14px 48px}
 .stage{scroll-margin-top:136px}
 .stage>summary{padding:13px 14px;min-height:52px}.stage-body{padding:2px 14px 14px}
 .stage-head h3{min-width:0;overflow-wrap:anywhere}
-.stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.stage-tab{padding:9px 10px}
+.stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stage-tab{padding:11px 12px;min-height:80px}
 .steps-head{display:none}
 .step-row{grid-template-columns:36px minmax(0,1fr) 40px;gap:10px;padding:11px 2px;min-height:56px}
 .step-row.reorderable{grid-template-columns:32px 36px minmax(0,1fr) 40px;gap:8px}
@@ -2472,20 +2487,28 @@ function renderProject(el,p){
     +'<div><span>Pasos</span><b class="num">'+c.done+' de '+c.total+' completados</b></div>'
     +'<div><span>Etapas</span><b class="num">'+p.stages.length+'</b></div>'
     +'<div><span>Última actividad</span><b>'+(last?esc(fmtDate(last)):'—')+'</b></div>'
-    +'</div><div style="margin-top:12px"><button type="button" class="btn-link" id="btnGotoPhotos">Fotos de referencia ('+projectPhotos(p).length+') ↓</button></div>'
+    +'</div><div style="margin-top:12px"><button type="button" class="btn-soft" id="btnGotoPhotos">Fotos de referencia ('+projectPhotos(p).length+') ↓</button></div>'
     +'<div class="head-progress"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
     +'<div class="pct num">'+c.pct+'%</div></div></section>'
+    +'<h3 class="stage-tabs-title">Etapas <span>— toca una para abrirla</span></h3>'
     +'<nav class="stage-tabs" aria-label="Etapas del proyecto">'
     +p.stages.map(function(st,si){
         var stateName=stageState(st,p);
         var doneCount=st.steps.filter(function(x){return x.done;}).length;
+        var isCurrent=stateName==="current";
         if(stateName!=="done"&&doneCount>0)stateName="progress";
         var label=stateName==="done"?"✓ Completada"
           :doneCount>0?("En curso · "+doneCount+" de "+st.steps.length)
-          :stateName==="current"?"Etapa actual":"Pendiente";
+          :isCurrent?"Etapa actual":"Pendiente";
         var clean=st.name.replace(/^\d+\.\s*/,"");
-        return '<button type="button" class="stage-tab '+stateName+'" data-goto="'+esc(st.id)+'" title="'+esc((si+1)+". "+clean+" · "+label)+'">'
-          +'<b>'+(si+1)+'. '+esc(clean)+'</b><span class="tab-state">'+label+'</span></button>';
+        var sKey=stageKey(p.id,st.id);
+        var isOpen=Object.prototype.hasOwnProperty.call(openStageIds,sKey)
+          ?openStageIds[sKey]:isCurrent;
+        var pct=st.steps.length?Math.round(doneCount*100/st.steps.length):0;
+        return '<button type="button" class="stage-tab '+stateName+(isCurrent?" current":"")+(isOpen?" open":"")+'" data-goto="'+esc(st.id)+'" aria-expanded="'+(isOpen?"true":"false")+'" aria-label="'+esc("Abrir etapa "+(si+1)+". "+clean+" · "+label)+'" title="'+esc((si+1)+". "+clean+" · "+label)+'">'
+          +'<span class="tab-top"><b>'+(si+1)+'. '+esc(clean)+'</b><span class="tab-chevron" aria-hidden="true">›</span></span>'
+          +'<span class="tab-state">'+label+'</span>'
+          +'<span class="tab-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span></button>';
       }).join("")
     +'</nav>';
   p.stages.forEach(function(st,si){
@@ -2613,7 +2636,7 @@ function renderProject(el,p){
       html+='</li>';
     });
     html+='</ol>'+(st.steps.length?'':'<p class="empty-note" style="padding:10px 4px">Esta etapa todavía no tiene pasos.</p>')
-      +(can("addStep")?'<div class="add-row"><button type="button" class="btn-link" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>':'')
+      +(can("addStep")?'<div class="add-row"><button type="button" class="btn-soft" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>':'')
       +'</div></details>';
   });
   if(can("addStage"))html+='<button type="button" class="btn-soft" id="btnAddStage">+ Agregar etapa</button>';
@@ -2695,6 +2718,13 @@ function renderProject(el,p){
   el.querySelectorAll("details[data-stage-key]").forEach(function(d){
     d.addEventListener("toggle",function(){
       openStageIds[d.getAttribute("data-stage-key")]=!!d.open;
+      var stageId=d.id&&d.id.indexOf("stage-")===0?d.id.slice(6):null;
+      if(stageId)el.querySelectorAll("[data-goto]").forEach(function(b){
+        if(b.getAttribute("data-goto")===stageId){
+          b.classList.toggle("open",!!d.open);
+          b.setAttribute("aria-expanded",d.open?"true":"false");
+        }
+      });
     });
   });
   var coverInput=document.getElementById("coverPhotoInput");
@@ -2838,6 +2868,7 @@ function renderProject(el,p){
       if(target){
         openStageIds[stageKey(p.id,b.getAttribute("data-goto"))]=true;
         target.open=true;
+        b.classList.add("open");b.setAttribute("aria-expanded","true");
         target.scrollIntoView({behavior:"smooth",block:"start"});
       }
     });
