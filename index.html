@@ -148,6 +148,7 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
    Las acciones viven en la ruedita ⚙ de cada fila. */
 .steps-list{list-style:none;margin:0;padding:0}
 .steps-head,.step-row{display:grid;grid-template-columns:36px minmax(190px,1.3fr) minmax(160px,1.05fr) 140px 172px 36px;gap:14px;align-items:center;padding:10px 4px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(180px,1.25fr) minmax(150px,1fr) 132px 164px 36px;gap:12px}
 .steps-head{padding-top:12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--faint);font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
 .step-item{border-bottom:1px solid var(--line)}
 .step-item:last-child{border-bottom:0}
@@ -158,6 +159,26 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .step-check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:#fff;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
 button.step-check:hover{border-color:var(--green);color:var(--green)}
 .step-item.done .step-check{background:var(--green);border-color:var(--green);color:#fff;cursor:default}
+/* Asa para arrastrar y reordenar el paso dentro de su etapa.
+   touch-action:none para que en celular el gesto arrastre el paso
+   y no haga scroll de la página. */
+.drag-handle{width:28px;height:40px;border:0;border-radius:4px;background:none;color:var(--faint);font-size:15px;line-height:1;letter-spacing:-2px;display:flex;align-items:center;justify-content:center;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;justify-self:center}
+.drag-handle:hover{background:#eef1f4;color:var(--muted)}
+.drag-handle:active{cursor:grabbing}
+body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.step-item.dragging{position:relative;z-index:6;background:#fff;box-shadow:0 10px 26px rgba(10,35,66,.18);opacity:.96}
+.step-item.done.dragging{background:#f2f8f3}
+.step-item.drop-before{box-shadow:inset 0 3px 0 var(--navy)}
+.step-item.drop-after{box-shadow:inset 0 -3px 0 var(--navy)}
+/* Barra discreta de la etapa con el interruptor del modo Reordenar */
+.stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px 2px}
+.stage-toolbar .reorder-hint{color:var(--muted);font-size:13px}
+.btn-reorder{border:1px solid var(--line-strong);background:#fff;color:var(--navy);border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:600;flex:0 0 auto}
+.btn-reorder:hover{background:#f2f4f6}
+.btn-reorder.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.reorder-mode .step-row{cursor:default}
+.reorder-mode .step-row:hover{background:none}
+.reorder-mode .step-item.done .step-row:hover{background:none}
 .step-name{font-weight:600;font-size:14.5px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
 .step-name.unnamed{color:var(--faint);font-style:italic;font-weight:500}
 .step-cell{color:var(--muted);font-size:13.5px;min-width:0;overflow-wrap:anywhere}
@@ -187,6 +208,11 @@ button.step-check:hover{border-color:var(--green);color:var(--green)}
 .gear-menu button:hover{background:#f2f4f6}
 .gear-menu button.danger{color:#9c1128}
 .gear-menu button.danger:hover{background:#fdf1f3}
+.gear-menu button:disabled{color:var(--faint);cursor:default}
+.gear-menu button:disabled:hover{background:none}
+.gear-sep{border-top:1px solid var(--line);margin:5px 4px}
+.gear-submenu{max-height:248px;overflow-y:auto;border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+.gear-submenu .gear-sub-label{color:var(--faint);font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em;padding:4px 10px 6px}
 .project-head-top .gear-wrap{margin-left:auto;flex:0 0 auto}
 .add-row{margin-top:8px}
 .cover-wrap{flex:0 0 168px}
@@ -310,6 +336,8 @@ main{padding:16px 14px 48px}
 .stage-tab{flex:1 1 33.333%;padding:9px 8px;white-space:normal;overflow-wrap:anywhere}
 .steps-head{display:none}
 .step-row{grid-template-columns:36px minmax(0,1fr) 40px;gap:10px;padding:11px 2px;min-height:56px}
+.step-row.reorderable{grid-template-columns:32px 36px minmax(0,1fr) 40px;gap:8px}
+.drag-handle{width:32px;height:44px}
 .step-cell,.step-state{display:none}
 .step-meta-mobile{display:block;overflow-wrap:anywhere}
 .step-check{width:32px;height:32px}
@@ -317,6 +345,7 @@ main{padding:16px 14px 48px}
 .step-editor input{height:44px}
 .editor-foot .btn-link{min-height:44px;padding:6px 10px}
 .gear-btn{width:40px;height:40px}
+.btn-reorder{min-height:44px;padding:8px 14px}
 .gear-menu{min-width:min(220px,calc(100vw - 32px))}
 .gear-menu button{min-height:44px;padding:10px}
 .btn-main,.btn-soft,.btn-back,.btn-link{min-height:44px}
@@ -497,7 +526,7 @@ function can(action){
   if(currentRole==="admin")return true;
   if(currentRole==="supervisor"){
     return ["createProject","editProject","addStage","addStep","editStepTitle",
-      "editStepInfo","completeStep","undoStep","deleteStep","coverPhoto",
+      "editStepInfo","completeStep","undoStep","deleteStep","reorderStep","coverPhoto",
       "addPhotos","deletePhoto","editCaption"].indexOf(action)>=0;
   }
   if(currentRole==="colaborador"){
@@ -1033,6 +1062,31 @@ function mergeDeferredRemote(opts){
     var proj=findProject(opts.addStageProjectId);
     if(proj&&!proj.stages.some(function(x){return x.id===opts.addStage.id;}))proj.stages.push(opts.addStage);
   }
+  /* Reordenar / mover paso: el orden local manda sobre el snapshot
+     diferido, para que sincronizar no deshaga el nuevo orden. */
+  if(opts.stepOrder&&opts.stepOrder.stageId&&Array.isArray(opts.stepOrder.stepIds)){
+    var ordStage=null;
+    (state.projects||[]).forEach(function(pr){(pr.stages||[]).forEach(function(x){
+      if(x.id===opts.stepOrder.stageId)ordStage=x;});});
+    if(ordStage){
+      var byId={};
+      ordStage.steps.forEach(function(x){byId[x.id]=x;});
+      var reordered=[];
+      opts.stepOrder.stepIds.forEach(function(id){if(byId[id]){reordered.push(byId[id]);delete byId[id];}});
+      Object.keys(byId).forEach(function(id){reordered.push(byId[id]);});
+      ordStage.steps=reordered;
+    }
+  }
+  if(opts.moveStep&&opts.moveStep.stepId&&opts.moveStep.toStageId){
+    var moving=findStepInState(opts.moveStep.stepId);
+    var dest=null;
+    (state.projects||[]).forEach(function(pr){(pr.stages||[]).forEach(function(x){
+      if(x.id===opts.moveStep.toStageId)dest=x;});});
+    if(moving&&dest&&moving.stage.id!==dest.id){
+      moving.stage.steps=moving.stage.steps.filter(function(x){return x.id!==opts.moveStep.stepId;});
+      dest.steps.push(moving.step);
+    }
+  }
   saveLocal();
   return true;
 }
@@ -1091,7 +1145,7 @@ function render(opts){
     var anchorNode=el.querySelector('[data-step="'+anchorId+'"]');
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
-  if(!sameView)openStepId=null;
+  if(!sameView){openStepId=null;reorderMode=false;}
   deferredRolesRender=false;
   if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
   else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
@@ -1386,8 +1440,12 @@ function showNewProjectForm(){
   });
 }
 
-/* Rueditas ⚙: un solo menú abierto, se cierra al tocar fuera o Esc. */
+/* Rueditas ⚙: un solo menú abierto, se cierra al tocar fuera o Esc.
+   Modo Reordenar: las asitas ⋮⋮ están ocultas normalmente para no
+   saturar la lista; "Reordenar pasos" las muestra en todos los
+   pasos y "Listo" las oculta otra vez. */
 var openStepId=null;
+var reorderMode=false;
 function closeGearMenus(except){
   document.querySelectorAll(".gear-menu").forEach(function(m){
     if(m!==except){m.classList.add("hidden");
@@ -1422,9 +1480,19 @@ function gearMenu(label,items){
   return '<div class="gear-wrap"><button type="button" class="gear-btn" data-gear aria-haspopup="menu" aria-expanded="false" aria-label="'+esc(label)+'" title="'+esc(label)+'">⚙</button>'
     +'<div class="gear-menu hidden" role="menu">'+items+'</div></div>';
 }
+function toggleReorderMode(){
+  if(!can("reorderStep")){denyAction();return;}
+  reorderMode=!reorderMode;
+  if(reorderMode)openStepId=null;
+  closeGearMenus();
+  render();
+  if(reorderMode)toast("Modo reordenar: arrastra las asitas ⋮⋮. Toca Listo para salir.");
+}
 
 function renderProject(el,p){
   var c=counts(p);
+  var canReorder=can("reorderStep");
+  var showHandles=canReorder&&reorderMode;
   var last=lastActivity(p);
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
     +'<section class="project-head"><div class="project-head-top"><div class="cover-wrap">'+projectThumb(p)
@@ -1434,7 +1502,8 @@ function renderProject(el,p){
         (can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
         +(can("coverPhoto")&&validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
         +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>':'')
-        +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':''))
+        +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':'')
+        +(canReorder?'<button type="button" data-project-action="reorder">'+(reorderMode?'Listo (salir de reordenar)':'Reordenar pasos')+'</button>':''))
     +'</div>'
     +'<div class="head-meta">'
     +'<div><span>Etapa actual</span><b>'+esc(currentStage(p))+'</b></div>'
@@ -1465,8 +1534,14 @@ function renderProject(el,p){
       +'<h3>'+esc(st.name)+'<small>'+(stageDone?"Completada":st.name===currentStage(p)?"Etapa actual":"Pendiente")+'</small></h3>'
       +'<div class="stage-count num">'+sc.done+"/"+sc.total+' pasos</div><span class="chevron">⌄</span></div>'
       +'<div class="bar"><i style="width:'+sc.pct+'%"></i></div></summary>'
-      +'<div class="stage-body">'
-      +'<div class="steps-head"><span></span><span>Paso</span><span>Información / resultado</span><span>Responsable</span><span>Estado</span><span></span></div>'
+      +'<div class="stage-body'+(showHandles?" reorder-mode":"")+'">'
+      +(canReorder&&st.steps.length>1
+        ?'<div class="stage-toolbar"><span class="reorder-hint">'
+          +(reorderMode?'Arrastra las asitas ⋮⋮ para ordenar los pasos.':'')
+          +'</span><button type="button" class="btn-reorder'+(reorderMode?" active":"")+'" data-reorder-toggle aria-pressed="'+(reorderMode?"true":"false")+'">'
+          +(reorderMode?'Listo':'Reordenar pasos')+'</button></div>'
+        :'')
+      +'<div class="steps-head'+(showHandles?" reorderable":"")+'">'+(showHandles?'<span></span>':'')+'<span></span><span>Paso</span><span>Información / resultado</span><span>Responsable</span><span>Estado</span><span></span></div>'
       +'<ol class="steps-list">';
     st.steps.forEach(function(s,idx){
       var isGenericTitle=(s.title==="Primer paso de esta etapa");
@@ -1477,7 +1552,8 @@ function renderProject(el,p){
       var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&(s.doneBy||s.doneByEmail)?" · "+personShortName(s.doneBy,s.doneByEmail):"")]
         .filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
-        +'<div class="step-row" data-step-row title="Tocar para editar">'
+        +'<div class="step-row'+(showHandles?" reorderable":"")+'" data-step-row title="'+(reorderMode?"Arrastrar la asita para reordenar":"Tocar para editar")+'">'
+        +(showHandles?'<button type="button" class="drag-handle" data-drag-handle aria-label="Arrastrar para reordenar paso" title="Arrastrar para reordenar">⋮⋮</button>':'')
         +(s.done
           ?'<span class="step-check" aria-label="Completado">✓</span>'
           :'<button type="button" class="step-check" data-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
@@ -1493,7 +1569,16 @@ function renderProject(el,p){
             +(s.done
               ?(can("undoStep")?'<button type="button" data-step-action="undo">Desmarcar / corregir</button>':'')
               :(can("completeStep")?'<button type="button" data-step-action="complete">Marcar completado</button>':''))
-            +(can("deleteStep")?'<button type="button" class="danger" data-step-action="delete">Borrar paso</button>':''))
+            +(canReorder?'<div class="gear-sep"></div>'
+              +'<button type="button" data-step-action="move-up"'+(idx===0?' disabled':'')+'>↑ Subir paso</button>'
+              +'<button type="button" data-step-action="move-down"'+(idx===st.steps.length-1?' disabled':'')+'>↓ Bajar paso</button>'
+              +(p.stages.length>1?'<button type="button" data-step-action="move-stage-menu" aria-haspopup="true" aria-expanded="false">Mover a etapa…</button>'
+                +'<div class="gear-submenu hidden" data-move-submenu><div class="gear-sub-label">Mover a</div>'
+                +p.stages.filter(function(x){return x.id!==st.id;}).map(function(x){
+                    return '<button type="button" data-move-to-stage="'+esc(x.id)+'">'+esc(x.name)+'</button>';}).join("")
+                +'</div>':'')
+              :'')
+            +(can("deleteStep")?'<div class="gear-sep"></div><button type="button" class="danger" data-step-action="delete">Borrar paso</button>':''))
         +'</div>';
       if(openStepId===s.id){
         html+='<div class="step-editor">'
@@ -1547,6 +1632,9 @@ function renderProject(el,p){
   el.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click",function(){flushDeferredBeforeNavigation();openStepId=null;view={name:"home",projectId:null};render();});
   bindGearMenus(el);
+  el.querySelectorAll("[data-reorder-toggle]").forEach(function(b){
+    b.addEventListener("click",function(e){e.stopPropagation();toggleReorderMode();});
+  });
   el.querySelectorAll("details[data-stage-key]").forEach(function(d){
     d.addEventListener("toggle",function(){
       openStageIds[d.getAttribute("data-stage-key")]=!!d.open;
@@ -1579,6 +1667,7 @@ function renderProject(el,p){
       }
       else if(action==="add-photos"){var bap=document.getElementById("btnAddPhotos");if(bap)bap.click();}
       else if(action==="add-stage"){var bas=document.getElementById("btnAddStage");if(bas)bas.click();}
+      else if(action==="reorder"){toggleReorderMode();}
     });
   });
   var refsInput=document.getElementById("referencePhotosInput");
@@ -1707,6 +1796,7 @@ function renderProject(el,p){
     }
     function openEditor(focusTitle){
       if(openStepId===s.id&&!focusTitle){closeEditor();return;}
+      reorderMode=false;
       openStepId=s.id;
       openStageIds[stageKey(p.id,st.id)]=true;
       render();
@@ -1733,20 +1823,74 @@ function renderProject(el,p){
       persist({campo:p.name+" · "+st.name+" · "+s.title,nuevo:s.value||"Completado",accion:"completar"});
       render();toast("✓ Paso completado: "+s.title);
     }
+    /* Reordenar pasos (Administrador/Supervisor): arrastrando con el
+       asa ⋮⋮, con Subir/Bajar en la ruedita, o moviendo el paso a
+       otra etapa. El orden nuevo se guarda y sincroniza como estado
+       normal; render conserva scroll, etapa abierta y editor. */
+    function applyStepOrder(newSteps){
+      grab();
+      st.steps=newSteps;
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,
+        stepOrder:{stageId:st.id,stepIds:newSteps.map(function(x){return x.id;})}});
+      openStageIds[stageKey(p.id,st.id)]=true;
+      persist({campo:p.name+" · "+st.name,nuevo:"Orden de pasos actualizado",accion:"reordenar"});
+      render();
+    }
+    function moveStepBy(delta){
+      if(!can("reorderStep")){denyAction();return;}
+      var idx=st.steps.indexOf(s),target=idx+delta;
+      if(idx<0||target<0||target>=st.steps.length)return;
+      var arr=st.steps.slice();
+      arr.splice(idx,1);arr.splice(target,0,s);
+      applyStepOrder(arr);
+    }
+    function moveStepToStage(destId){
+      if(!can("reorderStep")){denyAction();return;}
+      var dest=p.stages.filter(function(x){return x.id===destId;})[0];
+      if(!dest||dest.id===st.id)return;
+      grab();
+      st.steps=st.steps.filter(function(x){return x.id!==s.id;});
+      dest.steps.push(s);
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:dest.id,
+        moveStep:{stepId:s.id,toStageId:dest.id}});
+      openStageIds[stageKey(p.id,st.id)]=true;
+      openStageIds[stageKey(p.id,dest.id)]=true;
+      persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),
+        anterior:st.name,nuevo:"Movido a "+dest.name,accion:"mover"});
+      render();toast("Paso movido a "+dest.name+".");
+    }
     var row=node.querySelector("[data-step-row]");
     row.addEventListener("click",function(e){
-      if(e.target.closest(".gear-wrap")||e.target.closest("[data-step-complete]"))return;
+      if(reorderMode)return;
+      if(e.target.closest(".gear-wrap")||e.target.closest("[data-step-complete]")
+        ||e.target.closest("[data-drag-handle]"))return;
       grab();openEditor(false);
     });
     var check=node.querySelector("[data-step-complete]");
-    if(check)check.addEventListener("click",function(e){e.stopPropagation();completeStep();});
+    if(check)check.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(reorderMode)return;
+      completeStep();
+    });
     var closeBtn=node.querySelector("[data-step-close]");
     if(closeBtn)closeBtn.addEventListener("click",function(){closeEditor();});
     node.querySelectorAll("[data-step-action]").forEach(function(b){
       b.addEventListener("click",function(e){
-        e.stopPropagation();closeGearMenus();
+        e.stopPropagation();
         var action=b.getAttribute("data-step-action");
+        if(action==="move-stage-menu"){
+          var submenu=node.querySelector("[data-move-submenu]");
+          if(submenu){
+            var willShow=submenu.classList.contains("hidden");
+            submenu.classList.toggle("hidden",!willShow);
+            b.setAttribute("aria-expanded",willShow?"true":"false");
+          }
+          return;
+        }
+        closeGearMenus();
         if(action==="edit"){openEditor(true);}
+        else if(action==="move-up")moveStepBy(-1);
+        else if(action==="move-down")moveStepBy(1);
         else if(action==="complete")completeStep();
         else if(action==="undo"){
           if(!can("undoStep")){denyAction();return;}
@@ -1770,6 +1914,78 @@ function renderProject(el,p){
         }
       });
     });
+    node.querySelectorAll("[data-move-to-stage]").forEach(function(b){
+      b.addEventListener("click",function(e){
+        e.stopPropagation();closeGearMenus();
+        moveStepToStage(b.getAttribute("data-move-to-stage"));
+      });
+    });
+    /* Arrastrar con el asa ⋮⋮ (pointer events, sin librerías):
+       funciona con mouse y dedo; el indicador marca dónde caerá. */
+    var handle=node.querySelector("[data-drag-handle]");
+    if(handle){
+      handle.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();});
+      handle.addEventListener("keydown",function(e){
+        if(e.key==="ArrowUp"){e.preventDefault();moveStepBy(-1);}
+        else if(e.key==="ArrowDown"){e.preventDefault();moveStepBy(1);}
+      });
+      handle.addEventListener("pointerdown",function(e){
+        if(!can("reorderStep")){denyAction();return;}
+        if(e.button!==undefined&&e.button!==0&&e.pointerType==="mouse")return;
+        e.preventDefault();e.stopPropagation();
+        closeGearMenus();
+        var list=node.closest(".steps-list");
+        if(!list)return;
+        var items=Array.prototype.slice.call(list.querySelectorAll(".step-item"));
+        var dragIdx=items.indexOf(node);
+        if(dragIdx<0||items.length<2)return;
+        var others=items.filter(function(x){return x!==node;});
+        var startY=e.clientY,insertPos=dragIdx,active=false;
+        try{handle.setPointerCapture(e.pointerId);}catch(err){}
+        function clearIndicators(){
+          items.forEach(function(x){x.classList.remove("drop-before");x.classList.remove("drop-after");});
+        }
+        function onMove(ev){
+          var dy=ev.clientY-startY;
+          if(!active){
+            if(Math.abs(dy)<5)return;
+            active=true;
+            node.classList.add("dragging");
+            document.body.classList.add("dragging-step");
+          }
+          ev.preventDefault();
+          node.style.transform="translateY("+dy+"px)";
+          insertPos=0;
+          others.forEach(function(item){
+            var r=item.getBoundingClientRect();
+            if(ev.clientY>r.top+r.height/2)insertPos++;
+          });
+          clearIndicators();
+          if(insertPos<others.length)others[insertPos].classList.add("drop-before");
+          else if(others.length)others[others.length-1].classList.add("drop-after");
+          if(ev.clientY<72)window.scrollBy(0,-14);
+          else if(ev.clientY>window.innerHeight-72)window.scrollBy(0,14);
+        }
+        function finish(commit){
+          handle.removeEventListener("pointermove",onMove);
+          handle.removeEventListener("pointerup",onUp);
+          handle.removeEventListener("pointercancel",onCancel);
+          node.classList.remove("dragging");
+          node.style.transform="";
+          document.body.classList.remove("dragging-step");
+          clearIndicators();
+          if(!commit||!active||insertPos===dragIdx)return;
+          var arr=st.steps.filter(function(x){return x.id!==s.id;});
+          arr.splice(insertPos,0,s);
+          applyStepOrder(arr);
+        }
+        function onUp(){finish(true);}
+        function onCancel(){finish(false);}
+        handle.addEventListener("pointermove",onMove);
+        handle.addEventListener("pointerup",onUp);
+        handle.addEventListener("pointercancel",onCancel);
+      });
+    }
   });
 }
 
