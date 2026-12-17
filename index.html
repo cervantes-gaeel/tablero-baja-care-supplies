@@ -167,7 +167,7 @@ h2.view-title{font-size:34px;margin:0;letter-spacing:-.03em;line-height:1.08}
 .stage[open ] .chevron{transform:rotate(180deg)}
 .stage .bar{height:9px;margin-top:16px}
 .stage-body{padding:4px 20px 20px}
-.steps-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.steps-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch}
 .step{position:relative;border:1.5px solid var(--line);border-radius:19px;padding:19px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 5px 16px rgba(8,31,61,.045);display:flex;flex-direction:column}
 .step::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:19px 0 0 19px;background:#c7d5e6}
 .step.done{background:linear-gradient(160deg,#effaf3,#e2f5e9);border-color:var(--green-line)}
@@ -179,25 +179,46 @@ h2.view-title{font-size:34px;margin:0;letter-spacing:-.03em;line-height:1.08}
 .step-title-wrap{flex:1;min-width:0}
 .step input.f-title{font-size:16.5px;font-weight:850;color:var(--ink);padding:11px 12px}
 .step input.f-title::placeholder{font-weight:650;color:#93a5ba}
-.field-help{color:var(--muted);font-size:12.5px;line-height:1.45;margin:-2px 0 7px}
-.draft-note{color:var(--muted);font-size:12px;font-weight:750;margin-top:9px;min-height:16px}
+.field-help{color:var(--muted);font-size:12.5px;line-height:1.45;margin:0 0 7px}
+.draft-note{color:var(--muted);font-size:12px;font-weight:750;line-height:1.35;margin-top:9px;min-height:16px}
 .draft-note.saved{color:#0f6b36}
 .step .field-label{color:var(--muted);font-size:13.5px;line-height:1.45}
 .step .owner-row{display:grid;grid-template-columns:1fr;gap:11px;margin-top:auto}
 .field{display:block}
 .field>span{display:block;font-size:11.5px;font-weight:950;letter-spacing:.07em;text-transform:uppercase;color:#73859c;margin:0 0 6px}
-.step input{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.step input{width:100%;height:48px;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
 .step.done input{border-color:var(--green-line);background:rgba(255,255,255,.88)}
-.step-actions{display:flex;gap:10px;align-items:center;margin-top:15px;flex-wrap:wrap}
+.step-actions{display:flex;gap:10px;align-items:flex-start;align-content:flex-start;margin-top:15px;flex-wrap:wrap}
 .btn-complete{background:linear-gradient(120deg,var(--green),#25bd62);color:#fff;border:0;border-radius:13px;padding:13px 19px;font-size:15.5px;font-weight:950;box-shadow:0 10px 22px rgba(21,153,71,.26);transition:transform .15s}
 .btn-complete:hover{transform:translateY(-1px)}
 .btn-undo{background:rgba(255,255,255,.85);color:#0f6b36;border:1.5px solid var(--green-line);border-radius:12px;padding:10px 14px;font-weight:900}
-.done-by{color:#0f6b36;font-size:13.5px;font-weight:850;line-height:1.45}
+.done-by{color:#0f6b36;font-size:13.5px;font-weight:850;line-height:1.45;flex:0 0 100%}
 .add-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
 .ref{font-size:15px;line-height:1.65;color:#334b68}
 .ref ul{margin:8px 0;padding-left:20px}
 .toast{position:fixed;left:18px;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto;background:linear-gradient(120deg,var(--navy),var(--navy3));color:#fff;border-radius:16px;padding:15px 18px;font-weight:800;line-height:1.45;box-shadow:0 18px 42px rgba(0,0,0,.3);z-index:30}
-@media(min-width:900px){.steps-grid{grid-template-columns:1fr 1fr}.step .owner-row{grid-template-columns:1.25fr .75fr}}
+@media(min-width:900px){
+.steps-grid{grid-template-columns:1fr 1fr}
+/* Información y Responsable comparten las mismas filas de etiqueta,
+   ayuda e input: los dos cuadros quedan en la misma línea horizontal
+   aunque una ayuda ocupe dos líneas y la otra una. */
+.step .owner-row{grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto auto;column-gap:11px;row-gap:0;align-items:start}
+.step .owner-row .field{display:grid;grid-template-rows:subgrid;grid-row:1/span 3;align-content:start;min-width:0}
+.step .owner-row .field>span{align-self:start}
+.step .owner-row .field-help{align-self:start}
+.step .owner-row input{align-self:start;height:48px}
+/* Respaldo sin subgrid: se reserva la misma altura de etiqueta (2 líneas)
+   y de ayuda (2 líneas) en ambos campos. */
+@supports not (grid-template-rows:subgrid){
+.step .owner-row .field{display:block}
+.step .owner-row .field>span{min-height:32px}
+.step .owner-row .field-help{min-height:37px}
+}
+/* Entre tarjetas vecinas: misma zona inferior reservada, para que
+   información/responsable y el botón arranquen alineados aunque una
+   tarjeta esté completada y la otra pendiente. */
+.step-actions{min-height:92px}
+}
 @media(max-width:760px){main{padding:18px 14px 52px}header{padding:0 14px}.head .brand b{font-size:17px}.head .brand span{display:none}.user-chip{display:none}.dash-hero,.project-hero{padding:26px 22px;border-radius:24px}.dash-hero h2,.project-hero h2{font-size:31px}.stats{grid-template-columns:repeat(3,1fr);gap:9px}.stat{padding:13px}.stat b{font-size:23px}.stat span{font-size:10.5px}.project-grid{grid-template-columns:1fr}.project-card p{min-height:0}.project-hero{grid-template-columns:1fr}.hero-ring{width:138px;height:138px}.hero-ring b{font-size:36px}.stage>summary{padding:18px}.stage-body{padding:2px 13px 15px}.timeline-card{padding:19px 16px}.section-head{align-items:flex-start;flex-direction:column;gap:4px}}
 </style>
 </head>
