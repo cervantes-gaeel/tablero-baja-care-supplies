@@ -22,12 +22,11 @@ input,textarea{font-family:inherit;font-size:15px}
 .screen{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:72px 16px 32px}
 .login-screen{padding:0;align-items:stretch;justify-content:stretch;background:#fff}
 .login-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);width:100%;min-height:100vh;min-height:100dvh}
-.login-media{position:relative;min-height:100%;overflow:hidden;background:#050b18 url("/login-video-poster.jpg") center/cover no-repeat}
+.login-media{position:relative;min-height:100%;overflow:hidden;background:#050b18 url("/login-video-poster.jpg?v=16") center/cover no-repeat}
 .login-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .login-media-caption{position:absolute;z-index:1;left:36px;right:36px;bottom:32px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .login-media-caption b{display:block;font-size:21px;font-weight:650;line-height:1.25}
 .login-media-caption span{display:block;margin-top:5px;font-size:14px;color:#dbe6f2}
-@media(prefers-reduced-motion:reduce){.login-video{display:none}}
 .login-panel{display:flex;align-items:center;justify-content:center;background:#fff;padding:40px 36px}
 .login-card{width:100%;max-width:384px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 28px 24px}
 .login-panel .login-card{border:0;border-radius:0;padding:0}
@@ -295,8 +294,8 @@ input,textarea{font-size:16px}
 <section id="loginScreen" class="screen login-screen">
   <div class="login-layout">
     <div class="login-media" aria-hidden="true">
-      <video class="login-video" id="loginVideo" autoplay muted loop playsinline preload="auto" poster="/login-video-poster.jpg">
-        <source src="/login-video.mp4" type="video/mp4">
+      <video class="login-video" id="loginVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/login-video-poster.jpg?v=16">
+        <source src="/login-video.mp4?v=16" type="video/mp4">
       </video>
       <div class="login-media-caption"><b>Baja Care Supplies</b><span>Tomografía · Mastografía · Rayos X</span></div>
     </div>
@@ -1570,6 +1569,38 @@ function renderProject(el,p){
 function showScreen(id){
   ["loginScreen","deniedScreen","appScreen"].forEach(function(x){
     document.getElementById(x).classList.toggle("hidden",x!==id);});
+  if(id==="loginScreen")playLoginVideo();
+  else{var v=document.getElementById("loginVideo");if(v&&!v.paused)v.pause();}
+}
+/* Video del logo en el login: Gael lo pidió explícitamente, así que se
+   reproduce siempre, sin bloquearlo cuando el sistema trae las
+   animaciones desactivadas (eso lo ocultaba y lo pausaba).
+   Se fuerza play() por JS y, si el navegador lo rechaza, se reintenta
+   en la primera interacción con la página. Sin controles visibles. */
+var loginVideoRetryArmed=false;
+function armLoginVideoRetry(){
+  if(loginVideoRetryArmed)return;
+  loginVideoRetryArmed=true;
+  function retry(){
+    document.removeEventListener("pointerdown",retry);
+    document.removeEventListener("keydown",retry);
+    loginVideoRetryArmed=false;
+    playLoginVideo();
+  }
+  document.addEventListener("pointerdown",retry);
+  document.addEventListener("keydown",retry);
+}
+function playLoginVideo(){
+  var v=document.getElementById("loginVideo");
+  var screen=document.getElementById("loginScreen");
+  if(!v||(screen&&screen.classList.contains("hidden")))return;
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;
+  v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+  if(v.preload!=="auto")v.preload="auto";
+  var p=null;
+  try{p=v.play();}catch(e){p=null;}
+  if(p&&typeof p.catch==="function")p.catch(function(){armLoginVideoRetry();});
+  else if(v.paused)armLoginVideoRetry();
 }
 function loginStatus(msg){
   var e=document.getElementById("loginStatus");if(e)e.textContent=msg||"";
@@ -1650,10 +1681,14 @@ function init(){
         loginError(friendlyAuthError(err),err);
       });
   }
+  /* init corre en DOMContentLoaded: arrancar el video ya y otra vez
+     cuando tenga datos (canplay), por si el autoplay fue rechazado. */
   var loginVideo=document.getElementById("loginVideo");
-  if(loginVideo&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    loginVideo.removeAttribute("autoplay");loginVideo.pause();
+  if(loginVideo){
+    loginVideo.addEventListener("canplay",playLoginVideo);
+    loginVideo.addEventListener("loadeddata",playLoginVideo);
   }
+  playLoginVideo();
   var primaryMethod=isStandalone()?"redirect":"popup";
   document.getElementById("btnGoogle").addEventListener("click",function(){signIn(primaryMethod);});
   document.getElementById("btnGoogleAlt").addEventListener("click",function(){
