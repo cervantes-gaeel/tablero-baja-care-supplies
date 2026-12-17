@@ -1,17 +1,35 @@
 /* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
-   Sube CACHE_NAME cuando cambien los archivos de la app. */
-var CACHE_NAME = "bcs-proyectos-v5";
+   Sube CACHE_NAME cuando cambien los archivos de la app.
+   v6 (17 dic 2026): login nuevo; no cachear navegación ni respuestas
+   con parámetros, para no atrapar el regreso de Google (auth) ni
+   servir una versión vieja del HTML. */
+var CACHE_NAME = "bcs-proyectos-v6";
 var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
   if(e.request.method!=="GET")return;
   var url=new URL(e.request.url);
+  /* Solo mismo origen: Firebase/Google auth y Firestore van directo
+     a la red, nunca por caché. */
   if(url.origin!==self.location.origin)return;
-  /* Network-first para el HTML: siempre la versión más nueva si hay red. */
+  /* Navegación (incluye el regreso del redirect de Google, que puede
+     traer parámetros): siempre red, sin guardar la respuesta. Solo
+     si no hay red se sirve el HTML cacheado como respaldo. */
+  if(e.request.mode==="navigate"||url.pathname==="/"||url.pathname==="/index.html"){
+    e.respondWith(fetch(e.request).catch(function(){
+      return caches.match("/index.html").then(function(hit){return hit||caches.match("/");});
+    }));
+    return;
+  }
+  /* Cualquier URL con parámetros no se cachea. */
+  if(url.search)return;
+  /* Estáticos del shell: red primero y se refresca la copia. */
   e.respondWith(fetch(e.request).then(function(res){
-    var copy=res.clone();
-    caches.open(CACHE_NAME).then(function(c){c.put(e.request,copy);});
+    if(res&&res.ok&&SHELL.indexOf(url.pathname)>=0){
+      var copy=res.clone();
+      caches.open(CACHE_NAME).then(function(c){c.put(e.request,copy);});
+    }
     return res;
   }).catch(function(){return caches.match(e.request);}));
 });

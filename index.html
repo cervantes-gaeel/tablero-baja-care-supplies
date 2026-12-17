@@ -17,15 +17,27 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 button{font-family:inherit;cursor:pointer}
 input,textarea{font-family:inherit;font-size:16px}
 .hidden{display:none!important}
-/* ---------- Login / sin acceso ---------- */
-.screen{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.login-card{width:100%;max-width:400px;text-align:center}
-.login-logo{width:128px;height:128px;border-radius:28px;margin:0 auto 16px;display:block}
-.login-card h1{margin:0;font-size:28px;line-height:1.15}
-.login-card .sub{opacity:.85;margin:6px 0 4px;font-size:14px}
-.login-card .desc{opacity:.9;margin:14px 0 22px;line-height:1.5}
-.btn-google{background:#fff;color:var(--navy);border:0;border-radius:14px;padding:15px 20px;font-size:16px;font-weight:800;width:100%}
-.login-error{background:rgba(200,16,46,.18);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:12px;margin-top:16px;line-height:1.45}
+/* ---------- Login / sin acceso (moderno, celular primero) ---------- */
+.screen{min-height:100vh;min-height:100dvh;color:#fff;display:flex;align-items:center;justify-content:center;padding:28px 18px calc(28px + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden;background:radial-gradient(560px 380px at 85% -60px,rgba(200,16,46,.5),transparent 62%),radial-gradient(640px 460px at -120px 108%,rgba(30,158,87,.38),transparent 60%),linear-gradient(165deg,#071a33 0%,#0a2342 46%,#123a6b 100%)}
+.screen::before{content:"";position:absolute;inset:auto -90px -150px auto;width:300px;height:300px;border:44px solid rgba(255,255,255,.055);border-radius:50%}
+.login-card{width:100%;max-width:420px;text-align:center;position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:30px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.login-logo{width:104px;height:104px;border-radius:26px;margin:0 auto 18px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.85)}
+.login-eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#9fd8b6;margin:0 0 8px}
+.login-card h1{margin:0;font-size:30px;line-height:1.12;letter-spacing:-.02em}
+.login-card .sub{opacity:.82;margin:7px 0 0;font-size:13.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.login-card .desc{opacity:.92;margin:16px auto 20px;line-height:1.55;font-size:15.5px;max-width:330px}
+.login-points{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 22px}
+.login-points span{font-size:12.5px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:7px 11px}
+.login-points span i{font-style:normal;color:#57d98d}
+.btn-google{background:#fff;color:#16283f;border:0;border-radius:16px;padding:16px 20px;font-size:16.5px;font-weight:800;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s}
+.btn-google:active{transform:scale(.985)}
+.btn-google[disabled]{opacity:.65;cursor:wait}
+.btn-google svg{flex:0 0 22px}
+.login-alt{background:transparent;border:0;color:#cfe0f2;font-weight:800;font-size:14px;padding:13px 8px 2px;text-decoration:underline;text-underline-offset:3px}
+.login-note{opacity:.75;font-size:12.5px;line-height:1.5;margin:14px 4px 0}
+.login-status{font-size:14px;font-weight:800;color:#bfe6cf;margin:16px 0 0;min-height:20px}
+.login-error{background:rgba(200,16,46,.22);border:1px solid rgba(255,150,165,.55);border-radius:14px;padding:13px 14px;margin-top:16px;line-height:1.5;text-align:left;font-size:14px;word-break:break-word}
+.login-error code{display:block;margin-top:7px;font-size:12.5px;background:rgba(0,0,0,.28);border-radius:8px;padding:7px 9px;word-break:break-all}
 /* ---------- Encabezado ---------- */
 header{background:var(--navy);color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:10}
 .head{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
@@ -98,14 +110,22 @@ h2.view-title{font-size:24px;margin:4px 0 4px}
 <body>
 
 <!-- ======== LOGIN ======== -->
-<section id="loginScreen" class="screen hidden">
+<section id="loginScreen" class="screen">
   <div class="login-card">
     <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
+    <p class="login-eyebrow">Proyectos del equipo</p>
     <h1>Baja Care Supplies</h1>
     <p class="sub">Equipos Médicos de Baja California</p>
-    <p class="desc">Proyectos del equipo: entra, elige un proyecto y ve cada etapa y sus pasos. Al completar un paso, se pone en verde.</p>
-    <button id="btnGoogle" class="btn-google" type="button">Entrar con Google</button>
-    <div id="loginError" class="login-error hidden"></div>
+    <p class="desc">Entra, elige un proyecto y sigue cada etapa paso a paso.</p>
+    <div class="login-points"><span><i>●</i> Proyectos</span><span><i>●</i> Etapas</span><span><i>✓</i> Pasos en verde</span></div>
+    <button id="btnGoogle" class="btn-google" type="button">
+      <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+      <span id="btnGoogleText">Continuar con Google</span>
+    </button>
+    <button id="btnGoogleAlt" class="login-alt" type="button">¿No entra? Probar el otro método de acceso</button>
+    <p class="login-status" id="loginStatus" role="status">Verificando tu sesión…</p>
+    <div id="loginError" class="login-error hidden" role="alert"></div>
+    <p class="login-note">Acceso solo para el equipo autorizado de Baja Care Supplies.</p>
   </div>
 </section>
 
@@ -113,6 +133,7 @@ h2.view-title{font-size:24px;margin:4px 0 4px}
 <section id="deniedScreen" class="screen hidden">
   <div class="login-card">
     <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
+    <p class="login-eyebrow">Baja Care Supplies</p>
     <h1>Sin acceso</h1>
     <p class="desc" id="deniedText">Tu cuenta no está autorizada para ver los proyectos de Baja Care Supplies.</p>
     <button id="btnSignOutDenied" class="btn-google" type="button">Salir y usar otra cuenta</button>
@@ -471,46 +492,159 @@ function renderProject(el,p){
   });
 }
 
-/* ===== Acceso ===== */
+/* ===== Acceso =====
+   Estrategia anti-bucle (17 dic 2026):
+   - Navegador normal (celular o escritorio): popup primero. El redirect
+     cruza a otro dominio (firebaseapp.com) y los navegadores modernos
+     pueden perder el estado al volver, regresando al login en bucle
+     sin error visible: eso es lo que le pasó a Gael.
+   - App instalada (PWA standalone), donde el popup no puede abrirse
+     (fallo de noviembre en móvil/PWA): redirect, como quedó verificado
+     entonces.
+   - Si el popup es bloqueado o no soportado, se cae a redirect solo.
+   - El botón "otro método" fuerza el método contrario como salida.
+   - getRedirectResult se espera ANTES de escuchar onAuthStateChanged,
+     para que un primer aviso "sin usuario" no regrese al login
+     mientras Firebase todavía procesa el regreso de Google.
+   - Todo fallo muestra en pantalla el código real auth/... . */
 function showScreen(id){
   ["loginScreen","deniedScreen","appScreen"].forEach(function(x){
     document.getElementById(x).classList.toggle("hidden",x!==id);});
 }
-function loginError(msg){
-  var e=document.getElementById("loginError");e.textContent=msg;e.classList.remove("hidden");
+function loginStatus(msg){
+  var e=document.getElementById("loginStatus");if(e)e.textContent=msg||"";
 }
+function loginBusy(busy){
+  var b=document.getElementById("btnGoogle"),t=document.getElementById("btnGoogleText");
+  if(b)b.disabled=!!busy;
+  if(t)t.textContent=busy?"Abriendo Google…":"Continuar con Google";
+}
+function loginError(msg,err){
+  var e=document.getElementById("loginError");
+  var code=(err&&(err.code||err.message))?String(err.code||err.message):"";
+  e.innerHTML=esc(msg)+(code?"<code>"+esc(code)+"</code>":"");
+  e.classList.remove("hidden");
+  loginBusy(false);loginStatus("");
+  if(err)console.error("[BCS auth]",err.code||"",err.message||err);
+}
+function friendlyAuthError(err){
+  var code=err&&err.code||"";
+  if(code==="auth/unauthorized-domain")return "Este dominio no está autorizado en Firebase Authentication. Hay que agregarlo en la consola de Firebase (Authentication → Settings → Authorized domains).";
+  if(code==="auth/operation-not-allowed")return "El acceso con Google está desactivado en Firebase Authentication.";
+  if(code==="auth/popup-blocked")return "El navegador bloqueó la ventana de Google. Se intentará el otro método.";
+  if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return "Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.";
+  if(code==="auth/network-request-failed")return "Falló la red al hablar con Google/Firebase. Revisa tu conexión e inténtalo de nuevo.";
+  if(code==="auth/internal-error")return "Firebase devolvió un error interno. Puede ser la restricción de la clave web (referrers) o la configuración del proyecto; el código de abajo es la pista exacta.";
+  return "No se pudo completar el inicio de sesión.";
+}
+function isStandalone(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+    ||window.navigator.standalone===true;
+}
+var ATTEMPT_KEY="bcs_login_attempt";
+function markAttempt(method){
+  try{sessionStorage.setItem(ATTEMPT_KEY,JSON.stringify({method:method,at:Date.now()}));}catch(e){}
+}
+function readAttempt(){
+  try{return JSON.parse(sessionStorage.getItem(ATTEMPT_KEY)||"null");}catch(e){return null;}
+}
+function clearAttempt(){try{sessionStorage.removeItem(ATTEMPT_KEY);}catch(e){}}
+
 function init(){
   if(!window.firebase){showScreen("loginScreen");loginError("No cargó el inicio de sesión. Revisa tu conexión y recarga.");return;}
   firebase.initializeApp(FIREBASE_CONFIG);
   var auth=firebase.auth();
   db=firebase.firestore();
-  auth.onAuthStateChanged(function(user){
-    if(!user){currentUser=null;showScreen("loginScreen");return;}
-    var email=String(user.email||"").trim().toLowerCase();
-    if(ALLOWED_EMAILS.indexOf(email)>=0){
-      currentUser=user;showScreen("appScreen");render();startSync();
-    }else{
-      document.getElementById("deniedText").textContent=
-        "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies.";
-      showScreen("deniedScreen");
-    }
+  showScreen("loginScreen");
+  loginStatus("Verificando tu sesión…");
+
+  function provider(){
+    var pr=new firebase.auth.GoogleAuthProvider();
+    pr.setCustomParameters({prompt:"select_account"});
+    return pr;
+  }
+  function signIn(method){
+    document.getElementById("loginError").classList.add("hidden");
+    loginBusy(true);
+    loginStatus(method==="redirect"?"Te llevamos a Google…":"Abriendo Google…");
+    /* Persistencia local explícita: la sesión debe sobrevivir al
+       regreso de Google y a cerrar la pestaña. */
+    return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .catch(function(){/* si el navegador la rechaza, sigue el default */})
+      .then(function(){
+        markAttempt(method);
+        if(method==="redirect")return auth.signInWithRedirect(provider());
+        return auth.signInWithPopup(provider());
+      })
+      .then(function(){loginBusy(false);loginStatus("Entrando…");})
+      .catch(function(err){
+        var code=err&&err.code||"";
+        /* Popup imposible en este entorno: caer a redirect una vez. */
+        if(method==="popup"&&(code==="auth/popup-blocked"
+            ||code==="auth/operation-not-supported-in-this-environment"
+            ||code==="auth/web-storage-unsupported")){
+          loginStatus("La ventana no se pudo abrir; probando el otro método…");
+          return signIn("redirect");
+        }
+        clearAttempt();
+        loginError(friendlyAuthError(err),err);
+      });
+  }
+  var primaryMethod=isStandalone()?"redirect":"popup";
+  document.getElementById("btnGoogle").addEventListener("click",function(){signIn(primaryMethod);});
+  document.getElementById("btnGoogleAlt").addEventListener("click",function(){
+    signIn(primaryMethod==="popup"?"redirect":"popup");
   });
-  auth.getRedirectResult().catch(function(err){
-    if(err&&err.code!=="auth/no-auth-event")loginError("No se pudo completar el inicio de sesión. Inténtalo de nuevo.");
-  });
-  document.getElementById("btnGoogle").addEventListener("click",function(){
-    var provider=new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({prompt:"select_account"});
-    auth.signInWithRedirect(provider).catch(function(err){
-      if(err&&err.code==="auth/operation-not-supported-in-this-environment"){
-        auth.signInWithPopup(provider).catch(function(){loginError("No se pudo iniciar sesión. Inténtalo de nuevo.");});
-      }else{loginError("No se pudo iniciar sesión. Inténtalo de nuevo.");}
-    });
-  });
-  function out(){auth.signOut().then(function(){showScreen("loginScreen");});}
+  function out(){clearAttempt();auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});}
   document.getElementById("btnSignOut").addEventListener("click",out);
   document.getElementById("btnSignOutDenied").addEventListener("click",out);
-  if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})
+      .then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(){});
+  }
+
+  /* Primero se procesa el regreso de Google (redirect) y solo
+     después se escucha el estado de sesión: sin esta espera, el
+     primer "sin usuario" regresaba al login en bucle. */
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .catch(function(){})
+    .then(function(){return auth.getRedirectResult();})
+    .then(function(result){
+      if(result&&result.user){clearAttempt();}
+      else{
+        var attempt=readAttempt();
+        if(attempt&&attempt.method==="redirect"&&Date.now()-attempt.at<10*60*1000
+            &&!auth.currentUser){
+          /* Volvió de Google sin sesión y sin error: el estado se
+             perdió en el regreso entre dominios. Se dice en pantalla
+             en vez de regresar en silencio al botón. */
+          clearAttempt();
+          loginError("Volviste de Google, pero la sesión no se guardó al regresar. Toca “Continuar con Google” otra vez; si se repite, usa “¿No entra? Probar el otro método de acceso”.",
+            {code:"auth/no-auth-event (regreso de redirect sin usuario)"});
+        }
+      }
+    })
+    .catch(function(err){
+      clearAttempt();
+      if(err&&err.code!=="auth/no-auth-event")loginError(friendlyAuthError(err),err);
+    })
+    .then(function(){
+      auth.onAuthStateChanged(function(user){
+        if(!user){currentUser=null;showScreen("loginScreen");loginBusy(false);
+          if(!document.getElementById("loginError").classList.contains("hidden"))loginStatus("");
+          else loginStatus("");
+          return;}
+        clearAttempt();
+        var email=String(user.email||"").trim().toLowerCase();
+        if(ALLOWED_EMAILS.indexOf(email)>=0){
+          currentUser=user;showScreen("appScreen");render();startSync();
+        }else{
+          document.getElementById("deniedText").textContent=
+            "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies.";
+          showScreen("deniedScreen");
+        }
+      });
+    });
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
