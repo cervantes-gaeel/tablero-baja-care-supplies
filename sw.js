@@ -1,10 +1,10 @@
 /* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
    Sube CACHE_NAME cuando cambien los archivos de la app.
-   v9 (17 dic 2026): alineación de campos Información/Responsable en tarjetas de paso; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
+   v10 (17 dic 2026): rediseño sobrio sin look de IA (lista tipo tabla, sin degradados/chips/hero, miniatura fachada-ensenada.jpg); v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
    con parámetros, para no atrapar el regreso de Google (auth) ni
    servir una versión vieja del HTML. */
-var CACHE_NAME = "bcs-proyectos-v9";
-var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg"];
+var CACHE_NAME = "bcs-proyectos-v10";
+var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg","/fachada-ensenada.jpg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
