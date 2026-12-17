@@ -203,7 +203,8 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .gear-btn{width:32px;height:32px;border-radius:4px;border:1px solid transparent;background:none;color:var(--muted);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .gear-btn:hover{background:#eef1f4;color:var(--ink);border-color:var(--line)}
 .gear-btn[aria-expanded="true"]{background:#eef1f4;color:var(--ink);border-color:var(--line-strong)}
-.gear-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:220px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 8px 24px rgba(10,35,66,.14);padding:5px}
+.gear-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:220px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 8px 24px rgba(10,35,66,.14);padding:5px}
+.gear-menu.gear-menu-up{top:auto;bottom:calc(100% + 4px)}
 .gear-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:8px 10px;font-size:14px;color:var(--ink)}
 .gear-menu button:hover{background:#f2f4f6}
 .gear-menu button.danger{color:#9c1128}
@@ -323,6 +324,12 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .step-editor .owner-row .field>span{min-height:18px}
 .step-editor .owner-row .field-help{min-height:35px}
 }
+}
+@media(max-width:1020px){
+.steps-head,.step-row{grid-template-columns:36px minmax(150px,1.2fr) minmax(120px,1fr) 116px 148px 36px;gap:10px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(140px,1.15fr) minmax(110px,1fr) 110px 140px 36px;gap:9px}
+.list-head,.project-row{grid-template-columns:minmax(0,1fr) 190px 128px 24px;gap:14px}
+.users-form{grid-template-columns:1fr 1fr}
 }
 @media(max-width:820px){
 main{padding:16px 14px 48px}
@@ -527,9 +534,9 @@ var ALLOWED_EMAILS = [
    bajarlos a Colaborador o quitarles el acceso desde "Usuarios".
    La lista viva se guarda en el campo `usuariosRoles` del mismo
    documento parametros/principales y sincroniza entre el equipo.
-   Ojo: un correo NUEVO además necesita las reglas de Firestore de
-   reglas-firestore.txt publicadas; sin eso Firestore no le dejará
-   leer el documento aunque aparezca en esta lista. */
+   Las reglas de Firestore publicadas el 2026-12-17 leen esta lista:
+   un correo agregado aquí puede entrar con Google y su rol controla
+   qué puede hacer; quitarle el acceso bloquea su entrada. */
 var SEED_ADMIN_EMAIL="cervantes.gaeel@gmail.com";
 var ROLE_LABELS={admin:"Administrador",supervisor:"Supervisor",colaborador:"Colaborador"};
 function seedUsersRoles(){
@@ -546,8 +553,8 @@ function normalizeUsersRoles(raw){
     var email=String(key||"").trim().toLowerCase();
     var entry=raw[key]||{};
     var role=typeof entry==="string"?entry:entry.role;
-    if(!email||email.indexOf("@")<1||!ROLE_LABELS[role])return;
-    map[email]={role:role,name:typeof entry.name==="string"?entry.name.trim():""};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>254||!ROLE_LABELS[role])return;
+    map[email]={role:role,name:typeof entry.name==="string"?entry.name.trim().slice(0,80):""};
     count++;
   });
   if(!count)return null;
@@ -588,7 +595,7 @@ function can(action){
     return ["createProject","editProject","addStage","addStep","editStepTitle",
       "editStepInfo","completeStep","undoStep","deleteStep","reorderStep","coverPhoto",
       "addPhotos","deletePhoto","editCaption","comment","addDoc","deleteComment","deleteDoc",
-      "editStage","archiveProject","exportProject"].indexOf(action)>=0;
+      "editStage","archiveProject","exportProject","renameProject"].indexOf(action)>=0;
   }
   if(currentRole==="colaborador"){
     return ["editStepInfo","completeStep","addPhotos","editCaption","comment","addDoc","exportProject"].indexOf(action)>=0;
@@ -808,7 +815,7 @@ var migrationDirty=migrateProyectoIA(state);
 if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
-var saveTimer=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
+var saveTimer=null, pendingPersistLog=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
 /* Estado de interfaz que sobrevive a cada render: etapas abiertas,
    vista actual y renders de roles diferidos mientras se edita. Sin
    esto, abrir el editor o autoguardar colapsaba la etapa y mandaba
@@ -825,24 +832,92 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.remove("hidden");
   clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},3600);}
-function fmtDate(iso){if(!iso)return"";var d=new Date(iso.length===10?iso+"T12:00:00":iso);
-  if(isNaN(d))return iso;return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"});}
+function validDateValue(iso){
+  if(typeof iso!=="string"||!iso)return "";
+  var d=new Date(iso.length===10?iso+"T12:00:00":iso);
+  return isNaN(d)?"":iso;
+}
+function fmtDate(iso){iso=validDateValue(iso);if(!iso)return"—";var d=new Date(iso.length===10?iso+"T12:00:00":iso);
+  return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"});}
 
 function ensureStateShape(obj){
-  if(!obj||!Array.isArray(obj.projects))return obj;
+  if(!obj||typeof obj!=="object")obj={projects:[]};
+  if(!Array.isArray(obj.projects))obj.projects=[];
+  var usedIds={};
+  function safeId(id,prefix){
+    id=typeof id==="string"?id.trim():"";
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||usedIds[id])id=uid(prefix);
+    while(usedIds[id])id=uid(prefix);
+    usedIds[id]=true;return id;
+  }
+  function str(v,max){return typeof v==="string"?v.slice(0,max||10000):"";}
+  obj.projects=obj.projects.filter(function(project){return project&&typeof project==="object";});
   obj.projects.forEach(function(project){
-    if(typeof project.archived!=="boolean")project.archived=false;
+    project.id=safeId(project.id,"proyecto");
+    project.name=str(project.name,160).trim()||"Proyecto sin nombre";
+    project.desc=str(project.desc,600);
+    project.archived=project.archived===true;
+    project.archivedAt=validDateValue(project.archivedAt);
+    project.cover=(typeof project.cover==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(project.cover))?project.cover:"";
     if(!Array.isArray(project.photos))project.photos=[];
+    project.photos=project.photos.filter(function(ph){
+      return ph&&typeof ph==="object"&&typeof ph.src==="string"
+        &&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph.src);
+    }).slice(0,12);
+    project.photos.forEach(function(ph){
+      ph.id=safeId(ph.id,"foto");ph.caption=str(ph.caption,120);
+      ph.addedBy=str(ph.addedBy,160);ph.addedByEmail=str(ph.addedByEmail,254).trim().toLowerCase();
+      ph.addedAt=validDateValue(ph.addedAt);
+    });
     if(!Array.isArray(project.stages))project.stages=[];
+    project.stages=project.stages.filter(function(stage){return stage&&typeof stage==="object";});
     project.stages.forEach(function(stage){
+      stage.id=safeId(stage.id,"etapa");
+      stage.name=str(stage.name,160).trim()||"Etapa sin nombre";
       if(!Array.isArray(stage.steps))stage.steps=[];
+      stage.steps=stage.steps.filter(function(step){return step&&typeof step==="object";});
       stage.steps.forEach(function(step){
+        step.id=safeId(step.id,"paso");
+        step.title=str(step.title,240);step.field=str(step.field,240);
+        step.type=step.type==="date"?"date":"text";
+        step.value=str(step.value,2000);step.owner=str(step.owner,160);
+        step.done=step.done===true;
+        step.doneBy=str(step.doneBy,160);
+        step.doneByEmail=str(step.doneByEmail,254).trim().toLowerCase();
+        step.doneAt=step.done?validDateValue(step.doneAt):"";
         if(!Array.isArray(step.comments))step.comments=[];
+        step.comments=step.comments.filter(function(cm){
+          return cm&&typeof cm==="object"&&typeof cm.text==="string"&&cm.text.trim();
+        }).slice(-200);
+        step.comments.forEach(function(cm){
+          cm.id=safeId(cm.id,"comentario");cm.text=cm.text.slice(0,500);
+          cm.author=str(cm.author,160);cm.authorEmail=str(cm.authorEmail,254).trim().toLowerCase();
+          cm.at=validDateValue(cm.at);
+        });
         if(!Array.isArray(step.docs))step.docs=[];
+        step.docs=step.docs.filter(function(d){
+          if(!d||typeof d!=="object"||typeof d.url!=="string")return false;
+          try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
+          catch(e){return false;}
+        }).slice(0,50);
+        step.docs.forEach(function(d){
+          d.id=safeId(d.id,"doc");d.title=str(d.title,120);d.url=d.url.slice(0,2000);
+          d.author=str(d.author,160);d.authorEmail=str(d.authorEmail,254).trim().toLowerCase();
+          d.at=validDateValue(d.at);
+        });
       });
     });
   });
   if(!Array.isArray(obj.activity))obj.activity=[];
+  obj.activity=obj.activity.filter(function(a){
+    return a&&typeof a==="object"&&typeof a.text==="string"&&a.text.trim();
+  });
+  obj.activity.forEach(function(a){
+    a.id=safeId(a.id,"act");a.text=a.text.slice(0,500);a.type=str(a.type,40);
+    a.actor=str(a.actor,160);a.actorEmail=str(a.actorEmail,254).trim().toLowerCase();
+    a.projectId=str(a.projectId,120);a.projectName=str(a.projectName,160);
+    a.at=validDateValue(a.at);
+  });
   if(!obj.activitySeeded){
     var seeded=[];
     obj.projects.forEach(function(project){
@@ -969,33 +1044,48 @@ function setSync(mode,msg){
    escribía con las reglas actuales), y cada paso completado se
    anota además en la colección `cambios`. Si Firestore rechaza la
    escritura, la app sigue con guardado local y lo dice en pantalla. */
+function writeStateNow(logEntry){
+  if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return Promise.resolve(false);}
+  var stamp=state.updatedAt;lastRemoteStamp=stamp;
+  return paramRef.update({
+    multiproyectos:JSON.parse(JSON.stringify(state)),
+    multiproyectosActualizadoPor:currentUser?currentUser.email:"",
+    multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    setSync("ok","Sincronizado con el equipo");
+    if(logEntry&&db){
+      db.collection("cambios").add({
+        email:currentUser?currentUser.email:"",
+        fecha:firebase.firestore.FieldValue.serverTimestamp(),
+        campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+        valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+      }).catch(function(){});
+    }
+    return true;
+  }).catch(function(err){
+    console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
+    setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+    return false;
+  });
+}
+function flushPersist(){
+  if(!saveTimer)return Promise.resolve(false);
+  clearTimeout(saveTimer);saveTimer=null;
+  var logEntry=pendingPersistLog;pendingPersistLog=null;
+  return writeStateNow(logEntry);
+}
 function persist(logEntry){
   ensureStateShape(state);
   if(logEntry)activityFromLog(logEntry);
   state.updatedAt=new Date().toISOString();
   saveLocal();
   if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return;}
+  if(logEntry)pendingPersistLog=logEntry;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(function(){
-    var stamp=state.updatedAt;lastRemoteStamp=stamp;
-    paramRef.update({
-      multiproyectos:JSON.parse(JSON.stringify(state)),
-      multiproyectosActualizadoPor:currentUser?currentUser.email:"",
-      multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
-    }).then(function(){
-      setSync("ok","Sincronizado con el equipo");
-      if(logEntry&&db){
-        db.collection("cambios").add({
-          email:currentUser?currentUser.email:"",
-          fecha:firebase.firestore.FieldValue.serverTimestamp(),
-          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
-          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
-        }).catch(function(){});
-      }
-    }).catch(function(err){
-      console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
-      setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
-    });
+    saveTimer=null;
+    var entry=pendingPersistLog;pendingPersistLog=null;
+    writeStateNow(entry);
   },700);
 }
 function persistUsersRoles(logEntry){
@@ -1090,6 +1180,10 @@ function startSync(){
       }else if(remoteIsNewer){
         state=ensureStateShape(remote);saveLocal();render();didRender=true;
         if(remoteMigrationChanged)persist();
+      }else if(!remoteIsEcho&&state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow){
+        /* Cambios locales más nuevos que la nube (p. ej. se cerró la
+           pestaña antes de sincronizar): subirlos en vez de perderlos. */
+        persist();
       }
       setSync("ok","Sincronizado con el equipo");
     }else{
@@ -1113,12 +1207,21 @@ function counts(project){
   project.stages.forEach(function(st){st.steps.forEach(function(s){total++;if(s.done)done++;});});
   return {total:total,done:done,pct:total?Math.round(done*100/total):0};
 }
-function currentStage(project){
-  for(var i=0;i<project.stages.length;i++){
-    var st=project.stages[i];
-    if(st.steps.some(function(s){return !s.done;}))return st.name;
+function currentStageObj(project){
+  var stages=(project&&project.stages)||[];
+  for(var i=0;i<stages.length;i++){
+    if(stages[i].steps.some(function(s){return !s.done;}))return stages[i];
   }
-  return "Todas las etapas completadas";
+  for(var j=0;j<stages.length;j++){
+    if(!stages[j].steps.length)return stages[j];
+  }
+  return null;
+}
+function currentStage(project){
+  var st=currentStageObj(project);
+  if(st)return st.name;
+  var total=0;(project.stages||[]).forEach(function(x){total+=x.steps.length;});
+  return total?"Todas las etapas completadas":"Sin pasos todavía";
 }
 function findProject(id){return state.projects.filter(function(p){return p.id===id;})[0];}
 
@@ -1153,7 +1256,13 @@ function mergeDeferredRemote(opts){
   opts=opts||{};
   if(!deferredRemote)return false;
   var remote=deferredRemote;deferredRemote=null;
+  var localActivity=Array.isArray(state.activity)?state.activity.slice():[];
   state=ensureStateShape(remote);
+  var actById={};
+  state.activity.forEach(function(a){actById[a.id]=a;});
+  localActivity.forEach(function(a){if(!actById[a.id])state.activity.unshift(a);});
+  state.activity.sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
+  state.activity=state.activity.slice(0,200);
   if(opts.deletedStepId){
     var del=findStepInState(opts.deletedStepId);
     if(del)del.stage.steps=del.stage.steps.filter(function(x){return x.id!==opts.deletedStepId;});
@@ -1161,8 +1270,14 @@ function mergeDeferredRemote(opts){
   if(opts.preserveStep){
     var loc=findStepInState(opts.preserveStep.id);
     if(loc){
-      ["title","value","owner","done","doneBy","doneByEmail","doneAt","comments","docs"].forEach(function(k){
+      ["title","value","owner","done","doneBy","doneByEmail","doneAt"].forEach(function(k){
         loc.step[k]=opts.preserveStep[k];
+      });
+      ["comments","docs"].forEach(function(k){
+        var byId={};
+        (loc.step[k]||[]).forEach(function(x){byId[x.id]=x;});
+        (opts.preserveStep[k]||[]).forEach(function(x){byId[x.id]=x;});
+        loc.step[k]=Object.keys(byId).map(function(id){return byId[id];});
       });
     }else if(opts.preserveStageId){
       var st=null;
@@ -1265,6 +1380,7 @@ function render(opts){
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
   if(!sameView){openStepId=null;reorderMode=false;}
+  if(openStepId&&!findStepInState(openStepId))openStepId=null;
   deferredRolesRender=false;
   if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
   else if(view.name==="activity"){renderActivity(el);}
@@ -1328,7 +1444,7 @@ function renderUsers(el){
     +'<b>Administrador</b> hace todo, incluido controlar usuarios. '
     +'<b>Supervisor</b> crea y edita proyectos, etapas y pasos, completa, desmarca, borra pasos y maneja fotos; no controla usuarios. '
     +'<b>Colaborador</b> ve los proyectos, llena información y responsable, completa pasos y agrega fotos de referencia; no borra, no cambia portada y no crea proyectos ni etapas.</p>'
-    +'<p class="users-note" style="margin-top:10px"><b>Importante:</b> un correo nuevo agregado aquí todavía necesita que se publiquen en Firebase las reglas de <b>reglas-firestore.txt</b>. Sin eso, Firestore no le dejará leer los proyectos aunque aparezca en esta lista.</p></div>';
+    +'<p class="users-note" style="margin-top:10px"><b>Acceso:</b> un correo agregado aquí puede entrar con Google y su rol controla qué puede hacer. Si le quitas el acceso, ya no podrá entrar.</p></div>';
   el.innerHTML=html;
   document.getElementById("btnBackUsers").addEventListener("click",function(){flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
   el.querySelectorAll("[data-name-for]").forEach(function(inp){
@@ -1402,21 +1518,28 @@ function renderUsers(el){
   });
   document.getElementById("btnAddUser").addEventListener("click",function(){
     var email=document.getElementById("newUserEmail").value.trim().toLowerCase();
-    var name=document.getElementById("newUserName").value.trim();
+    var name=document.getElementById("newUserName").value.trim().slice(0,80);
     var role=document.getElementById("newUserRole").value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Escribe un correo válido.");return;}
+    if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast("Escribe un correo válido.");return;}
     if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Edita su nombre o rol directo en la lista.");return;}
     usersRoles[email]={role:role,name:name};
     persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
     logActivity("usuario","Usuario agregado: "+email+" ("+ROLE_LABELS[role]+")",null);persist();
-    render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Recuerda publicar las reglas de Firestore para correos nuevos.");
+    render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Ya puede entrar con Google.");
   });
 }
 
 function lastActivity(project){
   var last="";
+  function consider(v){v=validDateValue(v);if(v&&v>last)last=v;}
+  (state.activity||[]).forEach(function(a){if(a.projectId===project.id)consider(a.at);});
+  (project.photos||[]).forEach(function(ph){consider(ph.addedAt);});
+  consider(project.archivedAt);
   project.stages.forEach(function(st){st.steps.forEach(function(s){
-    if(s.done&&s.doneAt&&s.doneAt>last)last=s.doneAt;});});
+    if(s.done)consider(s.doneAt);
+    (s.comments||[]).forEach(function(cm){consider(cm.at);});
+    (s.docs||[]).forEach(function(d){consider(d.at);});
+  });});
   return last;
 }
 function projectInitials(name){
@@ -1502,14 +1625,15 @@ function closePhotoViewer(){document.getElementById("photoViewer").classList.add
 function stageState(st,project){
   var done=st.steps.filter(function(s){return s.done;}).length;
   if(st.steps.length&&done===st.steps.length)return "done";
-  return st.name===currentStage(project)?"current":"pending";
+  var cur=currentStageObj(project);
+  return cur&&cur.id===st.id?"current":"pending";
 }
 
 var activityProjectFilter="";
 function fmtDateTime(iso){
+  iso=validDateValue(iso);
   if(!iso)return "—";
   var d=new Date(iso.length===10?iso+"T12:00:00":iso);
-  if(isNaN(d))return iso;
   return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"})
     +(iso.length>10?" · "+d.toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"}):"");
 }
@@ -1543,6 +1667,8 @@ function renderActivity(el){
 }
 function csvCell(v){
   var t=String(v==null?"":v);
+  /* Evita que Excel ejecute fórmulas pegadas en un campo (=, +, -, @). */
+  if(/^[=+\-@\t\r|%]/.test(t.trim()))t="'"+t;
   return '"'+t.replace(/"/g,'""')+'"';
 }
 function exportProjectCsv(p){
@@ -1618,6 +1744,7 @@ function renderHome(el){
       +'<span class="activity-cell">'+(last?esc(fmtDate(last)):'—')+'</span>'
       +'<span class="row-chevron">›</span></button>';
   });
+  if(!activeProjects.length)html+='<div class="project-row" style="cursor:default"><span class="project-main"><span class="project-text"><h3>Sin proyectos activos</h3><p>Crea un proyecto nuevo o restaura uno archivado.</p></span></span><span></span><span></span><span></span></div>';
   html+='</div>';
   if(archivedProjects.length){
     html+='<details class="archived-section"><summary>Proyectos archivados ('+archivedProjects.length+')</summary>';
@@ -1647,7 +1774,7 @@ function renderHome(el){
       if(!proj)return;
       proj.archived=false;delete proj.archivedAt;delete proj.archivedBy;
       logActivity("archivar","Proyecto restaurado: "+proj.name,proj);
-      persist({campo:"Proyecto restaurado: "+proj.name,nuevo:"Activo",accion:"modificar"});
+      persist({campo:"Proyecto restaurado: "+proj.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
       render();toast("Proyecto restaurado: "+proj.name);
     });
   });
@@ -1669,11 +1796,13 @@ function showNewProjectForm(){
   document.getElementById("npName").focus();
   document.getElementById("npCancel").addEventListener("click",render);
   document.getElementById("npCreate").addEventListener("click",function(){
-    var name=document.getElementById("npName").value.trim();
+    var name=document.getElementById("npName").value.trim().slice(0,160);
     if(!name){toast("Escribe el nombre del proyecto.");return;}
-    var stages=document.getElementById("npStages").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+    if(state.projects.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
+      toast("Ya existe un proyecto con ese nombre.");return;}
+    var stages=document.getElementById("npStages").value.split("\n").map(function(s){return s.trim().slice(0,160);}).filter(Boolean).slice(0,50);
     if(!stages.length)stages=["1. Etapa inicial"];
-    var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim(),cover:"",photos:[],
+    var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim().slice(0,600),cover:"",photos:[],
       stages:stages.map(function(sn,si){return {id:uid("etapa"),name:sn,steps:[
         step(uid("paso"),si===0?"Definir el alcance del proyecto":"","Información / resultado de este paso")]};})};
     state.projects.push(project);
@@ -1705,6 +1834,11 @@ function bindGearMenus(root){
       closeGearMenus(menu);
       menu.classList.toggle("hidden",!willOpen);
       btn.setAttribute("aria-expanded",willOpen?"true":"false");
+      if(willOpen){
+        menu.classList.remove("gear-menu-up");
+        var rect=menu.getBoundingClientRect();
+        if(rect.bottom>window.innerHeight-8&&rect.top>rect.height)menu.classList.add("gear-menu-up");
+      }
     });
     var menu=btn.parentNode.querySelector(".gear-menu");
     if(menu)menu.addEventListener("click",function(e){e.stopPropagation();});
@@ -1743,7 +1877,8 @@ function renderProject(el,p){
     +'<div class="project-head-text" style="min-width:0"><h2>'+esc(p.name)+'</h2><p class="desc">'+esc(p.desc||"Sin descripción.")+'</p>'
     +(p.archived?'<p class="desc"><b>Proyecto archivado</b>'+(p.archivedAt?' el '+esc(fmtDate(p.archivedAt)):'')+'. No cuenta en la lista principal.</p>':'')+'</div>'
     +gearMenu("Opciones del proyecto",
-        (can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
+        (can("renameProject")?'<button type="button" data-project-action="rename-project">Renombrar proyecto</button>':'')
+        +(can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
         +(can("coverPhoto")&&validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
         +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>':'')
         +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':'')
@@ -1753,7 +1888,8 @@ function renderProject(el,p){
           +'<button type="button" data-project-action="export-pdf">Exportar / imprimir PDF</button>':'')
         +(can("archiveProject")?'<div class="gear-sep"></div>'
           +'<button type="button" data-project-action="'+(p.archived?'restore-project':'archive-project')+'">'
-          +(p.archived?'Restaurar proyecto':'Archivar proyecto')+'</button>':''))
+          +(p.archived?'Restaurar proyecto':'Archivar proyecto')+'</button>':'')
+        +(currentRole==="admin"?'<div class="gear-sep"></div><button type="button" class="danger" data-project-action="delete-project">Borrar proyecto</button>':''))
     +'</div>'
     +'<div class="head-meta">'
     +'<div><span>Etapa actual</span><b>'+esc(currentStage(p))+'</b></div>'
@@ -1778,10 +1914,10 @@ function renderProject(el,p){
     var sKey=stageKey(p.id,st.id);
     var open=Object.prototype.hasOwnProperty.call(openStageIds,sKey)
       ?openStageIds[sKey]
-      :(st.steps.some(function(s){return !s.done;})&&st.name===currentStage(p));
+      :(currentStageObj(p)&&currentStageObj(p).id===st.id);
     html+='<details id="stage-'+esc(st.id)+'" data-stage-key="'+esc(sKey)+'" class="stage'+(stageDone?" done-stage":"")+'"'+(open?" open":"")+'>'
       +'<summary><div class="stage-head"><div class="stage-num">'+(stageDone?"✓":(si+1))+'</div>'
-      +'<h3>'+esc(st.name)+'<small>'+(stageDone?"Completada":st.name===currentStage(p)?"Etapa actual":"Pendiente")+'</small></h3>'
+      +'<h3>'+esc(st.name)+'<small>'+(stageDone?"Completada":(currentStageObj(p)&&currentStageObj(p).id===st.id)?"Etapa actual":"Pendiente")+'</small></h3>'
       +'<div class="stage-count num">'+sc.done+"/"+sc.total+' pasos</div>'
       +(can("editStage")?gearMenu("Opciones de la etapa",
           '<button type="button" data-stage-action="rename" data-stage-id="'+esc(st.id)+'">Renombrar etapa</button>'
@@ -1939,7 +2075,7 @@ function renderProject(el,p){
         if(!name||!name.trim()||name.trim()===st.name)return;
         var oldName=st.name;st.name=name.trim();
         logActivity("etapa","Etapa renombrada: "+oldName+" → "+st.name,p);
-        persist({campo:p.name+" · Etapa",anterior:oldName,nuevo:st.name,accion:"modificar"});
+        persist({campo:p.name+" · Etapa",anterior:oldName,nuevo:st.name,accion:"modificar",_activityLogged:true});
         render();toast("Etapa renombrada: "+st.name);
       }else if(action==="move-up"||action==="move-down"){
         var target=idx+(action==="move-up"?-1:1);
@@ -1947,7 +2083,7 @@ function renderProject(el,p){
         p.stages.splice(idx,1);p.stages.splice(target,0,st);
         openStageIds[stageKey(p.id,st.id)]=true;
         logActivity("etapa","Etapas reordenadas en "+p.name,p);
-        persist({campo:p.name,nuevo:"Orden de etapas actualizado",accion:"reordenar"});
+        persist({campo:p.name,nuevo:"Orden de etapas actualizado",accion:"reordenar",_activityLogged:true});
         render();
       }else if(action==="delete"){
         if(p.stages.length<=1){toast("El proyecto debe conservar al menos una etapa.");return;}
@@ -1956,7 +2092,7 @@ function renderProject(el,p){
         p.stages=p.stages.filter(function(x){return x.id!==st.id;});
         if(openStepId&&!findStepInState(openStepId))openStepId=null;
         logActivity("etapa","Etapa borrada: "+st.name,p);
-        persist({campo:p.name+" · "+st.name,anterior:st.steps.length+" paso(s)",nuevo:"Etapa borrada",accion:"borrar"});
+        persist({campo:p.name+" · "+st.name,anterior:st.steps.length+" paso(s)",nuevo:"Etapa borrada",accion:"borrar",_activityLogged:true});
         render();toast("Etapa borrada: "+st.name);
       }
     });
@@ -1983,7 +2119,30 @@ function renderProject(el,p){
     b.addEventListener("click",function(){
       closeGearMenus();
       var action=b.getAttribute("data-project-action");
-      if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
+      if(action==="rename-project"){
+        if(!can("renameProject")){denyAction();return;}
+        var newName=prompt("Nombre del proyecto:",p.name);
+        if(!newName||!newName.trim()||newName.trim()===p.name)return;
+        newName=newName.trim().slice(0,160);
+        var dup=state.projects.some(function(x){return x.id!==p.id&&normalizeName(x.name)===normalizeName(newName);});
+        if(dup){toast("Ya existe un proyecto con ese nombre.");return;}
+        var oldProjectName=p.name;p.name=newName;
+        logActivity("proyecto","Proyecto renombrado: "+oldProjectName+" → "+newName,p);
+        persist({campo:"Proyecto renombrado",anterior:oldProjectName,nuevo:newName,accion:"modificar",_activityLogged:true});
+        render();toast("Proyecto renombrado: "+newName);
+      }
+      else if(action==="delete-project"){
+        if(currentRole!=="admin"){denyAction();return;}
+        var pc=counts(p);
+        if(!confirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s). Esta acción no se puede deshacer."))return;
+        var deletedName=p.name,deletedId=p.id;
+        state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
+        logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
+        persist({campo:"Proyecto borrado: "+deletedName,anterior:pc.total+" paso(s)",nuevo:"Proyecto borrado",accion:"borrar",_activityLogged:true});
+        openStepId=null;reorderMode=false;view={name:"home",projectId:null};render();
+        toast("Proyecto borrado: "+deletedName);
+      }
+      else if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
       else if(action==="remove-cover"){
         if(!can("coverPhoto")){denyAction();return;}
         if(!confirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto."))return;
@@ -2002,7 +2161,7 @@ function renderProject(el,p){
         p.archived=true;p.archivedAt=new Date().toISOString().slice(0,10);
         p.archivedBy=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
         logActivity("archivar","Proyecto archivado: "+p.name,p);
-        persist({campo:"Proyecto archivado: "+p.name,nuevo:"Archivado",accion:"modificar"});
+        persist({campo:"Proyecto archivado: "+p.name,nuevo:"Archivado",accion:"modificar",_activityLogged:true});
         openStepId=null;reorderMode=false;view={name:"home",projectId:null};render();
         toast("Proyecto archivado: "+p.name);
       }
@@ -2010,7 +2169,7 @@ function renderProject(el,p){
         if(!can("archiveProject")){denyAction();return;}
         p.archived=false;delete p.archivedAt;delete p.archivedBy;
         logActivity("archivar","Proyecto restaurado: "+p.name,p);
-        persist({campo:"Proyecto restaurado: "+p.name,nuevo:"Activo",accion:"modificar"});
+        persist({campo:"Proyecto restaurado: "+p.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
         render();toast("Proyecto restaurado: "+p.name);
       }
     });
@@ -2155,7 +2314,7 @@ function renderProject(el,p){
     function completeStep(){
       if(!can("completeStep")){denyAction();return;}
       grab();
-      if(!s.title){
+      if(!String(s.title||"").trim()){
         if(!can("editStepTitle")){toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");return;}
         toast("Primero escribe el nombre del paso.");openStepId=s.id;
         openStageIds[stageKey(p.id,st.id)]=true;render();
@@ -2222,7 +2381,7 @@ function renderProject(el,p){
         at:new Date().toISOString()});
       logActivity("comentario","Comentario en "+(s.title||"Paso sin nombre")+": "+text.slice(0,120),p);
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
-        nuevo:"Comentario: "+text.slice(0,120),accion:"comentar"});
+        nuevo:"Comentario: "+text.slice(0,120),accion:"comentar",_activityLogged:true});
       render();toast("Comentario agregado.");
     });
     node.querySelectorAll("[data-delete-comment]").forEach(function(b){
@@ -2247,7 +2406,7 @@ function renderProject(el,p){
       var url=urlBox?urlBox.value.trim():"";
       var parsed=null;
       try{parsed=new URL(url);}catch(err){parsed=null;}
-      if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:")){
+      if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:")||parsed.username||parsed.password||url.length>2000){
         toast("Pega un link válido que empiece con https://");
         if(urlBox)urlBox.focus();
         return;
@@ -2260,7 +2419,7 @@ function renderProject(el,p){
         at:new Date().toISOString().slice(0,10)});
       logActivity("documento","Documento agregado en "+(s.title||"Paso sin nombre")+": "+(title||parsed.hostname),p);
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
-        nuevo:"Documento: "+(title||parsed.href),accion:"crear"});
+        nuevo:"Documento: "+(title||parsed.href),accion:"crear",_activityLogged:true});
       render();toast("Documento agregado.");
     });
     node.querySelectorAll("[data-delete-doc]").forEach(function(b){
@@ -2550,9 +2709,14 @@ function init(){
     signIn(primaryMethod==="popup"?"redirect":"popup");
   });
   function out(){clearAttempt();
-    if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
-    currentUser=null;currentRole=null;view={name:"home",projectId:null};
-    auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});}
+    flushDeferredBeforeNavigation();
+    var finish=function(){
+      if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
+      currentUser=null;currentRole=null;view={name:"home",projectId:null};
+      auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});
+    };
+    flushPersist().then(finish,finish);
+  }
   document.getElementById("btnSignOut").addEventListener("click",out);
   document.getElementById("btnActivity").addEventListener("click",function(){
     flushDeferredBeforeNavigation();openStepId=null;view={name:"activity",projectId:null};render();
@@ -2631,7 +2795,7 @@ function init(){
           else denyAccess(user,"Pide al Administrador que agregue tu correo en Usuarios.");
         }).catch(function(err){
           console.error("[BCS] No se pudo verificar acceso:",err&&err.code);
-          denyAccess(user,"Si el Administrador ya te agregó, falta publicar las reglas de Firestore (reglas-firestore.txt) para correos nuevos.");
+          denyAccess(user,"No se pudo verificar tu acceso. Revisa tu conexión, o pide al Administrador que confirme que tu correo está agregado en Usuarios.");
         });
       });
     });
