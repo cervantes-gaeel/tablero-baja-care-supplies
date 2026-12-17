@@ -833,6 +833,8 @@ if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
 var saveTimer=null, pendingPersistLog=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
+/* Ancestro común para fusión 3 vías: último estado remoto conocido. */
+var baseState=null, baseUsersRoles=null, firstSnapshotDone=false;
 /* Estado de interfaz que sobrevive a cada render: etapas abiertas,
    vista actual y renders de roles diferidos mientras se edita. Sin
    esto, abrir el editor o autoguardar colapsaba la etapa y mandaba
@@ -998,6 +1000,300 @@ function activityFromLog(logEntry){
   if(logEntry.nuevo)text+=": "+logEntry.nuevo;
   logActivity(logEntry.accion||"modificar",text,project);
 }
+
+/* ===== Fusión 3 vías para edición simultánea =====
+   Antes se guardaba el estado completo: si dos socios editaban a la
+   vez, el último en guardar pisaba el trabajo del otro. Ahora cada
+   guardado es una transacción Firestore que lee el estado remoto,
+   fusiona base común + cambios locales + cambios remotos por ID y
+   por campo, y escribe el resultado. Editar pasos distintos nunca
+   se pierde. Si dos editan el MISMO campo, gana el que guarda al
+   final pero queda aviso en Actividad con el valor reemplazado.
+   Borrar algo que otro editó a la vez lo conserva y avisa. */
+function cloneJSON(v){return v==null?v:JSON.parse(JSON.stringify(v));}
+function deepEqualJSON(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function mergeHash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return (h>>>0).toString(36);}
+function mergeScalar(base,local,remote,conflicts,label){
+  if(deepEqualJSON(local,base))return cloneJSON(remote);
+  if(deepEqualJSON(remote,base))return cloneJSON(local);
+  if(deepEqualJSON(local,remote))return cloneJSON(local);
+  conflicts.push(label+": dos socios cambiaron lo mismo; se conservó «"+
+    String(local==null?"":local).slice(0,80)+"» y se reemplazó «"+
+    String(remote==null?"":remote).slice(0,80)+"».");
+  return cloneJSON(local);
+}
+function mergeOrder(base,local,remote,valid){
+  function clean(list){var seen={},out=[];(list||[]).forEach(function(id){
+    if(valid[id]&&!seen[id]){seen[id]=true;out.push(id);}});return out;}
+  base=clean(base);local=clean(local);remote=clean(remote);
+  var result;
+  if(deepEqualJSON(local,base))result=remote.slice();
+  else if(deepEqualJSON(remote,base)||deepEqualJSON(local,remote))result=local.slice();
+  else{
+    result=local.slice();
+    remote.forEach(function(id,idx){
+      if(result.indexOf(id)>=0)return;
+      var placed=false;
+      for(var j=idx-1;j>=0;j--){
+        var pos=result.indexOf(remote[j]);
+        if(pos>=0){result.splice(pos+1,0,id);placed=true;break;}
+      }
+      if(!placed)result.unshift(id);
+    });
+  }
+  Object.keys(valid).forEach(function(id){if(result.indexOf(id)<0)result.push(id);});
+  return result;
+}
+function indexStateForMerge(s){
+  var ix={projects:{},stages:{},steps:{},photos:{},comments:{},docs:{},activity:{},
+    projectOrder:[],stageOrder:{},stepOrder:{},photoOrder:{},commentOrder:{},docOrder:{}};
+  ((s&&s.projects)||[]).forEach(function(p){
+    ix.projects[p.id]=p;ix.projectOrder.push(p.id);
+    ix.stageOrder[p.id]=[];ix.photoOrder[p.id]=[];
+    (p.photos||[]).forEach(function(ph){ix.photos[ph.id]={data:ph,projectId:p.id};ix.photoOrder[p.id].push(ph.id);});
+    (p.stages||[]).forEach(function(st){
+      ix.stages[st.id]={data:st,projectId:p.id};ix.stageOrder[p.id].push(st.id);ix.stepOrder[st.id]=[];
+      (st.steps||[]).forEach(function(step){
+        ix.steps[step.id]={data:step,stageId:st.id,projectId:p.id};ix.stepOrder[st.id].push(step.id);
+        ix.commentOrder[step.id]=[];ix.docOrder[step.id]=[];
+        (step.comments||[]).forEach(function(c){ix.comments[c.id]={data:c,stepId:step.id};ix.commentOrder[step.id].push(c.id);});
+        (step.docs||[]).forEach(function(d){ix.docs[d.id]={data:d,stepId:step.id};ix.docOrder[step.id].push(d.id);});
+      });
+    });
+  });
+  ((s&&s.activity)||[]).forEach(function(a){ix.activity[a.id]=a;});
+  return ix;
+}
+function mergeEntityFields(base,local,remote,exclude,conflicts,label){
+  var out={},keys={};
+  [base,local,remote].forEach(function(o){if(o)Object.keys(o).forEach(function(k){
+    if(!exclude[k])keys[k]=true;});});
+  Object.keys(keys).forEach(function(k){
+    out[k]=mergeScalar(base?base[k]:undefined,local?local[k]:undefined,
+      remote?remote[k]:undefined,conflicts,label+" · "+k);
+  });
+  return out;
+}
+/* Devuelve {state, conflicts}. base = último estado remoto conocido
+   por este cliente (ancestro común), local = estado de este cliente,
+   remote = estado actual en Firestore. */
+function mergeStates3(base,local,remote){
+  var conflicts=[];
+  base=base||{projects:[],activity:[]};local=local||{projects:[],activity:[]};
+  remote=remote||{projects:[],activity:[]};
+  var B=indexStateForMerge(base),L=indexStateForMerge(local),R=indexStateForMerge(remote);
+  /* Proyectos/etapas/pasos borrados de un lado y editados del otro:
+     se conserva entero el lado editado y se avisa. */
+  var keepWhole={projects:{},stages:{},steps:{}};
+  function deleteVsEdit(bMap,lMap,rMap,kind,labelOf){
+    var ids={};[bMap,lMap,rMap].forEach(function(m){Object.keys(m).forEach(function(id){ids[id]=true;});});
+    Object.keys(ids).forEach(function(id){
+      var b=bMap[id],l=lMap[id],r=rMap[id];
+      if(!b||(l&&r)||(!l&&!r))return;
+      var kept=l||r;
+      if(!deepEqualJSON(kept.data||kept,b.data||b)){
+        keepWhole[kind][id]=l?"local":"remote";
+        conflicts.push(labelOf(kept.data||kept)+": un socio lo borró mientras otro lo editaba; se conservó lo editado.");
+      }
+    });
+  }
+  deleteVsEdit(B.projects,L.projects,R.projects,"projects",function(p){return "Proyecto «"+(p.name||"")+"»";});
+  deleteVsEdit(B.stages,L.stages,R.stages,"stages",function(s){return "Etapa «"+(s.name||"")+"»";});
+  deleteVsEdit(B.steps,L.steps,R.steps,"steps",function(s){return "Paso «"+(s.title||"")+"»";});
+  function wholeSide(kind,id){
+    var side=keepWhole[kind][id];if(!side)return null;
+    return side==="local"?L:R;
+  }
+  /* Entidades simples con padre: fotos, comentarios, documentos. */
+  function mergeChildren(bMap,lMap,rMap,parentKey,label){
+    var out={},ids={};
+    [bMap,lMap,rMap].forEach(function(m){Object.keys(m).forEach(function(id){ids[id]=true;});});
+    Object.keys(ids).forEach(function(id){
+      var b=bMap[id],l=lMap[id],r=rMap[id];
+      if(b&&!l&&!r)return;
+      if(b&&(!l||!r)){
+        var kept=l||r;
+        if(deepEqualJSON(kept.data,b.data)&&kept[parentKey]===b[parentKey])return;
+        conflicts.push(label+": un socio lo borró mientras otro lo editaba; se conservó lo editado.");
+        out[id]={data:cloneJSON(kept.data)};out[id][parentKey]=kept[parentKey];return;
+      }
+      var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,{},conflicts,label);
+      var parent=mergeScalar(b?b[parentKey]:undefined,l?l[parentKey]:undefined,
+        r?r[parentKey]:undefined,conflicts,label+" · ubicación");
+      out[id]={data:data};out[id][parentKey]=parent;
+    });
+    return out;
+  }
+  var photos=mergeChildren(B.photos,L.photos,R.photos,"projectId","Foto de referencia");
+  var comments=mergeChildren(B.comments,L.comments,R.comments,"stepId","Comentario");
+  var docs=mergeChildren(B.docs,L.docs,R.docs,"stepId","Documento");
+  /* Pasos */
+  var steps={},stepIds={};
+  [B.steps,L.steps,R.steps].forEach(function(m){Object.keys(m).forEach(function(id){stepIds[id]=true;});});
+  Object.keys(stepIds).forEach(function(id){
+    var whole=wholeSide("steps",id);
+    if(whole){var w=whole.steps[id];if(w)steps[id]={data:cloneJSON(w.data),stageId:w.stageId};return;}
+    var b=B.steps[id],l=L.steps[id],r=R.steps[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      var kept=l||r;
+      if(deepEqualJSON(kept.data,b.data)&&kept.stageId===b.stageId)return;
+      steps[id]={data:cloneJSON(kept.data),stageId:kept.stageId};return;
+    }
+    var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,
+      {comments:true,docs:true},conflicts,"Paso «"+(((l||r).data.title)||"")+"»");
+    data.id=id;
+    steps[id]={data:data,stageId:mergeScalar(b?b.stageId:undefined,l?l.stageId:undefined,
+      r?r.stageId:undefined,conflicts,"Paso «"+(data.title||"")+"» · etapa")};
+  });
+  /* Etapas */
+  var stages={},stageIds={};
+  [B.stages,L.stages,R.stages].forEach(function(m){Object.keys(m).forEach(function(id){stageIds[id]=true;});});
+  Object.keys(stageIds).forEach(function(id){
+    var whole=wholeSide("stages",id);
+    if(whole){var w=whole.stages[id];if(w)stages[id]={data:cloneJSON(w.data),projectId:w.projectId};return;}
+    var b=B.stages[id],l=L.stages[id],r=R.stages[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      var kept=l||r;
+      if(deepEqualJSON(kept.data,b.data)&&kept.projectId===b.projectId)return;
+      stages[id]={data:cloneJSON(kept.data),projectId:kept.projectId};return;
+    }
+    var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,{steps:true},conflicts,
+      "Etapa «"+(((l||r).data.name)||"")+"»");
+    data.id=id;
+    stages[id]={data:data,projectId:mergeScalar(b?b.projectId:undefined,l?l.projectId:undefined,
+      r?r.projectId:undefined,conflicts,"Etapa «"+(data.name||"")+"» · proyecto")};
+  });
+  /* Proyectos */
+  var projects={},projectIds={};
+  [B.projects,L.projects,R.projects].forEach(function(m){Object.keys(m).forEach(function(id){projectIds[id]=true;});});
+  Object.keys(projectIds).forEach(function(id){
+    var whole=wholeSide("projects",id);
+    if(whole){var w=whole.projects[id];if(w)projects[id]=cloneJSON(w);return;}
+    var b=B.projects[id],l=L.projects[id],r=R.projects[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      var kept=l||r;
+      if(deepEqualJSON(kept,b))return;
+      projects[id]=cloneJSON(kept);return;
+    }
+    var data=mergeEntityFields(b,l,r,{stages:true,photos:true},conflicts,
+      "Proyecto «"+(((l||r).name)||"")+"»");
+    data.id=id;projects[id]=data;
+  });
+  /* Si un proyecto/etapa se conservó entero, sus hijos salen de ese
+     lado; si el padre ya no existe, el hijo no puede quedar huérfano
+     salvo que haya sido editado (entonces se reubica al primer padre
+     válido o se conserva con su proyecto/etapa de origen). */
+  Object.keys(keepWhole.projects).forEach(function(pid){
+    var ix=wholeSide("projects",pid);if(!ix||!projects[pid])return;
+    (ix.stageOrder[pid]||[]).forEach(function(sid){
+      if(ix.stages[sid])stages[sid]={data:cloneJSON(ix.stages[sid].data),projectId:pid};
+    });
+    Object.keys(ix.steps).forEach(function(sid){
+      if(ix.steps[sid].projectId===pid)
+        steps[sid]={data:cloneJSON(ix.steps[sid].data),stageId:ix.steps[sid].stageId};
+    });
+    Object.keys(ix.photos).forEach(function(phid){
+      if(ix.photos[phid].projectId===pid)
+        photos[phid]={data:cloneJSON(ix.photos[phid].data),projectId:pid};
+    });
+  });
+  Object.keys(keepWhole.stages).forEach(function(sid){
+    var ix=wholeSide("stages",sid);if(!ix||!stages[sid])return;
+    (ix.stepOrder[sid]||[]).forEach(function(stepId){
+      if(ix.steps[stepId])steps[stepId]={data:cloneJSON(ix.steps[stepId].data),stageId:sid};
+    });
+  });
+  Object.keys(stages).forEach(function(id){
+    if(!projects[stages[id].projectId])delete stages[id];
+  });
+  Object.keys(steps).forEach(function(id){
+    if(!stages[steps[id].stageId])delete steps[id];
+  });
+  Object.keys(photos).forEach(function(id){
+    if(!projects[photos[id].projectId])delete photos[id];
+  });
+  Object.keys(comments).forEach(function(id){
+    if(!steps[comments[id].stepId])delete comments[id];
+  });
+  Object.keys(docs).forEach(function(id){
+    if(!steps[docs[id].stepId])delete docs[id];
+  });
+  /* Reconstruir jerarquía y órdenes */
+  function validSet(map,predicate){
+    var v={};Object.keys(map).forEach(function(id){if(!predicate||predicate(map[id]))v[id]=true;});return v;
+  }
+  var outProjects=[];
+  mergeOrder(B.projectOrder,L.projectOrder,R.projectOrder,validSet(projects)).forEach(function(pid){
+    var project=projects[pid];
+    var stageValid=validSet(stages,function(s){return s.projectId===pid;});
+    project.stages=mergeOrder(B.stageOrder[pid],L.stageOrder[pid],R.stageOrder[pid],stageValid)
+      .map(function(sid){
+        var stage=stages[sid].data;
+        var stepValid=validSet(steps,function(s){return s.stageId===sid;});
+        stage.steps=mergeOrder(B.stepOrder[sid],L.stepOrder[sid],R.stepOrder[sid],stepValid)
+          .map(function(stepId){
+            var step=steps[stepId].data;
+            var cValid=validSet(comments,function(c){return c.stepId===stepId;});
+            step.comments=mergeOrder(B.commentOrder[stepId],L.commentOrder[stepId],
+              R.commentOrder[stepId],cValid).map(function(cid){return comments[cid].data;});
+            var dValid=validSet(docs,function(d){return d.stepId===stepId;});
+            step.docs=mergeOrder(B.docOrder[stepId],L.docOrder[stepId],
+              R.docOrder[stepId],dValid).map(function(did){return docs[did].data;});
+            return step;
+          });
+        return stage;
+      });
+    var phValid=validSet(photos,function(ph){return ph.projectId===pid;});
+    project.photos=mergeOrder(B.photoOrder[pid],L.photoOrder[pid],R.photoOrder[pid],phValid)
+      .map(function(phid){return photos[phid].data;});
+    outProjects.push(project);
+  });
+  /* Actividad: unión por ID, nunca se pierde ni se duplica. */
+  var actById={};
+  [B.activity,L.activity,R.activity].forEach(function(m){
+    Object.keys(m).forEach(function(id){actById[id]=cloneJSON(m[id]);});
+  });
+  var activity=Object.keys(actById).map(function(id){return actById[id];});
+  activity.sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""));});
+  activity=activity.slice(0,200);
+  var updatedAt=[local.updatedAt||"",remote.updatedAt||""].sort().pop()||"";
+  return {state:{version:Math.max(local.version||2,remote.version||2),updatedAt:updatedAt,
+    activitySeeded:true,projects:outProjects,activity:activity},conflicts:conflicts};
+}
+function conflictActivityEntries(conflicts,actorEmail){
+  return (conflicts||[]).map(function(text){
+    return {id:"conflicto-"+mergeHash(text),at:new Date().toISOString(),type:"conflicto",
+      text:"Conflicto de edición simultánea: "+text.slice(0,420),
+      actor:"",actorEmail:actorEmail||"",projectId:"",projectName:""};
+  });
+}
+function mergeUsersRoles3(base,local,remote){
+  var conflicts=[],out={},emails={};
+  [base,local,remote].forEach(function(m){Object.keys(m||{}).forEach(function(e){emails[e]=true;});});
+  Object.keys(emails).forEach(function(email){
+    var b=base&&base[email],l=local&&local[email],r=remote&&remote[email];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      var kept=l||r;
+      if(deepEqualJSON(kept,b))return;
+      conflicts.push("Usuario "+email+": se quitó el acceso mientras se editaba; se conservó el acceso editado.");
+      out[email]=cloneJSON(kept);return;
+    }
+    out[email]={
+      role:mergeScalar(b&&b.role,l&&l.role,r&&r.role,conflicts,"Rol de "+email),
+      name:mergeScalar(b&&b.name,l&&l.name,r&&r.name,conflicts,"Nombre de "+email)
+    };
+  });
+  if(!out[SEED_ADMIN_EMAIL]||out[SEED_ADMIN_EMAIL].role!=="admin"){
+    out[SEED_ADMIN_EMAIL]={role:"admin",name:(out[SEED_ADMIN_EMAIL]&&out[SEED_ADMIN_EMAIL].name)||""};
+  }
+  return {roles:out,conflicts:conflicts};
+}
+/* ===== Fin fusión 3 vías ===== */
+
 /* Nombre corto: un apellido + un nombre, en una línea.
    "Cervantes Maya Gael Armando" (Google da apellidos primero en la
    cuenta de Gael) -> "Cervantes Gael". En orden normal también sale
@@ -1092,33 +1388,92 @@ function queueWrite(fn){
   writeQueue=run.then(function(){writesInFlight--;},function(){writesInFlight--;});
   return run;
 }
+function notifyConflicts(conflicts){
+  if(conflicts&&conflicts.length)
+    toast("Otro socio editó lo mismo a la vez. Se conservó tu versión; el detalle quedó en Actividad.");
+}
 function writeStateNow(logEntry){
   if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return Promise.resolve(false);}
-  var snapshot=JSON.parse(JSON.stringify(state));
-  var stamp=snapshot.updatedAt;lastRemoteStamp=stamp;
+  var localSnapshot=cloneJSON(state);
+  var baseSnapshot=baseState?cloneJSON(baseState):null;
   setSync("pendiente","Guardando…");
-  return queueWrite(function(){return paramRef.update({
-    multiproyectos:snapshot,
-    multiproyectosActualizadoPor:currentUser?currentUser.email:"",
-    multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
-  }).then(function(){
-    lastWriteFailed=false;
-    if(writesInFlight<=1)setSync("ok","Sincronizado con el equipo");
-    if(logEntry&&db){
-      db.collection("cambios").add({
-        email:currentUser?currentUser.email:"",
-        fecha:firebase.firestore.FieldValue.serverTimestamp(),
-        campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
-        valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
-      }).catch(function(){});
+  return queueWrite(function(){
+    var written=null,conflicts=[];
+    function doWrite(remoteRaw){
+      var remote=(remoteRaw&&Array.isArray(remoteRaw.projects))?ensureStateShape(cloneJSON(remoteRaw)):null;
+      var merged;
+      if(remote&&baseSnapshot){
+        var res=mergeStates3(baseSnapshot,localSnapshot,remote);
+        merged=res.state;conflicts=res.conflicts;
+        if(conflicts.length){
+          var entries=conflictActivityEntries(conflicts,currentUser?currentUser.email:"");
+          var ids={};merged.activity.forEach(function(a){ids[a.id]=true;});
+          entries.forEach(function(e){if(!ids[e.id])merged.activity.unshift(e);});
+          merged.activity=merged.activity.slice(0,200);
+        }
+      }else merged=cloneJSON(localSnapshot);
+      merged=ensureStateShape(merged);
+      merged.updatedAt=new Date().toISOString();
+      written=merged;
+      return merged;
     }
-    return true;
-  }).catch(function(err){
-    lastWriteFailed=true;
-    console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
-    setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+"). Se reintentará al volver la conexión.");
-    return false;
-  });});
+    var writePromise;
+    if(db&&db.runTransaction){
+      /* Transacción: leer remoto, fusionar 3 vías y escribir, atómico.
+         Si otro socio guarda en medio, Firestore reintenta la
+         transacción con el remoto nuevo y la fusión se rehace. */
+      writePromise=db.runTransaction(function(tx){
+        return tx.get(paramRef).then(function(snap){
+          var data=snap.exists?(snap.data()||{}):{};
+          var merged=doWrite(data.multiproyectos);
+          var payload={multiproyectos:merged,
+            multiproyectosActualizadoPor:currentUser?currentUser.email:"",
+            multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+          if(snap.exists)tx.update(paramRef,payload);else tx.set(paramRef,payload);
+          return merged;
+        });
+      });
+    }else{
+      writePromise=paramRef.get().then(function(snap){
+        var merged=doWrite(snap.exists?(snap.data()||{}).multiproyectos:null);
+        return paramRef.update({multiproyectos:merged,
+          multiproyectosActualizadoPor:currentUser?currentUser.email:"",
+          multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()})
+          .then(function(){return merged;});
+      });
+    }
+    return writePromise.then(function(merged){
+      lastWriteFailed=false;
+      baseState=cloneJSON(merged);lastRemoteStamp=merged.updatedAt;
+      /* Si el usuario siguió editando durante el guardado, esos
+         cambios nuevos se fusionan sobre lo escrito, no se pierden. */
+      if(!deepEqualJSON(state,localSnapshot)){
+        var res2=mergeStates3(localSnapshot,state,merged);
+        state=ensureStateShape(res2.state);saveLocal();
+        if(!isEditingDraft())render();
+        persist();
+      }else if(!deepEqualJSON(state,merged)){
+        state=ensureStateShape(cloneJSON(merged));saveLocal();
+        if(!isEditingDraft())render();else deferredRemote=null;
+      }
+      notifyConflicts(conflicts);
+      if(writesInFlight<=1)setSync("ok","Sincronizado con el equipo");
+      if(logEntry&&db){
+        db.collection("cambios").add({
+          email:currentUser?currentUser.email:"",
+          fecha:firebase.firestore.FieldValue.serverTimestamp(),
+          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+        }).catch(function(){});
+      }
+      return true;
+    }).catch(function(err){
+      lastWriteFailed=true;
+      console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
+      setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+"). Se reintentará al volver la conexión.");
+      return false;
+    });
+  });
 }
 function flushPersist(){
   var p;
@@ -1149,34 +1504,83 @@ function persist(logEntry){
 function persistUsersRoles(logEntry){
   saveLocalUsersRoles();
   if(!paramRef)return Promise.resolve(false);
-  var snapshotRoles=JSON.parse(JSON.stringify(usersRoles));
-  return queueWrite(function(){return paramRef.update({
-    usuariosRoles:snapshotRoles,
-    usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
-    usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
-  }).then(function(){
-    setSync("ok","Sincronizado con el equipo");
-    if(logEntry&&db){
-      db.collection("cambios").add({
-        email:currentUser?currentUser.email:"",
-        fecha:firebase.firestore.FieldValue.serverTimestamp(),
-        campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
-        valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
-      }).catch(function(){});
+  var localRoles=cloneJSON(usersRoles);
+  var baseRoles=baseUsersRoles?cloneJSON(baseUsersRoles):null;
+  return queueWrite(function(){
+    var conflicts=[];
+    function doWrite(remoteRaw){
+      var remote=normalizeUsersRoles(remoteRaw);
+      if(remote&&baseRoles){
+        var res=mergeUsersRoles3(baseRoles,localRoles,remote);
+        conflicts=res.conflicts;
+        return normalizeUsersRoles(res.roles)||res.roles;
+      }
+      return cloneJSON(localRoles);
     }
-    return true;
-  }).catch(function(err){
-    lastWriteFailed=true;
-    console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
-    setSync("local","Usuarios guardados en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
-    return false;
-  });});
+    var writePromise;
+    if(db&&db.runTransaction){
+      writePromise=db.runTransaction(function(tx){
+        return tx.get(paramRef).then(function(snap){
+          var data=snap.exists?(snap.data()||{}):{};
+          var merged=doWrite(data.usuariosRoles);
+          var payload={usuariosRoles:merged,
+            usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
+            usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+          if(snap.exists)tx.update(paramRef,payload);else tx.set(paramRef,payload);
+          return merged;
+        });
+      });
+    }else{
+      writePromise=paramRef.get().then(function(snap){
+        var merged=doWrite(snap.exists?(snap.data()||{}).usuariosRoles:null);
+        return paramRef.update({usuariosRoles:merged,
+          usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
+          usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()})
+          .then(function(){return merged;});
+      });
+    }
+    return writePromise.then(function(merged){
+      baseUsersRoles=cloneJSON(merged);
+      if(!deepEqualJSON(usersRoles,localRoles)){
+        usersRoles=mergeUsersRoles3(localRoles,usersRoles,merged).roles;
+        saveLocalUsersRoles();persistUsersRoles();
+      }else if(!deepEqualJSON(usersRoles,merged)){
+        usersRoles=cloneJSON(merged);saveLocalUsersRoles();
+        if(!isEditingDraft())render();
+      }
+      notifyConflicts(conflicts);
+      setSync("ok","Sincronizado con el equipo");
+      if(logEntry&&db){
+        db.collection("cambios").add({
+          email:currentUser?currentUser.email:"",
+          fecha:firebase.firestore.FieldValue.serverTimestamp(),
+          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+        }).catch(function(){});
+      }
+      return true;
+    }).catch(function(err){
+      lastWriteFailed=true;
+      console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
+      setSync("local","Usuarios guardados en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+      return false;
+    });
+  });
 }
 function applyRemoteUsersRoles(raw){
   var remote=normalizeUsersRoles(raw);
   if(!remote)return false;
   var before=JSON.stringify(usersRoles);
-  usersRoles=remote;usersRolesFromRemote=true;saveLocalUsersRoles();
+  if(baseUsersRoles&&!deepEqualJSON(remote,baseUsersRoles)){
+    /* Cambios locales de usuarios sin guardar + cambio remoto de
+       otro Administrador: fusionar, no pisar. */
+    var mergedRoles=mergeUsersRoles3(baseUsersRoles,usersRoles,remote);
+    usersRoles=normalizeUsersRoles(mergedRoles.roles)||mergedRoles.roles;
+    notifyConflicts(mergedRoles.conflicts);
+    if(!deepEqualJSON(usersRoles,remote)&&currentRole==="admin")persistUsersRoles();
+  }else usersRoles=remote;
+  baseUsersRoles=cloneJSON(remote);
+  usersRolesFromRemote=true;saveLocalUsersRoles();
   var changed=before!==JSON.stringify(usersRoles);
   if(currentUser){
     var email=String(currentUser.email||"").trim().toLowerCase();
@@ -1221,35 +1625,43 @@ function startSync(){
     var editingNow=isEditingDraft();
     var didRender=false;
     if(remote&&Array.isArray(remote.projects)){
-      var remoteIsEcho=!!(remote.updatedAt&&remote.updatedAt===lastRemoteStamp);
-      var remoteIsNewer=!!(remote.updatedAt&&!remoteIsEcho&&(remote.updatedAt>(state.updatedAt||"")
-        ||(remote.updatedAt===(state.updatedAt||"")&&JSON.stringify(remote)!==JSON.stringify(state))));
-      if((remoteIsNewer||remoteMigrationChanged)&&editingNow&&!remoteIsEcho){
-        /* Mientras Gael edita un paso (o escribe un nombre/descripción),
-           el snapshot remoto NO re-renderiza: se difiere y se fusiona
-           al cerrar el editor conservando su borrador. Así no se pierde
-           scroll, etapa abierta, editor, texto ni foco. */
+      remote=ensureStateShape(cloneJSON(remote));
+      var isFirst=!firstSnapshotDone;firstSnapshotDone=true;
+      if(baseState&&deepEqualJSON(remote,baseState)){
+        /* Eco de nuestro propio guardado o sin cambios remotos. */
+      }else if(isFirst&&!baseState){
+        /* Primer snapshot: si lo local es más nuevo (cambios sin
+           sincronizar de una sesión anterior), se fusiona sobre lo
+           remoto; si no, manda la nube. */
+        baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
+        if(state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow){
+          var firstMerge=mergeStates3(remote,state,remote);
+          state=ensureStateShape(firstMerge.state);saveLocal();render();didRender=true;
+          persist();
+        }else if(!editingNow){
+          state=ensureStateShape(cloneJSON(remote));saveLocal();render();didRender=true;
+          if(remoteMigrationChanged)persist();
+        }else deferredRemote=remote;
+      }else if(editingNow){
+        /* Editando: no re-renderizar; al cerrar se fusiona 3 vías
+           conservando borrador y cambio remoto. */
         deferredRemote=remote;
-      }else if(remoteMigrationChanged&&!remoteIsNewer){
-        /* La migración se aplicó sobre el estado remoto guardado:
-           se adopta y se sincroniza como estado normal. */
-        state=ensureStateShape(remote);saveLocal();render();didRender=true;migrationDirty=false;persist();
-      }else if(migrationDirty&&!remoteMigrationChanged&&remote.estructuraIAVersion===undefined
+      }else{
+        var res=mergeStates3(baseState||remote,state,remote);
+        baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
+        var mergedState=ensureStateShape(res.state);
+        var localHadChanges=!deepEqualJSON(mergedState,remote);
+        state=mergedState;saveLocal();render();didRender=true;
+        notifyConflicts(res.conflicts);
+        if(localHadChanges||remoteMigrationChanged)persist();
+      }
+      if(migrationDirty&&!remoteMigrationChanged
           &&!(remote.projects||[]).some(function(p){return normalizeName(p.name)==="proyecto de ia"&&p.estructuraIAVersion>=1;})){
-        /* Migración aplicada en local antes de conectar: subirla. */
         migrationDirty=false;persist();
-      }else if(remoteIsNewer){
-        state=ensureStateShape(remote);saveLocal();render();didRender=true;
-        if(remoteMigrationChanged)persist();
-      }else if(!remoteIsEcho&&state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow){
-        /* Cambios locales más nuevos que la nube (p. ej. se cerró la
-           pestaña antes de sincronizar): subirlos en vez de perderlos. */
-        persist();
       }
       if(!writesInFlight&&!lastWriteFailed)setSync("ok","Sincronizado con el equipo");
     }else{
-      /* Primera vez con la app nueva: se siembra el estado inicial
-         en el documento existente, sin tocar los demás campos. */
+      firstSnapshotDone=true;
       persist();
     }
     if(pendingHashProject&&findProject(pendingHashProject)
@@ -1358,13 +1770,10 @@ function mergeDeferredRemote(opts){
   opts=opts||{};
   if(!deferredRemote)return false;
   var remote=deferredRemote;deferredRemote=null;
-  var localActivity=Array.isArray(state.activity)?state.activity.slice():[];
-  state=ensureStateShape(remote);
-  var actById={};
-  state.activity.forEach(function(a){actById[a.id]=a;});
-  localActivity.forEach(function(a){if(!actById[a.id])state.activity.unshift(a);});
-  state.activity.sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
-  state.activity=state.activity.slice(0,200);
+  var res=mergeStates3(baseState||remote,state,remote);
+  baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
+  state=ensureStateShape(res.state);
+  notifyConflicts(res.conflicts);
   if(opts.deletedStepId){
     var del=findStepInState(opts.deletedStepId);
     if(del)del.stage.steps=del.stage.steps.filter(function(x){return x.id!==opts.deletedStepId;});
@@ -1378,10 +1787,7 @@ function mergeDeferredRemote(opts){
       ["comments","docs"].forEach(function(k){
         var excluded={};
         ((k==="comments"?opts.deletedCommentIds:opts.deletedDocIds)||[]).forEach(function(id){excluded[id]=true;});
-        var byId={};
-        (loc.step[k]||[]).forEach(function(x){if(!excluded[x.id])byId[x.id]=x;});
-        (opts.preserveStep[k]||[]).forEach(function(x){if(!excluded[x.id])byId[x.id]=x;});
-        loc.step[k]=Object.keys(byId).map(function(id){return byId[id];});
+        loc.step[k]=(loc.step[k]||[]).filter(function(x){return !excluded[x.id];});
       });
     }else if(opts.preserveStageId){
       var st=null;
@@ -1400,8 +1806,6 @@ function mergeDeferredRemote(opts){
     var proj=findProject(opts.addStageProjectId);
     if(proj&&!proj.stages.some(function(x){return x.id===opts.addStage.id;}))proj.stages.push(opts.addStage);
   }
-  /* Reordenar / mover paso: el orden local manda sobre el snapshot
-     diferido, para que sincronizar no deshaga el nuevo orden. */
   if(opts.stepOrder&&opts.stepOrder.stageId&&Array.isArray(opts.stepOrder.stepIds)){
     var ordStage=null;
     (state.projects||[]).forEach(function(pr){(pr.stages||[]).forEach(function(x){
@@ -2953,7 +3357,7 @@ function init(){
     var finish=function(){
       if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
       currentUser=null;currentRole=null;view={name:"home",projectId:null};
-      openStepId=null;reorderStageId=null;deferredRemote=null;lastRemoteStamp="";
+      openStepId=null;reorderStageId=null;deferredRemote=null;lastRemoteStamp="";baseState=null;baseUsersRoles=null;firstSnapshotDone=false;
       /* En un equipo compartido no debe quedar el cache de proyectos
          ni de usuarios para la siguiente persona que entre. */
       try{localStorage.removeItem(LS_KEY);localStorage.removeItem(USERS_LS_KEY);}catch(e){}
