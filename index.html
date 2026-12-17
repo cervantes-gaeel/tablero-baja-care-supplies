@@ -147,9 +147,38 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 .step-actions{display:flex;gap:10px;align-items:center;align-content:flex-start;margin-top:10px;flex-wrap:wrap}
 .btn-complete{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:4px;padding:9px 16px;font-size:14.5px;font-weight:600}
 .btn-complete:hover{background:#125c36}
+.btn-delete-step{background:none;border:0;color:#9c1128;font-size:13px;font-weight:600;padding:8px 2px;margin-left:auto}
+.btn-delete-step:hover{text-decoration:underline;text-underline-offset:3px}
 .btn-undo{background:#fff;color:var(--green);border:1px solid var(--green-line);border-radius:4px;padding:8px 13px;font-size:14px;font-weight:600}
 .done-by{color:#125c36;font-size:13.5px;font-weight:600;flex:0 0 100%}
 .add-row{margin-top:14px}
+.cover-wrap{flex:0 0 168px}
+.cover-wrap .thumb,.cover-wrap .monogram{width:168px;height:96px;flex:none}
+.cover-actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cover-actions button{font-size:13px;padding:7px 10px}
+.cover-note{color:var(--faint);font-size:12px;line-height:1.4}
+.photos-section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:16px 0}
+.photos-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:6px}
+.photos-head h3{margin:0;font-size:17px;font-weight:650}
+.photos-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.photo-card{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.photo-open{display:block;width:100%;padding:0;border:0;background:#f2f4f6;cursor:zoom-in}
+.photo-open img{display:block;width:100%;height:132px;object-fit:cover}
+.photo-body{padding:10px}
+.photo-body input{width:100%;height:38px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none}
+.photo-body input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.photo-meta{color:var(--faint);font-size:12px;margin-top:7px;line-height:1.4}
+.btn-delete-photo{background:none;border:0;color:#9c1128;font-size:13px;font-weight:600;padding:7px 0 0}
+.btn-delete-photo:hover{text-decoration:underline;text-underline-offset:3px}
+.photos-empty{border:1px dashed var(--line-strong);border-radius:6px;padding:18px;color:var(--muted);font-size:14px;margin-top:14px;background:#fafbfc}
+.photo-viewer{position:fixed;inset:0;background:rgba(10,20,32,.92);z-index:50;display:flex;flex-direction:column;padding:18px}
+.photo-viewer-top{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#fff;margin-bottom:12px}
+.photo-viewer-top b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-viewer button{background:#fff;color:var(--ink);border:1px solid #fff;border-radius:4px;padding:8px 13px;font-size:14px;font-weight:600}
+.photo-viewer-img-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.photo-viewer img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.photo-viewer-nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .ref{font-size:14.5px;line-height:1.6;color:#33404d}
 .ref ul{margin:6px 0;padding-left:20px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:6px;padding:13px 16px;font-size:14.5px;font-weight:600;z-index:30}
@@ -181,6 +210,9 @@ main{padding:16px 14px 48px}.head{padding:10px 14px}.head .brand span{display:no
 .thumb,.monogram{width:72px;height:50px;flex-basis:72px}
 .project-head{padding:16px}.project-head-top{flex-direction:column;gap:14px}
 .project-head .thumb,.project-head .monogram{width:100%;height:120px;flex:none}
+.cover-wrap{width:100%;flex:none}.cover-wrap .thumb,.cover-wrap .monogram{width:100%;height:140px}
+.photo-grid{grid-template-columns:repeat(2,1fr)}.photo-open img{height:112px}
+.photos-section{padding:14px}.photos-head{flex-direction:column}
 .project-head h2{font-size:20px}
 .stage>summary{padding:13px 14px}.stage-body{padding:2px 14px 14px}
 input,textarea{font-size:16px}
@@ -240,6 +272,11 @@ input,textarea{font-size:16px}
   </main>
 </div>
 
+<div id="photoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Foto de referencia">
+  <div class="photo-viewer-top"><b id="photoViewerCaption">Foto de referencia</b><button type="button" id="btnClosePhoto">Cerrar</button></div>
+  <div class="photo-viewer-img-wrap"><img id="photoViewerImg" alt="Foto de referencia"></div>
+  <div class="photo-viewer-nav"><button type="button" id="btnPrevPhoto">← Anterior</button><button type="button" id="btnNextPhoto">Siguiente →</button></div>
+</div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -276,7 +313,7 @@ function seedState(){
     id:"ensenada",
     name:"Gabinete de tomografía en Ensenada",
     desc:"Tomografía, mastografía y rayos X. Se traslada el tomógrafo que ya existe en otro hospital. Aún sin local.",
-    reference:true,
+    reference:true,cover:"",photos:[],
     stages:[
       {id:"e1",name:"1. Definición y socios",steps:[
         step("e1s1","Checklist completo del proyecto creado","Dónde quedó el checklist","text","Checklist de 116 tareas en 12 fases (6 nov 2026)",true,"Equipo","2026-11-06"),
@@ -410,7 +447,7 @@ function startSync(){
     if(remote&&Array.isArray(remote.projects)){
       if(remote.updatedAt&&remote.updatedAt!==lastRemoteStamp&&remote.updatedAt>(state.updatedAt||"")){
         var ae=document.activeElement;
-        if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner"))){
+        if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner")||ae.classList.contains("f-caption"))){
           /* No re-renderizar mientras alguien escribe: se perderían foco y borrador. */
           deferredRemote=remote;
         }else{
@@ -464,10 +501,80 @@ function projectInitials(name){
   if(words.length===1)return words[0].slice(0,2).toUpperCase();
   return (words[0][0]+words[1][0]).toUpperCase();
 }
+function validPhotoSrc(src){return typeof src==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(src);}
+function projectPhotos(p){return Array.isArray(p.photos)?p.photos.filter(function(ph){return ph&&validPhotoSrc(ph.src);}):[];}
 function projectThumb(p){
+  if(validPhotoSrc(p.cover))return '<img class="thumb" src="'+esc(p.cover)+'" alt="Foto de portada de '+esc(p.name)+'">';
   if(p.id==="ensenada")return '<img class="thumb" src="/fachada-ensenada.jpg" alt="Fachada de referencia del gabinete de Ensenada">';
   return '<div class="monogram" aria-hidden="true">'+esc(projectInitials(p.name))+'</div>';
 }
+
+/* ===== Fotos: portada y referencias =====
+   Se comprimen en el navegador y se guardan dentro del estado
+   multiproyectos existente para sincronizar sin cambiar Firebase.
+   Firestore limita cada documento a 1 MiB, por eso además del
+   máximo de 12 referencias por proyecto se protege el tamaño
+   total estimado del estado. */
+var MAX_REFERENCE_PHOTOS=12;
+var MAX_STATE_BYTES=880*1024;
+function dataUrlBytes(src){return Math.round(String(src||"").length*3/4);}
+function estimatedStateBytes(){try{return JSON.stringify(state).length;}catch(e){return 0;}}
+function loadImageBitmap(file){
+  if(window.createImageBitmap){
+    return createImageBitmap(file,{imageOrientation:"from-image"}).catch(function(){return createImageBitmap(file);});
+  }
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){URL.revokeObjectURL(url);resolve(img);};
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("No se pudo leer la imagen."));};
+    img.src=url;
+  });
+}
+function compressImageFile(file,maxDim,quality,targetBytes){
+  if(!file||!/^image\//.test(file.type||""))return Promise.reject(new Error("El archivo no es una imagen."));
+  if(file.size>25*1024*1024)return Promise.reject(new Error("La foto original pesa más de 25 MB. Elige una más ligera."));
+  return loadImageBitmap(file).then(function(img){
+    var w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;
+    if(!w0||!h0)throw new Error("No se pudo leer el tamaño de la imagen.");
+    var scale=Math.min(1,maxDim/Math.max(w0,h0));
+    var qualities=[quality,0.62,0.52,0.42].filter(function(q,i,a){return q<=quality&&a.indexOf(q)===i;});
+    var result=null;
+    for(var attempt=0;attempt<10;attempt++){
+      var w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+      var canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+      var ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      for(var qi=0;qi<qualities.length;qi++){
+        var src=canvas.toDataURL("image/jpeg",qualities[qi]);
+        result={src:src,bytes:dataUrlBytes(src),width:w,height:h};
+        if(result.bytes<=targetBytes)break;
+      }
+      if(result.bytes<=targetBytes||Math.max(w,h)<=640)break;
+      scale*=0.82;
+    }
+    if(img.close)img.close();
+    return result;
+  });
+}
+function stateWouldOverflow(){
+  return estimatedStateBytes()>MAX_STATE_BYTES;
+}
+function photoLimitMessage(){
+  return "Ya no cabe otra foto en el documento compartido (límite de seguridad de unos 880 KB para todos los proyectos). Elimina alguna foto de referencia o usa una foto más ligera.";
+}
+var viewerPhotos=[],viewerIndex=0;
+function showViewerPhoto(){
+  var ph=viewerPhotos[viewerIndex];if(!ph)return;
+  document.getElementById("photoViewerImg").src=ph.src;
+  document.getElementById("photoViewerCaption").textContent=ph.caption||("Foto "+(viewerIndex+1)+" de "+viewerPhotos.length);
+  document.getElementById("btnPrevPhoto").style.visibility=viewerPhotos.length>1?"visible":"hidden";
+  document.getElementById("btnNextPhoto").style.visibility=viewerPhotos.length>1?"visible":"hidden";
+}
+function openPhotoViewer(photos,index){
+  viewerPhotos=photos;viewerIndex=index;showViewerPhoto();
+  document.getElementById("photoViewer").classList.remove("hidden");
+}
+function closePhotoViewer(){document.getElementById("photoViewer").classList.add("hidden");}
 function stageState(st,project){
   var done=st.steps.filter(function(s){return s.done;}).length;
   if(st.steps.length&&done===st.steps.length)return "done";
@@ -520,7 +627,7 @@ function showNewProjectForm(){
     if(!name){toast("Escribe el nombre del proyecto.");return;}
     var stages=document.getElementById("npStages").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
     if(!stages.length)stages=["1. Etapa inicial"];
-    var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim(),
+    var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim(),cover:"",photos:[],
       stages:stages.map(function(sn,si){return {id:uid("etapa"),name:sn,steps:[
         step(uid("paso"),si===0?"Definir el alcance del proyecto":"","Información / resultado de este paso")]};})};
     state.projects.push(project);
@@ -534,7 +641,12 @@ function renderProject(el,p){
   var c=counts(p);
   var last=lastActivity(p);
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
-    +'<section class="project-head"><div class="project-head-top">'+projectThumb(p)
+    +'<section class="project-head"><div class="project-head-top"><div class="cover-wrap">'+projectThumb(p)
+    +'<div class="cover-actions"><button type="button" class="btn-soft" id="btnCoverPhoto">'
+    +(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>'
+    +(validPhotoSrc(p.cover)?'<button type="button" class="btn-soft" id="btnRemoveCover">Quitar foto de portada</button>':'')
+    +'<span class="cover-note">Desde tu PC o celular. Se comprime automáticamente.</span></div>'
+    +'<input type="file" id="coverPhotoInput" accept="image/*" class="hidden"></div>'
     +'<div><h2>'+esc(p.name)+'</h2><p class="desc">'+esc(p.desc||"Sin descripción.")+'</p></div></div>'
     +'<div class="head-meta">'
     +'<div><span>Etapa actual</span><b>'+esc(currentStage(p))+'</b></div>'
@@ -586,12 +698,30 @@ function renderProject(el,p){
           ?'<span class="done-by">✓ Completado'+(s.doneBy?" por "+esc(s.doneBy):"")+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</span>'
            +'<button type="button" class="btn-undo" data-action="undo">Desmarcar / corregir</button>'
           :'<button type="button" class="btn-complete" data-action="complete">Completar paso</button>')
+        +'<button type="button" class="btn-delete-step" data-delete-step>Borrar paso</button>'
         +'</div></div>';
     });
     html+='</div><div class="add-row"><button type="button" class="btn-soft" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>'
       +'</div></details>';
   });
   html+='<button type="button" class="btn-main" id="btnAddStage">+ Agregar etapa</button>';
+  var refs=projectPhotos(p);
+  html+='<section class="photos-section"><div class="photos-head"><div><h3>Fotos de referencia</h3>'
+    +'<p class="num">'+refs.length+' de '+MAX_REFERENCE_PHOTOS+' fotos · se comprimen automáticamente para sincronizar con el equipo</p></div>'
+    +'<button type="button" class="btn-main" id="btnAddPhotos">+ Agregar fotos</button></div>'
+    +'<input type="file" id="referencePhotosInput" accept="image/*" multiple class="hidden">';
+  if(!refs.length){
+    html+='<div class="photos-empty">Todavía no hay fotos de referencia. Agrega fotos del local, equipo, planos o documentos que el equipo deba ver.</div>';
+  }else{
+    html+='<div class="photo-grid">'+refs.map(function(ph,pi){
+      return '<figure class="photo-card" style="margin:0"><button type="button" class="photo-open" data-photo-index="'+pi+'" aria-label="Ver foto grande">'
+        +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>'
+        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción de la foto">'
+        +'<div class="photo-meta">'+esc(ph.addedBy?("Agregada por "+ph.addedBy):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
+        +'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar foto</button></figcaption></figure>';
+    }).join("")+'</div>';
+  }
+  html+='</section>';
   if(p.reference){
     html+='<details class="stage" style="margin-top:14px"><summary><div class="stage-head">'
       +'<div class="stage-num">i</div><h3>Referencia del proyecto</h3></div></summary>'
@@ -604,6 +734,80 @@ function renderProject(el,p){
   }
   el.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click",function(){view={name:"home",projectId:null};render();});
+  var coverInput=document.getElementById("coverPhotoInput");
+  document.getElementById("btnCoverPhoto").addEventListener("click",function(){coverInput.click();});
+  coverInput.addEventListener("change",function(){
+    var file=coverInput.files&&coverInput.files[0];coverInput.value="";
+    if(!file)return;
+    var btn=document.getElementById("btnCoverPhoto");btn.disabled=true;btn.textContent="Comprimiendo foto…";
+    compressImageFile(file,1200,0.72,180*1024).then(function(result){
+      var previous=p.cover||"";p.cover=result.src;
+      if(stateWouldOverflow()){p.cover=previous;alert(photoLimitMessage());render();return;}
+      persist({campo:"Foto de portada de "+p.name,nuevo:"Foto actualizada ("+Math.round(result.bytes/1024)+" KB)",accion:"modificar"});
+      render();toast("Foto de portada actualizada.");
+    }).catch(function(err){alert(err&&err.message?err.message:"No se pudo agregar la foto.");render();});
+  });
+  var removeCover=document.getElementById("btnRemoveCover");
+  if(removeCover)removeCover.addEventListener("click",function(){
+    if(!confirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto."))return;
+    p.cover="";
+    persist({campo:"Foto de portada de "+p.name,anterior:"Foto personalizada",nuevo:"Sin foto personalizada",accion:"modificar"});
+    render();toast("Foto de portada eliminada.");
+  });
+  var refsInput=document.getElementById("referencePhotosInput");
+  document.getElementById("btnAddPhotos").addEventListener("click",function(){
+    if(projectPhotos(p).length>=MAX_REFERENCE_PHOTOS){alert("Este proyecto ya tiene el máximo de "+MAX_REFERENCE_PHOTOS+" fotos de referencia. Elimina una para agregar otra.");return;}
+    refsInput.click();
+  });
+  refsInput.addEventListener("change",function(){
+    var files=Array.prototype.slice.call(refsInput.files||[]);refsInput.value="";
+    if(!files.length)return;
+    if(!Array.isArray(p.photos))p.photos=[];
+    var slots=MAX_REFERENCE_PHOTOS-projectPhotos(p).length;
+    var skipped=Math.max(0,files.length-slots);
+    files=files.slice(0,slots);
+    var btn=document.getElementById("btnAddPhotos");btn.disabled=true;btn.textContent="Comprimiendo fotos…";
+    var added=0,failed=[];
+    function next(i){
+      if(i>=files.length){
+        if(added)persist({campo:"Fotos de referencia de "+p.name,nuevo:added+" foto(s) agregada(s)",accion:"crear"});
+        render();
+        if(added)toast(added===1?"Foto de referencia agregada.":added+" fotos de referencia agregadas.");
+        if(skipped)alert("Solo cabían "+slots+" foto(s) más: el máximo es "+MAX_REFERENCE_PHOTOS+" por proyecto.");
+        if(failed.length)alert(failed.join("\n"));
+        return;
+      }
+      compressImageFile(files[i],1400,0.72,140*1024).then(function(result){
+        var photo={id:uid("foto"),src:result.src,caption:"",
+          addedBy:currentUser?(currentUser.displayName||currentUser.email):"",
+          addedAt:new Date().toISOString().slice(0,10)};
+        p.photos.push(photo);
+        if(stateWouldOverflow()){p.photos.pop();failed.push(photoLimitMessage());next(files.length);return;}
+        added++;next(i+1);
+      }).catch(function(err){failed.push((files[i].name||"Foto")+": "+(err&&err.message?err.message:"no se pudo agregar."));next(i+1);});
+    }
+    next(0);
+  });
+  el.querySelectorAll("[data-photo-index]").forEach(function(b){
+    b.addEventListener("click",function(){openPhotoViewer(projectPhotos(p),Number(b.getAttribute("data-photo-index")));});
+  });
+  el.querySelectorAll("[data-photo-caption]").forEach(function(inp){
+    var timer=null;
+    function saveCaption(){
+      var ph=(p.photos||[]).filter(function(x){return x.id===inp.getAttribute("data-photo-caption");})[0];
+      if(ph){ph.caption=inp.value.trim();saveLocal();persist();}
+    }
+    inp.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(saveCaption,650);});
+    inp.addEventListener("change",saveCaption);
+  });
+  el.querySelectorAll("[data-delete-photo]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(!confirm("¿Eliminar esta foto de referencia?"))return;
+      p.photos=(p.photos||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-photo");});
+      persist({campo:"Fotos de referencia de "+p.name,anterior:"Foto de referencia",nuevo:"Foto eliminada",accion:"modificar"});
+      render();toast("Foto eliminada.");
+    });
+  });
   el.querySelectorAll("[data-goto]").forEach(function(b){
     b.addEventListener("click",function(){
       var target=document.getElementById("stage-"+b.getAttribute("data-goto"));
@@ -668,6 +872,18 @@ function renderProject(el,p){
         persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
       }
       render();
+    });
+    var delBtn=node.querySelector("[data-delete-step]");
+    if(delBtn)delBtn.addEventListener("click",function(){
+      grab();
+      var label=s.title?('“'+s.title+'”'):"este paso sin nombre";
+      var warn=s.done?" Está completado y dejará de contar en el avance.":"";
+      if(!confirm("¿Borrar el paso "+label+"?"+warn+" Esta acción no se puede deshacer."))return;
+      st.steps=st.steps.filter(function(x){return x.id!==s.id;});
+      persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+        anterior:s.done?"Completado":"Pendiente",nuevo:"Paso borrado",accion:"borrar"});
+      render();
+      toast("Paso borrado"+(s.title?": "+s.title:"")+".");
     });
   });
 }
@@ -778,6 +994,13 @@ function init(){
   function out(){clearAttempt();auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});}
   document.getElementById("btnSignOut").addEventListener("click",out);
   document.getElementById("btnSignOutDenied").addEventListener("click",out);
+  document.getElementById("btnClosePhoto").addEventListener("click",closePhotoViewer);
+  document.getElementById("btnPrevPhoto").addEventListener("click",function(){
+    viewerIndex=(viewerIndex-1+viewerPhotos.length)%viewerPhotos.length;showViewerPhoto();});
+  document.getElementById("btnNextPhoto").addEventListener("click",function(){
+    viewerIndex=(viewerIndex+1)%viewerPhotos.length;showViewerPhoto();});
+  document.getElementById("photoViewer").addEventListener("click",function(e){if(e.target===this)closePhotoViewer();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closePhotoViewer();});
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})
       .then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(){});
