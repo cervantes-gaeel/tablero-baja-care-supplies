@@ -1,9 +1,9 @@
 /* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
    Sube CACHE_NAME cuando cambien los archivos de la app.
-   v11 (17 dic 2026): foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
+   v12 (17 dic 2026): pasos en lista con ruedita de opciones y botones simplificados; v11 foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
    con parámetros, para no atrapar el regreso de Google (auth) ni
    servir una versión vieja del HTML. */
-var CACHE_NAME = "bcs-proyectos-v11";
+var CACHE_NAME = "bcs-proyectos-v12";
 var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg","/fachada-ensenada.jpg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
