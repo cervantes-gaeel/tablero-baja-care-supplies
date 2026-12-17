@@ -20,7 +20,16 @@ input,textarea{font-family:inherit;font-size:15px}
 .num{font-variant-numeric:tabular-nums}
 /* ---------- Acceso ---------- */
 .screen{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:72px 16px 32px}
+.login-screen{padding:0;align-items:stretch;justify-content:stretch;background:#fff}
+.login-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);width:100%;min-height:100vh;min-height:100dvh}
+.login-photo{position:relative;min-height:100%;background:#0a2342 url("/login-fachada.jpg") center/cover no-repeat}
+.login-photo::after{content:"";position:absolute;inset:0;background:rgba(10,35,66,.52)}
+.login-photo-caption{position:absolute;z-index:1;left:36px;right:36px;bottom:32px;color:#fff}
+.login-photo-caption b{display:block;font-size:21px;font-weight:650;line-height:1.25}
+.login-photo-caption span{display:block;margin-top:5px;font-size:14px;color:#dbe6f2}
+.login-panel{display:flex;align-items:center;justify-content:center;background:#fff;padding:40px 36px}
 .login-card{width:100%;max-width:384px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 28px 24px}
+.login-panel .login-card{border:0;border-radius:0;padding:0}
 .login-head{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .login-logo{width:48px;height:48px;border-radius:6px;display:block;flex:0 0 48px}
 .login-head b{display:block;font-size:17px;line-height:1.25}
@@ -45,7 +54,11 @@ header{background:var(--navy);color:#fff;border-bottom:2px solid var(--red);posi
 .head .brand span{font-size:13px;color:#a9bcd2;white-space:nowrap}
 .user-chip{display:flex;align-items:center;gap:9px;max-width:280px}
 .user-chip .avatar{width:28px;height:28px;border-radius:4px;background:#16365e;border:1px solid #2c4d78;color:#dbe6f2;display:flex;align-items:center;justify-content:center;font-weight:650;font-size:11.5px;flex:0 0 28px}
-.user-chip span{font-size:13.5px;color:#dbe6f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-chip .user-text{min-width:0;line-height:1.2}
+.user-chip .user-text span{display:block;font-size:13.5px;color:#dbe6f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-chip .user-text small{display:block;font-size:11.5px;color:#8fa8c4;white-space:nowrap}
+.btn-users{background:none;color:#dbe6f2;border:1px solid #3d5c83;border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.btn-users:hover{background:#12325c;color:#fff}
 .btn-out{background:none;color:#fff;border:1px solid #3d5c83;border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:600}
 .btn-out:hover{background:#12325c}
 main{max-width:1180px;margin:0 auto;padding:20px 24px 56px}
@@ -132,7 +145,7 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 /* Pasos en lista: filas compactas, sin formulario permanente.
    Las acciones viven en la ruedita ⚙ de cada fila. */
 .steps-list{list-style:none;margin:0;padding:0}
-.steps-head,.step-row{display:grid;grid-template-columns:36px minmax(200px,1.35fr) minmax(170px,1.15fr) 150px 118px 36px;gap:14px;align-items:center;padding:10px 4px}
+.steps-head,.step-row{display:grid;grid-template-columns:36px minmax(190px,1.3fr) minmax(160px,1.05fr) 140px 172px 36px;gap:14px;align-items:center;padding:10px 4px}
 .steps-head{padding-top:12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--faint);font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
 .step-item{border-bottom:1px solid var(--line)}
 .step-item:last-child{border-bottom:0}
@@ -146,9 +159,9 @@ button.step-check:hover{border-color:var(--green);color:var(--green)}
 .step-name{font-weight:600;font-size:14.5px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
 .step-name.unnamed{color:var(--faint);font-style:italic;font-weight:500}
 .step-cell{color:var(--muted);font-size:13.5px;min-width:0;overflow-wrap:anywhere}
-.step-state{font-size:13px;color:var(--muted)}
+.step-state{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step-state.done{color:var(--green);font-weight:600}
-.step-state small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:1px}
+.step-state small{color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap}
 .step-meta-mobile{display:none;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
 .step-editor{margin:2px 4px 14px 50px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;padding:14px 16px;cursor:default}
 .step-item.done .step-editor{background:#fff;border-color:var(--green-line)}
@@ -201,6 +214,21 @@ button.step-check:hover{border-color:var(--green);color:var(--green)}
 .ref{font-size:14.5px;line-height:1.6;color:#33404d}
 .ref ul{margin:6px 0;padding-left:20px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:6px;padding:13px 16px;font-size:14.5px;font-weight:600;z-index:30}
+/* ---------- Usuarios y roles ---------- */
+.users-card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.users-head,.user-row{display:grid;grid-template-columns:minmax(0,1fr) 190px 130px;gap:16px;align-items:center;padding:12px 18px}
+.users-head{border-bottom:1px solid var(--line);color:var(--faint);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.user-row{border-bottom:1px solid var(--line)}
+.user-row:last-child{border-bottom:0}
+.user-row b{font-size:14.5px}
+.user-row .user-email{display:block;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.user-row select,.users-form select{width:100%;height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:14px}
+.user-row select:disabled{background:#f2f4f6;color:var(--muted)}
+.users-form{display:grid;grid-template-columns:1fr 1fr 190px auto;gap:12px;align-items:end}
+.users-form label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.users-form input{width:100%;height:40px;margin-top:5px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink)}
+.users-note{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0}
+.users-note b{color:var(--ink)}
 @media(min-width:900px){
 /* Información y Responsable comparten las mismas filas de etiqueta,
    ayuda e input: los dos cuadros quedan en la misma línea horizontal
@@ -217,8 +245,18 @@ button.step-check:hover{border-color:var(--green);color:var(--green)}
 }
 }
 @media(max-width:820px){
-main{padding:16px 14px 48px}.head{padding:10px 14px}.head .brand span{display:none}.user-chip span{display:none}
+main{padding:16px 14px 48px}.head{padding:10px 14px}.head .brand span{display:none}.user-chip .user-text{display:none}
 .screen{padding-top:40px}
+.login-screen{padding:0}
+.login-layout{grid-template-columns:1fr;grid-template-rows:190px 1fr;min-height:100dvh}
+.login-photo{min-height:190px}
+.login-photo-caption{left:20px;right:20px;bottom:16px}
+.login-photo-caption b{font-size:18px}
+.login-panel{align-items:flex-start;padding:28px 22px 36px}
+.users-head{display:none}
+.user-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
+.users-form{grid-template-columns:1fr}
+.btn-users{padding:6px 9px}
 .list-head{display:none}
 .project-row{grid-template-columns:minmax(0,1fr) 24px;gap:12px;padding:14px}
 .project-row .progress-cell{grid-column:1/span 2}
@@ -247,22 +285,29 @@ input,textarea{font-size:16px}
 <body>
 
 <!-- ======== LOGIN ======== -->
-<section id="loginScreen" class="screen">
-  <div class="login-card">
-    <div class="login-head">
-      <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
-      <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
+<section id="loginScreen" class="screen login-screen">
+  <div class="login-layout">
+    <div class="login-photo" aria-hidden="true">
+      <div class="login-photo-caption"><b>Baja Care Supplies</b><span>Tomografía · Mastografía · Rayos X</span></div>
     </div>
-    <h1>Iniciar sesión</h1>
-    <p class="desc">Acceso restringido al equipo autorizado.</p>
-    <button id="btnGoogle" class="btn-google" type="button">
-      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
-      <span id="btnGoogleText">Continuar con Google</span>
-    </button>
-    <button id="btnGoogleAlt" class="login-alt" type="button">¿No entra? Probar el otro método de acceso</button>
-    <p class="login-status" id="loginStatus" role="status">Verificando tu sesión…</p>
-    <div id="loginError" class="login-error hidden" role="alert"></div>
-    <p class="login-note">Equipos Médicos de Baja California</p>
+    <div class="login-panel">
+      <div class="login-card">
+        <div class="login-head">
+          <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
+          <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
+        </div>
+        <h1>Iniciar sesión</h1>
+        <p class="desc">Acceso restringido al equipo autorizado.</p>
+        <button id="btnGoogle" class="btn-google" type="button">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+          <span id="btnGoogleText">Continuar con Google</span>
+        </button>
+        <button id="btnGoogleAlt" class="login-alt" type="button">¿No entra? Probar el otro método de acceso</button>
+        <p class="login-status" id="loginStatus" role="status">Verificando tu sesión…</p>
+        <div id="loginError" class="login-error hidden" role="alert"></div>
+        <p class="login-note">Equipos Médicos de Baja California</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -285,7 +330,8 @@ input,textarea{font-size:16px}
     <div class="head">
       <img src="/logo.jpg" alt="Logo de Baja Care Supplies">
       <div class="brand"><b>Baja Care Supplies</b><span>Proyectos</span></div>
-      <div class="user-chip" id="userChip"><div class="avatar" id="userAvatar">BC</div><span id="userName">Equipo</span></div>
+      <button id="btnUsers" class="btn-users hidden" type="button">Usuarios</button>
+      <div class="user-chip" id="userChip"><div class="avatar" id="userAvatar">BC</div><div class="user-text"><span id="userName">Equipo</span><small id="userRole"></small></div></div>
       <button id="btnSignOut" class="btn-out" type="button">Salir</button>
     </div>
   </header>
@@ -323,6 +369,82 @@ var ALLOWED_EMAILS = [
   "a.espinoza@bajacs.com",
   "mpereda@bajacs.com"
 ];
+/* ===== Usuarios y roles =====
+   Semilla: Gael Administrador; los otros 4 correos actuales Supervisor
+   para no quitarles el acceso que ya tienen. El Administrador puede
+   bajarlos a Colaborador o quitarles el acceso desde "Usuarios".
+   La lista viva se guarda en el campo `usuariosRoles` del mismo
+   documento parametros/principales y sincroniza entre el equipo.
+   Ojo: un correo NUEVO además necesita las reglas de Firestore de
+   reglas-firestore.txt publicadas; sin eso Firestore no le dejará
+   leer el documento aunque aparezca en esta lista. */
+var SEED_ADMIN_EMAIL="cervantes.gaeel@gmail.com";
+var ROLE_LABELS={admin:"Administrador",supervisor:"Supervisor",colaborador:"Colaborador"};
+function seedUsersRoles(){
+  var map={};
+  ALLOWED_EMAILS.forEach(function(email){
+    map[email]={role:email===SEED_ADMIN_EMAIL?"admin":"supervisor",name:""};
+  });
+  return map;
+}
+function normalizeUsersRoles(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  var map={},count=0;
+  Object.keys(raw).forEach(function(key){
+    var email=String(key||"").trim().toLowerCase();
+    var entry=raw[key]||{};
+    var role=typeof entry==="string"?entry:entry.role;
+    if(!email||email.indexOf("@")<1||!ROLE_LABELS[role])return;
+    map[email]={role:role,name:typeof entry.name==="string"?entry.name.trim():""};
+    count++;
+  });
+  if(!count)return null;
+  /* Respaldo para no dejar fuera a Gael si el campo viene dañado. */
+  if(!map[SEED_ADMIN_EMAIL]||map[SEED_ADMIN_EMAIL].role!=="admin"){
+    map[SEED_ADMIN_EMAIL]={role:"admin",name:(map[SEED_ADMIN_EMAIL]&&map[SEED_ADMIN_EMAIL].name)||""};
+  }
+  return map;
+}
+var USERS_LS_KEY="bcs_usuarios_roles_v1";
+function loadLocalUsersRoles(){
+  try{return normalizeUsersRoles(JSON.parse(localStorage.getItem(USERS_LS_KEY)||"null"));}
+  catch(e){return null;}
+}
+var usersRoles=loadLocalUsersRoles()||seedUsersRoles();
+var usersRolesFromRemote=false;
+var currentRole=null;
+function saveLocalUsersRoles(){
+  try{localStorage.setItem(USERS_LS_KEY,JSON.stringify(usersRoles));}catch(e){}
+}
+function roleForEmail(email){
+  email=String(email||"").trim().toLowerCase();
+  if(email===SEED_ADMIN_EMAIL)return "admin";
+  var entry=usersRoles[email];
+  return entry&&ROLE_LABELS[entry.role]?entry.role:null;
+}
+function hasAccess(email){
+  email=String(email||"").trim().toLowerCase();
+  if(email===SEED_ADMIN_EMAIL)return true;
+  if(usersRoles[email])return true;
+  /* Respaldo semilla solo mientras el campo remoto no se ha leído:
+     si el Administrador ya quitó a alguien, la lista viva manda. */
+  return !usersRolesFromRemote&&ALLOWED_EMAILS.indexOf(email)>=0;
+}
+function can(action){
+  if(currentRole==="admin")return true;
+  if(currentRole==="supervisor"){
+    return ["createProject","editProject","addStage","addStep","editStepTitle",
+      "editStepInfo","completeStep","undoStep","deleteStep","coverPhoto",
+      "addPhotos","deletePhoto","editCaption"].indexOf(action)>=0;
+  }
+  if(currentRole==="colaborador"){
+    return ["editStepInfo","completeStep","addPhotos","editCaption"].indexOf(action)>=0;
+  }
+  return false;
+}
+function denyAction(){
+  toast("Tu rol ("+(ROLE_LABELS[currentRole]||"sin rol")+") no permite esa acción.");
+}
 
 /* ===== Proyecto inicial: Gabinete Ensenada =====
    Etapas simplificadas desde el checklist de 116 tareas (12 fases).
@@ -401,12 +523,139 @@ function seedState(){
   }]};
 }
 
+/* ===== Migración Proyecto de IA (estructura aprobada por Gael) =====
+   El Proyecto de IA vive en el estado guardado (Firestore), no en la
+   semilla. Al cargar se fusiona una sola vez su estructura real:
+   6 etapas y 20 pasos concretos. Conserva portada, fotos, descripción
+   y pasos ya completados; elimina solo pasos genéricos vacíos de
+   plantilla; marca el proyecto para no reinsertar pasos que Gael
+   borre después. Si el proyecto no existe, no se crea. */
+var IA_STRUCTURE=[
+  {id:"ia-e1",name:"1. Definición",steps:[
+    ["ia-e1s1","Definir modalidades de arranque","Cuáles entran al inicio (Rx, TAC, RM, mastografía, ultrasonido) y cuáles quedan fuera"],
+    ["ia-e1s2","Definir cliente objetivo","Hospitales públicos, privados o ambos, y en qué ciudades"],
+    ["ia-e1s3","Definir tiempos de respuesta a vender","Horas por nivel: urgencia, hospitalizado y programado"],
+    ["ia-e1s4","Definir qué hace la IA y qué hace el radiólogo","Responsabilidad de cada uno en cada paso del flujo. La IA no firma"]
+  ]},
+  {id:"ia-e2",name:"2. Radiólogos",steps:[
+    ["ia-e2s1","Conseguir radiólogos con cédula de especialidad vigente","Nombres, cédulas y pago por estudio según modalidad"],
+    ["ia-e2s2","Definir cobertura por turnos","Quién firma de noche, fines de semana y urgencias"],
+    ["ia-e2s3","Definir control de calidad","Doble lectura de muestra, discrepancias y tiempos reales por radiólogo"]
+  ]},
+  {id:"ia-e3",name:"3. Tecnología",steps:[
+    ["ia-e3s1","Elegir PACS/visor de interpretación","Cómo recibe estudios DICOM de cada hospital"],
+    ["ia-e3s2","Definir cómo regresa el reporte firmado al hospital","PDF, sistema del hospital o portal"],
+    ["ia-e3s3","Elegir IA de apoyo","Triage de urgencias, hallazgos críticos y borrador de reporte"],
+    ["ia-e3s4","Definir seguridad de datos del paciente","Accesos, respaldos, cifrado y quién puede ver qué"]
+  ]},
+  {id:"ia-e4",name:"4. Precios y números",steps:[
+    ["ia-e4s1","Fijar precio por estudio","Precio según modalidad y urgencia"],
+    ["ia-e4s2","Calcular costo y margen por estudio","Radiólogo + PACS/IA + operación, y margen resultante"],
+    ["ia-e4s3","Calcular punto de equilibrio","Estudios al mes para cubrir costos fijos"]
+  ]},
+  {id:"ia-e5",name:"5. Piloto",steps:[
+    ["ia-e5s1","Elegir hospital piloto","Hospital y volumen inicial de estudios"],
+    ["ia-e5s2","Acordar por escrito el piloto","Tiempos, precio, formato de reporte y responsable de cada lado"],
+    ["ia-e5s3","Correr el piloto y medir resultados","Tiempo real de respuesta, discrepancias y satisfacción del hospital"]
+  ]},
+  {id:"ia-e6",name:"6. Venta",steps:[
+    ["ia-e6s1","Armar propuesta comercial con resultados del piloto","Tiempos y volumen reales del piloto"],
+    ["ia-e6s2","Lista de hospitales objetivo","Contacto y volumen estimado de estudios por hospital"],
+    ["ia-e6s3","Definir ruta en sector público","Licitación o adjudicación, y requisitos que piden"]
+  ]}
+];
+function normalizeName(txt){
+  return String(txt||"").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g," ").trim();
+}
+function isGenericEmptyStep(s){
+  var t=normalizeName(s&&s.title);
+  var generic=(!t||t==="paso sin nombre"||t==="primer paso de esta etapa"
+    ||t==="definir el alcance del proyecto");
+  return generic&&!s.done&&!String(s.value||"").trim()&&!String(s.owner||"").trim();
+}
+function migrateProyectoIA(stateObj){
+  if(!stateObj||!Array.isArray(stateObj.projects))return false;
+  var project=null;
+  stateObj.projects.forEach(function(p){
+    if(!project&&normalizeName(p.name)==="proyecto de ia")project=p;
+  });
+  if(!project||project.estructuraIAVersion>=1)return false;
+  var oldStages=Array.isArray(project.stages)?project.stages:[];
+  /* Recoger pasos existentes que se conservan, con su etapa de origen. */
+  var kept=[];
+  oldStages.forEach(function(st){
+    (st.steps||[]).forEach(function(s){
+      if(isGenericEmptyStep(s))return;
+      kept.push({step:s,fromStage:st.name||""});
+    });
+  });
+  function targetStageIndex(item){
+    var t=normalizeName(item.step.title);
+    if(t.indexOf("crear proyecto")===0)return 0;
+    if(t.indexOf("definir las tecnologias")===0||t.indexOf("definir tecnologias")===0)return 2;
+    var from=normalizeName(item.fromStage).replace(/^\d+\s*/,"");
+    if(from.indexOf("definicion")>=0)return 0;
+    if(from.indexOf("radiolog")>=0)return 1;
+    if(from.indexOf("tecnolog")>=0||from.indexOf("preparacion")>=0)return 2;
+    if(from.indexOf("precio")>=0||from.indexOf("numero")>=0)return 3;
+    if(from.indexOf("piloto")>=0||from.indexOf("ejecucion")>=0)return 4;
+    if(from.indexOf("venta")>=0||from.indexOf("cierre")>=0)return 5;
+    return -1;
+  }
+  var newStages=IA_STRUCTURE.map(function(def){
+    var existing=oldStages.filter(function(st){
+      return normalizeName(st.name).replace(/^\d+\s*/,"")
+        ===normalizeName(def.name).replace(/^\d+\s*/,"");
+    })[0];
+    return {id:existing?existing.id:def.id,name:def.name,
+      steps:def.steps.map(function(sd){
+        return step(sd[0],sd[1],sd[2]);
+      })};
+  });
+  var extraStages=[];
+  kept.forEach(function(item){
+    var s=item.step;
+    /* Si ya existe un paso nuevo con el mismo nombre, fusionar estado
+       en ese paso en vez de duplicarlo. */
+    var dup=null;
+    newStages.forEach(function(st){st.steps.forEach(function(ns){
+      if(!dup&&normalizeName(ns.title)===normalizeName(s.title)&&normalizeName(s.title))dup=ns;
+    });});
+    if(dup){
+      if(s.done){dup.done=true;dup.doneBy=s.doneBy||dup.doneBy;dup.doneAt=s.doneAt||dup.doneAt;}
+      if(String(s.value||"").trim())dup.value=s.value;
+      if(String(s.owner||"").trim())dup.owner=s.owner;
+      return;
+    }
+    var idx=targetStageIndex(item);
+    if(idx>=0){
+      /* Los pasos ya hechos de Gael van al frente de su etapa. */
+      if(s.done)newStages[idx].steps.unshift(s);
+      else newStages[idx].steps.push(s);
+    }else{
+      var extra=extraStages.filter(function(st){return st.name===item.fromStage;})[0];
+      if(!extra){
+        extra={id:uid("etapa"),name:item.fromStage||"Etapa anterior",steps:[]};
+        extraStages.push(extra);
+      }
+      extra.steps.push(s);
+    }
+  });
+  project.stages=newStages.concat(extraStages);
+  project.estructuraIAVersion=1;
+  return true;
+}
+
 /* ===== Estado y guardado ===== */
 var LS_KEY="bcs_multiproyectos_v2";
 var state=loadLocal()||seedState();
+var migrationDirty=migrateProyectoIA(state);
+if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
-var saveTimer=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null;
+var saveTimer=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
 
 function loadLocal(){
   try{var raw=localStorage.getItem(LS_KEY);if(!raw)return null;var s=JSON.parse(raw);
@@ -420,6 +669,26 @@ function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.c
   clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},3600);}
 function fmtDate(iso){if(!iso)return"";var d=new Date(iso.length===10?iso+"T12:00:00":iso);
   if(isNaN(d))return iso;return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"});}
+/* Nombre corto: un apellido + un nombre, en una línea.
+   "Cervantes Maya Gael Armando" (Google da apellidos primero en la
+   cuenta de Gael) -> "Cervantes Gael". En orden normal también sale
+   razonable: "Gael Armando Cervantes Maya" -> "Gael Cervantes",
+   "Ana María López" -> "Ana López", "Gael Cervantes" queda igual. */
+function shortName(full){
+  var raw=String(full||"").trim();
+  if(!raw)return "";
+  if(raw.indexOf("@")>0)return raw.split("@")[0];
+  var parts=raw.split(/\s+/).filter(Boolean);
+  if(parts.length<=2)return parts.join(" ");
+  var lower=parts.map(function(w){return w.toLowerCase();});
+  if(lower.indexOf("cervantes")>=0&&lower.indexOf("gael")>=0)return "Cervantes Gael";
+  return parts[0]+" "+parts[2];
+}
+function initialsOf(full){
+  var parts=shortName(full).split(/\s+/).filter(Boolean);
+  if(!parts.length)return "BC";
+  return parts.slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
+}
 
 function setSync(mode,msg){
   syncMode=mode;var pill=document.getElementById("syncPill");if(!pill)return;
@@ -460,14 +729,86 @@ function persist(logEntry){
     });
   },700);
 }
+function persistUsersRoles(logEntry){
+  saveLocalUsersRoles();
+  if(!paramRef)return Promise.resolve(false);
+  return paramRef.update({
+    usuariosRoles:JSON.parse(JSON.stringify(usersRoles)),
+    usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
+    usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    setSync("ok","Sincronizado con el equipo");
+    if(logEntry&&db){
+      db.collection("cambios").add({
+        email:currentUser?currentUser.email:"",
+        fecha:firebase.firestore.FieldValue.serverTimestamp(),
+        campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+        valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+      }).catch(function(){});
+    }
+    return true;
+  }).catch(function(err){
+    console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
+    setSync("local","Usuarios guardados en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+    return false;
+  });
+}
+function applyRemoteUsersRoles(raw){
+  var remote=normalizeUsersRoles(raw);
+  if(!remote)return false;
+  var before=JSON.stringify(usersRoles);
+  usersRoles=remote;usersRolesFromRemote=true;saveLocalUsersRoles();
+  var changed=before!==JSON.stringify(usersRoles);
+  if(currentUser){
+    var email=String(currentUser.email||"").trim().toLowerCase();
+    if(!hasAccess(email)){
+      /* El Administrador quitó este acceso: salir a pantalla sin acceso. */
+      document.getElementById("deniedText").textContent=
+        "Tu cuenta "+currentUser.email+" ya no tiene acceso a los proyectos de Baja Care Supplies. Pide al Administrador que te vuelva a agregar.";
+      currentRole=null;showScreen("deniedScreen");
+      return changed;
+    }
+    var newRole=roleForEmail(email);
+    if(newRole!==currentRole){currentRole=newRole;updateUserHeader();changed=true;}
+    if(!document.getElementById("deniedScreen").classList.contains("hidden")){
+      showScreen("appScreen");changed=true;
+    }
+  }
+  return changed;
+}
+function updateUserHeader(){
+  if(!currentUser)return;
+  var uname=document.getElementById("userName"),uav=document.getElementById("userAvatar"),
+      urole=document.getElementById("userRole"),ubtn=document.getElementById("btnUsers");
+  if(uname)uname.textContent=shortName(currentUser.displayName||currentUser.email);
+  if(uav)uav.textContent=initialsOf(currentUser.displayName||currentUser.email);
+  if(urole)urole.textContent=ROLE_LABELS[currentRole]||"";
+  if(ubtn)ubtn.classList.toggle("hidden",currentRole!=="admin");
+}
 function startSync(){
-  if(!db)return;
+  if(!db||syncUnsubscribe)return;
   paramRef=db.doc("parametros/principales");
-  paramRef.onSnapshot(function(snap){
-    if(!snap.exists){persist();return;}
+  syncUnsubscribe=paramRef.onSnapshot(function(snap){
+    if(!snap.exists){persist();if(currentRole==="admin")persistUsersRoles();return;}
     var data=snap.data()||{};
+    var rolesChanged=applyRemoteUsersRoles(data.usuariosRoles);
+    var remoteMigrationChanged=data.multiproyectos?migrateProyectoIA(data.multiproyectos):false;
+    if(!data.usuariosRoles&&currentRole==="admin"&&!rolesSeedWriteTried){
+      /* Primera vez: el Administrador siembra la lista de usuarios. */
+      rolesSeedWriteTried=true;persistUsersRoles();
+    }
+    if(rolesChanged&&currentUser&&hasAccess(currentUser.email))render();
     var remote=data.multiproyectos;
     if(remote&&Array.isArray(remote.projects)){
+      if(remoteMigrationChanged&&!(remote.updatedAt&&remote.updatedAt>(state.updatedAt||""))){
+        /* La migración se aplicó sobre el estado remoto guardado:
+           se adopta y se sincroniza como estado normal. */
+        state=remote;saveLocal();render();migrationDirty=false;persist();
+      }else if(migrationDirty&&!remoteMigrationChanged&&remote.estructuraIAVersion===undefined
+          &&!(remote.projects||[]).some(function(p){return normalizeName(p.name)==="proyecto de ia"&&p.estructuraIAVersion>=1;})){
+        /* Migración aplicada en local antes de conectar: subirla. */
+        migrationDirty=false;persist();
+      }
       if(remote.updatedAt&&remote.updatedAt!==lastRemoteStamp&&remote.updatedAt>(state.updatedAt||"")){
         var ae=document.activeElement;
         if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner")||ae.classList.contains("f-caption"))){
@@ -475,6 +816,7 @@ function startSync(){
           deferredRemote=remote;
         }else{
           state=remote;saveLocal();render();
+          if(remoteMigrationChanged)persist();
         }
       }
       setSync("ok","Sincronizado con el equipo");
@@ -507,9 +849,91 @@ function findProject(id){return state.projects.filter(function(p){return p.id===
 /* ===== Vistas ===== */
 function render(){
   var el=document.getElementById("view");
-  if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
+  if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
+  else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
   else{view.name="home";renderHome(el);}
   window.scrollTo(0,0);
+}
+
+/* ===== Usuarios (solo Administrador) ===== */
+function adminCount(){
+  return Object.keys(usersRoles).filter(function(e){return usersRoles[e].role==="admin";}).length;
+}
+function renderUsers(el){
+  var emails=Object.keys(usersRoles).sort(function(a,b){
+    if(a===SEED_ADMIN_EMAIL)return -1;if(b===SEED_ADMIN_EMAIL)return 1;return a<b?-1:1;});
+  var myEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
+  var html='<div class="back-row"><button type="button" class="btn-back" id="btnBackUsers">← Proyectos</button></div>'
+    +'<div class="page-head"><div><h2 class="view-title">Usuarios</h2>'
+    +'<p class="view-sub">Quién entra a la app y con qué rol. Los cambios sincronizan con el equipo.</p></div></div>'
+    +'<div class="users-card"><div class="users-head"><span>Usuario</span><span>Rol</span><span>Acceso</span></div>';
+  emails.forEach(function(email){
+    var entry=usersRoles[email],isMe=email===myEmail;
+    var display=entry.name?shortName(entry.name):(isMe?shortName(currentUser.displayName||email):"");
+    html+='<div class="user-row"><div>'
+      +(display?'<b>'+esc(display)+'</b>':'<b>'+esc(email.split("@")[0])+'</b>')
+      +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')+'</span></div>'
+      +'<select data-role-for="'+esc(email)+'" aria-label="Rol de '+esc(email)+'"'+(isMe?' disabled title="No puedes quitarte tu propio rol de Administrador"':'')+'>'
+      +Object.keys(ROLE_LABELS).map(function(r){
+          return '<option value="'+r+'"'+(entry.role===r?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
+      +'</select>'
+      +(isMe?'<span class="users-note">Administrador principal</span>'
+             :'<button type="button" class="btn-link" data-remove-user="'+esc(email)+'" style="color:#9c1128;justify-self:start">Quitar acceso</button>')
+      +'</div>';
+  });
+  html+='</div>'
+    +'<div class="form-card"><h3 style="margin:0 0 4px;font-size:16px">Agregar usuario</h3>'
+    +'<p class="users-note" style="margin-bottom:14px">Escribe el correo de Google con el que la persona va a entrar y elige su rol.</p>'
+    +'<div class="users-form">'
+    +'<label>Correo<input id="newUserEmail" type="email" placeholder="nombre@empresa.com" autocomplete="off"></label>'
+    +'<label>Nombre (opcional)<input id="newUserName" type="text" placeholder="Ej. Ana López"></label>'
+    +'<label>Rol<select id="newUserRole">'
+    +Object.keys(ROLE_LABELS).map(function(r){
+        return '<option value="'+r+'"'+(r==="colaborador"?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
+    +'</select></label>'
+    +'<button type="button" class="btn-main" id="btnAddUser" style="height:40px">Agregar</button>'
+    +'</div></div>'
+    +'<div class="form-card"><p class="users-note"><b>Roles:</b> '
+    +'<b>Administrador</b> hace todo, incluido controlar usuarios. '
+    +'<b>Supervisor</b> crea y edita proyectos, etapas y pasos, completa, desmarca, borra pasos y maneja fotos; no controla usuarios. '
+    +'<b>Colaborador</b> ve los proyectos, llena información y responsable, completa pasos y agrega fotos de referencia; no borra, no cambia portada y no crea proyectos ni etapas.</p>'
+    +'<p class="users-note" style="margin-top:10px"><b>Importante:</b> un correo nuevo agregado aquí todavía necesita que se publiquen en Firebase las reglas de <b>reglas-firestore.txt</b>. Sin eso, Firestore no le dejará leer los proyectos aunque aparezca en esta lista.</p></div>';
+  el.innerHTML=html;
+  document.getElementById("btnBackUsers").addEventListener("click",function(){view={name:"home",projectId:null};render();});
+  el.querySelectorAll("[data-role-for]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var email=sel.getAttribute("data-role-for"),newRole=sel.value,oldRole=usersRoles[email].role;
+      if(email===myEmail){toast("No puedes quitarte tu propio rol de Administrador.");render();return;}
+      if(oldRole==="admin"&&newRole!=="admin"&&adminCount()<=1){
+        toast("Debe quedar al menos un Administrador.");render();return;}
+      usersRoles[email].role=newRole;
+      persistUsersRoles({campo:"Rol de "+email,anterior:ROLE_LABELS[oldRole],nuevo:ROLE_LABELS[newRole],accion:"modificar"});
+      render();toast(email+" ahora es "+ROLE_LABELS[newRole]+".");
+    });
+  });
+  el.querySelectorAll("[data-remove-user]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var email=b.getAttribute("data-remove-user");
+      if(email===myEmail){toast("No puedes quitarte tu propio acceso.");return;}
+      if(usersRoles[email].role==="admin"&&adminCount()<=1){
+        toast("Debe quedar al menos un Administrador.");return;}
+      if(!confirm("¿Quitar el acceso de "+email+"? Ya no podrá entrar a la app."))return;
+      var oldRole=usersRoles[email].role;
+      delete usersRoles[email];
+      persistUsersRoles({campo:"Acceso de "+email,anterior:ROLE_LABELS[oldRole],nuevo:"Sin acceso",accion:"borrar"});
+      render();toast("Acceso quitado: "+email);
+    });
+  });
+  document.getElementById("btnAddUser").addEventListener("click",function(){
+    var email=document.getElementById("newUserEmail").value.trim().toLowerCase();
+    var name=document.getElementById("newUserName").value.trim();
+    var role=document.getElementById("newUserRole").value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Escribe un correo válido.");return;}
+    if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Cámbiale el rol en la lista.");return;}
+    usersRoles[email]={role:role,name:name};
+    persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
+    render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Recuerda publicar las reglas de Firestore para correos nuevos.");
+  });
 }
 
 function lastActivity(project){
@@ -610,7 +1034,7 @@ function renderHome(el){
   var html='<div class="page-head"><div><h2 class="view-title">Proyectos</h2>'
     +'<p class="view-sub num">'+state.projects.length+(state.projects.length===1?' proyecto':' proyectos')
     +' · '+doneSteps+' de '+totalSteps+' pasos completados · avance promedio '+avg+'%</p></div>'
-    +'<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button></div>'
+    +(can("createProject")?'<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button>':'')+'</div>'
     +'<div class="project-list"><div class="list-head"><span>Proyecto</span><span>Avance</span><span>Última actividad</span><span></span></div>';
   state.projects.forEach(function(p){
     var c=counts(p),last=lastActivity(p);
@@ -630,10 +1054,12 @@ function renderHome(el){
   el.querySelectorAll("[data-open]").forEach(function(b){
     b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open")};render();});
   });
-  document.getElementById("btnNewProject").addEventListener("click",showNewProjectForm);
+  var btnNew=document.getElementById("btnNewProject");
+  if(btnNew)btnNew.addEventListener("click",showNewProjectForm);
 }
 
 function showNewProjectForm(){
+  if(!can("createProject")){denyAction();return;}
   var host=document.getElementById("newProjectHost");
   host.innerHTML='<div class="form-card" style="margin-top:14px">'
     +'<label for="npName">Nombre del proyecto</label><input id="npName" placeholder="Ej. Gabinete de rayos X en Mexicali">'
@@ -705,10 +1131,10 @@ function renderProject(el,p){
     +'<input type="file" id="coverPhotoInput" accept="image/*" class="hidden"></div>'
     +'<div style="min-width:0"><h2>'+esc(p.name)+'</h2><p class="desc">'+esc(p.desc||"Sin descripción.")+'</p></div>'
     +gearMenu("Opciones del proyecto",
-        '<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>'
-        +(validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
-        +'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>'
-        +'<button type="button" data-project-action="add-stage">Agregar etapa</button>')
+        (can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
+        +(can("coverPhoto")&&validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
+        +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>':'')
+        +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':''))
     +'</div>'
     +'<div class="head-meta">'
     +'<div><span>Etapa actual</span><b>'+esc(currentStage(p))+'</b></div>'
@@ -745,7 +1171,7 @@ function renderProject(el,p){
         ? s.field
         : "Qué se acordó, qué quedó definido o el dato que deja este paso.";
       var stateText=s.done?("✓ Completado"+(s.doneAt?" · "+fmtDate(s.doneAt):"")):"Pendiente";
-      var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&s.doneBy?" · "+s.doneBy:"")]
+      var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&s.doneBy?" · "+shortName(s.doneBy):"")]
         .filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
         +'<div class="step-row" data-step-row title="Tocar para editar">'
@@ -757,19 +1183,19 @@ function renderProject(el,p){
         +'<div class="step-cell">'+esc(s.value||"—")+'</div>'
         +'<div class="step-cell">'+esc(s.owner||"—")+'</div>'
         +'<div class="step-state'+(s.done?" done":"")+'">'+esc(s.done?"✓ Completado":"Pendiente")
-        +(s.done&&s.doneBy?'<small>'+esc(s.doneBy)+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
+        +(s.done&&s.doneBy?'<small> · '+esc(shortName(s.doneBy))+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
         +'</div>'
         +gearMenu("Opciones del paso",
-            '<button type="button" data-step-action="edit">Editar paso</button>'
+            '<button type="button" data-step-action="edit">'+(can("editStepTitle")?'Editar paso':'Editar información')+'</button>'
             +(s.done
-              ?'<button type="button" data-step-action="undo">Desmarcar / corregir</button>'
-              :'<button type="button" data-step-action="complete">Marcar completado</button>')
-            +'<button type="button" class="danger" data-step-action="delete">Borrar paso</button>')
+              ?(can("undoStep")?'<button type="button" data-step-action="undo">Desmarcar / corregir</button>':'')
+              :(can("completeStep")?'<button type="button" data-step-action="complete">Marcar completado</button>':''))
+            +(can("deleteStep")?'<button type="button" class="danger" data-step-action="delete">Borrar paso</button>':''))
         +'</div>';
       if(openStepId===s.id){
         html+='<div class="step-editor">'
           +'<label class="field"><span>Nombre del paso</span>'
-          +'<input class="f-title" type="text" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"></label>'
+          +'<input class="f-title" type="text" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"'+(can("editStepTitle")?'':' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')+'></label>'
           +(isGenericTitle?'<div class="field-help" style="margin-top:5px">Este es un paso de ejemplo: cambia el nombre por el paso real de esta etapa.</div>':'')
           +'<div class="owner-row"><label class="field"><span>Información / resultado de este paso</span>'
           +'<div class="field-help">'+esc(infoHelp)+'</div>'
@@ -783,14 +1209,14 @@ function renderProject(el,p){
       }
       html+='</li>';
     });
-    html+='</ol><div class="add-row"><button type="button" class="btn-link" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>'
+    html+='</ol>'+(can("addStep")?'<div class="add-row"><button type="button" class="btn-link" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>':'')
       +'</div></details>';
   });
-  html+='<button type="button" class="btn-soft" id="btnAddStage">+ Agregar etapa</button>';
+  if(can("addStage"))html+='<button type="button" class="btn-soft" id="btnAddStage">+ Agregar etapa</button>';
   var refs=projectPhotos(p);
   html+='<section class="photos-section"><div class="photos-head"><div><h3>Fotos de referencia</h3>'
     +'<p class="num">'+refs.length+' de '+MAX_REFERENCE_PHOTOS+' fotos · se comprimen automáticamente para sincronizar con el equipo</p></div>'
-    +'<button type="button" class="btn-soft" id="btnAddPhotos">+ Agregar fotos</button></div>'
+    +(can("addPhotos")?'<button type="button" class="btn-soft" id="btnAddPhotos">+ Agregar fotos</button>':'')+'</div>'
     +'<input type="file" id="referencePhotosInput" accept="image/*" multiple class="hidden">';
   if(!refs.length){
     html+='<div class="photos-empty">Todavía no hay fotos de referencia. Agrega fotos del local, equipo, planos o documentos que el equipo deba ver.</div>';
@@ -798,9 +1224,9 @@ function renderProject(el,p){
     html+='<div class="photo-grid">'+refs.map(function(ph,pi){
       return '<figure class="photo-card" style="margin:0"><button type="button" class="photo-open" data-photo-index="'+pi+'" aria-label="Ver foto grande">'
         +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>'
-        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción de la foto">'
-        +'<div class="photo-meta">'+esc(ph.addedBy?("Agregada por "+ph.addedBy):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
-        +'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar foto</button></figcaption></figure>';
+        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción de la foto"'+(can("editCaption")?'':' disabled')+'>'
+        +'<div class="photo-meta">'+esc(ph.addedBy?("Agregada por "+shortName(ph.addedBy)):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
+        +(can("deletePhoto")?'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar foto</button>':'')+'</figcaption></figure>';
     }).join("")+'</div>';
   }
   html+='</section>';
@@ -819,6 +1245,7 @@ function renderProject(el,p){
   bindGearMenus(el);
   var coverInput=document.getElementById("coverPhotoInput");
   coverInput.addEventListener("change",function(){
+    if(!can("coverPhoto")){denyAction();coverInput.value="";return;}
     var file=coverInput.files&&coverInput.files[0];coverInput.value="";
     if(!file)return;
     toast("Comprimiendo foto…");
@@ -833,30 +1260,34 @@ function renderProject(el,p){
     b.addEventListener("click",function(){
       closeGearMenus();
       var action=b.getAttribute("data-project-action");
-      if(action==="cover")coverInput.click();
+      if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
       else if(action==="remove-cover"){
+        if(!can("coverPhoto")){denyAction();return;}
         if(!confirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto."))return;
         p.cover="";
         persist({campo:"Foto de portada de "+p.name,anterior:"Foto personalizada",nuevo:"Sin foto personalizada",accion:"modificar"});
         render();toast("Foto de portada eliminada.");
       }
-      else if(action==="add-photos")document.getElementById("btnAddPhotos").click();
-      else if(action==="add-stage")document.getElementById("btnAddStage").click();
+      else if(action==="add-photos"){var bap=document.getElementById("btnAddPhotos");if(bap)bap.click();}
+      else if(action==="add-stage"){var bas=document.getElementById("btnAddStage");if(bas)bas.click();}
     });
   });
   var refsInput=document.getElementById("referencePhotosInput");
-  document.getElementById("btnAddPhotos").addEventListener("click",function(){
+  var btnAddPhotos=document.getElementById("btnAddPhotos");
+  if(btnAddPhotos)btnAddPhotos.addEventListener("click",function(){
+    if(!can("addPhotos")){denyAction();return;}
     if(projectPhotos(p).length>=MAX_REFERENCE_PHOTOS){alert("Este proyecto ya tiene el máximo de "+MAX_REFERENCE_PHOTOS+" fotos de referencia. Elimina una para agregar otra.");return;}
     refsInput.click();
   });
   refsInput.addEventListener("change",function(){
+    if(!can("addPhotos")){denyAction();refsInput.value="";return;}
     var files=Array.prototype.slice.call(refsInput.files||[]);refsInput.value="";
     if(!files.length)return;
     if(!Array.isArray(p.photos))p.photos=[];
     var slots=MAX_REFERENCE_PHOTOS-projectPhotos(p).length;
     var skipped=Math.max(0,files.length-slots);
     files=files.slice(0,slots);
-    var btn=document.getElementById("btnAddPhotos");btn.disabled=true;btn.textContent="Comprimiendo fotos…";
+    var btn=document.getElementById("btnAddPhotos");if(btn){btn.disabled=true;btn.textContent="Comprimiendo fotos…";}
     var added=0,failed=[];
     function next(i){
       if(i>=files.length){
@@ -884,6 +1315,7 @@ function renderProject(el,p){
   el.querySelectorAll("[data-photo-caption]").forEach(function(inp){
     var timer=null;
     function saveCaption(){
+      if(!can("editCaption"))return;
       var ph=(p.photos||[]).filter(function(x){return x.id===inp.getAttribute("data-photo-caption");})[0];
       if(ph){ph.caption=inp.value.trim();saveLocal();persist();}
     }
@@ -892,6 +1324,7 @@ function renderProject(el,p){
   });
   el.querySelectorAll("[data-delete-photo]").forEach(function(b){
     b.addEventListener("click",function(){
+      if(!can("deletePhoto")){denyAction();return;}
       if(!confirm("¿Eliminar esta foto de referencia?"))return;
       p.photos=(p.photos||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-photo");});
       persist({campo:"Fotos de referencia de "+p.name,anterior:"Foto de referencia",nuevo:"Foto eliminada",accion:"modificar"});
@@ -904,7 +1337,9 @@ function renderProject(el,p){
       if(target){target.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}
     });
   });
-  document.getElementById("btnAddStage").addEventListener("click",function(){
+  var btnAddStage=document.getElementById("btnAddStage");
+  if(btnAddStage)btnAddStage.addEventListener("click",function(){
+    if(!can("addStage")){denyAction();return;}
     var name=prompt("Nombre de la nueva etapa:","Etapa nueva");
     if(!name||!name.trim())return;
     p.stages.push({id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"","Información / resultado de este paso")]});
@@ -912,6 +1347,7 @@ function renderProject(el,p){
   });
   el.querySelectorAll("[data-add-step]").forEach(function(b){
     b.addEventListener("click",function(){
+      if(!can("addStep")){denyAction();return;}
       var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-add-step");})[0];
       var ns=step(uid("paso"),"","Información / resultado de este paso");
       st.steps.push(ns);openStepId=ns.id;
@@ -925,7 +1361,7 @@ function renderProject(el,p){
     var s=st.steps.filter(function(x){return x.id===node.getAttribute("data-step");})[0];
     var t=node.querySelector(".f-title"),v=node.querySelector(".f-value"),o=node.querySelector(".f-owner");
     var note=node.querySelector(".draft-note");
-    function grab(){if(t){s.title=t.value.trim();s.value=v.value;s.owner=o.value;}}
+    function grab(){if(t){if(can("editStepTitle"))s.title=t.value.trim();s.value=v.value;s.owner=o.value;}}
     function autosave(){
       grab();saveLocal();
       if(note){note.textContent="Guardando…";note.classList.remove("saved");}
@@ -953,8 +1389,11 @@ function renderProject(el,p){
       }
     }
     function completeStep(){
+      if(!can("completeStep")){denyAction();return;}
       grab();
-      if(!s.title){toast("Primero escribe el nombre del paso.");openStepId=s.id;render();
+      if(!s.title){
+        if(!can("editStepTitle")){toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");return;}
+        toast("Primero escribe el nombre del paso.");openStepId=s.id;render();
         var n2=el.querySelector('[data-step="'+s.id+'"] .f-title');if(n2)n2.focus();return;}
       s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
       s.doneAt=new Date().toISOString().slice(0,10);
@@ -978,11 +1417,13 @@ function renderProject(el,p){
           var n3=el.querySelector('[data-step="'+s.id+'"] .f-title');if(n3){n3.scrollIntoView({behavior:"smooth",block:"center"});n3.focus();}}
         else if(action==="complete")completeStep();
         else if(action==="undo"){
+          if(!can("undoStep")){denyAction();return;}
           grab();s.done=false;s.doneBy="";s.doneAt="";
           persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
           render();
         }
         else if(action==="delete"){
+          if(!can("deleteStep")){denyAction();return;}
           grab();
           var label=s.title?('“'+s.title+'”'):"este paso sin nombre";
           var warn=s.done?" Está completado y dejará de contar en el avance.":"";
@@ -1101,8 +1542,15 @@ function init(){
   document.getElementById("btnGoogleAlt").addEventListener("click",function(){
     signIn(primaryMethod==="popup"?"redirect":"popup");
   });
-  function out(){clearAttempt();auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});}
+  function out(){clearAttempt();
+    if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
+    currentUser=null;currentRole=null;view={name:"home",projectId:null};
+    auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");});}
   document.getElementById("btnSignOut").addEventListener("click",out);
+  document.getElementById("btnUsers").addEventListener("click",function(){
+    if(currentRole!=="admin"){denyAction();return;}
+    view={name:"users",projectId:null};render();
+  });
   document.getElementById("btnSignOutDenied").addEventListener("click",out);
   document.getElementById("btnClosePhoto").addEventListener("click",closePhotoViewer);
   document.getElementById("btnPrevPhoto").addEventListener("click",function(){
@@ -1142,24 +1590,39 @@ function init(){
       if(err&&err.code!=="auth/no-auth-event")loginError(friendlyAuthError(err),err);
     })
     .then(function(){
+      function enterApp(user){
+        currentUser=user;
+        currentRole=roleForEmail(user.email)||"colaborador";
+        updateUserHeader();
+        showScreen("appScreen");render();startSync();
+      }
+      function denyAccess(user,extra){
+        currentUser=null;currentRole=null;
+        document.getElementById("deniedText").textContent=
+          "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies."+(extra?" "+extra:"");
+        showScreen("deniedScreen");
+      }
       auth.onAuthStateChanged(function(user){
-        if(!user){currentUser=null;showScreen("loginScreen");loginBusy(false);
-          if(!document.getElementById("loginError").classList.contains("hidden"))loginStatus("");
-          else loginStatus("");
+        if(!user){currentUser=null;currentRole=null;showScreen("loginScreen");loginBusy(false);
+          loginStatus("");
           return;}
         clearAttempt();
         var email=String(user.email||"").trim().toLowerCase();
-        if(ALLOWED_EMAILS.indexOf(email)>=0){
-          currentUser=user;
-          var uname=document.getElementById("userName"),uav=document.getElementById("userAvatar");
-          if(uname)uname.textContent=user.displayName||user.email;
-          if(uav)uav.textContent=String(user.displayName||user.email||"BC").split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();
-          showScreen("appScreen");render();startSync();
-        }else{
-          document.getElementById("deniedText").textContent=
-            "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies.";
-          showScreen("deniedScreen");
-        }
+        if(hasAccess(email)){enterApp(user);return;}
+        /* Correo no conocido en este equipo: puede ser un usuario nuevo
+           agregado por el Administrador. Se lee la lista viva antes de
+           negar el acceso (con las reglas nuevas, Firestore deja leer
+           el documento solo si el correo está en usuariosRoles). */
+        showScreen("loginScreen");loginStatus("Verificando tu acceso…");
+        db.doc("parametros/principales").get().then(function(snap){
+          var data=snap.exists?(snap.data()||{}):{};
+          applyRemoteUsersRoles(data.usuariosRoles);
+          if(hasAccess(email))enterApp(user);
+          else denyAccess(user,"Pide al Administrador que agregue tu correo en Usuarios.");
+        }).catch(function(err){
+          console.error("[BCS] No se pudo verificar acceso:",err&&err.code);
+          denyAccess(user,"Si el Administrador ya te agregó, falta publicar las reglas de Firestore (reglas-firestore.txt) para correos nuevos.");
+        });
       });
     });
 }
