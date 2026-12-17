@@ -1,76 +1,17 @@
-/* Service worker del Tablero de Baja Care Supplies.
-   Guarda la cascara de la app (HTML, manifest, iconos) para que se pueda
-   instalar y abrir sin conexion, y usa network-first para los datos de la
-   hoja de Google. Sube el numero de CACHE_NAME cada vez que cambien los
-   archivos de la app, para que los dispositivos reciban la version nueva. */
-var CACHE_NAME = "bcs-tablero-v4";
-var SHELL = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/apple-touch-icon.png"
-];
-
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(SHELL);
-    }).then(function () {
-      return self.skipWaiting();
-    })
-  );
-});
-
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) {
-        return k !== CACHE_NAME;
-      }).map(function (k) {
-        return caches.delete(k);
-      }));
-    }).then(function () {
-      return self.clients.claim();
-    })
-  );
-});
-
-self.addEventListener("fetch", function (event) {
-  var req = event.request;
-  if (req.method !== "GET") return;
-  var url = new URL(req.url);
-
-  // Datos de la hoja de Google: siempre intenta la red primero.
-  if (url.hostname === "docs.google.com") {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
-        return res;
-      }).catch(function () {
-        return caches.match(req);
-      })
-    );
-    return;
-  }
-
-  // Archivos de la app: sirve la copia guardada y actualiza en segundo plano.
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req).then(function (cached) {
-        var network = fetch(req).then(function (res) {
-          if (res && res.ok) {
-            var copy = res.clone();
-            caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
-          }
-          return res;
-        }).catch(function () {
-          return cached;
-        });
-        return cached || network;
-      })
-    );
-  }
+/* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
+   Sube CACHE_NAME cuando cambien los archivos de la app. */
+var CACHE_NAME = "bcs-proyectos-v5";
+var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg"];
+self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener("fetch",function(e){
+  if(e.request.method!=="GET")return;
+  var url=new URL(e.request.url);
+  if(url.origin!==self.location.origin)return;
+  /* Network-first para el HTML: siempre la versión más nueva si hay red. */
+  e.respondWith(fetch(e.request).then(function(res){
+    var copy=res.clone();
+    caches.open(CACHE_NAME).then(function(c){c.put(e.request,copy);});
+    return res;
+  }).catch(function(){return caches.match(e.request);}));
 });

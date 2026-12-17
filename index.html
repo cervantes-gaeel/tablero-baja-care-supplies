@@ -1,407 +1,147 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
-<title>Tablero de Baja Care Supplies</title>
-<link rel="manifest" href="/manifest.json">
+<title>Proyectos · Baja Care Supplies</title>
+<meta name="description" content="Proyectos de Baja Care Supplies: etapas, pasos y avance del equipo.">
 <meta name="theme-color" content="#0a2342">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Baja Care">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/jpeg" sizes="64x64" href="/favicon-64.jpg">
+<link rel="icon" type="image/jpeg" sizes="32x32" href="/favicon-64.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
 <style>
-:root{
-  --navy:#0a2342; --navy-2:#0e2f57; --navy-3:#123a6b;
-  --red:#d9232e; --red-dark:#b91c26;
-  --ink:#14243a; --muted:#5b6b82; --line:#dde4ee;
-  --bg:#eef2f7; --card:#ffffff; --soft:#f5f8fc;
-  --ok:#177245; --ok-bg:#e6f4ec; --warn:#9a6200; --warn-bg:#fdf1d7;
-  --block:#b91c26; --block-bg:#fdecec;
-  --radius:14px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
-img,svg,video{max-width:100%}
-.tl-title,.pend-title,.hist-campo,.p-name{overflow-wrap:break-word}
-a{color:var(--navy-3)}
-button{min-height:44px}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-
-/* ---------- Top bar ---------- */
-.topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 14px rgba(10,35,66,.35)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.logo{flex:0 0 auto;width:42px;height:46px}
-.brand-name{font-weight:800;font-size:17px;letter-spacing:.02em;line-height:1.1}
-.brand-sub{font-size:11px;color:#bcd0ea;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.status-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
-.dot{width:8px;height:8px;border-radius:50%;background:#f5b942;flex:0 0 auto}
-.dot.live{background:#3ecf7a}.dot.saved{background:#f5b942}
-.btn{border:0;border-radius:10px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.btn-red{background:var(--red);color:#fff}
-.btn-red:active{background:var(--red-dark)}
-.btn-ghost{background:#fff;color:var(--navy);border:1px solid #fff}
-.btn[disabled]{opacity:.6;cursor:wait}
-.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:none}
-.spinning .spin{display:inline-block;animation:rot .7s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
-
-/* ---------- Hero ---------- */
-.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff}
-.hero-in{max-width:1120px;margin:0 auto;padding:22px 16px 26px}
-.hero h1{margin:0 0 6px;font-size:clamp(24px,5.4vw,38px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
-.hero p{margin:0;color:#c4d6ee;font-size:15px;line-height:1.55;max-width:640px}
-.fase-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
-.fase-chip{background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 14px}
-.fase-note{color:#bcd0ea;font-size:13px;font-weight:600}
-.updated{margin-top:14px;font-size:12.5px;color:#93aed2;font-weight:600}
-
-/* KPI grid */
-.kpis{max-width:1120px;margin:-2px auto 0;padding:18px 16px 4px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 3px rgba(10,35,66,.05)}
-.kpi .k-label{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.kpi .k-value{font-size:clamp(20px,4.6vw,27px);font-weight:800;color:var(--navy);margin-top:5px;line-height:1.15}
-.kpi .k-note{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45}
-.kpi.accent{border-top:4px solid var(--red)}
-.kpi.plain{border-top:4px solid var(--navy)}
-
-/* ---------- Layout / sections ---------- */
-.wrap{max-width:1120px;margin:0 auto;padding:10px 16px 40px}
-section{margin-top:28px}
-.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.sec-head h2{margin:0;font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
-.sec-head .count{background:var(--navy);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
-.sec-head p{margin:0;width:100%;color:var(--muted);font-size:13.5px;line-height:1.5}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 3px rgba(10,35,66,.05)}
-
-/* Avances */
-.timeline{padding:6px 0}
-.tl-item{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
-.tl-item:last-child{border-bottom:0}
-.tl-item .badge{align-self:flex-start}
-.tl-date{flex:0 0 86px;font-size:12.5px;font-weight:700;color:var(--muted);padding-top:2px}
-.tl-body{flex:1;min-width:0}
-.tl-title{font-weight:700;font-size:15px;line-height:1.4}
-.tl-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
-.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
-.badge-ok{background:var(--ok-bg);color:var(--ok)}
-.badge-block{background:var(--block-bg);color:var(--block)}
-.badge-pend{background:var(--warn-bg);color:var(--warn)}
-.badge-info{background:#e7eefb;color:var(--navy-3)}
-
-/* Locales + almacenamiento */
-.grid-3{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:760px){.grid-3{grid-template-columns:repeat(3,1fr)}}
-.place{padding:18px;display:flex;flex-direction:column;gap:8px}
-.place h3{margin:0;font-size:17px;font-weight:800;color:var(--navy);line-height:1.25}
-.place .addr{font-size:13.5px;color:var(--muted);line-height:1.45}
-.place .rent{font-size:24px;font-weight:800;color:var(--navy)}
-.place .rent small{font-size:12.5px;color:var(--muted);font-weight:700}
-.place dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px}
-.place dt{color:var(--muted);font-weight:700}
-.place dd{margin:0;font-weight:600}
-.place .notes{font-size:13px;line-height:1.55;color:var(--ink);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:auto}
-.alert{border:1px solid #f3c1c4;background:#fff5f5;border-radius:var(--radius);padding:14px 16px;font-size:13.5px;line-height:1.55;color:#7c1d23;margin-top:12px}
-.alert strong{color:var(--block)}
-
-/* Precios */
-.price-list{overflow:hidden}
-.price-row{display:flex;gap:14px;align-items:baseline;padding:13px 16px;border-bottom:1px solid var(--line)}
-.price-row:last-child{border-bottom:0}
-.price-row .p-name{flex:1;font-weight:700;font-size:14.5px;line-height:1.4;min-width:0}
-.price-row .p-name small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.45}
-.price-row .p-val{font-weight:800;color:var(--navy);font-size:14.5px;text-align:right;white-space:nowrap}
-.price-row .p-val.por{color:var(--warn)}
-
-/* Pendientes */
-.pend{padding:6px 0}
-.pend-item{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
-.pend-item:last-child{border-bottom:0}
-.pend-item.blocking{background:#fff7f7}
-.pend-body{flex:1;min-width:0}
-.pend-title{font-weight:700;font-size:15px;line-height:1.4}
-.pend-meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
-
-/* Calculadora */
-.calc{padding:18px}
-.calc-grid{display:grid;grid-template-columns:1fr;gap:18px}
-@media(min-width:760px){.calc-grid{grid-template-columns:1fr 1fr}}
-.calc label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
-.calc input[type=number]{width:100%;font-family:inherit;font-size:17px;font-weight:700;color:var(--navy);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--soft);min-height:48px}
-.calc input[type=range]{width:100%;accent-color:var(--red);min-height:36px}
-.calc .field{margin-bottom:16px}
-.calc-result{background:var(--navy);color:#fff;border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-.calc-result .big{font-size:clamp(34px,7vw,46px);font-weight:800;line-height:1}
-.calc-result .lbl{font-size:13px;color:#bcd0ea;font-weight:700}
-.calc-result .sub{font-size:14px;margin-top:8px;line-height:1.55;color:#e8f0fa}
-.calc-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
-
-footer{max-width:1120px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:12.5px;line-height:1.6}
-.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;border-radius:12px;padding:13px 18px;box-shadow:0 8px 28px rgba(10,35,66,.35);transition:transform .3s ease;z-index:99;max-width:calc(100vw - 32px);text-align:center}
-.toast.show{transform:translate(-50%,0)}
-[hidden]{display:none!important}
-
-/* ---------- Edición de parámetros ---------- */
-.edit-btn{border:1px solid var(--line);background:#fff;color:var(--navy-3);border-radius:8px;min-height:30px;padding:2px 9px;font-size:12px;font-weight:800;cursor:pointer;vertical-align:middle;margin-left:6px;white-space:nowrap}
-.edit-btn:hover{background:var(--soft)}
-.place .rent .edit-btn{font-size:11px;min-height:28px}
-.inline-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.inline-edit input{font-family:inherit;font-size:15px;font-weight:700;color:var(--navy);border:1.5px solid var(--navy-3);border-radius:8px;padding:8px 10px;min-height:42px;background:#fff;width:170px}
-.mini-btn{border:0;border-radius:8px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:0 12px;min-height:42px}
-.mini-btn.save{background:var(--ok);color:#fff}
-.mini-btn.cancel{background:#e7edf5;color:var(--navy)}
-.price-row.editing{flex-direction:column;align-items:stretch;gap:8px}
-.price-row.editing input{font-family:inherit;font-size:14px;font-weight:600;color:var(--navy);border:1.5px solid var(--navy-3);border-radius:8px;padding:9px 10px;min-height:42px;background:#fff;width:100%}
-.price-row .row-actions{display:flex;gap:6px;align-items:center}
-.icon-btn{border:1px solid var(--line);background:#fff;color:var(--navy-3);border-radius:8px;min-height:32px;padding:2px 10px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
-.icon-btn.del{color:var(--block)}
-.add-row{width:100%;margin-top:4px}
-
-/* ---------- Historial de cambios ---------- */
-.hist-list{padding:6px 0}
-.hist-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start;flex-wrap:wrap}
-.hist-item:last-child{border-bottom:0}
-.hist-main{flex:1;min-width:200px}
-.hist-campo{font-weight:700;font-size:14px;line-height:1.4}
-.hist-cambio{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5}
-.hist-cambio b{color:var(--ink)}
-.hist-meta{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;margin-left:auto}
-
-/* ---------- Pantallas de acceso ---------- */
-#loginScreen,#deniedScreen{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+:root{--navy:#0a2342;--navy2:#123a6b;--red:#c8102e;--green:#1e9e57;--green-bg:#e6f6ec;--green-line:#8fd3ab;--ink:#16283f;--muted:#5b6b7f;--line:#dbe3ec;--bg:#f2f5f9;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit;font-size:16px}
+.hidden{display:none!important}
+/* ---------- Login / sin acceso ---------- */
+.screen{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .login-card{width:100%;max-width:400px;text-align:center}
-.login-logo{width:84px;height:92px;margin:0 auto 18px}
-.login-card h1{margin:0 0 6px;font-size:24px;font-weight:800;line-height:1.2}
-.login-card p{margin:0 0 22px;color:#bcd0ea;font-size:14.5px;line-height:1.55}
-.login-card .sub{font-size:12.5px;color:#93aed2;margin-top:18px}
-.btn-google{background:#fff;color:#14243a;border:1px solid #dde4ee;width:100%;justify-content:center;font-size:15px}
-.btn-google:hover{background:#f5f8fc}
-.login-error{display:none;background:rgba(217,35,46,.18);border:1px solid rgba(255,255,255,.35);color:#ffd9db;border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin-bottom:16px;text-align:left}
-.login-error.show{display:block}
-.denied-icon{font-size:44px;margin-bottom:12px}
-.user-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f0fa;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* ---------- Responsive: móvil primero, sin desbordes ---------- */
-/* Safe-area (notch) en los contenedores principales */
-.hero-in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.kpis{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-footer{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-#loginScreen,#deniedScreen{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-
-/* KPI en una sola columna en teléfonos angostos: las cifras largas
-   (presupuesto "$3,463,703 – $7,071,102") caben en una línea sin
-   partirse ni encimarse con el botón Editar. */
-.kpis{grid-template-columns:1fr}
-@media(min-width:480px){.kpis{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.kpi .k-value{overflow-wrap:break-word}
-
-/* Barra superior compacta en móvil: sin píldora de estado (el estado
-   ya se lee en el encabezado) y sin el enlace a la hoja (queda en el
-   pie de página), para que no ocupe tres filas. */
-@media(max-width:759px){
-  .status-pill{display:none}
-  .top-actions .btn-ghost[href*="docs.google.com"]{display:none}
-  .user-chip{max-width:150px}
-  section{margin-top:22px}
-}
-@media(max-width:560px){
-  .btn-label{display:none}
-  #btnRefresh{padding:0 12px}
-  #btnSaveCalc{width:100%;justify-content:center}
-  .calc input[type=range]{min-height:44px}
-}
-
-/* Precios: la fila puede partirse en dos líneas en móvil para que el
-   valor (sin salto de línea) y los botones Editar/Quitar nunca se
-   corten ni se salgan de la tarjeta. */
-.price-row{flex-wrap:wrap}
-@media(max-width:560px){
-  .price-row .row-actions{flex-basis:100%;justify-content:flex-end}
-  /* Avances y pendientes en móvil: fecha y distintivo en la primera
-     línea, título a todo lo ancho en la segunda. Así el título no
-     queda apretado en ~110 px entre la fecha y el distintivo. */
-  .tl-item,.pend-item{flex-wrap:wrap}
-  .tl-item .badge,.pend-item .badge{margin-left:auto}
-  .tl-body,.pend-body{flex-basis:100%;order:3}
-}
-
-/* Áreas táctiles cómodas en los botones pequeños de edición */
-.edit-btn{min-height:36px;padding:2px 10px}
-.icon-btn{min-height:36px}
-.place .rent .edit-btn{min-height:36px}
-
-/* El editor en línea se adapta al ancho de la tarjeta (antes tenía
-   170 px fijos y se salía de la tarjeta KPI en móvil). */
-.inline-edit{width:100%}
-.inline-edit input{flex:1 1 140px;min-width:0;max-width:220px;width:auto}
-.toast{bottom:calc(18px + env(safe-area-inset-bottom))}
+.login-logo{width:128px;height:128px;border-radius:28px;margin:0 auto 16px;display:block}
+.login-card h1{margin:0;font-size:28px;line-height:1.15}
+.login-card .sub{opacity:.85;margin:6px 0 4px;font-size:14px}
+.login-card .desc{opacity:.9;margin:14px 0 22px;line-height:1.5}
+.btn-google{background:#fff;color:var(--navy);border:0;border-radius:14px;padding:15px 20px;font-size:16px;font-weight:800;width:100%}
+.login-error{background:rgba(200,16,46,.18);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:12px;margin-top:16px;line-height:1.45}
+/* ---------- Encabezado ---------- */
+header{background:var(--navy);color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:10}
+.head{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.head img{width:52px;height:52px;border-radius:13px;flex:0 0 52px}
+.head .brand{flex:1;min-width:0}
+.head .brand b{font-size:19px;display:block;line-height:1.15}
+.head .brand span{font-size:12.5px;opacity:.85}
+.btn-out{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:10px;padding:8px 12px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+.sync{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;margin:2px 0 12px;background:#fff3cd;color:#7a5b00;border:1px solid #ecd28a}
+.sync.ok{background:var(--green-bg);color:#14663a;border-color:var(--green-line)}
+.sync.local{background:#fde8ec;color:#8c1024;border-color:#f2b6c1}
+h2.view-title{font-size:24px;margin:4px 0 4px}
+.view-sub{color:var(--muted);margin:0 0 16px;line-height:1.45}
+/* ---------- Tarjetas de proyecto ---------- */
+.project-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px;width:100%;text-align:left;box-shadow:0 1px 3px rgba(10,35,66,.06)}
+.project-card h3{margin:0 0 4px;font-size:20px;color:var(--ink)}
+.project-card p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+.progress-row{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:14px;background:#e6ecf3;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .35s}
+.pct{font-size:22px;font-weight:900;color:var(--green);min-width:64px;text-align:right}
+.meta{color:var(--muted);font-size:13.5px;margin-top:9px;line-height:1.5}
+.meta b{color:var(--ink)}
+.btn-main{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:800;width:100%}
+.btn-soft{background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:12px;padding:11px 14px;font-weight:800}
+.btn-ghost{background:transparent;border:0;color:var(--navy2);font-weight:800;padding:10px 4px;font-size:15px}
+/* ---------- Formularios simples ---------- */
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 16px}
+.form-card label{display:block;font-weight:800;margin:14px 0 6px}
+.form-card label:first-child{margin-top:0}
+.form-card input,.form-card textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.form-card .hint{color:var(--muted);font-size:13px;line-height:1.45;margin-top:6px}
+.form-actions{display:flex;gap:10px;margin-top:16px}
+.form-actions .btn-main{flex:1}
+/* ---------- Proyecto / etapas / pasos ---------- */
+.back-row{margin-bottom:6px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 14px;overflow:hidden}
+.stage>summary{list-style:none;cursor:pointer;padding:16px}
+.stage>summary::-webkit-details-marker{display:none}
+.stage-head{display:flex;align-items:center;gap:12px}
+.stage-num{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 36px}
+.stage.done-stage .stage-num{background:var(--green)}
+.stage-head h3{margin:0;font-size:17.5px;flex:1;line-height:1.25}
+.stage-count{font-weight:900;color:var(--muted);white-space:nowrap}
+.stage.done-stage .stage-count{color:var(--green)}
+.stage .bar{height:9px;margin-top:12px}
+.stage-body{padding:0 14px 14px}
+.step{border:1.5px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;background:#fbfcfe}
+.step.done{background:var(--green-bg);border-color:var(--green-line)}
+.step-top{display:flex;gap:11px;align-items:flex-start}
+.step-dot{width:30px;height:30px;border-radius:50%;border:2.5px solid #a9b8c9;color:var(--muted);font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 30px;background:#fff;font-size:14px}
+.step.done .step-dot{background:var(--green);border-color:var(--green);color:#fff;font-size:16px}
+.step h4{margin:3px 0 2px;font-size:16.5px;line-height:1.3}
+.step .field-label{color:var(--muted);font-size:13.5px;line-height:1.45}
+.step input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;margin-top:10px;background:#fff;color:var(--ink)}
+.step.done input{border-color:var(--green-line)}
+.step .owner-row{display:grid;grid-template-columns:1fr;gap:0}
+.step-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn-complete{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15.5px;font-weight:900}
+.btn-undo{background:#fff;color:#14663a;border:1.5px solid var(--green-line);border-radius:12px;padding:11px 15px;font-weight:800}
+.done-by{color:#14663a;font-size:13.5px;font-weight:700;line-height:1.45}
+.add-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ref{font-size:14.5px;line-height:1.6}
+.ref ul{margin:8px 0;padding-left:20px}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:30}
+@media(min-width:640px){.step .owner-row{grid-template-columns:1fr 1fr;gap:10px}}
 </style>
 </head>
 <body>
 
-<div id="loginScreen">
+<!-- ======== LOGIN ======== -->
+<section id="loginScreen" class="screen hidden">
   <div class="login-card">
-    <svg class="login-logo" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 39 7v13c0 11.5-7.4 20.2-18 25C10.4 40.2 3 31.5 3 20V7Z" fill="#d9232e"/><path d="M21 8v24M13 16h16" stroke="#fff" stroke-width="5.5" stroke-linecap="square"/></svg>
-    <h1>Tablero de Baja Care Supplies</h1>
-    <p>Gabinete de imagenología en Ensenada. Inicia sesión con tu cuenta de Google para ver el avance del proyecto.</p>
-    <div class="login-error" id="loginError" role="alert"></div>
-    <button class="btn btn-google" id="btnGoogle" type="button">
-      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-      Continuar con Google
-    </button>
-    <p class="sub">Solo los socios autorizados pueden entrar. Tu sesión se guarda en este dispositivo.</p>
+    <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
+    <h1>Baja Care Supplies</h1>
+    <p class="sub">Equipos Médicos de Baja California</p>
+    <p class="desc">Proyectos del equipo: entra, elige un proyecto y ve cada etapa y sus pasos. Al completar un paso, se pone en verde.</p>
+    <button id="btnGoogle" class="btn-google" type="button">Entrar con Google</button>
+    <div id="loginError" class="login-error hidden"></div>
   </div>
-</div>
+</section>
 
-<div id="deniedScreen" hidden>
+<!-- ======== SIN ACCESO ======== -->
+<section id="deniedScreen" class="screen hidden">
   <div class="login-card">
-    <div class="denied-icon">🔒</div>
-    <h1>Sin acceso a este tablero</h1>
-    <p id="deniedText">Tu cuenta de Google no está autorizada para ver el tablero de Baja Care Supplies.</p>
-    <button class="btn btn-red" id="btnSignOutDenied" type="button" style="width:100%;justify-content:center">Cerrar sesión</button>
-    <p class="sub">Si crees que deberías tener acceso, pídele a Gael que agregue tu correo a la lista de socios.</p>
+    <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
+    <h1>Sin acceso</h1>
+    <p class="desc" id="deniedText">Tu cuenta no está autorizada para ver los proyectos de Baja Care Supplies.</p>
+    <button id="btnSignOutDenied" class="btn-google" type="button">Salir y usar otra cuenta</button>
   </div>
+</section>
+
+<!-- ======== APP ======== -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="head">
+      <img src="/logo.jpg" alt="Logo de Baja Care Supplies">
+      <div class="brand"><b>Baja Care Supplies</b><span>Equipos Médicos de Baja California</span></div>
+      <button id="btnSignOut" class="btn-out" type="button">Salir</button>
+    </div>
+  </header>
+  <main>
+    <span id="syncPill" class="sync">Conectando…</span>
+    <div id="view"></div>
+  </main>
 </div>
 
-<div id="app" hidden>
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 39 7v13c0 11.5-7.4 20.2-18 25C10.4 40.2 3 31.5 3 20V7Z" fill="#d9232e"/><path d="M21 8v24M13 16h16" stroke="#fff" stroke-width="5.5" stroke-linecap="square"/></svg>
-      <div>
-        <div class="brand-name">BAJA CARE SUPPLIES</div>
-        <div class="brand-sub">Equipos Médicos de Baja California</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="status-pill" id="statusPill"><span class="dot saved" id="statusDot"></span><span id="statusText">Datos guardados</span></span>
-      <button class="btn btn-red" id="btnRefresh" type="button"><span class="spin" id="spin"></span>↻ <span class="btn-label">Actualizar</span></button>
-      <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir hoja</a>
-      <span class="user-chip" id="userChip" hidden></span>
-      <button class="btn btn-ghost" id="btnSignOut" type="button" hidden>Salir</button>
-    </div>
-  </div>
-</header>
-
-<div class="hero">
-  <div class="hero-in">
-    <h1>Gabinete de imagenología en Ensenada</h1>
-    <p>Tomografía, mastografía y rayos X. Este tablero muestra el avance del proyecto tal como está registrado en la hoja compartida del equipo: presupuesto, locales, almacenamiento, precios y pendientes.</p>
-    <div class="fase-row">
-      <span class="fase-chip" id="faseChip">Fase: Evaluación</span>
-      <span class="fase-note" id="faseNote">Sin local aún; tomógrafo por desinstalar y trasladar</span>
-    </div>
-    <div class="updated" id="updatedLine">Datos guardados en la página · 14 de noviembre de 2026</div>
-  </div>
-</div>
-
-<div class="kpis" id="kpis"></div>
-
-<div class="wrap">
-
-  <section id="sec-avances">
-    <div class="sec-head"><h2>Avances</h2><span class="count" id="avancesCount"></span>
-      <p>Lo que ya está hecho en el proyecto, en orden de fecha.</p></div>
-    <div class="card timeline" id="avancesList"></div>
-  </section>
-
-  <section id="sec-calc">
-    <div class="sec-head"><h2>Calculadora de punto de equilibrio</h2>
-      <p>Mueve los números y ve cuántos estudios al mes necesita el gabinete para cubrir sus costos fijos.</p></div>
-    <div class="card calc">
-      <div class="calc-grid">
-        <div>
-          <div class="field">
-            <label for="inFijos">Costos fijos mensuales (MXN)</label>
-            <input type="number" id="inFijos" value="325301" min="0" step="1000" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="inPrecio">Precio mezclado por estudio (MXN)</label>
-            <input type="number" id="inPrecio" value="2800" min="0" step="50" inputmode="numeric">
-            <input type="range" id="rgPrecio" min="1800" max="4000" step="50" value="2800" aria-label="Precio mezclado">
-          </div>
-          <div class="field">
-            <label for="inVariable">Costo variable por estudio (MXN)</label>
-            <input type="number" id="inVariable" value="1013" min="0" step="10" inputmode="numeric">
-          </div>
-        </div>
-        <div class="calc-result">
-          <div class="lbl">Estudios necesarios al mes</div>
-          <div class="big" id="calcEstudios">183</div>
-          <div class="sub" id="calcDetalle"></div>
-        </div>
-      </div>
-      <p class="calc-note">El cálculo redondea hacia arriba: con el número exacto de 182.04 estudios el modelo quedaría $67 corto, por eso el tablero marca 183. Se consideran 26 días operativos al mes. El costo variable base de $1,013 sale del precio mezclado de $2,800 menos el margen registrado de $1,787 por estudio.</p>
-      <button class="btn btn-red" id="btnSaveCalc" type="button" style="margin-top:12px">Guardar estos valores en el tablero</button>
-      <p class="calc-note">Al guardar, los costos fijos, el precio mezclado y el costo variable quedan guardados en la nube y se ven igual para todo el equipo. Cada cambio queda registrado en el historial.</p>
-    </div>
-  </section>
-
-  <section id="sec-locales">
-    <div class="sec-head"><h2>Locales cerca de ISSSTECALI</h2><span class="count" id="localesCount"></span>
-      <p>Candidatos en Ensenada. Ninguno está verificado todavía para uso de suelo médico, losa, ruta del gantry ni instalación eléctrica.</p></div>
-    <div class="grid-3" id="localesGrid"></div>
-  </section>
-
-  <section id="sec-almacen">
-    <div class="sec-head"><h2>Almacenamiento del tomógrafo</h2><span class="count" id="almacenCount"></span>
-      <p>Límite definido por Gael: máximo 3 × 6 m (18 m²) para guardar el equipo desarmado.</p></div>
-    <div class="grid-3" id="almacenGrid"></div>
-    <div class="alert" id="almacenAlert"></div>
-  </section>
-
-  <section id="sec-precios">
-    <div class="sec-head"><h2>Precios de referencia</h2><span class="count" id="preciosCount"></span>
-      <p>Investigación del 10 de noviembre de 2026 · Tipo de cambio de referencia: $18.63 MXN/USD.</p></div>
-    <div class="card price-list" id="preciosList"></div>
-  </section>
-
-  <section id="sec-pendientes">
-    <div class="sec-head"><h2>Pendientes</h2><span class="count" id="pendientesCount"></span>
-      <p>Lo que falta por resolver. Los marcados como bloqueantes detienen la validación de locales y la compra de espacio.</p></div>
-    <div class="card pend" id="pendientesList"></div>
-  </section>
-
-  <section id="sec-historial">
-    <div class="sec-head"><h2>Historial de cambios</h2><span class="count" id="histCount"></span>
-      <p>Quién cambió qué parámetro dentro del portal, y cuándo. Se guardan los últimos 20 cambios.</p></div>
-    <div class="card hist-list" id="histList"></div>
-  </section>
-
-</div>
-
-<footer>
-  Baja Care Supplies · Gabinete de tomografía, mastografía y rayos X en Ensenada, B.C.<br>
-  Fuente de datos: hoja de Google «Tablero Baja Care Supplies — Base de datos», compartida con el equipo. Las rentas, los precios y los costos se editan aquí mismo con el botón <strong>✎ Editar</strong> y se guardan en la nube para todo el equipo; los demás datos se editan en la hoja y se ven al pulsar <strong>Actualizar</strong>.<br>
-  <a href="https://docs.google.com/spreadsheets/d/1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4/edit" target="_blank" rel="noopener">Abrir la hoja de Google ↗</a>
-</footer>
-
-</div><!-- /#app -->
-
-<div class="toast" id="toast" role="status"></div>
+<div id="toast" class="toast hidden"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ================= Configuración de Firebase =================
-   Proyecto "tablero-baja-care-supplies" (plan Spark, sin facturación).
-   Configuración de la app web, tomada de la consola de Firebase
-   (Configuración del proyecto → Tus apps → Web). */
+"use strict";
+/* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyD0IMWg11Qxd5doiafeSjypszu0TyelwtI",
   authDomain: "tablero-baja-care-supplies.firebaseapp.com",
@@ -410,8 +150,6 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "580282571545",
   appId: "1:580282571545:web:e782f867292942e7094388"
 };
-
-/* Solo estos correos pueden ver el tablero (Gael + socios). */
 var ALLOWED_EMAILS = [
   "cervantes.gaeel@gmail.com",
   "a.toyes@bajacs.com",
@@ -420,706 +158,361 @@ var ALLOWED_EMAILS = [
   "mpereda@bajacs.com"
 ];
 
-/* ================= Datos guardados (respaldo) =================
-   Última copia tomada de la hoja el 14 de noviembre de 2026.
-   Si la lectura en vivo falla, el tablero muestra estos datos. */
-var FALLBACK = {
-  resumen: {
-    "Fase del proyecto": "Evaluación",
-    "Presupuesto inicial bajo (MXN)": "3463703",
-    "Presupuesto inicial alto (MXN)": "7071102",
-    "Costos fijos mensuales (MXN)": "325301",
-    "Punto de equilibrio (estudios/mes)": "183",
-    "Estudios por día en equilibrio": "7",
-    "Precio mezclado por estudio (MXN)": "2800",
-    "Margen por estudio (MXN)": "1787",
-    "Nómina bruta mensual (MXN)": "148605 - 229064",
-    "Tipo de cambio de referencia": "18,63"
-  },
-  resumenNotas: {
-    "Fase del proyecto": "Sin local aún; tomógrafo por desinstalar y trasladar",
-    "Punto de equilibrio (estudios/mes)": "182.04 exacto; con 182 el modelo queda $67 corto",
-    "Tipo de cambio de referencia": "MXN/USD, investigación del 10 nov 2026"
-  },
-  avances: [
-    {Fecha:"2026-11-06", Avance:"Checklist de 116 tareas creado", "Quién":"Tecno / Gael", Estado:"Hecho"},
-    {Fecha:"2026-11-06", Avance:"Ficha para evaluar locales (28 criterios)", "Quién":"Tecno", Estado:"Hecho"},
-    {Fecha:"2026-11-09", Avance:"Locales cerca de ISSSTECALI identificados (3)", "Quién":"Tecno", Estado:"Hecho"},
-    {Fecha:"2026-11-10", Avance:"Precios de referencia investigados (41 renglones)", "Quién":"Tecno", Estado:"Hecho"},
-    {Fecha:"2026-11-10", Avance:"Límite de almacenamiento 3x6 m definido", "Quién":"Gael", Estado:"Hecho"},
-    {Fecha:"2026-11-11", Avance:"Prompt del video promocional de Baja Care Supplies (ES y EN)", "Quién":"Tecno", Estado:"Hecho"},
-    {Fecha:"2026-11-13", Avance:"Tablero de seguimiento creado", "Quién":"Tecno", Estado:"Hecho"},
-    {Fecha:"2026-11-13", Avance:"Tablero conectado a esta hoja como base de datos", "Quién":"Tecno", Estado:"Hecho"}
-  ],
-  locales: [
-    {Local:"Fracc. Bahía", "Dirección":"Av. México y Calle Cortez 1608", "m²":"320", "Renta mensual (MXN)":"75000", Contacto:"Century 21", "Uso de suelo médico":"Sin verificar", Notas:"2 niveles; planta baja ~160 m² por medir"},
-    {Local:"Calzada Cortéz 2170", "Dirección":"Calzada Cortéz 2170", "m²":"215", "Renta mensual (MXN)":"60000", Contacto:"MS Bienes Inmuebles", "Uso de suelo médico":"Sin verificar", Notas:"Actual Bodegón Farmacéutico; drive-thru y estacionamiento privado"},
-    {Local:"Plaza Misión", "Dirección":"Calle de los Encinos", "m²":"200", "Renta mensual (MXN)":"18500", Contacto:"Víctor Montaño (Inmuebles24)", "Uso de suelo médico":"Sin verificar", Notas:"Planta baja; entrada por área común; contrato a 3 años si hay modificaciones como blindaje"}
-  ],
-  almacenamiento: [
-    {"Opción":"MaxiSpace Ensenada", "Dirección":"Calle Huerta #168 esq. Blvd. Zertuche", "Tamaño":"10x20 ft (3.05 x 6.10 m)", Precio:"Por cotizar (llamar)", Contacto:"(646) 178 4443 / ensenada@mibodegasegura.com.mx", Estado:"Cabe en el límite 3x6"},
-    {"Opción":"Minibodegas BC", "Dirección":"Lago de Xochimilco 916", "Tamaño":"Preguntar si tienen 3x6", Precio:"Por cotizar (llamar)", Contacto:"Sin dato", Estado:"Sin tamaños ni precios publicados"},
-    {"Opción":"Ensenada Self Storage", "Dirección":"Av. López Mateos 850 / Av. Blancarte 860", "Tamaño":"Sin dato", Precio:"Sin dato", Contacto:"(646) 178 3409", Estado:"NO CONFIABLE: una fuente lo marca Permanently Closed; no usar sin verificar por teléfono"}
-  ],
-  precios: [
-    {Concepto:"Renta referencia Ensenada", Rango:"$200 - $400 / m² / mes", Nota:"Para 200 m²: $40,000 - $80,000/mes; referencia, no cotización"},
-    {Concepto:"Técnico radiólogo Ensenada", Rango:"$14,278 - $20,442 / mes", Nota:"Sueldo mensual"},
-    {Concepto:"Estudio simple", Rango:"$1,250 - $2,600", Nota:"Por estudio"},
-    {Concepto:"Estudio contrastado", Rango:"$1,950 - $4,029", Nota:"Por estudio"},
-    {Concepto:"Precio mezclado realista", Rango:"$2,300 - $3,300", Nota:"Por estudio"},
-    {Concepto:"Blindaje", Rango:"Por cotizar", Nota:"Rango anterior retirado por falta de fuente por sala"},
-    {Concepto:"Transporte del tomógrafo", Rango:"Por cotizar", Nota:""},
-    {Concepto:"Memoria analítica", Rango:"Por cotizar", Nota:""},
-    {Concepto:"Honorarios AESR", Rango:"Por cotizar", Nota:""},
-    {Concepto:"Trámites municipales Ensenada", Rango:"Por cotizar", Nota:""},
-    {Concepto:"Licencia COFEPRIS", Rango:"$9,476.16", Nota:"Resolución 60 días hábiles"}
-  ],
-  pendientes: [
-    {Pendiente:"Peso exacto y guía mecánica del tomógrafo", Responsable:"Fabricante / ingeniero de servicio", Estado:"Bloqueante", Nota:"Sin esto no se pueden validar medidas de locales"},
-    {Pendiente:"Superficie mínima según guía mecánica", Responsable:"Fabricante / ingeniero de servicio", Estado:"Bloqueante", Nota:""},
-    {Pendiente:"Aclarar si el 3x6 es para todo el equipo desarmado o por caja", Responsable:"Gael", Estado:"Pendiente", Nota:"Si no cabe en una unidad, rentar dos juntas en MaxiSpace"},
-    {Pendiente:"Medidas de cajas, altura y ancho de puerta para almacenaje", Responsable:"Ingeniero de servicio", Estado:"Pendiente", Nota:"Confirmar antes de apartar minibodega"},
-    {Pendiente:"Condiciones de almacenaje del tubo (temperatura, humedad, posición)", Responsable:"Ingeniero de servicio", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Dictamen de uso de suelo médico por escrito (Plaza Misión)", Responsable:"Víctor Montaño", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Decidir ficha: hoja del checklist o separada", Responsable:"Gael", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Decidir rediseño Calzada Cortéz 2170: tal cual o quitar el carro del frente", Responsable:"Gael", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Definir servicios de la marca para el video (venta, instalación, mantenimiento, refacciones)", Responsable:"Gael", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Cotizar blindaje, transporte, memoria analítica, AESR y trámites", Responsable:"Gael / socios", Estado:"Pendiente", Nota:""},
-    {Pendiente:"Licitación IMSS LA-50-GYR-050GYR031-N-3-2027: revisar bases antes de junta 18 nov", Responsable:"Gael", Estado:"Pendiente", Nota:"Pista: código de Sonora, probablemente fuera de giro; verificar objeto en ComprasMX"}
-  ]
-};
-
-var SHEET_ID = "1VwqQzsz30yOdRlJMZvR6pmtQwM_XBPlx0lj6zE0Tmf4";
-var TABS = ["Resumen","Avances","Locales","Almacenamiento","Precios","Pendientes"];
-
-/* ================= Utilidades ================= */
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function money(n){var v=Number(String(n).replace(/[^0-9.\-]/g,""));if(isNaN(v))return esc(n);return "$"+v.toLocaleString("es-MX",{maximumFractionDigits:0});}
-function num(n){var v=Number(String(n).replace(/[^0-9.\-]/g,""));return isNaN(v)?0:v;}
-function fmtFecha(f){
-  var m=String(f||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if(!m) return esc(f);
-  var meses=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-  return Number(m[3])+" "+meses[Number(m[2])-1]+" "+m[1];
+/* ===== Proyecto inicial: Gabinete Ensenada =====
+   Etapas simplificadas desde el checklist de 116 tareas (12 fases).
+   Solo llevan palomita los pasos con evidencia real a dic 2026. */
+function step(id,title,field,type,value,done,doneBy,doneAt,owner){
+  return {id:id,title:title,field:field,type:type||"text",value:value||"",owner:owner||"",
+          done:!!done,doneBy:doneBy||"",doneAt:doneAt||""};
 }
-function badgeFor(estado){
-  var e=String(estado||"").toLowerCase();
-  if(e.indexOf("hecho")===0) return '<span class="badge badge-ok">'+esc(estado)+'</span>';
-  if(e.indexOf("bloque")===0) return '<span class="badge badge-block">'+esc(estado)+'</span>';
-  if(e.indexOf("no confiable")===0||e.indexOf("no ")===0) return '<span class="badge badge-block">No confiable</span>';
-  if(e.indexOf("cabe")===0) return '<span class="badge badge-ok">'+esc(estado)+'</span>';
-  return '<span class="badge badge-pend">'+esc(estado)+'</span>';
-}
-var toastTimer=null;
-function toast(msg){
-  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+function seedState(){
+  return {version:2,updatedAt:"2026-12-17T00:00:00.000Z",projects:[{
+    id:"ensenada",
+    name:"Gabinete de tomografía en Ensenada",
+    desc:"Tomografía, mastografía y rayos X. Se traslada el tomógrafo que ya existe en otro hospital. Aún sin local.",
+    reference:true,
+    stages:[
+      {id:"e1",name:"1. Definición y socios",steps:[
+        step("e1s1","Checklist completo del proyecto creado","Dónde quedó el checklist","text","Checklist de 116 tareas en 12 fases (6 nov 2026)",true,"Equipo","2026-11-06"),
+        step("e1s2","Definir alcance: tomografía, mastografía y rayos X","Alcance acordado y horarios"),
+        step("e1s3","Confirmar radiólogo socio / ROF","Nombre del ROF y su certificado"),
+        step("e1s4","Sociedad, RFC y cuenta bancaria","Razón social y RFC"),
+        step("e1s5","Presupuesto total y reserva aprobados","Monto aprobado por los socios")
+      ]},
+      {id:"e2",name:"2. Mercado y precios",steps:[
+        step("e2s1","Precios de referencia investigados","Fecha y fuente de los precios","text","Investigación del 10 nov 2026 (renta, equipo, nómina, estudios)",true,"Equipo","2026-11-10"),
+        step("e2s2","Punto de equilibrio calculado","Estudios al mes para cubrir costos","text","182 estudios/mes (7 por día)",true,"Equipo","2026-11-10"),
+        step("e2s3","Competencia y demanda en Ensenada","Estudios esperados por día"),
+        step("e2s4","Lista de precios propia aprobada","Precio simple y con contraste")
+      ]},
+      {id:"e3",name:"3. Local en Ensenada",steps:[
+        step("e3s1","Locales candidatos identificados cerca de ISSSTECALI","Locales en la lista","text","Calzada Cortéz 2170 · Fracc. Bahía (Cortez 1608) · Plaza Misión",true,"Equipo","2026-11-09"),
+        step("e3s2","Ficha para evaluar cada local","Ficha lista para visitas","text","Ficha comparativa de locales creada",true,"Equipo","2026-11-06"),
+        step("e3s3","Uso de suelo médico confirmado por escrito","Folio y fecha del dictamen"),
+        step("e3s4","Losa revisada para el peso del tomógrafo","Quién lo revisó y resultado"),
+        step("e3s5","Ruta del gantry: de la calle a la sala, medida","Anchos y alturas de la ruta"),
+        step("e3s6","Eléctrica suficiente (trifásica / subestación)","Capacidad eléctrica del local"),
+        step("e3s7","Local elegido y contrato firmado","Dirección, renta y fecha de firma")
+      ]},
+      {id:"e4",name:"4. Equipo: datos y traslado",steps:[
+        step("e4s1","Peso exacto y guía mecánica del tomógrafo","Peso, modelo y guía recibida"),
+        step("e4s2","Inventario y estado del equipo (línea base)","Estado del tubo y componentes"),
+        step("e4s3","Almacenamiento máximo definido: 3 × 6 m","Tamaño máximo de bodega","text","Máximo 3 × 6 m (18 m²)",true,"Gael","2026-11-10"),
+        step("e4s4","Bodega apartada si se necesita (MaxiSpace / Minibodegas BC)","Dirección, precio y tamaño"),
+        step("e4s5","Destino resuelto ANTES de desinstalar","Destino confirmado por escrito"),
+        step("e4s6","Desinstalación, embalaje, transporte y seguro","Empresa, fecha y póliza"),
+        step("e4s7","Recepción del equipo en destino","Fecha y quién recibió")
+      ]},
+      {id:"e5",name:"5. Obra y blindaje",steps:[
+        step("e5s1","Arquitecto y asesor de seguridad radiológica (AESR)","Nombres contratados"),
+        step("e5s2","Proyecto y memoria analítica de blindajes","Fecha de entrega"),
+        step("e5s3","Blindaje, puerta plomada y ventana de control","Fecha de término de obra"),
+        step("e5s4","Eléctrica dedicada y climatización de precisión","Fecha de término"),
+        step("e5s5","Protección Civil y Bomberos","Folio del dictamen")
+      ]},
+      {id:"e6",name:"6. Instalación y permisos",steps:[
+        step("e6s1","Equipo instalado y pruebas de calidad (QC)","Fecha de instalación"),
+        step("e6s2","Levantamiento de niveles de radiación","Fecha del informe"),
+        step("e6s3","Licencia Sanitaria COFEPRIS (05-024-A)","Número de licencia"),
+        step("e6s4","Permiso ROF y manuales firmados","Nombre del ROF"),
+        step("e6s5","Licencia de funcionamiento y contrato RPBI","Folios")
+      ]},
+      {id:"e7",name:"7. Personal y finanzas",steps:[
+        step("e7s1","Organigrama y sueldos aprobados","Plantilla por turno"),
+        step("e7s2","Personal contratado (IMSS y dosimetría)","Fecha de altas"),
+        step("e7s3","Presupuesto de inversión cerrado","Monto total"),
+        step("e7s4","Seguros: responsabilidad civil y equipo","Pólizas"),
+        step("e7s5","Facturación y cobro funcionando","Sistema elegido")
+      ]},
+      {id:"e8",name:"8. Apertura",steps:[
+        step("e8s1","Protocolos de contraste y reacción adversa","Fecha de firma del ROF"),
+        step("e8s2","Convenios con médicos y clínicas que refieran","Convenios firmados"),
+        step("e8s3","Operación simulada (pre-apertura)","Fecha y hallazgos"),
+        step("e8s4","Apertura formal, solo con licencia en mano","Fecha de apertura","date"),
+        step("e8s5","Indicadores mensuales del gabinete","Estudios del primer mes")
+      ]}
+    ]
+  }]};
 }
 
-/* ================= Render ================= */
-function render(data, live, when){
-  LAST_DATA=data; LAST_LIVE=!!live; LAST_WHEN=when||"";
-  var r=data.resumen||{};
-  var P=PARAMS;
-  /* Hero */
-  if(r["Fase del proyecto"]) document.getElementById("faseChip").textContent="Fase: "+r["Fase del proyecto"];
-  if(data.resumenNotas && data.resumenNotas["Fase del proyecto"]) document.getElementById("faseNote").textContent=data.resumenNotas["Fase del proyecto"];
-  document.getElementById("updatedLine").textContent = live
-    ? "Datos en vivo desde la hoja de Google · Actualizado "+when
-    : "Mostrando los últimos datos guardados en la página · 14 de noviembre de 2026";
-  var dot=document.getElementById("statusDot"), st=document.getElementById("statusText");
-  dot.className="dot "+(live?"live":"saved"); st.textContent= live?"En vivo":"Datos guardados";
+/* ===== Estado y guardado ===== */
+var LS_KEY="bcs_multiproyectos_v2";
+var state=loadLocal()||seedState();
+var currentUser=null, db=null, paramRef=null;
+var view={name:"home",projectId:null};
+var saveTimer=null, lastRemoteStamp="", syncMode="conectando";
 
-  /* KPIs */
-  var nomina=String(r["Nómina bruta mensual (MXN)"]||"");
-  var nomFmt=nomina.split("-").map(function(p){var v=num(p);return v>0?"$"+v.toLocaleString("es-MX"):p.trim();}).join(" – ");
-  /* KPIs: presupuesto de la hoja; costos, precio y equilibrio de los
-     parámetros guardados en Firestore (editables en el portal). */
-  var margenP=P.precioMezclado-P.costoVariable;
-  var equi=margenP>0?Math.ceil(P.costosFijos/margenP):0;
-  var equiDia=margenP>0?(equi/26).toFixed(1):"—";
-  var kpis=[
-    {cls:"accent", label:"Presupuesto inicial", value:money(r["Presupuesto inicial bajo (MXN)"])+" – "+money(r["Presupuesto inicial alto (MXN)"]), note:"Rango bajo / alto del proyecto completo"},
-    {cls:"plain", label:"Costos fijos mensuales", value:money(P.costosFijos), note:"Nómina bruta incluida: "+nomFmt+" / mes · Editable en el portal", edit:"costosFijos", editLabel:"Costos fijos mensuales"},
-    {cls:"accent", label:"Punto de equilibrio", value:(equi>0?equi.toLocaleString("es-MX")+" estudios/mes":"—"), note:"≈ "+equiDia+" al día · Se recalcula con los valores editados"},
-    {cls:"plain", label:"Precio mezclado", value:money(P.precioMezclado)+" / estudio", note:"Margen por estudio: "+money(margenP)+" · Editable en el portal", edit:"precioMezclado", editLabel:"Precio mezclado por estudio"}
-  ];
-  document.getElementById("kpis").innerHTML=kpis.map(function(k){
-    var btn=k.edit?' <button type="button" class="edit-btn" data-edit="'+k.edit+'" data-label="'+esc(k.editLabel||k.label)+'">✎ Editar</button>':"";
-    return '<div class="kpi '+k.cls+'"><div class="k-label">'+esc(k.label)+'</div><div class="k-value">'+k.value+btn+'</div><div class="k-note">'+esc(k.note)+'</div></div>';
-  }).join("");
+function loadLocal(){
+  try{var raw=localStorage.getItem(LS_KEY);if(!raw)return null;var s=JSON.parse(raw);
+    return (s&&Array.isArray(s.projects))?s:null;}catch(e){return null;}
+}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function uid(p){return p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.remove("hidden");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},3600);}
+function fmtDate(iso){if(!iso)return"";var d=new Date(iso.length===10?iso+"T12:00:00":iso);
+  if(isNaN(d))return iso;return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"});}
 
-  /* Sincroniza calculadora con los parámetros guardados */
-  document.getElementById("inFijos").value=P.costosFijos;
-  document.getElementById("inPrecio").value=P.precioMezclado;
-  document.getElementById("rgPrecio").value=P.precioMezclado;
-  document.getElementById("inVariable").value=P.costoVariable;
-  calc();
-
-  /* Avances */
-  var av=data.avances||[];
-  document.getElementById("avancesCount").textContent=av.length+" avances";
-  document.getElementById("avancesList").innerHTML=av.map(function(a){
-    return '<div class="tl-item"><div class="tl-date">'+fmtFecha(a.Fecha)+'</div><div class="tl-body"><div class="tl-title">'+esc(a.Avance)+'</div><div class="tl-meta">'+esc(a["Quién"]||"")+'</div></div>'+badgeFor(a.Estado)+'</div>';
-  }).join("") || '<div class="tl-item"><div class="tl-body">Sin avances registrados.</div></div>';
-
-  /* Locales: la renta se toma de los parámetros guardados (editable). */
-  var lo=data.locales||[];
-  document.getElementById("localesCount").textContent=lo.length+" opciones";
-  document.getElementById("localesGrid").innerHTML=lo.map(function(l,i){
-    var key=localeKey(l,i);
-    var renta=P.rentas[key];
-    var rentHtml=(typeof renta==="number")
-      ? money(renta)+' <small>/ mes</small> <button type="button" class="edit-btn" data-edit="rentas.'+key+'" data-label="Renta: '+esc(l.Local)+'">✎ Editar</button>'
-      : money(l["Renta mensual (MXN)"])+' <small>/ mes</small>';
-    return '<article class="card place"><h3>'+esc(l.Local)+'</h3><div class="addr">'+esc(l["Dirección"])+'</div>'
-      +'<div class="rent">'+rentHtml+'</div>'
-      +'<dl><dt>Superficie</dt><dd>'+esc(l["m²"])+' m²</dd><dt>Contacto</dt><dd>'+esc(l.Contacto)+'</dd><dt>Uso de suelo</dt><dd>'+esc(l["Uso de suelo médico"])+'</dd></dl>'
-      +(l.Notas?'<div class="notes">'+esc(l.Notas)+'</div>':'')+'</article>';
-  }).join("");
-
-  /* Almacenamiento */
-  var al=data.almacenamiento||[];
-  var normales=al.filter(function(x){return String(x.Estado||"").indexOf("NO CONFIABLE")!==0;});
-  var alerta=al.filter(function(x){return String(x.Estado||"").indexOf("NO CONFIABLE")===0;})[0];
-  document.getElementById("almacenCount").textContent=al.length+" opciones";
-  document.getElementById("almacenGrid").innerHTML=normales.map(function(x){
-    return '<article class="card place"><h3>'+esc(x["Opción"])+'</h3><div class="addr">'+esc(x["Dirección"])+'</div>'
-      +'<div class="rent" style="font-size:19px">'+esc(x.Precio)+'</div>'
-      +'<dl><dt>Tamaño</dt><dd>'+esc(x["Tamaño"])+'</dd><dt>Contacto</dt><dd>'+esc(x.Contacto)+'</dd></dl>'
-      +'<div class="notes">'+badgeFor(x.Estado)+'</div></article>';
-  }).join("");
-  var alertBox=document.getElementById("almacenAlert");
-  if(alerta){
-    alertBox.style.display="block";
-    alertBox.innerHTML="<strong>⚠ "+esc(alerta["Opción"])+" — no confiable:</strong> "+esc(alerta.Estado)+". Dirección registrada: "+esc(alerta["Dirección"])+". Tel. "+esc(alerta.Contacto)+".";
-  } else { alertBox.style.display="none"; }
-
-  /* Precios: se toman de los parámetros guardados (editables, con
-     agregar y quitar). La hoja ya no es la fuente de estos valores. */
-  var pr=P.precios||[];
-  document.getElementById("preciosCount").textContent=pr.length+" conceptos";
-  document.getElementById("preciosList").innerHTML=pr.map(function(p,i){
-    var por=String(p.rango||"").toLowerCase().indexOf("por cotizar")===0;
-    return '<div class="price-row" data-precio-idx="'+i+'"><div class="p-name">'+esc(p.concepto)+(p.nota?'<small>'+esc(p.nota)+'</small>':'')+'</div><div class="p-val'+(por?" por":"")+'">'+esc(p.rango)+'</div>'
-      +'<div class="row-actions"><button type="button" class="icon-btn" data-edit-precio="'+i+'">✎ Editar</button><button type="button" class="icon-btn del" data-del-precio="'+i+'" aria-label="Quitar concepto">✕ Quitar</button></div></div>';
-  }).join("")
-  +'<div style="padding:12px 16px"><button type="button" class="btn btn-ghost add-row" data-add-precio style="border:1px solid var(--line);color:var(--navy)">＋ Agregar concepto</button></div>';
-
-  /* Pendientes */
-  var pe=data.pendientes||[];
-  var bloq=pe.filter(function(x){return String(x.Estado||"").toLowerCase().indexOf("bloque")===0;}).length;
-  document.getElementById("pendientesCount").textContent=pe.length+" · "+bloq+" bloqueantes";
-  document.getElementById("pendientesList").innerHTML=pe.map(function(p){
-    var b=String(p.Estado||"").toLowerCase().indexOf("bloque")===0;
-    return '<div class="pend-item'+(b?" blocking":"")+'"><div class="pend-body"><div class="pend-title">'+esc(p.Pendiente)+'</div><div class="pend-meta">Responsable: '+esc(p.Responsable)+(p.Nota?" · "+esc(p.Nota):"")+'</div></div>'+badgeFor(p.Estado)+'</div>';
-  }).join("");
+function setSync(mode,msg){
+  syncMode=mode;var pill=document.getElementById("syncPill");if(!pill)return;
+  pill.className="sync"+(mode==="ok"?" ok":mode==="local"?" local":"");
+  pill.textContent=msg;
 }
 
-/* ================= Calculadora ================= */
-function calc(){
-  var fijos=num(document.getElementById("inFijos").value);
-  var precio=num(document.getElementById("inPrecio").value);
-  var variable=num(document.getElementById("inVariable").value);
-  var margen=precio-variable;
-  var el=document.getElementById("calcEstudios"), det=document.getElementById("calcDetalle");
-  if(margen<=0){ el.textContent="—"; det.textContent="El margen por estudio es cero o negativo: con ese precio no se cubren los costos fijos."; return; }
-  var exacto=fijos/margen, estudios=Math.ceil(exacto);
-  var porDia=(estudios/26).toFixed(1);
-  el.textContent=estudios.toLocaleString("es-MX");
-  det.innerHTML="Exacto: <strong>"+exacto.toFixed(2)+"</strong> estudios · ≈ <strong>"+porDia+" al día</strong> (26 días operativos)<br>Margen por estudio: <strong>"+money(margen)+"</strong> · Ingreso en equilibrio: <strong>"+money(estudios*precio)+"</strong>";
+/* Sincronización: el estado multiproyectos vive como campo
+   `multiproyectos` dentro del documento ya existente
+   parametros/principales (el mismo que la app anterior ya leía y
+   escribía con las reglas actuales), y cada paso completado se
+   anota además en la colección `cambios`. Si Firestore rechaza la
+   escritura, la app sigue con guardado local y lo dice en pantalla. */
+function persist(logEntry){
+  state.updatedAt=new Date().toISOString();
+  saveLocal();
+  if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return;}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    var stamp=state.updatedAt;lastRemoteStamp=stamp;
+    paramRef.update({
+      multiproyectos:JSON.parse(JSON.stringify(state)),
+      multiproyectosActualizadoPor:currentUser?currentUser.email:"",
+      multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      setSync("ok","✓ Sincronizado con el equipo");
+      if(logEntry&&db){
+        db.collection("cambios").add({
+          email:currentUser?currentUser.email:"",
+          fecha:firebase.firestore.FieldValue.serverTimestamp(),
+          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+        }).catch(function(){});
+      }
+    }).catch(function(err){
+      console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
+      setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+    });
+  },700);
 }
-["inFijos","inPrecio","inVariable"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
-document.getElementById("rgPrecio").addEventListener("input",function(){document.getElementById("inPrecio").value=this.value;calc();});
-document.getElementById("inPrecio").addEventListener("input",function(){document.getElementById("rgPrecio").value=this.value;});
-
-/* ================= Lectura en vivo (gviz) ================= */
-function fetchTab(tab){
-  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:json&headers=1&sheet="+encodeURIComponent(tab);
-  return fetch(url).then(function(res){
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    return res.text();
-  }).then(function(text){
-    var start=text.indexOf("{"), end=text.lastIndexOf("}");
-    if(start<0) throw new Error("Respuesta inválida");
-    var json=JSON.parse(text.substring(start,end+1));
-    var cols=(json.table.cols||[]).map(function(c){return (c.label||"").trim();});
-    var rows=(json.table.rows||[]).map(function(row){
-      var obj={};
-      (row.c||[]).forEach(function(cell,i){
-        var key=cols[i]||("Col"+(i+1));
-        var v="";
-        if(cell){ v = (cell.f!=null && cell.f!=="") ? String(cell.f) : (cell.v!=null ? String(cell.v) : ""); }
-        obj[key]=v.trim();
-      });
-      return obj;
-    }).filter(function(o){return Object.keys(o).some(function(k){return o[k]!=="";});});
-    return rows;
-  });
-}
-function rowsToResumen(rows){
-  var map={}, notas={};
-  rows.forEach(function(row){
-    var keys=Object.keys(row);
-    var concepto=row["Concepto"]||row[keys[0]];
-    var valor=row["Valor"]||row[keys[1]];
-    if(concepto){ map[concepto]=valor||""; if(row["Nota"]) notas[concepto]=row["Nota"]; }
-  });
-  return {map:map, notas:notas};
-}
-function loadLive(manual){
-  var btn=document.getElementById("btnRefresh");
-  btn.disabled=true; btn.classList.add("spinning");
-  var jobs=TABS.map(function(t){return fetchTab(t).then(function(rows){return {tab:t,rows:rows};});});
-  return Promise.all(jobs).then(function(results){
-    var byTab={}; results.forEach(function(x){byTab[x.tab]=x.rows;});
-    if(!byTab["Resumen"]||!byTab["Resumen"].length) throw new Error("Resumen vacío");
-    var res=rowsToResumen(byTab["Resumen"]);
-    var data={resumen:res.map, resumenNotas:res.notas, avances:byTab["Avances"]||[], locales:byTab["Locales"]||[], almacenamiento:byTab["Almacenamiento"]||[], precios:byTab["Precios"]||[], pendientes:byTab["Pendientes"]||[]};
-    var now=new Date();
-    var hora=now.toLocaleString("es-MX",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
-    render(data,true,hora);
-    if(manual) toast("Tablero actualizado desde la hoja de Google");
-    return true;
-  }).catch(function(err){
-    render(FALLBACK,false);
-    if(manual) toast("No se pudo leer la hoja (revisa que esté compartida para ver). Se muestran los datos guardados.");
-    return false;
-  }).then(function(){
-    btn.disabled=false; btn.classList.remove("spinning");
-  });
-}
-document.getElementById("btnRefresh").addEventListener("click",function(){loadLive(true);});
-
-/* ================= Parámetros editables (Firestore) =================
-   Los valores que se editan dentro del portal (rentas de los 3 locales,
-   conceptos de Precios de referencia, costos fijos, precio mezclado y
-   costo variable) viven en Firestore: colección `parametros`, documento
-   `parametros/principales`. Al cargar, se leen de Firestore; si el
-   documento no existe, se siembra UNA sola vez con los datos embebidos
-   del 14 nov 2026 (FALLBACK). Cada cambio se registra en la colección
-   `cambios` (bitácora: quién, cuándo, qué campo, anterior → nuevo). */
-var db=null;
-var paramRef=null;
-var currentUser=null;
-var LAST_DATA=null, LAST_LIVE=false, LAST_WHEN="";
-
-function buildParamsDefaults(){
-  var fijos=num(FALLBACK.resumen["Costos fijos mensuales (MXN)"]);
-  var precio=num(FALLBACK.resumen["Precio mezclado por estudio (MXN)"]);
-  var margen=num(FALLBACK.resumen["Margen por estudio (MXN)"]);
-  var precios=(FALLBACK.precios||[]).map(function(p){
-    return {concepto:p.Concepto||"", rango:p.Rango||"", nota:p.Nota||""};
-  });
-  precios.push({concepto:"Mantenimiento del equipo", rango:"Por cotizar", nota:"Mantenimiento preventivo y correctivo del tomógrafo"});
-  return {
-    costosFijos: fijos,
-    precioMezclado: precio,
-    costoVariable: (precio>0&&margen>0)?(precio-margen):1013,
-    rentas: { bahia:75000, cortez:60000, mision:18500 },
-    precios: precios
-  };
-}
-var PARAMS=buildParamsDefaults();
-
-function normalizeParams(data){
-  var d=buildParamsDefaults();
-  if(!data) return d;
-  if(typeof data.costosFijos==="number") d.costosFijos=data.costosFijos;
-  if(typeof data.precioMezclado==="number") d.precioMezclado=data.precioMezclado;
-  if(typeof data.costoVariable==="number") d.costoVariable=data.costoVariable;
-  if(data.rentas){ ["bahia","cortez","mision"].forEach(function(k){ if(typeof data.rentas[k]==="number") d.rentas[k]=data.rentas[k]; }); }
-  if(Array.isArray(data.precios)&&data.precios.length){
-    d.precios=data.precios.map(function(p){ return {concepto:String(p.concepto||""), rango:String(p.rango||""), nota:String(p.nota||"")}; });
-  }
-  return d;
-}
-function getParam(path){
-  var parts=path.split("."), o=PARAMS;
-  for(var i=0;i<parts.length;i++){ if(o==null) return undefined; o=o[parts[i]]; }
-  return o;
-}
-function setParam(path, value){
-  var parts=path.split("."), o=PARAMS;
-  for(var i=0;i<parts.length-1;i++){ o=o[parts[i]]; }
-  o[parts[parts.length-1]]=value;
-}
-function localeKey(l,i){
-  var n=String((l&&l.Local)||"");
-  if(n.indexOf("Bahía")>=0) return "bahia";
-  if(n.indexOf("Cortéz")>=0) return "cortez";
-  if(n.indexOf("Misión")>=0) return "mision";
-  return ["bahia","cortez","mision"][i]||"bahia";
-}
-function fmtVal(v){ return (typeof v==="number")?money(v):String(v==null?"":v); }
-
-/* La siembra y la lectura de parámetros son tolerantes a fallos: si
-   Firestore no responde, el tablero sigue con los valores embebidos y
-   reintenta UNA vez en segundo plano. Un fallo aquí nunca bloquea la
-   entrada (el login ya se completó antes de llamar a loadParams). */
-var paramsRetries=0;
-function seedParams(d){
-  return paramRef.set(d).then(function(){
-    PARAMS=d; paramsRetries=0;
-  }).catch(function(err){
-    console.error("[BCS] no se pudo sembrar parametros/principales:", err && err.code, err && err.message);
-    if(paramsRetries<1 && currentUser){
-      paramsRetries++;
-      setTimeout(function(){ if(currentUser) seedParams(d); }, 3000);
-      return;
+function startSync(){
+  if(!db)return;
+  paramRef=db.doc("parametros/principales");
+  paramRef.onSnapshot(function(snap){
+    if(!snap.exists){persist();return;}
+    var data=snap.data()||{};
+    var remote=data.multiproyectos;
+    if(remote&&Array.isArray(remote.projects)){
+      if(remote.updatedAt&&remote.updatedAt!==lastRemoteStamp&&remote.updatedAt>(state.updatedAt||"")){
+        state=remote;saveLocal();render();
+      }
+      setSync("ok","✓ Sincronizado con el equipo");
+    }else{
+      /* Primera vez con la app nueva: se siembra el estado inicial
+         en el documento existente, sin tocar los demás campos. */
+      persist();
     }
-    toast("No se pudieron guardar los parámetros iniciales; los cambios no se guardarán hasta que se resuelva la conexión.");
-  });
-}
-function loadParams(){
-  if(!db||!paramRef) return Promise.resolve();
-  return paramRef.get().then(function(snap){
-    if(snap.exists){ PARAMS=normalizeParams(snap.data()); paramsRetries=0; }
-    else{
-      return seedParams(buildParamsDefaults());
-    }
-  }).catch(function(err){
-    console.error("[BCS] no se pudieron leer los parámetros:", err && err.code, err && err.message);
-    if(paramsRetries<1 && currentUser){
-      paramsRetries++;
-      setTimeout(function(){ if(currentUser) loadParams(); }, 3000);
-      return;
-    }
-    toast("No se pudieron cargar los parámetros guardados; se muestran los valores del 14 nov.");
-  }).then(function(){ render(LAST_DATA||FALLBACK, LAST_LIVE, LAST_WHEN); });
-}
-function logChange(campo, anterior, nuevo, accion){
-  if(!db) return Promise.resolve();
-  return db.collection("cambios").add({
-    email: currentUser?currentUser.email:"",
-    fecha: firebase.firestore.FieldValue.serverTimestamp(),
-    campo: campo,
-    valorAnterior: String(anterior==null?"":anterior),
-    valorNuevo: String(nuevo==null?"":nuevo),
-    accion: accion
-  }).catch(function(){ /* la bitácora es secundaria; el cambio ya se guardó */ });
-}
-function saveParam(path, value, label){
-  var oldVal=getParam(path);
-  if(oldVal===value){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); return Promise.resolve(); }
-  if(!paramRef){ toast("No se pudo guardar: sin conexión a la base de datos."); return Promise.resolve(); }
-  var update={}; update[path]=value;
-  update.actualizadoPor=currentUser?currentUser.email:"";
-  update.actualizadoEn=firebase.firestore.FieldValue.serverTimestamp();
-  return paramRef.update(update).then(function(){
-    setParam(path, value);
-    return logChange(label, fmtVal(oldVal), fmtVal(value), "modificar");
-  }).then(function(){
-    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
-    loadHistorial();
-    toast("Guardado: "+label);
-  }).catch(function(){
-    toast("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.");
-    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
-  });
-}
-function persistPrecios(){
-  if(!paramRef) return Promise.reject(new Error("sin firestore"));
-  return paramRef.update({
-    precios: PARAMS.precios,
-    actualizadoPor: currentUser?currentUser.email:"",
-    actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+  },function(err){
+    console.error("[BCS] Firestore no permitió leer:",err&&err.code);
+    setSync("local","Guardado en este equipo · sin acceso a la nube ("+(err&&err.code||"error")+")");
   });
 }
 
-/* ---------- Edición en línea ---------- */
-function openNumberEditor(btn, path, label){
-  var host=btn.parentElement;
-  var current=getParam(path);
-  host.innerHTML='<span class="inline-edit"><input type="number" min="0" step="1" value="'+current+'" inputmode="numeric" aria-label="'+esc(label)+'">'
-    +'<button type="button" class="mini-btn save">Guardar</button>'
-    +'<button type="button" class="mini-btn cancel">Cancelar</button></span>';
-  var input=host.querySelector("input");
-  input.focus(); input.select();
-  host.querySelector(".save").addEventListener("click", function(){
-    var v=num(input.value);
-    if(!(v>0)){ toast("Escribe un número mayor que 0."); input.focus(); return; }
-    saveParam(path, v, label);
-  });
-  host.querySelector(".cancel").addEventListener("click", function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
-  input.addEventListener("keydown", function(ev){
-    if(ev.key==="Enter"){ host.querySelector(".save").click(); }
-    if(ev.key==="Escape"){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); }
-  });
+/* ===== Avance ===== */
+function counts(project){
+  var total=0,done=0;
+  project.stages.forEach(function(st){st.steps.forEach(function(s){total++;if(s.done)done++;});});
+  return {total:total,done:done,pct:total?Math.round(done*100/total):0};
 }
-function openPrecioEditor(rowEl, idx, isNew){
-  var p=PARAMS.precios[idx];
-  if(!p) return;
-  rowEl.classList.add("editing");
-  rowEl.innerHTML='<input type="text" data-f="concepto" placeholder="Concepto" value="'+esc(p.concepto)+'" aria-label="Concepto">'
-    +'<input type="text" data-f="rango" placeholder="Rango o precio (ej. $1,250 - $2,600 o Por cotizar)" value="'+esc(p.rango)+'" aria-label="Rango o precio">'
-    +'<input type="text" data-f="nota" placeholder="Nota (opcional)" value="'+esc(p.nota)+'" aria-label="Nota">'
-    +'<div class="row-actions"><button type="button" class="mini-btn save">Guardar</button><button type="button" class="mini-btn cancel">Cancelar</button></div>';
-  var conceptoInput=rowEl.querySelector('[data-f="concepto"]');
-  conceptoInput.focus();
-  rowEl.querySelector(".save").addEventListener("click", function(){
-    var np={
-      concepto: rowEl.querySelector('[data-f="concepto"]').value.trim(),
-      rango: rowEl.querySelector('[data-f="rango"]').value.trim(),
-      nota: rowEl.querySelector('[data-f="nota"]').value.trim()
-    };
-    if(!np.concepto){ toast("Escribe el nombre del concepto."); conceptoInput.focus(); return; }
-    if(!np.rango) np.rango="Por cotizar";
-    var oldP=PARAMS.precios[idx];
-    PARAMS.precios[idx]=np;
-    var campo="Precio: "+np.concepto;
-    var anterior=isNew?"—":(oldP.concepto+" — "+oldP.rango);
-    var nuevo=np.concepto+" — "+np.rango;
-    persistPrecios().then(function(){ return logChange(campo, anterior, nuevo, isNew?"agregar":"modificar"); })
-      .then(function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); loadHistorial(); toast(isNew?"Concepto agregado":"Guardado: "+np.concepto); })
-      .catch(function(){ toast("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."); render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
-  });
-  rowEl.querySelector(".cancel").addEventListener("click", function(){
-    if(isNew){ PARAMS.precios.splice(idx,1); }
-    render(LAST_DATA, LAST_LIVE, LAST_WHEN);
-  });
-}
-function addPrecio(){
-  PARAMS.precios.push({concepto:"", rango:"Por cotizar", nota:""});
-  render(LAST_DATA, LAST_LIVE, LAST_WHEN);
-  var rows=document.querySelectorAll(".price-row");
-  var last=rows[rows.length-1];
-  if(last) openPrecioEditor(last, PARAMS.precios.length-1, true);
-}
-function deletePrecio(idx){
-  var p=PARAMS.precios[idx];
-  if(!p) return;
-  if(!window.confirm("¿Quitar \""+p.concepto+"\" de Precios de referencia? Quedará registrado en el historial.")) return;
-  PARAMS.precios.splice(idx,1);
-  persistPrecios().then(function(){ return logChange("Precio: "+p.concepto, p.concepto+" — "+p.rango, "—", "quitar"); })
-    .then(function(){ render(LAST_DATA, LAST_LIVE, LAST_WHEN); loadHistorial(); toast("Concepto eliminado: "+p.concepto); })
-    .catch(function(){ toast("No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo."); render(LAST_DATA, LAST_LIVE, LAST_WHEN); });
-}
-function saveCalcValues(){
-  var fijos=num(document.getElementById("inFijos").value);
-  var precio=num(document.getElementById("inPrecio").value);
-  var variable=num(document.getElementById("inVariable").value);
-  if(!(fijos>0&&precio>0&&variable>=0)||(precio-variable)<=0){ toast("Revisa los valores: el precio debe ser mayor que el costo variable."); return; }
-  var jobs=[];
-  if(fijos!==PARAMS.costosFijos) jobs.push(saveParam("costosFijos", fijos, "Costos fijos mensuales"));
-  if(precio!==PARAMS.precioMezclado) jobs.push(saveParam("precioMezclado", precio, "Precio mezclado por estudio"));
-  if(variable!==PARAMS.costoVariable) jobs.push(saveParam("costoVariable", variable, "Costo variable por estudio"));
-  if(!jobs.length){ toast("No hay cambios para guardar."); return; }
-  Promise.all(jobs).then(function(){ toast("Valores guardados en el tablero."); });
-}
-document.addEventListener("click", function(e){
-  var eb=e.target.closest("[data-edit]");
-  if(eb){ openNumberEditor(eb, eb.getAttribute("data-edit"), eb.getAttribute("data-label")||"Valor"); return; }
-  var ep=e.target.closest("[data-edit-precio]");
-  if(ep){ var row=ep.closest(".price-row"); openPrecioEditor(row, Number(ep.getAttribute("data-edit-precio")), false); return; }
-  var dp=e.target.closest("[data-del-precio]");
-  if(dp){ deletePrecio(Number(dp.getAttribute("data-del-precio"))); return; }
-  if(e.target.closest("[data-add-precio]")){ addPrecio(); }
-});
-document.getElementById("btnSaveCalc").addEventListener("click", saveCalcValues);
-
-/* ---------- Bitácora (Historial de cambios) ---------- */
-function loadHistorial(){
-  var list=document.getElementById("histList");
-  if(!db){
-    list.innerHTML='<div class="hist-item"><div class="hist-main">El historial se carga cuando la conexión con la base de datos esté lista.</div></div>';
-    return;
+function currentStage(project){
+  for(var i=0;i<project.stages.length;i++){
+    var st=project.stages[i];
+    if(st.steps.some(function(s){return !s.done;}))return st.name;
   }
-  db.collection("cambios").orderBy("fecha","desc").limit(20).get().then(function(snap){
-    var items=[];
-    snap.forEach(function(d){ items.push(d.data()); });
-    renderHistorial(items);
-  }).catch(function(){
-    list.innerHTML='<div class="hist-item"><div class="hist-main">No se pudo cargar el historial.</div></div>';
+  return "Todas las etapas completadas";
+}
+function findProject(id){return state.projects.filter(function(p){return p.id===id;})[0];}
+
+/* ===== Vistas ===== */
+function render(){
+  var el=document.getElementById("view");
+  if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
+  else{view.name="home";renderHome(el);}
+  window.scrollTo(0,0);
+}
+function renderHome(el){
+  var html='<h2 class="view-title">Proyectos</h2>'
+    +'<p class="view-sub">Toca un proyecto para ver sus etapas y pasos. Cuando un paso se completa, se pone en verde.</p>';
+  state.projects.forEach(function(p){
+    var c=counts(p);
+    html+='<button type="button" class="project-card" data-open="'+esc(p.id)+'">'
+      +'<h3>'+esc(p.name)+'</h3><p>'+esc(p.desc||"")+'</p>'
+      +'<div class="progress-row"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
+      +'<div class="pct">'+c.pct+'%</div></div>'
+      +'<div class="meta"><b>'+c.done+' de '+c.total+' pasos</b> completados · Etapa actual: <b>'+esc(currentStage(p))+'</b></div>'
+      +'</button>';
+  });
+  html+='<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button>'
+    +'<div id="newProjectHost"></div>';
+  el.innerHTML=html;
+  el.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open")};render();});
+  });
+  document.getElementById("btnNewProject").addEventListener("click",showNewProjectForm);
+}
+function showNewProjectForm(){
+  var host=document.getElementById("newProjectHost");
+  host.innerHTML='<div class="form-card" style="margin-top:14px">'
+    +'<label for="npName">Nombre del proyecto</label><input id="npName" placeholder="Ej. Gabinete de rayos X en Mexicali">'
+    +'<label for="npDesc">Descripción corta</label><input id="npDesc" placeholder="Qué es y dónde">'
+    +'<label for="npStages">Etapas (una por renglón)</label>'
+    +'<textarea id="npStages" rows="4">1. Definición\n2. Preparación\n3. Ejecución\n4. Cierre</textarea>'
+    +'<p class="hint">Cada etapa nace con un primer paso que puedes editar. Dentro del proyecto puedes agregar más etapas y pasos.</p>'
+    +'<div class="form-actions"><button type="button" class="btn-main" id="npCreate">Crear proyecto</button>'
+    +'<button type="button" class="btn-soft" id="npCancel">Cancelar</button></div></div>';
+  document.getElementById("npName").focus();
+  document.getElementById("npCancel").addEventListener("click",render);
+  document.getElementById("npCreate").addEventListener("click",function(){
+    var name=document.getElementById("npName").value.trim();
+    if(!name){toast("Escribe el nombre del proyecto.");return;}
+    var stages=document.getElementById("npStages").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+    if(!stages.length)stages=["1. Etapa inicial"];
+    var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim(),
+      stages:stages.map(function(sn){return {id:uid("etapa"),name:sn,steps:[
+        step(uid("paso"),"Primer paso de esta etapa","Información del paso")]};})};
+    state.projects.push(project);
+    persist({campo:"Proyecto nuevo: "+name,nuevo:name,accion:"crear"});
+    view={name:"project",projectId:project.id};render();
+    toast("Proyecto creado: "+name);
   });
 }
-function renderHistorial(items){
-  var list=document.getElementById("histList");
-  document.getElementById("histCount").textContent=items.length+" cambios";
-  if(!items.length){
-    list.innerHTML='<div class="hist-item"><div class="hist-main">Aún no hay cambios registrados. Cuando alguien edite un parámetro, aparecerá aquí.</div></div>';
-    return;
+
+function renderProject(el,p){
+  var c=counts(p);
+  var html='<div class="back-row"><button type="button" class="btn-ghost" id="btnBack">‹ Todos los proyectos</button></div>'
+    +'<h2 class="view-title">'+esc(p.name)+'</h2>'
+    +'<p class="view-sub">'+esc(p.desc||"")+'</p>'
+    +'<div class="form-card"><div class="progress-row"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
+    +'<div class="pct">'+c.pct+'%</div></div>'
+    +'<div class="meta"><b>'+c.done+' de '+c.total+' pasos</b> completados · Etapa actual: <b>'+esc(currentStage(p))+'</b></div></div>';
+  p.stages.forEach(function(st,si){
+    var sc={total:st.steps.length,done:st.steps.filter(function(s){return s.done;}).length};
+    sc.pct=sc.total?Math.round(sc.done*100/sc.total):0;
+    var open=st.steps.some(function(s){return !s.done;})&&st.name===currentStage(p);
+    html+='<details class="stage'+(sc.total&&sc.done===sc.total?" done-stage":"")+'"'+(open?" open":"")+'>'
+      +'<summary><div class="stage-head"><div class="stage-num">'+(sc.total&&sc.done===sc.total?"✓":(si+1))+'</div>'
+      +'<h3>'+esc(st.name)+'</h3><div class="stage-count">'+sc.done+"/"+sc.total+'</div></div>'
+      +'<div class="bar"><i style="width:'+sc.pct+'%"></i></div></summary>'
+      +'<div class="stage-body">';
+    st.steps.forEach(function(s,idx){
+      html+='<div class="step'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
+        +'<div class="step-top"><div class="step-dot">'+(s.done?"✓":(idx+1))+'</div>'
+        +'<div><h4>'+esc(s.title)+'</h4><div class="field-label">'+esc(s.field||"Información del paso")+'</div></div></div>'
+        +'<div class="owner-row"><input class="f-value" type="'+(s.type==="date"?"date":"text")+'" placeholder="'+esc(s.field||"Escribe aquí la información")+'" value="'+esc(s.value||"")+'">'
+        +'<input class="f-owner" type="text" placeholder="Responsable (opcional)" value="'+esc(s.owner||"")+'"></div>'
+        +'<div class="step-actions">'
+        +(s.done
+          ?'<span class="done-by">✓ Completado'+(s.doneBy?" por "+esc(s.doneBy):"")+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</span>'
+           +'<button type="button" class="btn-undo" data-action="undo">Desmarcar / corregir</button>'
+          :'<button type="button" class="btn-complete" data-action="complete">Completar paso</button>')
+        +'</div></div>';
+    });
+    html+='<div class="add-row"><button type="button" class="btn-soft" data-add-step="'+esc(st.id)+'">+ Agregar paso</button></div>'
+      +'</div></details>';
+  });
+  html+='<button type="button" class="btn-main" id="btnAddStage">+ Agregar etapa</button>';
+  if(p.reference){
+    html+='<details class="stage" style="margin-top:14px"><summary><div class="stage-head">'
+      +'<div class="stage-num">i</div><h3>Referencia del proyecto</h3></div></summary>'
+      +'<div class="stage-body ref"><ul>'
+      +'<li><b>Punto de equilibrio:</b> 182 estudios al mes (7 por día).</li>'
+      +'<li><b>Locales candidatos</b> cerca de ISSSTECALI: Calzada Cortéz 2170, Fracc. Bahía (Cortez 1608) y Plaza Misión. Ninguno verificado aún para uso de suelo médico, losa, ruta del gantry ni eléctrica.</li>'
+      +'<li><b>Almacenamiento del equipo:</b> máximo 3 × 6 m (18 m²). Opciones: MaxiSpace Ensenada y Minibodegas BC.</li>'
+      +'<li><b>Regla:</b> no desinstalar el tomógrafo sin destino resuelto.</li>'
+      +'</ul></div></details>';
   }
-  list.innerHTML=items.map(function(c){
-    var f=(c.fecha&&c.fecha.toDate)?c.fecha.toDate():null;
-    var fecha=f?f.toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"ahora mismo";
-    var badge=c.accion==="agregar"?"badge-ok":(c.accion==="quitar"?"badge-block":"badge-info");
-    return '<div class="hist-item"><div class="hist-main"><div class="hist-campo">'+esc(c.campo||"")+'</div>'
-      +'<div class="hist-cambio"><b>'+esc(c.valorAnterior||"—")+'</b> → <b>'+esc(c.valorNuevo||"—")+'</b></div></div>'
-      +'<span class="badge '+badge+'">'+esc(c.accion||"")+'</span>'
-      +'<div class="hist-meta">'+esc(c.email||"")+'<br>'+esc(fecha)+'</div></div>';
-  }).join("");
+  el.innerHTML=html;
+  document.getElementById("btnBack").addEventListener("click",function(){view={name:"home",projectId:null};render();});
+  document.getElementById("btnAddStage").addEventListener("click",function(){
+    var name=prompt("Nombre de la nueva etapa:","Etapa nueva");
+    if(!name||!name.trim())return;
+    p.stages.push({id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"Primer paso de esta etapa","Información del paso")]});
+    persist({campo:"Etapa nueva en "+p.name,nuevo:name.trim(),accion:"crear"});render();
+  });
+  el.querySelectorAll("[data-add-step]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var title=prompt("Nombre del nuevo paso:","");
+      if(!title||!title.trim())return;
+      var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-add-step");})[0];
+      st.steps.push(step(uid("paso"),title.trim(),"Información del paso"));
+      persist({campo:"Paso nuevo en "+p.name,nuevo:title.trim(),accion:"crear"});render();
+    });
+  });
+  el.querySelectorAll(".step").forEach(function(node){
+    var st=p.stages.filter(function(x){return x.id===node.getAttribute("data-stage");})[0];
+    var s=st.steps.filter(function(x){return x.id===node.getAttribute("data-step");})[0];
+    var v=node.querySelector(".f-value"),o=node.querySelector(".f-owner");
+    function grab(){s.value=v.value;s.owner=o.value;}
+    v.addEventListener("change",function(){grab();persist();});
+    o.addEventListener("change",function(){grab();persist();});
+    var btn=node.querySelector("[data-action]");
+    btn.addEventListener("click",function(){
+      grab();
+      if(btn.getAttribute("data-action")==="complete"){
+        s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
+        s.doneAt=new Date().toISOString().slice(0,10);
+        persist({campo:p.name+" · "+st.name+" · "+s.title,nuevo:s.value||"Completado",accion:"completar"});
+        toast("✓ Paso completado: "+s.title);
+      }else{
+        s.done=false;s.doneBy="";s.doneAt="";
+        persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
+      }
+      render();
+    });
+  });
 }
 
-/* ================= Autenticación y arranque ================= */
-var appStarted = false;
+/* ===== Acceso ===== */
 function showScreen(id){
-  ["loginScreen","deniedScreen","app"].forEach(function(x){
-    var el=document.getElementById(x);
-    if(el) el.hidden = (x!==id);
-  });
+  ["loginScreen","deniedScreen","appScreen"].forEach(function(x){
+    document.getElementById(x).classList.toggle("hidden",x!==id);});
 }
-function logAuthError(where, err){
-  console.error("[BCS auth] "+where, err && err.code, err && err.message, err);
+function loginError(msg){
+  var e=document.getElementById("loginError");e.textContent=msg;e.classList.remove("hidden");
 }
-/* Mensaje en español según el código real de Firebase, para que el
-   usuario (y quien lo ayuda) sepa qué falló en lugar de ver un error
-   genérico. */
-function authErrorMessage(code){
-  switch(code){
-    case "auth/unauthorized-domain":
-      return "Este dominio no está autorizado en Firebase Auth. Pídele a Gael que lo agregue en Dominios autorizados de Authentication.";
-    case "auth/popup-closed-by-user":
-      return "Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.";
-    case "auth/popup-blocked":
-      return "El navegador bloqueó la ventana emergente. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.";
-    case "auth/cancelled-popup-request":
-      return "Ya había un inicio de sesión en curso. Espera un momento e inténtalo de nuevo.";
-    case "auth/network-request-failed":
-      return "Falló la conexión con Google. Revisa tu internet e inténtalo de nuevo.";
-    case "auth/operation-not-allowed":
-      return "El inicio de sesión con Google no está habilitado en Firebase Auth.";
-    case "auth/operation-not-supported-in-this-environment":
-      return "Este navegador no admite el inicio con Google aquí. Prueba en Chrome.";
-    case "auth/account-exists-with-different-credential":
-      return "Ese correo ya tiene cuenta con otro método de inicio de sesión.";
-    case "auth/user-cancelled":
-      return "Cancelaste el inicio de sesión. Inténtalo de nuevo.";
-    case "auth/web-storage-unsupported":
-      return "El navegador no permite guardar la sesión (almacenamiento bloqueado). Revisa la configuración de cookies e inténtalo de nuevo.";
-    default:
-      return "No se pudo iniciar sesión con Google. Inténtalo de nuevo.";
-  }
-}
-function showLoginError(msg, code){
-  var e=document.getElementById("loginError");
-  e.textContent="";
-  e.appendChild(document.createTextNode(msg));
-  if(code){
-    var c=document.createElement("div");
-    c.style.cssText="font-family:ui-monospace,monospace;font-size:12px;margin-top:6px;opacity:.9";
-    c.textContent="Código: "+code;
-    e.appendChild(c);
-  }
-  e.classList.add("show");
-}
-function startApp(user){
-  if(appStarted) return; appStarted=true;
-  currentUser=user;
-  var chip=document.getElementById("userChip");
-  chip.textContent="👤 "+user.email; chip.hidden=false;
-  document.getElementById("btnSignOut").hidden=false;
-  /* La pantalla del tablero se muestra ANTES de cualquier lectura de
-     datos: si Firestore o la hoja fallan, el usuario ya está dentro y
-     ve los datos guardados, no un error de login. */
-  showScreen("app");
-  try{
-    render(FALLBACK,false);
-    loadParams();
-    loadHistorial();
-    loadLive(false);
-  }catch(err){
-    console.error("[BCS] error al arrancar el tablero tras el login:", err);
-    toast("El tablero se abrió con los datos guardados; algunos datos en vivo pueden tardar en cargar.");
-  }
-}
-function signOut(){
-  currentUser=null;
-  appStarted=false;
-  if(window.firebase && firebase.auth) firebase.auth().signOut();
-  showScreen("loginScreen");
-}
-function bootAuth(){
-  var configured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.length>10 && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId;
-  if(!configured || typeof firebase==="undefined" || !firebase.auth){
-    showLoginError("La autenticación aún no está configurada. Pídele a Gael que complete la configuración de inicio de sesión.");
-    document.getElementById("btnGoogle").disabled=true;
-    showScreen("loginScreen");
-    return;
-  }
-  try { firebase.initializeApp(FIREBASE_CONFIG); } catch(e){ /* ya inicializado */ }
-  try{
-    db=firebase.firestore();
-    paramRef=db.doc("parametros/principales");
-  }catch(e){
-    /* Sin Firestore el login sigue funcionando: el tablero usa los datos
-       guardados y avisa que los cambios no se guardarán. */
-    console.error("[BCS] Firestore no disponible:", e);
-    db=null; paramRef=null;
-  }
+function init(){
+  if(!window.firebase){showScreen("loginScreen");loginError("No cargó el inicio de sesión. Revisa tu conexión y recarga.");return;}
+  firebase.initializeApp(FIREBASE_CONFIG);
   var auth=firebase.auth();
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(err){
-    logAuthError("setPersistence", err);
-  });
+  db=firebase.firestore();
   auth.onAuthStateChanged(function(user){
-    if(!user){ showScreen("loginScreen"); return; }
+    if(!user){currentUser=null;showScreen("loginScreen");return;}
     var email=String(user.email||"").trim().toLowerCase();
-    console.info("[BCS auth] sesión activa:", email);
-    if(ALLOWED_EMAILS.indexOf(email)>=0){ startApp(user); }
-    else{
-      console.info("[BCS auth] correo fuera de la allowlist:", email);
-      document.getElementById("deniedText").textContent="Tu cuenta "+user.email+" no está autorizada para ver el tablero de Baja Care Supplies.";
+    if(ALLOWED_EMAILS.indexOf(email)>=0){
+      currentUser=user;showScreen("appScreen");render();startSync();
+    }else{
+      document.getElementById("deniedText").textContent=
+        "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies.";
       showScreen("deniedScreen");
     }
   });
-  /* Resultado de un inicio con redirect (flujo principal): al volver de
-     Google la página se recarga y getRedirectResult entrega el resultado.
-     Si no hubo redirect, resuelve con null y no se muestra nada. */
-  auth.getRedirectResult().then(function(result){
-    if(result && result.user){
-      console.info("[BCS auth] redirect completado:", result.user.email);
-    }
-  }).catch(function(err){
-    if(err && err.code==="auth/no-auth-event") return;
-    logAuthError("getRedirectResult", err);
-    showLoginError(authErrorMessage(err && err.code), err && err.code);
+  auth.getRedirectResult().catch(function(err){
+    if(err&&err.code!=="auth/no-auth-event")loginError("No se pudo completar el inicio de sesión. Inténtalo de nuevo.");
   });
   document.getElementById("btnGoogle").addEventListener("click",function(){
     var provider=new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    /* Flujo principal: redirect. El popup fallaba en móvil y en la PWA
-       instalada: el intercambio con Google se completaba en el servidor
-       (el usuario quedaba creado en Firebase Auth) pero la ventana
-       emergente no lograba devolver el resultado a la página, así que
-       la promesa rechazaba y se mostraba el error genérico. El redirect
-       sale de la página y vuelve a ella, sin ventana emergente, y es el
-       flujo recomendado por Firebase para móvil. */
+    provider.setCustomParameters({prompt:"select_account"});
     auth.signInWithRedirect(provider).catch(function(err){
-      logAuthError("signInWithRedirect", err);
-      if(err && err.code==="auth/operation-not-supported-in-this-environment"){
-        /* Último recurso: popup, solo donde el redirect no aplica. */
-        auth.signInWithPopup(provider).catch(function(err2){
-          logAuthError("signInWithPopup (fallback)", err2);
-          showLoginError(authErrorMessage(err2 && err2.code), err2 && err2.code);
-        });
-      } else {
-        showLoginError(authErrorMessage(err && err.code), err && err.code);
-      }
+      if(err&&err.code==="auth/operation-not-supported-in-this-environment"){
+        auth.signInWithPopup(provider).catch(function(){loginError("No se pudo iniciar sesión. Inténtalo de nuevo.");});
+      }else{loginError("No se pudo iniciar sesión. Inténtalo de nuevo.");}
     });
   });
-  document.getElementById("btnSignOut").addEventListener("click",signOut);
-  document.getElementById("btnSignOutDenied").addEventListener("click",signOut);
+  function out(){auth.signOut().then(function(){showScreen("loginScreen");});}
+  document.getElementById("btnSignOut").addEventListener("click",out);
+  document.getElementById("btnSignOutDenied").addEventListener("click",out);
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
 }
-
-/* Huella / Face ID (passkeys, WebAuthn): NO implementado a propósito.
-   Firebase Authentication no tiene proveedor nativo de passkeys: añadir
-   huella o Face ID exige un backend propio (Cloud Functions que corran
-   la ceremonia WebAuthn y emitan tokens personalizados de Firebase) o
-   una extensión de terceros, y este proyecto está en plan Spark sin
-   facturación (la extensión oficial de WebAuthn exige Blaze). El login
-   de Google sigue siendo la única vía de entrada. Nota práctica: si la
-   cuenta de Google del socio ya tiene su propio passkey (g.co/passkeys),
-   el inicio de sesión de Google puede pedirle la huella o el Face ID
-   directamente, sin que la app haga nada. */
-
-/* PWA: registra el service worker */
-if("serviceWorker" in navigator){
-  window.addEventListener("load",function(){
-    navigator.serviceWorker.register("/sw.js").catch(function(){/* sin SW, la app sigue funcionando */});
-  });
-}
-
-bootAuth();
+document.addEventListener("DOMContentLoaded",init);
 </script>
 </body>
 </html>
