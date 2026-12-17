@@ -3,7 +3,7 @@
    v7 (17 dic 2026): rediseño premium dashboard/detalle/login; v6 login nuevo; no cachear navegación ni respuestas
    con parámetros, para no atrapar el regreso de Google (auth) ni
    servir una versión vieja del HTML. */
-var CACHE_NAME = "bcs-proyectos-v7";
+var CACHE_NAME = "bcs-proyectos-v8";
 var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});

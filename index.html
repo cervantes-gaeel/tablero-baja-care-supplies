@@ -176,6 +176,12 @@ h2.view-title{font-size:34px;margin:0;letter-spacing:-.03em;line-height:1.08}
 .step-dot{width:34px;height:34px;border-radius:50%;border:2.5px solid #a9bccd;color:var(--muted);font-weight:950;display:flex;align-items:center;justify-content:center;flex:0 0 34px;background:#fff;font-size:14px}
 .step.done .step-dot{background:var(--green);border-color:var(--green);color:#fff;font-size:17px;box-shadow:0 7px 16px rgba(21,153,71,.28)}
 .step h4{margin:4px 0 3px;font-size:17px;line-height:1.32;letter-spacing:-.01em}
+.step-title-wrap{flex:1;min-width:0}
+.step input.f-title{font-size:16.5px;font-weight:850;color:var(--ink);padding:11px 12px}
+.step input.f-title::placeholder{font-weight:650;color:#93a5ba}
+.field-help{color:var(--muted);font-size:12.5px;line-height:1.45;margin:-2px 0 7px}
+.draft-note{color:var(--muted);font-size:12px;font-weight:750;margin-top:9px;min-height:16px}
+.draft-note.saved{color:#0f6b36}
 .step .field-label{color:var(--muted);font-size:13.5px;line-height:1.45}
 .step .owner-row{display:grid;grid-template-columns:1fr;gap:11px;margin-top:auto}
 .field{display:block}
@@ -362,7 +368,7 @@ var LS_KEY="bcs_multiproyectos_v2";
 var state=loadLocal()||seedState();
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
-var saveTimer=null, lastRemoteStamp="", syncMode="conectando";
+var saveTimer=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null;
 
 function loadLocal(){
   try{var raw=localStorage.getItem(LS_KEY);if(!raw)return null;var s=JSON.parse(raw);
@@ -425,7 +431,13 @@ function startSync(){
     var remote=data.multiproyectos;
     if(remote&&Array.isArray(remote.projects)){
       if(remote.updatedAt&&remote.updatedAt!==lastRemoteStamp&&remote.updatedAt>(state.updatedAt||"")){
-        state=remote;saveLocal();render();
+        var ae=document.activeElement;
+        if(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")||ae.classList.contains("f-owner"))){
+          /* No re-renderizar mientras alguien escribe: se perderían foco y borrador. */
+          deferredRemote=remote;
+        }else{
+          state=remote;saveLocal();render();
+        }
       }
       setSync("ok","✓ Sincronizado con el equipo");
     }else{
@@ -532,8 +544,8 @@ function showNewProjectForm(){
     var stages=document.getElementById("npStages").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
     if(!stages.length)stages=["1. Etapa inicial"];
     var project={id:uid("proyecto"),name:name,desc:document.getElementById("npDesc").value.trim(),
-      stages:stages.map(function(sn){return {id:uid("etapa"),name:sn,steps:[
-        step(uid("paso"),"Primer paso de esta etapa","Información del paso")]};})};
+      stages:stages.map(function(sn,si){return {id:uid("etapa"),name:sn,steps:[
+        step(uid("paso"),si===0?"Definir el alcance del proyecto":"","Información / resultado de este paso")]};})};
     state.projects.push(project);
     persist({campo:"Proyecto nuevo: "+name,nuevo:name,accion:"crear"});
     view={name:"project",projectId:project.id};render();
@@ -574,13 +586,23 @@ function renderProject(el,p){
       +'<div class="bar"><i style="width:'+sc.pct+'%"></i></div></summary>'
       +'<div class="stage-body"><div class="steps-grid">';
     st.steps.forEach(function(s,idx){
+      var isGenericTitle=(s.title==="Primer paso de esta etapa");
+      var infoHelp=(s.field&&s.field!=="Información del paso"&&s.field!=="Información / resultado de este paso")
+        ? s.field
+        : "Qué se acordó, qué quedó definido o el dato que deja este paso.";
       html+='<div class="step'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
         +'<div class="step-top"><div class="step-dot">'+(s.done?"✓":(idx+1))+'</div>'
-        +'<div><h4>'+esc(s.title)+'</h4><div class="field-label">'+esc(s.field||"Información del paso")+'</div></div></div>'
-        +'<div class="owner-row"><label class="field"><span>'+esc(s.field||"Información del paso")+'</span>'
-        +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" placeholder="Escribe aquí la información" value="'+esc(s.value||"")+'"></label>'
+        +'<div class="step-title-wrap"><label class="field"><span>Nombre del paso</span>'
+        +'<input class="f-title" type="text" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"></label>'
+        +(isGenericTitle?'<div class="field-help">Este es un paso de ejemplo: cambia el nombre por el paso real de esta etapa.</div>':'')
+        +'</div></div>'
+        +'<div class="owner-row"><label class="field"><span>Información / resultado de este paso</span>'
+        +'<div class="field-help">'+esc(infoHelp)+'</div>'
+        +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" placeholder="Escribe aquí el resultado" value="'+esc(s.value||"")+'"></label>'
         +'<label class="field"><span>Responsable</span>'
-        +'<input class="f-owner" type="text" placeholder="Opcional" value="'+esc(s.owner||"")+'"></label></div>'
+        +'<div class="field-help">Quién lo hace o lo confirma.</div>'
+        +'<input class="f-owner" type="text" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label></div>'
+        +'<div class="draft-note" aria-live="polite"></div>'
         +'<div class="step-actions">'
         +(s.done
           ?'<span class="done-by">✓ Completado'+(s.doneBy?" por "+esc(s.doneBy):"")+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</span>'
@@ -613,28 +635,51 @@ function renderProject(el,p){
   document.getElementById("btnAddStage").addEventListener("click",function(){
     var name=prompt("Nombre de la nueva etapa:","Etapa nueva");
     if(!name||!name.trim())return;
-    p.stages.push({id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"Primer paso de esta etapa","Información del paso")]});
+    p.stages.push({id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"","Información / resultado de este paso")]});
     persist({campo:"Etapa nueva en "+p.name,nuevo:name.trim(),accion:"crear"});render();
   });
   el.querySelectorAll("[data-add-step]").forEach(function(b){
     b.addEventListener("click",function(){
-      var title=prompt("Nombre del nuevo paso:","");
-      if(!title||!title.trim())return;
       var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-add-step");})[0];
-      st.steps.push(step(uid("paso"),title.trim(),"Información del paso"));
-      persist({campo:"Paso nuevo en "+p.name,nuevo:title.trim(),accion:"crear"});render();
+      var ns=step(uid("paso"),"","Información / resultado de este paso");
+      st.steps.push(ns);
+      persist({campo:"Paso nuevo en "+p.name,nuevo:"(sin nombre todavía)",accion:"crear"});render();
+      var node=el.querySelector('[data-step="'+ns.id+'"] .f-title');
+      if(node){node.scrollIntoView({behavior:"smooth",block:"center"});node.focus();}
     });
   });
   el.querySelectorAll(".step").forEach(function(node){
     var st=p.stages.filter(function(x){return x.id===node.getAttribute("data-stage");})[0];
     var s=st.steps.filter(function(x){return x.id===node.getAttribute("data-step");})[0];
-    var v=node.querySelector(".f-value"),o=node.querySelector(".f-owner");
-    function grab(){s.value=v.value;s.owner=o.value;}
-    v.addEventListener("change",function(){grab();persist();});
-    o.addEventListener("change",function(){grab();persist();});
+    var t=node.querySelector(".f-title"),v=node.querySelector(".f-value"),o=node.querySelector(".f-owner");
+    var note=node.querySelector(".draft-note");
+    function grab(){s.title=t.value.trim();s.value=v.value;s.owner=o.value;}
+    function autosave(){
+      grab();saveLocal();
+      if(note){note.textContent="Guardando borrador…";note.classList.remove("saved");}
+      clearTimeout(node._draftTimer);
+      node._draftTimer=setTimeout(function(){
+        grab();persist();
+        if(note){note.textContent="✓ Borrador guardado automáticamente";note.classList.add("saved");}
+      },650);
+    }
+    [t,v,o].forEach(function(inp){
+      inp.addEventListener("input",autosave);
+      inp.addEventListener("change",function(){grab();persist();});
+      inp.addEventListener("blur",function(){
+        grab();persist();
+        if(deferredRemote&&deferredRemote.updatedAt>(state.updatedAt||"")){
+          /* Llegó un cambio del equipo mientras se escribía; el borrador local ya se guardó arriba. */
+          deferredRemote=null;
+        }
+      });
+    });
     var btn=node.querySelector("[data-action]");
     btn.addEventListener("click",function(){
       grab();
+      if(btn.getAttribute("data-action")==="complete"&&!s.title){
+        toast("Primero escribe el nombre del paso.");t.focus();return;
+      }
       if(btn.getAttribute("data-action")==="complete"){
         s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
         s.doneAt=new Date().toISOString().slice(0,10);
