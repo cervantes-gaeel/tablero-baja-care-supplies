@@ -22,11 +22,12 @@ input,textarea{font-family:inherit;font-size:15px}
 .screen{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:72px 16px 32px}
 .login-screen{padding:0;align-items:stretch;justify-content:stretch;background:#fff}
 .login-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);width:100%;min-height:100vh;min-height:100dvh}
-.login-photo{position:relative;min-height:100%;background:#0a2342 url("/login-fachada.jpg") center/cover no-repeat}
-.login-photo::after{content:"";position:absolute;inset:0;background:rgba(10,35,66,.52)}
-.login-photo-caption{position:absolute;z-index:1;left:36px;right:36px;bottom:32px;color:#fff}
-.login-photo-caption b{display:block;font-size:21px;font-weight:650;line-height:1.25}
-.login-photo-caption span{display:block;margin-top:5px;font-size:14px;color:#dbe6f2}
+.login-media{position:relative;min-height:100%;overflow:hidden;background:#050b18 url("/login-video-poster.jpg") center/cover no-repeat}
+.login-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.login-media-caption{position:absolute;z-index:1;left:36px;right:36px;bottom:32px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+.login-media-caption b{display:block;font-size:21px;font-weight:650;line-height:1.25}
+.login-media-caption span{display:block;margin-top:5px;font-size:14px;color:#dbe6f2}
+@media(prefers-reduced-motion:reduce){.login-video{display:none}}
 .login-panel{display:flex;align-items:center;justify-content:center;background:#fff;padding:40px 36px}
 .login-card{width:100%;max-width:384px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 28px 24px}
 .login-panel .login-card{border:0;border-radius:0;padding:0}
@@ -254,9 +255,10 @@ main{padding:16px 14px 48px}.head{padding:10px 14px}.head .brand span{display:no
 .screen{padding-top:40px}
 .login-screen{padding:0}
 .login-layout{grid-template-columns:1fr;grid-template-rows:190px 1fr;min-height:100dvh}
-.login-photo{min-height:190px}
-.login-photo-caption{left:20px;right:20px;bottom:16px}
-.login-photo-caption b{font-size:18px}
+.login-media{min-height:190px}
+.login-media-caption{left:20px;right:20px;bottom:14px}
+.login-media-caption b{font-size:17px}
+.login-media-caption span{font-size:13px;margin-top:2px}
 .login-panel{align-items:flex-start;padding:28px 22px 36px}
 .users-head{display:none}
 .user-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
@@ -292,8 +294,11 @@ input,textarea{font-size:16px}
 <!-- ======== LOGIN ======== -->
 <section id="loginScreen" class="screen login-screen">
   <div class="login-layout">
-    <div class="login-photo" aria-hidden="true">
-      <div class="login-photo-caption"><b>Baja Care Supplies</b><span>Tomografía · Mastografía · Rayos X</span></div>
+    <div class="login-media" aria-hidden="true">
+      <video class="login-video" id="loginVideo" autoplay muted loop playsinline preload="auto" poster="/login-video-poster.jpg">
+        <source src="/login-video.mp4" type="video/mp4">
+      </video>
+      <div class="login-media-caption"><b>Baja Care Supplies</b><span>Tomografía · Mastografía · Rayos X</span></div>
     </div>
     <div class="login-panel">
       <div class="login-card">
@@ -1644,6 +1649,10 @@ function init(){
         clearAttempt();
         loginError(friendlyAuthError(err),err);
       });
+  }
+  var loginVideo=document.getElementById("loginVideo");
+  if(loginVideo&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    loginVideo.removeAttribute("autoplay");loginVideo.pause();
   }
   var primaryMethod=isStandalone()?"redirect":"popup";
   document.getElementById("btnGoogle").addEventListener("click",function(){signIn(primaryMethod);});

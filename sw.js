@@ -1,10 +1,10 @@
 /* Service worker: Proyectos Baja Care Supplies (multiproyectos v2).
    Sube CACHE_NAME cuando cambien los archivos de la app.
-   v14 (17 dic 2026): editar nombre de usuarios existentes; v13 nombre corto en Estado, login con foto de fachada, usuarios y roles (Administrador/Supervisor/Colaborador); v12 pasos en lista con ruedita de opciones y botones simplificados; v11 foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
+   v15 (17 dic 2026): video del logo en el login en vez de foto de fachada; v14 editar nombre de usuarios existentes; v13 nombre corto en Estado, login con foto de fachada, usuarios y roles (Administrador/Supervisor/Colaborador); v12 pasos en lista con ruedita de opciones y botones simplificados; v11 foto de portada y fotos de referencia por proyecto, borrar paso con confirmación; v10 rediseño sobrio sin look de IA; v9 alineación de campos; v8 pasos editables; v7 rediseño premium; v6 login nuevo; no cachear navegación ni respuestas
    con parámetros, para no atrapar el regreso de Google (auth) ni
    servir una versión vieja del HTML. */
-var CACHE_NAME = "bcs-proyectos-v14";
-var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg","/fachada-ensenada.jpg","/login-fachada.jpg"];
+var CACHE_NAME = "bcs-proyectos-v15";
+var SHELL = ["/","/index.html","/manifest.json","/logo.jpg","/icon-192.jpg","/icon-512.jpg","/apple-touch-icon.jpg","/favicon-64.jpg","/fachada-ensenada.jpg","/login-video-poster.jpg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE_NAME;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
@@ -13,6 +13,7 @@ self.addEventListener("fetch",function(e){
   /* Solo mismo origen: Firebase/Google auth y Firestore van directo
      a la red, nunca por caché. */
   if(url.origin!==self.location.origin)return;
+  if(/\.mp4$/i.test(url.pathname))return;
   /* Navegación (incluye el regreso del redirect de Google, que puede
      traer parámetros): siempre red, sin guardar la respuesta. Solo
      si no hay red se sirve el HTML cacheado como respaldo. */
