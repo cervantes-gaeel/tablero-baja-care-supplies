@@ -585,6 +585,23 @@ input,textarea,select{font-size:16px}
 </div>
 <div id="printArea" class="print-area" aria-hidden="true"></div>
 
+<script>
+/* Vigilancia de arranque: si el SDK de Firebase se cuelga al cargar,
+   el script principal nunca corre y el login quedaria muerto en
+   "Verificando tu sesion". Este temporizador corre antes y avisa. */
+window.__bcsBootTimer=setTimeout(function(){
+  if(window.__bcsInitStarted)return;
+  var st=document.getElementById("loginStatus");
+  var er=document.getElementById("loginError");
+  if(st)st.textContent="";
+  if(er){er.textContent="El inicio de sesión tardó demasiado en cargar. Toca Continuar con Google para recargar e intentarlo de nuevo.";
+    er.classList.remove("hidden");}
+  var b=document.getElementById("btnGoogle");
+  if(b)b.addEventListener("click",function(){location.reload();});
+  var a=document.getElementById("btnGoogleAlt");
+  if(a)a.addEventListener("click",function(){location.reload();});
+},12000);
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -888,8 +905,9 @@ function migrateProyectoIA(stateObj){
 
 /* ===== Estado y guardado ===== */
 var LS_KEY="bcs_multiproyectos_v2";
-var state=ensureStateShape(loadLocal()||seedState());
-var migrationDirty=migrateProyectoIA(state);
+var state,migrationDirty=false;
+try{state=ensureStateShape(loadLocal()||seedState());migrationDirty=migrateProyectoIA(state);}
+catch(e){console.error("[BCS] Estado local ilegible, se usa semilla:",e);state=ensureStateShape(seedState());}
 if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
@@ -3849,7 +3867,13 @@ function readAttempt(){
 }
 function clearAttempt(){try{sessionStorage.removeItem(ATTEMPT_KEY);}catch(e){}}
 
+function withTimeout(promise,ms){
+  return Promise.race([Promise.resolve(promise),
+    new Promise(function(resolve){setTimeout(function(){resolve(null);},ms);})]);
+}
 function init(){
+  window.__bcsInitStarted=true;
+  if(window.__bcsBootTimer)clearTimeout(window.__bcsBootTimer);
   if(!window.firebase){showScreen("loginScreen");loginError("No cargó el inicio de sesión. Revisa tu conexión y recarga.");return;}
   firebase.initializeApp(FIREBASE_CONFIG);
   var auth=firebase.auth();
@@ -3866,15 +3890,19 @@ function init(){
     document.getElementById("loginError").classList.add("hidden");
     loginBusy(true);
     loginStatus(method==="redirect"?"Te llevamos a Google…":"Abriendo Google…");
-    /* Persistencia local explícita: la sesión debe sobrevivir al
-       regreso de Google y a cerrar la pestaña. */
-    return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-      .catch(function(){/* si el navegador la rechaza, sigue el default */})
-      .then(function(){
-        markAttempt(method);
-        if(method==="redirect")return auth.signInWithRedirect(provider());
-        return auth.signInWithPopup(provider());
-      })
+    /* Persistencia local explícita, pero SIN esperar a que termine:
+       setPersistence usa IndexedDB y en algunos navegadores se cuelga
+       sin resolver ni rechazar; esperar dejaba los dos botones muertos
+       y el popup ademas perdia el gesto del clic. LOCAL ya es el
+       default, asi que se pide y se sigue de inmediato. */
+    try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});}catch(e){}
+    markAttempt(method);
+    var started;
+    try{
+      started=(method==="redirect")?auth.signInWithRedirect(provider())
+                                   :auth.signInWithPopup(provider());
+    }catch(syncErr){started=Promise.reject(syncErr);}
+    return Promise.resolve(started)
       .then(function(){loginBusy(false);loginStatus("Entrando…");})
       .catch(function(err){
         var code=err&&err.code||"";
@@ -3949,9 +3977,11 @@ function init(){
   /* Primero se procesa el regreso de Google (redirect) y solo
      después se escucha el estado de sesión: sin esta espera, el
      primer "sin usuario" regresaba al login en bucle. */
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .catch(function(){})
-    .then(function(){return auth.getRedirectResult();})
+  /* Con tiempos limite: si setPersistence o getRedirectResult se
+     cuelgan (IndexedDB bloqueado), igual se registra el escucha de
+     sesion en vez de quedarse en "Verificando tu sesion" para siempre. */
+  withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}),2500)
+    .then(function(){return withTimeout(auth.getRedirectResult(),4000);})
     .then(function(result){
       if(result&&result.user){clearAttempt();}
       else{
