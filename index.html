@@ -913,6 +913,62 @@ button.portal-activity-item:hover{background:#f7f9fb}
 @media(max-width:820px){
 .program-filter-meta .btn-soft{min-height:44px}
 }
+
+/* ===== v45: Licitaciones como Proyectos (filas + etapas/pasos) ===== */
+.licitacion-list{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:visible}
+.licitacion-list-head,.licitacion-row{display:grid;grid-template-columns:minmax(260px,1.35fr) minmax(170px,.75fr) minmax(250px,1fr) 44px 20px;gap:16px;align-items:center;padding:11px 16px}
+.licitacion-list-head{padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--faint);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.licitacion-row{background:#fff;border-bottom:1px solid var(--line);cursor:pointer;min-width:0}
+.licitacion-row:last-child{border-bottom:0}
+.licitacion-row:hover{background:#f7f9fb}
+.licitacion-row:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+.licitacion-row.urgent{box-shadow:inset 4px 0 0 #c8102e}
+.licitacion-row.soon{box-shadow:inset 4px 0 0 #d99a00}
+.licitacion-row.closed{opacity:.78}
+.licitacion-main{display:flex;gap:12px;align-items:center;min-width:0}
+.licitacion-mark{width:52px;height:52px;flex:0 0 52px;border-radius:6px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:750;letter-spacing:.03em}
+.licitacion-text{min-width:0}
+.licitacion-text h3{margin:0;font-size:15.5px;font-weight:680;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.licitacion-text p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.licitacion-stage-meta{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.licitacion-stage-meta b{color:var(--ink)}
+.licitacion-progress{min-width:0}
+.licitacion-progress-top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:6px}
+.licitacion-progress-top b{color:var(--ink)}
+.licitacion-keydates{display:grid;gap:3px;min-width:0;color:var(--muted);font-size:13px;line-height:1.4}
+.licitacion-keydates span{overflow-wrap:anywhere}
+.licitacion-keydates b{color:var(--ink);font-weight:650}
+.licitacion-keydates .urgency-overdue,.licitacion-keydates .urgency-today{color:#9c1128;font-weight:700}
+.licitacion-keydates .urgency-soon{color:#7a5600;font-weight:700}
+.licitacion-row-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.licitacion-head .project-head-top{align-items:flex-start}
+.licitacion-head-mark{width:96px;height:72px;flex:0 0 96px;border-radius:6px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:750;letter-spacing:.04em}
+.licitacion-head-notes{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.licitacion-head-link{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;color:var(--navy);font-weight:650;text-decoration:none}
+.licitacion-head-link:hover{text-decoration:underline}
+.step-editor textarea.f-lic-value{width:100%;min-height:68px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none;resize:vertical;line-height:1.45}
+.step-editor textarea.f-lic-value:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+@media(pointer:coarse){[data-lic-paste-capture]{display:none!important}}
+@media(max-width:1100px){
+.licitacion-list-head,.licitacion-row{grid-template-columns:minmax(230px,1.25fr) minmax(150px,.7fr) minmax(210px,.95fr) 44px 18px;gap:12px;padding-left:14px;padding-right:14px}
+}
+@media(max-width:820px){
+.licitacion-list-head{display:none}
+.licitacion-row{grid-template-columns:minmax(0,1fr) 44px;gap:10px 12px;padding:13px 14px}
+.licitacion-main{grid-column:1}
+.licitacion-row>.gear-wrap{grid-column:2;grid-row:1}
+.licitacion-progress{grid-column:1/-1;grid-row:2}
+.licitacion-keydates{grid-column:1/-1;grid-row:3}
+.licitacion-row>.row-chevron{display:none}
+.licitacion-mark{width:46px;height:46px;flex-basis:46px}
+.licitacion-head .project-head-top{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;grid-template-areas:none;gap:12px}
+.licitacion-head-mark{grid-column:1;grid-row:1}
+.licitacion-head .gear-wrap{grid-column:3;grid-row:1}
+[data-lic-paste-capture]{display:none!important}
+.licitacion-head-mark{width:72px;height:56px;flex-basis:72px;font-size:18px}
+.licitacion-head .project-head-text{grid-column:1/-1}
+.licitacion-head .gear-wrap{justify-self:end}
+}
 </style>
 </head>
 <body>
@@ -1151,7 +1207,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
 <div id="licitacionDialogOverlay" class="app-dialog-overlay hidden">
   <div class="app-dialog licitacion-dialog" role="dialog" aria-modal="true" aria-labelledby="licitacionDialogTitle" aria-describedby="licitacionDialogHint">
     <h2 id="licitacionDialogTitle">Nueva licitación</h2>
-    <p id="licitacionDialogHint">Se guarda en Licitaciones y se sincroniza con el equipo.</p>
+    <p id="licitacionDialogHint">Al crearla nace con etapas y pasos, igual que un proyecto, y se sincroniza con el equipo.</p>
     <div class="licitacion-form-grid">
       <div>
         <label for="licitacionInstitucion">Institución</label>
@@ -1591,7 +1647,7 @@ try{state=ensureStateShape(loadLocal()||seedState());migrationDirty=migrateProye
 catch(e){console.error("[BCS] Estado local ilegible, se usa semilla:",e);state=ensureStateShape(seedState());}
 if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null;
-var view={name:"portal",projectId:null,stepId:null};
+var view={name:"portal",projectId:null,stepId:null,licitacionId:null};
 var saveTimer=null, pendingPersistLog=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
 /* Ancestro común para fusión 3 vías: último estado remoto conocido.
    Se persiste en este equipo para que, al reabrir, el primer snapshot
@@ -2056,39 +2112,312 @@ function licitacionLabel(item){
   if(!parts.length&&item.objeto)parts.push(item.objeto);
   return parts.join(" · ")||"Licitación sin número";
 }
+var LICITACION_DEFAULT_STAGES=[
+  {key:"deteccion",name:"1. Detección y decisión",steps:[
+    ["registrar","Registrar institución, número, objeto y fechas","Datos confirmados de la convocatoria"],
+    ["giro","Revisar si es del giro y conviene participar","Partidas de interés y motivo"],
+    ["decision","Decidir participar o descartar","Decisión y quién la tomó"],
+    ["responsable","Asignar responsable y fechas clave","Responsable, junta y apertura"]
+  ]},
+  {key:"bases",name:"2. Revisión de bases",steps:[
+    ["descargar","Descargar bases y anexos","Dónde quedaron las bases y anexos"],
+    ["requisitos","Revisar requisitos y partidas","Partidas a ofertar y requisitos críticos"],
+    ["anexo41","Anexo 4.1 o equivalente completo por partida","Anexo revisado por partida (checklist T-129)"],
+    ["anexo48","Anexo 4.8 firmado para todas las partidas","Anexo firmado y verificado (checklist T-129)"],
+    ["origen","País de origen contra el régimen de exclusión","Origen confirmado por partida (checklist T-129)"],
+    ["soporte","Cada especificación con soporte en catálogo, folleto o manual","Soporte localizado por especificación (checklist T-129)"],
+    ["dudas","Detectar requisitos que nos dejen fuera y dudas para la junta","Riesgos y preguntas para la junta"]
+  ]},
+  {key:"junta",name:"3. Junta de aclaraciones",steps:[
+    ["preguntas","Preparar preguntas de aclaración","Preguntas listas"],
+    ["enviar-preguntas","Enviar preguntas en tiempo","Folio o comprobante de envío"],
+    ["asistir-junta","Asistir o seguir la junta de aclaraciones","Quién asistió y acuerdos"],
+    ["acta","Revisar acta y cambios a las bases","Cambios que afectan la propuesta"],
+    ["actualizar","Actualizar requisitos y fechas tras la junta","Requisitos y fechas finales"]
+  ]},
+  {key:"propuesta",name:"4. Preparación de propuesta",steps:[
+    ["partidas","Definir partidas a ofertar","Partidas finales"],
+    ["costos","Cotizar equipos/materiales y costos","Costos y proveedores"],
+    ["tecnica","Armar propuesta técnica","Propuesta técnica lista"],
+    ["economica","Armar propuesta económica","Precios finales por partida"],
+    ["legales","Revisar anexos firmados y documentos legales","Documentos completos y firmados"],
+    ["checklist-final","Checklist final T-129 antes de entregar","Anexos, origen y soporte de especificaciones verificados"],
+    ["entregar","Subir o entregar la propuesta en tiempo","Folio o comprobante de entrega"]
+  ]},
+  {key:"apertura",name:"5. Apertura",steps:[
+    ["folio","Confirmar entrega y folio","Folio de la propuesta"],
+    ["seguir-apertura","Asistir o seguir la apertura","Quién la siguió y resultado inicial"],
+    ["competencia","Registrar propuestas y precios de competencia","Competidores y precios"],
+    ["subsanaciones","Revisar si piden aclaraciones o subsanaciones","Qué pidieron y fecha límite"]
+  ]},
+  {key:"fallo",name:"6. Fallo y contrato",steps:[
+    ["fallo","Revisar el fallo","Resultado y fecha"],
+    ["contrato","Si ganamos: firmar contrato y garantías","Contrato, garantías y vigencia"],
+    ["perdida","Si perdemos: revisar motivos y si conviene inconformidad","Motivos y decisión"],
+    ["archivo","Archivar documentos y lecciones","Dónde quedó el expediente"]
+  ]}
+];
+function licitacionStageIndexForEstado(estado){
+  if(estado==="Revisando bases")return 1;
+  if(estado==="Participar")return 3;
+  if(estado==="Presentada"||estado==="Ganada"||estado==="Perdida")return 5;
+  return 0;
+}
+function licitacionDefaultStages(item){
+  item=item||{};
+  var owner=String(item.responsable||"").trim();
+  var juntaDue=validLicitacionDateTime(item.juntaAt)?String(item.juntaAt).slice(0,10):"";
+  var aperturaDue=validLicitacionDateTime(item.aperturaAt)?String(item.aperturaAt).slice(0,10):"";
+  return LICITACION_DEFAULT_STAGES.map(function(def,stageIndex){
+    var stageId=item.id+"-"+def.key;
+    return {id:stageId,name:def.name,steps:def.steps.map(function(sd){
+      var s=step(stageId+"-"+sd[0],sd[1],sd[2],"text","",false,"","",owner);
+      if(stageIndex===2)s.dueDate=juntaDue;
+      if(stageIndex===3||stageIndex===4)s.dueDate=aperturaDue;
+      if(stageIndex===0&&sd[0]==="registrar"
+          &&(item.institucion||item.numero||item.objeto)){
+        s.done=true;
+        s.value=[item.numero,item.institucion,item.objeto].filter(Boolean).join(" · ");
+        s.doneBy=owner||"Equipo";
+        s.doneAt=validDateValue(item.createdAt)?String(item.createdAt).slice(0,10):"";
+      }
+      return s;
+    })};
+  });
+}
 function mergeLicitaciones(base,local,remote,conflicts){
   conflicts=conflicts||[];
-  function index(list){
-    var map={},order=[];
+  function indexLic(list){
+    var ix={items:{},stages:{},steps:{},comments:{},docs:{},
+      order:[],stageOrder:{},stepOrder:{},commentOrder:{},docOrder:{}};
     (Array.isArray(list)?list:[]).forEach(function(item){
-      if(item&&item.id&&!map[item.id]){map[item.id]=item;order.push(item.id);}
+      if(!item||!item.id||ix.items[item.id])return;
+      ix.items[item.id]=item;ix.order.push(item.id);
+      ix.stageOrder[item.id]=[];
+      (Array.isArray(item.stages)?item.stages:[]).forEach(function(stage){
+        if(!stage||!stage.id||ix.stages[stage.id])return;
+        ix.stages[stage.id]={data:stage,licitacionId:item.id};
+        ix.stageOrder[item.id].push(stage.id);ix.stepOrder[stage.id]=[];
+        (Array.isArray(stage.steps)?stage.steps:[]).forEach(function(step){
+          if(!step||!step.id||ix.steps[step.id])return;
+          ix.steps[step.id]={data:step,stageId:stage.id,licitacionId:item.id};
+          ix.stepOrder[stage.id].push(step.id);
+          ix.commentOrder[step.id]=[];ix.docOrder[step.id]=[];
+          (Array.isArray(step.comments)?step.comments:[]).forEach(function(cm){
+            if(!cm||!cm.id||ix.comments[cm.id])return;
+            ix.comments[cm.id]={data:cm,stepId:step.id};
+            ix.commentOrder[step.id].push(cm.id);
+          });
+          (Array.isArray(step.docs)?step.docs:[]).forEach(function(doc){
+            if(!doc||!doc.id||ix.docs[doc.id])return;
+            ix.docs[doc.id]={data:doc,stepId:step.id};
+            ix.docOrder[step.id].push(doc.id);
+          });
+        });
+      });
     });
-    return {map:map,order:order};
+    return ix;
   }
-  var B=index(base),L=index(local),R=index(remote),out={},ids={};
-  [B,L,R].forEach(function(ix){Object.keys(ix.map).forEach(function(id){ids[id]=true;});});
-  Object.keys(ids).forEach(function(id){
-    var b=B.map[id],l=L.map[id],r=R.map[id];
+  var B=indexLic(base),L=indexLic(local),R=indexLic(remote);
+  function own(kind,obj){
+    var copy=cloneJSON(obj||{});
+    if(kind==="items")delete copy.stages;
+    if(kind==="stages")delete copy.steps;
+    if(kind==="steps"){delete copy.comments;delete copy.docs;}
+    return copy;
+  }
+  var keepWhole={items:{},stages:{},steps:{}};
+  function deleteVsEdit(bMap,lMap,rMap,kind,labelOf){
+    var ids={};
+    [bMap,lMap,rMap].forEach(function(m){Object.keys(m).forEach(function(id){ids[id]=true;});});
+    Object.keys(ids).forEach(function(id){
+      var b=bMap[id],l=lMap[id],r=rMap[id];
+      if(!b||(l&&r)||(!l&&!r))return;
+      var kept=l||r;
+      if(!deepEqualJSON(own(kind,kept.data||kept),own(kind,b.data||b))){
+        keepWhole[kind][id]=l?"local":"remote";
+        conflicts.push(labelOf(kept.data||kept)
+          +": alguien lo borró mientras otro lo editaba; se conservó lo editado.");
+      }else if(!deepEqualJSON(kept.data||kept,b.data||b)){
+        conflicts.push(labelOf(kept.data||kept)
+          +": alguien lo borró mientras otro editaba su contenido; se mantuvo el borrado.");
+      }
+    });
+  }
+  deleteVsEdit(B.items,L.items,R.items,"items",function(x){
+    return "Licitación «"+licitacionLabel(x)+"»";});
+  deleteVsEdit(B.stages,L.stages,R.stages,"stages",function(x){
+    return "Etapa de licitación «"+(x.name||"")+"»";});
+  deleteVsEdit(B.steps,L.steps,R.steps,"steps",function(x){
+    return "Paso de licitación «"+(x.title||"")+"»";});
+  function wholeIx(kind,id){
+    var side=keepWhole[kind][id];
+    return side?(side==="local"?L:R):null;
+  }
+  function mergeChildren(bMap,lMap,rMap,label){
+    var out={},ids={};
+    [bMap,lMap,rMap].forEach(function(m){Object.keys(m).forEach(function(id){ids[id]=true;});});
+    Object.keys(ids).forEach(function(id){
+      var b=bMap[id],l=lMap[id],r=rMap[id];
+      if(b&&!l&&!r)return;
+      if(b&&(!l||!r)){
+        var kept=l||r;
+        if(deepEqualJSON(kept.data,b.data)&&kept.stepId===b.stepId)return;
+        conflicts.push(label+" de licitación: alguien lo borró mientras otro lo editaba; se conservó lo editado.");
+        out[id]={data:cloneJSON(kept.data),stepId:kept.stepId};return;
+      }
+      out[id]={data:mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,{},conflicts,label),
+        stepId:mergeScalar(b?b.stepId:undefined,l?l.stepId:undefined,
+          r?r.stepId:undefined,conflicts,label+" · ubicación")};
+      out[id].data.id=id;
+    });
+    return out;
+  }
+  var comments=mergeChildren(B.comments,L.comments,R.comments,"Comentario");
+  var docs=mergeChildren(B.docs,L.docs,R.docs,"Documento");
+  var steps={},stepIds={};
+  [B.steps,L.steps,R.steps].forEach(function(m){
+    Object.keys(m).forEach(function(id){stepIds[id]=true;});});
+  Object.keys(stepIds).forEach(function(id){
+    var whole=wholeIx("steps",id);
+    if(whole&&whole.steps[id]){
+      steps[id]={data:cloneJSON(whole.steps[id].data),stageId:whole.steps[id].stageId};
+      return;
+    }
+    var b=B.steps[id],l=L.steps[id],r=R.steps[id];
     if(b&&!l&&!r)return;
     if(b&&(!l||!r)){
-      var kept=l||r;
-      if(deepEqualJSON(kept,b))return;
-      conflicts.push("Licitación «"+licitacionLabel(kept)
-        +"»: alguien la borró mientras otro la editaba; se conservó lo editado.");
-      out[id]=cloneJSON(kept);return;
+      if(keepWhole.steps[id]){
+        var kept=l||r;steps[id]={data:cloneJSON(kept.data),stageId:kept.stageId};
+      }
+      return;
     }
-    var data=mergeEntityFields(b,l,r,{},conflicts,
+    var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,
+      {comments:true,docs:true,table:true},conflicts,
+      "Paso de licitación «"+(((l||r).data.title)||"")+"»");
+    data.table=mergeStepTable(b&&b.data.table,l&&l.data.table,r&&r.data.table,conflicts,
+      "Tabla del paso de licitación «"+(((l||r).data.title)||"")+"»");
+    data.id=id;
+    steps[id]={data:data,stageId:mergeScalar(b?b.stageId:undefined,
+      l?l.stageId:undefined,r?r.stageId:undefined,conflicts,
+      "Paso de licitación «"+(data.title||"")+"» · etapa")};
+  });
+  var stages={},stageIds={};
+  [B.stages,L.stages,R.stages].forEach(function(m){
+    Object.keys(m).forEach(function(id){stageIds[id]=true;});});
+  Object.keys(stageIds).forEach(function(id){
+    var whole=wholeIx("stages",id);
+    if(whole&&whole.stages[id]){
+      stages[id]={data:cloneJSON(whole.stages[id].data),
+        licitacionId:whole.stages[id].licitacionId};
+      return;
+    }
+    var b=B.stages[id],l=L.stages[id],r=R.stages[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      if(keepWhole.stages[id]){
+        var kept=l||r;
+        stages[id]={data:cloneJSON(kept.data),licitacionId:kept.licitacionId};
+      }
+      return;
+    }
+    var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,{steps:true},conflicts,
+      "Etapa de licitación «"+(((l||r).data.name)||"")+"»");
+    data.id=id;
+    stages[id]={data:data,licitacionId:mergeScalar(b?b.licitacionId:undefined,
+      l?l.licitacionId:undefined,r?r.licitacionId:undefined,conflicts,
+      "Etapa de licitación «"+(data.name||"")+"» · licitación")};
+  });
+  var items={},itemIds={};
+  [B.items,L.items,R.items].forEach(function(m){
+    Object.keys(m).forEach(function(id){itemIds[id]=true;});});
+  Object.keys(itemIds).forEach(function(id){
+    var whole=wholeIx("items",id);
+    if(whole&&whole.items[id]){items[id]=cloneJSON(whole.items[id]);return;}
+    var b=B.items[id],l=L.items[id],r=R.items[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      if(keepWhole.items[id])items[id]=cloneJSON(l||r);
+      return;
+    }
+    var data=mergeEntityFields(b,l,r,{stages:true},conflicts,
       "Licitación «"+licitacionLabel(l||r)+"»");
     data.id=id;
     data.estado=normalizeLicitacionEstado(data.estado);
     data.juntaAt=validLicitacionDateTime(data.juntaAt);
     data.aperturaAt=validLicitacionDateTime(data.aperturaAt);
     data.enlace=data.enlace?validateProgramUrl(data.enlace):"";
-    out[id]=data;
+    items[id]=data;
   });
-  var valid={};Object.keys(out).forEach(function(id){valid[id]=true;});
-  var merged=mergeOrder(B.order,L.order,R.order,valid,conflicts,"Orden de Licitaciones")
-    .map(function(id){return out[id];});
+  Object.keys(keepWhole.items).forEach(function(itemId){
+    var ix=wholeIx("items",itemId);if(!ix||!items[itemId])return;
+    (ix.stageOrder[itemId]||[]).forEach(function(stageId){
+      if(ix.stages[stageId])stages[stageId]={data:cloneJSON(ix.stages[stageId].data),
+        licitacionId:itemId};
+    });
+    Object.keys(ix.steps).forEach(function(stepId){
+      if(ix.steps[stepId].licitacionId===itemId)
+        steps[stepId]={data:cloneJSON(ix.steps[stepId].data),
+          stageId:ix.steps[stepId].stageId};
+    });
+  });
+  Object.keys(keepWhole.stages).forEach(function(stageId){
+    var ix=wholeIx("stages",stageId);if(!ix||!stages[stageId])return;
+    (ix.stepOrder[stageId]||[]).forEach(function(stepId){
+      if(ix.steps[stepId])steps[stepId]={data:cloneJSON(ix.steps[stepId].data),
+        stageId:stageId};
+    });
+  });
+  Object.keys(stages).forEach(function(id){
+    if(!items[stages[id].licitacionId])delete stages[id];});
+  Object.keys(steps).forEach(function(id){
+    if(!stages[steps[id].stageId])delete steps[id];});
+  Object.keys(comments).forEach(function(id){
+    if(!steps[comments[id].stepId])delete comments[id];});
+  Object.keys(docs).forEach(function(id){
+    if(!steps[docs[id].stepId])delete docs[id];});
+  function validSet(map,predicate){
+    var v={};Object.keys(map).forEach(function(id){
+      if(!predicate||predicate(map[id]))v[id]=true;});return v;
+  }
+  var merged=mergeOrder(B.order,L.order,R.order,validSet(items),conflicts,
+    "Orden de Licitaciones").map(function(itemId){
+      var item=items[itemId];
+      var stageValid=validSet(stages,function(x){return x.licitacionId===itemId;});
+      item.stages=mergeOrder(B.stageOrder[itemId],L.stageOrder[itemId],
+        R.stageOrder[itemId],stageValid,conflicts,
+        "Orden de etapas de «"+licitacionLabel(item)+"»").map(function(stageId){
+          var stage=stages[stageId].data;
+          var stepValid=validSet(steps,function(x){return x.stageId===stageId;});
+          stage.steps=mergeOrder(B.stepOrder[stageId],L.stepOrder[stageId],
+            R.stepOrder[stageId],stepValid,conflicts,
+            "Orden de pasos de «"+(stage.name||"")+"»").map(function(stepId){
+              var step=steps[stepId].data;
+              var cValid=validSet(comments,function(x){return x.stepId===stepId;});
+              step.comments=mergeOrder(B.commentOrder[stepId],L.commentOrder[stepId],
+                R.commentOrder[stepId],cValid).map(function(cid){
+                  return comments[cid].data;});
+              var dValid=validSet(docs,function(x){return x.stepId===stepId;});
+              step.docs=mergeOrder(B.docOrder[stepId],L.docOrder[stepId],
+                R.docOrder[stepId],dValid).map(function(did){return docs[did].data;});
+              if(step.comments.length>200){
+                conflicts.push("Paso de licitación «"+(step.title||"")
+                  +"»: al fusionar quedaron "+step.comments.length
+                  +" comentarios y el máximo es 200; se conservaron los 200 más recientes.");
+                step.comments=step.comments.slice(-200);
+              }
+              if(step.docs.length>50){
+                conflicts.push("Paso de licitación «"+(step.title||"")
+                  +"»: al fusionar quedaron "+step.docs.length
+                  +" documentos y el máximo es 50; se conservaron los 50 más recientes.");
+                step.docs=step.docs.slice(-50);
+              }
+              return step;
+            });
+          return stage;
+        });
+      return item;
+    });
   if(merged.length>MAX_LICITACIONES){
     conflicts.push("Licitaciones: al fusionar quedaron "+merged.length
       +" y el máximo recomendado es "+MAX_LICITACIONES
@@ -2107,6 +2436,64 @@ function ensureStateShape(obj){
     usedIds[id]=true;return id;
   }
   function str(v,max){return typeof v==="string"?v.slice(0,max||10000):"";}
+  function normalizeStages(rawStages){
+    if(!Array.isArray(rawStages))rawStages=[];
+    rawStages=rawStages.filter(function(stage){return stage&&typeof stage==="object";});
+    rawStages.forEach(function(stage){
+  stage.id=safeId(stage.id,"etapa");
+  stage.name=str(stage.name,160).trim()||"Etapa sin nombre";
+  if(!Array.isArray(stage.steps))stage.steps=[];
+  stage.steps=stage.steps.filter(function(step){return step&&typeof step==="object";});
+  stage.steps.forEach(function(step){
+    step.id=safeId(step.id,"paso");
+    step.title=str(step.title,240);step.field=str(step.field,240);
+    step.type=step.type==="date"?"date":"text";
+    step.value=str(step.value,2000);step.owner=str(step.owner,160);
+    step.dueDate=validDateValue(step.dueDate);
+    step.done=step.done===true;
+    step.doneBy=str(step.doneBy,160);
+    step.doneByEmail=str(step.doneByEmail,254).trim().toLowerCase();
+    step.doneAt=step.done?validDateValue(step.doneAt):"";
+    step.table=normalizeStepTable(step.table);
+    if(!Array.isArray(step.comments))step.comments=[];
+    step.comments=step.comments.filter(function(cm){
+      return cm&&typeof cm==="object"&&typeof cm.text==="string"&&cm.text.trim();
+    }).slice(-200);
+    step.comments.forEach(function(cm){
+      cm.id=safeId(cm.id,"comentario");cm.text=cm.text.slice(0,500);
+      cm.author=str(cm.author,160);cm.authorEmail=str(cm.authorEmail,254).trim().toLowerCase();
+      cm.at=validDateValue(cm.at);
+    });
+    if(!Array.isArray(step.docs))step.docs=[];
+    step.docs=step.docs.filter(function(d){
+      if(!d||typeof d!=="object")return false;
+      if(isDataImage(d.src)||validAttachmentData(d))return true;
+      if(typeof d.url!=="string")return false;
+      try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
+      catch(e){return false;}
+    }).slice(-50);
+    step.docs.forEach(function(d){
+      d.id=safeId(d.id,"doc");d.title=str(d.title,120);
+      d.author=str(d.author,160);d.authorEmail=str(d.authorEmail,254).trim().toLowerCase();
+      d.at=validDateValue(d.at);
+      if(isDataImage(d.src)){
+        d.kind="image";d.name=safeFileName(d.name||d.title,"captura.jpg");
+        d.size=Math.min(Number(d.size)||0,MAX_STEP_IMAGE_BYTES+1024);
+        delete d.url;delete d.data;delete d.mime;
+      }else if(validAttachmentData(d)){
+        d.kind="file";d.name=safeFileName(d.name||d.title,"archivo");
+        d.title=d.title||d.name;
+        d.size=Math.min(Number(d.size)||0,MAX_ATTACHMENT_FILE_BYTES+1024);
+        delete d.url;delete d.src;
+      }else{
+        d.kind="link";d.url=String(d.url||"").slice(0,2000);
+        delete d.src;delete d.data;delete d.mime;delete d.name;delete d.size;
+      }
+    });
+  });
+    });
+    return rawStages;
+  }
   obj.projects=obj.projects.filter(function(project){return project&&typeof project==="object";});
   obj.projects.forEach(function(project){
     project.id=safeId(project.id,"proyecto");
@@ -2135,62 +2522,7 @@ function ensureStateShape(obj){
         ph.kind="image";delete ph.data;delete ph.mime;delete ph.name;delete ph.size;
       }
     });
-    if(!Array.isArray(project.stages))project.stages=[];
-    project.stages=project.stages.filter(function(stage){return stage&&typeof stage==="object";});
-    project.stages.forEach(function(stage){
-      stage.id=safeId(stage.id,"etapa");
-      stage.name=str(stage.name,160).trim()||"Etapa sin nombre";
-      if(!Array.isArray(stage.steps))stage.steps=[];
-      stage.steps=stage.steps.filter(function(step){return step&&typeof step==="object";});
-      stage.steps.forEach(function(step){
-        step.id=safeId(step.id,"paso");
-        step.title=str(step.title,240);step.field=str(step.field,240);
-        step.type=step.type==="date"?"date":"text";
-        step.value=str(step.value,2000);step.owner=str(step.owner,160);
-        step.dueDate=validDateValue(step.dueDate);
-        step.done=step.done===true;
-        step.doneBy=str(step.doneBy,160);
-        step.doneByEmail=str(step.doneByEmail,254).trim().toLowerCase();
-        step.doneAt=step.done?validDateValue(step.doneAt):"";
-        step.table=normalizeStepTable(step.table);
-        if(!Array.isArray(step.comments))step.comments=[];
-        step.comments=step.comments.filter(function(cm){
-          return cm&&typeof cm==="object"&&typeof cm.text==="string"&&cm.text.trim();
-        }).slice(-200);
-        step.comments.forEach(function(cm){
-          cm.id=safeId(cm.id,"comentario");cm.text=cm.text.slice(0,500);
-          cm.author=str(cm.author,160);cm.authorEmail=str(cm.authorEmail,254).trim().toLowerCase();
-          cm.at=validDateValue(cm.at);
-        });
-        if(!Array.isArray(step.docs))step.docs=[];
-        step.docs=step.docs.filter(function(d){
-          if(!d||typeof d!=="object")return false;
-          if(isDataImage(d.src)||validAttachmentData(d))return true;
-          if(typeof d.url!=="string")return false;
-          try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
-          catch(e){return false;}
-        }).slice(-50);
-        step.docs.forEach(function(d){
-          d.id=safeId(d.id,"doc");d.title=str(d.title,120);
-          d.author=str(d.author,160);d.authorEmail=str(d.authorEmail,254).trim().toLowerCase();
-          d.at=validDateValue(d.at);
-          if(isDataImage(d.src)){
-            d.kind="image";d.name=safeFileName(d.name||d.title,"captura.jpg");
-            d.size=Math.min(Number(d.size)||0,MAX_STEP_IMAGE_BYTES+1024);
-            delete d.url;delete d.data;delete d.mime;
-          }else if(validAttachmentData(d)){
-            d.kind="file";d.name=safeFileName(d.name||d.title,"archivo");
-            d.title=d.title||d.name;
-            d.size=Math.min(Number(d.size)||0,MAX_ATTACHMENT_FILE_BYTES+1024);
-            delete d.url;delete d.src;
-          }else{
-            d.kind="link";d.url=String(d.url||"").slice(0,2000);
-            delete d.src;delete d.data;delete d.mime;delete d.name;delete d.size;
-          }
-        });
-      });
-    });
-  });
+    project.stages=normalizeStages(project.stages);  });
 
   if(!Array.isArray(obj.programasCatalogo))obj.programasCatalogo=[];
   obj.programasCatalogo=obj.programasCatalogo.filter(function(program){
@@ -2227,6 +2559,21 @@ function ensureStateShape(obj){
     item.notas=str(item.notas,2000).trim();
     item.createdAt=validDateValue(item.createdAt);
     item.updatedAt=validDateValue(item.updatedAt);
+    if(!Array.isArray(item.stages)&&!(Number(item.estructuraLicitacionVersion)>=1)){
+      item.stages=licitacionDefaultStages(item);
+      item.estructuraLicitacionVersion=1;
+      var currentIndex=licitacionStageIndexForEstado(item.estado);
+      item.currentStageId=item.stages[currentIndex]?item.stages[currentIndex].id:"";
+    }
+    item.stages=normalizeStages(item.stages);
+    if(!(Number(item.estructuraLicitacionVersion)>=1))
+      item.estructuraLicitacionVersion=1;
+    item.currentStageId=str(item.currentStageId,240).trim();
+    if(!item.stages.some(function(stage){return stage.id===item.currentStageId;})){
+      var fallbackIndex=Math.min(licitacionStageIndexForEstado(item.estado),
+        Math.max(0,item.stages.length-1));
+      item.currentStageId=item.stages[fallbackIndex]?item.stages[fallbackIndex].id:"";
+    }
   });
   if(!Array.isArray(obj.activity))obj.activity=[];
   obj.activity=obj.activity.filter(function(a){
@@ -3212,13 +3559,17 @@ function consumeExplicitLogin(){
   explicitLoginPending=false;clearAttempt();
   return start;
 }
-function resolveInitialView(startAtPortal,target,projectExists){
-  if(startAtPortal)return {view:{name:"portal",projectId:null,stepId:null},
-    pendingProject:null,pendingStep:null,route:"#/"};
+function resolveInitialView(startAtPortal,target,projectExists,licitacionExists){
+  if(startAtPortal)return {view:{name:"portal",projectId:null,stepId:null,licitacionId:null},
+    pendingProject:null,pendingStep:null,pendingLicitacion:null,route:"#/"};
   if(target&&target.name==="project"&&!projectExists)
     return {view:null,pendingProject:target.projectId,
-      pendingStep:target.stepId||null,route:null};
-  return {view:target,pendingProject:null,pendingStep:null,route:null};
+      pendingStep:target.stepId||null,pendingLicitacion:null,route:null};
+  if(target&&target.name==="licitacion"&&!licitacionExists)
+    return {view:null,pendingProject:null,pendingStep:null,
+      pendingLicitacion:target.licitacionId,route:null};
+  return {view:target,pendingProject:null,pendingStep:null,
+    pendingLicitacion:null,route:null};
 }
 function replaceHashRoute(route){
   if(location.hash===route){hashInitialized=true;return;}
@@ -3274,12 +3625,14 @@ function enterAppSession(user){
   var startAtPortal=consumeExplicitLogin();
   var target=viewFromHash();
   var initial=resolveInitialView(startAtPortal,target,
-    target.name==="project"&&!!findProject(target.projectId));
+    target.name==="project"&&!!findProject(target.projectId),
+    target.name==="licitacion"&&!!findLicitacion(target.licitacionId));
   pendingHashProject=initial.pendingProject;
   pendingHashStep=initial.pendingStep;
+  pendingHashLicitacion=initial.pendingLicitacion;
   if(initial.view){view=initial.view;
     if(!startAtPortal)applyHashStep(initial.view);}
-  if(startAtPortal){openStepId=null;reorderStageId=null;
+  if(startAtPortal){openStepId=null;reorderStageId=null;openLicStepId=null;
     replaceHashRoute(initial.route);}
   updateUserHeader();
   showScreen("appScreen");render();refreshSyncPill();startSync();
@@ -3426,6 +3779,12 @@ function startSync(){
       pendingHashProject=null;applyHashStep(view);pendingHashStep=null;
       render();didRender=true;
     }
+    if(pendingHashLicitacion&&findLicitacion(pendingHashLicitacion)
+        &&!document.getElementById("appScreen").classList.contains("hidden")){
+      view={name:"licitacion",projectId:null,stepId:null,
+        licitacionId:pendingHashLicitacion};
+      pendingHashLicitacion=null;render();didRender=true;
+    }
     if(rolesChanged&&currentUser&&hasAccess(currentUser.email)&&!didRender){
       if(isEditingDraft())deferredRolesRender=true;
       else render();
@@ -3502,8 +3861,8 @@ function currentStage(project){
 function findProject(id){return state.projects.filter(function(p){return p.id===id;})[0];}
 
 /* ===== Vistas ===== */
-function viewKey(){return view.name+":"+(view.projectId||"")+":"+(view.stepId||"");}
-var applyingHash=false,hashInitialized=false,pendingHashProject=null,pendingHashStep=null;
+function viewKey(){return view.name+":"+(view.projectId||view.licitacionId||"")+":"+(view.stepId||"");}
+var applyingHash=false,hashInitialized=false,pendingHashProject=null,pendingHashStep=null,pendingHashLicitacion=null;
 /* Registro de servicios del portal. Para sumar un servicio futuro:
    agregar una entrada con su vista y los roles que lo ven; el portal
    y la navegación lo toman de aquí. Actividad es un enlace discreto
@@ -3514,7 +3873,7 @@ var SERVICES=[
    desc:"Etapas, pasos y avance de cada proyecto.",
    roles:["admin","supervisor","colaborador"],view:"projects"},
   {id:"licitaciones",name:"Licitaciones",mark:"LI",
-   desc:"Juntas, aperturas, estados y responsables.",
+   desc:"Etapas, pasos, juntas y aperturas de cada licitación.",
    roles:["admin","supervisor","colaborador"],view:"licitaciones"}
 ];
 var SYSTEM_SECTIONS=[
@@ -3533,6 +3892,8 @@ function hashForView(){
     return "#/proyecto/"+encodeURIComponent(view.projectId)
       +(view.stepId?"/paso/"+encodeURIComponent(view.stepId):"");
   if(view.name==="projects")return "#/proyectos";
+  if(view.name==="licitacion"&&view.licitacionId)
+    return "#/licitacion/"+encodeURIComponent(view.licitacionId);
   if(view.name==="licitaciones")return "#/licitaciones";
   if(view.name==="users")return "#/usuarios";
   if(view.name==="activity")return "#/actividad";
@@ -3545,7 +3906,11 @@ function viewFromHash(){
       stepId:m[2]?decodeURIComponent(m[2]):null};}
     catch(e){return {name:"portal",projectId:null,stepId:null};}}
   if(h==="#/proyectos")return {name:"projects",projectId:null,stepId:null};
-  if(h==="#/licitaciones")return {name:"licitaciones",projectId:null,stepId:null};
+  var lm=h.match(/^#\/licitacion\/([^\/]+)$/);
+  if(lm){try{return {name:"licitacion",projectId:null,stepId:null,
+      licitacionId:decodeURIComponent(lm[1])};}
+    catch(e){return {name:"portal",projectId:null,stepId:null,licitacionId:null};}}
+  if(h==="#/licitaciones")return {name:"licitaciones",projectId:null,stepId:null,licitacionId:null};
   if(h==="#/usuarios")return {name:"users",projectId:null,stepId:null};
   if(h==="#/actividad")return {name:"activity",projectId:null,stepId:null};
   return {name:"portal",projectId:null,stepId:null};
@@ -3570,11 +3935,12 @@ async function goToView(name){
   if(name==="users"&&currentRole!=="admin"){denyAction();return;}
   if(!await confirmUnsentCommentInView())return;
   flushDeferredBeforeNavigation();
-  openStepId=null;reorderStageId=null;
-  view={name:name,projectId:null,stepId:null};render();
+  openStepId=null;reorderStageId=null;openLicStepId=null;
+  view={name:name,projectId:null,stepId:null,licitacionId:null};render();
 }
 function updateNav(){
-  var active=view.name==="project"?"projects":view.name;
+  var active=view.name==="project"?"projects"
+    :(view.name==="licitacion"?"licitaciones":view.name);
   document.querySelectorAll(".main-nav [data-nav]").forEach(function(b){
     var on=b.getAttribute("data-nav")===active;
     b.classList.toggle("active",on);
@@ -3606,13 +3972,16 @@ window.addEventListener("hashchange",async function(){
   if(target.name==="project"&&!findProject(target.projectId)){
     pendingHashProject=target.projectId;pendingHashStep=target.stepId||null;return;
   }
-  if(viewKey()===target.name+":"+(target.projectId||"")+":"+(target.stepId||""))return;
+  if(target.name==="licitacion"&&!findLicitacion(target.licitacionId)){
+    pendingHashLicitacion=target.licitacionId;return;
+  }
+  if(viewKey()===target.name+":"+(target.projectId||target.licitacionId||"")+":"+(target.stepId||""))return;
   if(typeof confirmUnsentCommentInView==="function"
       &&!await confirmUnsentCommentInView()){
     syncHash(true,true);return;
   }
   flushDeferredBeforeNavigation();
-  view=target;openStepId=null;reorderStageId=null;
+  view=target;openStepId=null;reorderStageId=null;openLicStepId=null;
   applyHashStep(target);
   applyingHash=true;render();applyingHash=false;
 });
@@ -3620,10 +3989,15 @@ function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
   if(appDialogState||appDialogQueue.length||programDialogState||licitacionDialogState)return true;
   if(openStepId&&openStepMode!=="detail")return true;
+  if(typeof openLicStepId!=="undefined"&&openLicStepId&&openLicStepMode!=="detail")return true;
   var ae=document.activeElement;
   return !!(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")
     ||ae.classList.contains("f-owner")||ae.classList.contains("f-due")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name")
     ||ae.classList.contains("f-comment")||ae.classList.contains("f-doc-title")||ae.classList.contains("f-doc-url")
+    ||ae.classList.contains("f-lic-title")||ae.classList.contains("f-lic-value")
+    ||ae.classList.contains("f-lic-owner")||ae.classList.contains("f-lic-due")
+    ||ae.classList.contains("f-lic-comment")||ae.classList.contains("f-lic-doc-title")
+    ||ae.classList.contains("f-lic-doc-url")
     ||ae.classList.contains("f-table-cell")
     ||ae.id==="npName"||ae.id==="npDesc"||ae.id==="npStages"
     ||ae.id==="newUserEmail"||ae.id==="newUserName"||ae.id==="newUserRole"));
@@ -3762,8 +4136,10 @@ function rememberOpenStages(el){
 function captureDrafts(el){
   var drafts={};
   el.querySelectorAll("input,textarea,select").forEach(function(node){
-    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url/.test(node.className)
-      ?("step:"+(node.closest("[data-step]")?node.closest("[data-step]").getAttribute("data-step"):"")+":"+node.className):null);
+    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url|f-lic-comment|f-lic-doc-title|f-lic-doc-url/.test(node.className)
+      ?("step:"+((node.closest("[data-step]")||node.closest("[data-lic-step]"))
+        ?(node.closest("[data-step]")||node.closest("[data-lic-step]")).getAttribute(
+          node.closest("[data-step]")?"data-step":"data-lic-step"):"")+":"+node.className):null);
     if(key&&node.value)drafts[key]=node.value;
   });
   return drafts;
@@ -3771,8 +4147,10 @@ function captureDrafts(el){
 function restoreDrafts(el,drafts){
   if(!drafts)return;
   el.querySelectorAll("input,textarea,select").forEach(function(node){
-    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url/.test(node.className)
-      ?("step:"+(node.closest("[data-step]")?node.closest("[data-step]").getAttribute("data-step"):"")+":"+node.className):null);
+    var key=node.id||(node.className&&/f-comment|f-doc-title|f-doc-url|f-lic-comment|f-lic-doc-title|f-lic-doc-url/.test(node.className)
+      ?("step:"+((node.closest("[data-step]")||node.closest("[data-lic-step]"))
+        ?(node.closest("[data-step]")||node.closest("[data-lic-step]")).getAttribute(
+          node.closest("[data-step]")?"data-step":"data-lic-step"):"")+":"+node.className):null);
     if(key&&drafts[key]!==undefined&&!node.value)node.value=drafts[key];
   });
 }
@@ -3783,7 +4161,9 @@ function captureFocus(el){
     start:null,end:null,selector:null};
   try{cap.start=ae.selectionStart;cap.end=ae.selectionEnd;}catch(e){}
   var stepNode=ae.closest?ae.closest("[data-step]"):null;
-  var draftClass=["f-title","f-value","f-owner","f-due","f-comment","f-doc-title","f-doc-url"].filter(function(c){return ae.classList&&ae.classList.contains(c);})[0];
+  var draftClass=["f-title","f-value","f-owner","f-due","f-comment","f-doc-title","f-doc-url",
+    "f-lic-title","f-lic-value","f-lic-owner","f-lic-due","f-lic-comment",
+    "f-lic-doc-title","f-lic-doc-url"].filter(function(c){return ae.classList&&ae.classList.contains(c);})[0];
   if(stepNode&&ae.classList&&ae.classList.contains("f-table-cell"))
     cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] [data-table-row="'+cssEscapeValue(ae.getAttribute("data-table-row"))+'"][data-table-col="'+cssEscapeValue(ae.getAttribute("data-table-col"))+'"]';
   else if(stepNode&&ae.hasAttribute&&ae.hasAttribute("data-table-custom-cols"))
@@ -3791,6 +4171,8 @@ function captureFocus(el){
   else if(stepNode&&ae.hasAttribute&&ae.hasAttribute("data-table-custom-rows"))
     cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] [data-table-custom-rows]';
   else if(stepNode&&draftClass)cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] .'+draftClass;
+  else if(ae.closest&&ae.closest("[data-lic-step]")&&draftClass)
+    cap.selector='[data-lic-step="'+cssEscapeValue(ae.closest("[data-lic-step]").getAttribute("data-lic-step"))+'"] .'+draftClass;
   else if(ae.classList&&ae.classList.contains("f-caption"))
     cap.selector='[data-photo-caption="'+cssEscapeValue(ae.getAttribute("data-photo-caption"))+'"]';
   else if(ae.classList&&ae.classList.contains("f-user-name"))
@@ -3828,15 +4210,25 @@ function render(opts){
     var anchorNode=el.querySelector('[data-step="'+cssEscapeValue(anchorId)+'"]');
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
+  var licAnchorId=(typeof openLicStepId!=="undefined")?openLicStepId:null,licAnchorTop=null;
+  if(preserve&&licAnchorId){
+    var licAnchorNode=el.querySelector('[data-lic-step="'+cssEscapeValue(licAnchorId)+'"]');
+    if(licAnchorNode)licAnchorTop=licAnchorNode.getBoundingClientRect().top;
+  }
   if(!sameView&&!(view.stepId&&openStepId===view.stepId)){openStepId=null;reorderStageId=null;}
+  if(!sameView&&typeof openLicStepId!=="undefined")openLicStepId=null;
   if(openStepId&&!findStepInState(openStepId))openStepId=null;
+  if(typeof openLicStepId!=="undefined"&&openLicStepId&&!findLicStepInState(openLicStepId))
+    openLicStepId=null;
   deferredRolesRender=false;
   if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
   else if(view.name==="activity"){renderActivity(el);}
   else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
   else if(view.name==="projects"){renderHome(el);}
+  else if(view.name==="licitacion"&&findLicitacion(view.licitacionId)){
+    renderLicitacionDetail(el,findLicitacion(view.licitacionId));}
   else if(view.name==="licitaciones"){renderLicitaciones(el);}
-  else{view.name="portal";view.projectId=null;view.stepId=null;renderPortal(el);}
+  else{view.name="portal";view.projectId=null;view.stepId=null;view.licitacionId=null;renderPortal(el);}
   updateNav();bindBreadcrumb(el);
   lastViewKey=viewKey();
   syncHash(sameView);
@@ -3845,6 +4237,10 @@ function render(opts){
     if(anchorId&&anchorTop!==null){
       var newAnchor=el.querySelector('[data-step="'+cssEscapeValue(anchorId)+'"]');
       if(newAnchor)targetY=scrollY+(newAnchor.getBoundingClientRect().top-anchorTop);
+    }
+    if(licAnchorId&&licAnchorTop!==null){
+      var newLicAnchor=el.querySelector('[data-lic-step="'+cssEscapeValue(licAnchorId)+'"]');
+      if(newLicAnchor)targetY=scrollY+(newLicAnchor.getBoundingClientRect().top-licAnchorTop);
     }
     window.scrollTo(0,Math.max(0,targetY));
     restoreDrafts(el,draftsCap);
@@ -4289,11 +4685,12 @@ function renderActivity(el){
   if(!items.length)html+='<div class="activity-item"><div class="activity-when">—</div><div class="activity-text">Todavía no hay actividad registrada.</div></div>';
   items.forEach(function(a){
     var who=(a.actor||a.actorEmail)?personShortName(a.actor,a.actorEmail):"Sin autor registrado";
-    var openable=a.projectId&&state.projects.some(function(p){return p.id===a.projectId;});
+    var openable=a.projectId&&(state.projects.some(function(p){return p.id===a.projectId;})
+      ||(state.licitaciones||[]).some(function(x){return x.id===a.projectId;}));
     var inner='<div class="activity-when">'+esc(fmtDateTime(a.at))+'</div>'
       +'<div class="activity-text">'+esc(a.text)
       +'<small>'+esc(who)+(a.projectName?' · '+esc(a.projectName):'')
-      +(openable?' · Tocar para abrir el proyecto':'')+'</small></div>';
+      +(openable?' · Tocar para abrir':'')+'</small></div>';
     html+=openable
       ?'<button type="button" class="activity-item" data-activity-open="'+esc(a.projectId)+'">'+inner+'</button>'
       :'<div class="activity-item">'+inner+'</div>';
@@ -4308,7 +4705,11 @@ function renderActivity(el){
   el.querySelectorAll("[data-activity-open]").forEach(function(b){
     b.addEventListener("click",function(){
       flushDeferredBeforeNavigation();
-      view={name:"project",projectId:b.getAttribute("data-activity-open"),stepId:null};render();});
+      var targetId=b.getAttribute("data-activity-open");
+      if(findLicitacion(targetId))
+        view={name:"licitacion",projectId:null,stepId:null,licitacionId:targetId};
+      else view={name:"project",projectId:targetId,stepId:null,licitacionId:null};
+      render();});
   });
 }
 function csvCell(v){
@@ -4745,6 +5146,53 @@ function canManageLicitaciones(){return can("manageLicitaciones");}
 function findLicitacion(id){
   return (state.licitaciones||[]).filter(function(item){return item.id===id;})[0];
 }
+var openLicStepId=null,openLicStepMode="detail";
+function licitacionCounts(item){return counts(item||{stages:[]});}
+function licitacionCurrentStageObj(item){
+  var stages=(item&&item.stages)||[];
+  if(!stages.length)return null;
+  var explicitIndex=-1;
+  stages.forEach(function(stage,i){if(stage.id===item.currentStageId)explicitIndex=i;});
+  function incomplete(stage){
+    return !stage.steps.length||stage.steps.some(function(step){return !step.done;});
+  }
+  if(explicitIndex>=0&&incomplete(stages[explicitIndex]))return stages[explicitIndex];
+  var start=explicitIndex>=0?explicitIndex+1:0;
+  for(var i=start;i<stages.length;i++)if(incomplete(stages[i]))return stages[i];
+  for(var j=0;j<stages.length;j++)if(incomplete(stages[j]))return stages[j];
+  return null;
+}
+function licitacionCurrentStage(item){
+  var stage=licitacionCurrentStageObj(item);
+  if(stage)return stage.name;
+  var c=licitacionCounts(item);
+  return c.total?"Todas las etapas completadas":"Sin pasos todavía";
+}
+function licitacionStageState(stage,item){
+  var done=stage.steps.filter(function(step){return step.done;}).length;
+  if(stage.steps.length&&done===stage.steps.length)return "done";
+  var current=licitacionCurrentStageObj(item);
+  return current&&current.id===stage.id?"current":"pending";
+}
+function findLicStepInState(stepId){
+  var found=null;
+  (state.licitaciones||[]).forEach(function(item){
+    (item.stages||[]).forEach(function(stage){
+      (stage.steps||[]).forEach(function(step){
+        if(step.id===stepId)found={licitacion:item,stage:stage,step:step};
+      });
+    });
+  });
+  return found;
+}
+function licitacionActivity(type,text,item){
+  logActivity(type,text,item?{id:item.id,name:licitacionLabel(item)}:null);
+}
+function licitacionPersistLog(item,field,previous,next,action){
+  return {campo:licitacionLabel(item)+(field?" · "+field:""),
+    anterior:previous||"",nuevo:next||"",accion:action||"modificar",
+    _activityLogged:true};
+}
 function licitacionIsClosed(item){
   return LICITACION_ESTADOS_CERRADOS.indexOf(item&&item.estado)>=0;
 }
@@ -4819,8 +5267,15 @@ function licitacionEstadoClass(estado){
     .toLowerCase().replace(/[^a-z0-9]+/g,"-");
 }
 function licitacionSearchText(item){
-  return [item.institucion,item.numero,item.objeto,item.estado,item.responsable,item.notas]
-    .join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  var parts=[item.institucion,item.numero,item.objeto,item.estado,item.responsable,
+    item.notas,licitacionCurrentStage(item)];
+  (item.stages||[]).forEach(function(stage){
+    parts.push(stage.name);
+    (stage.steps||[]).forEach(function(step){
+      parts.push(step.title,step.value,step.owner);
+    });
+  });
+  return parts.join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 }
 function setLicitacionDialogError(message){
   var box=document.getElementById("licitacionDialogError");
@@ -4909,6 +5364,7 @@ function saveLicitacionDialog(){
     setLicitacionDialogError("El enlace debe empezar con https:// y no llevar usuario ni contraseña dentro.");
     document.getElementById("licitacionEnlace").focus();return;
   }
+  flushDeferredBeforeNavigation();
   ensureStateShape(state);
   var editingId=licitacionDialogState.id;
   var item=editingId?findLicitacion(editingId):null;
@@ -4919,10 +5375,15 @@ function saveLicitacionDialog(){
   }
   var now=new Date().toISOString();
   if(item){
+    var previousEstado=item.estado;
     item.institucion=institucion;item.numero=numero;item.objeto=objeto;
     item.juntaAt=juntaAt;item.aperturaAt=aperturaAt;item.estado=estado;
     item.responsable=responsable;item.enlace=enlace;item.notas=notas;
     item.updatedAt=now;
+    if(previousEstado!==estado){
+      var stageIndex=licitacionStageIndexForEstado(estado);
+      if(item.stages[stageIndex])item.currentStageId=item.stages[stageIndex].id;
+    }
   }else{
     if(state.licitaciones.length>=MAX_LICITACIONES){
       setLicitacionDialogError("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");
@@ -4930,14 +5391,22 @@ function saveLicitacionDialog(){
     }
     item={id:uid("licitacion"),institucion:institucion,numero:numero,objeto:objeto,
       juntaAt:juntaAt,aperturaAt:aperturaAt,estado:estado,responsable:responsable,
-      enlace:enlace,notas:notas,createdAt:now,updatedAt:now};
+      enlace:enlace,notas:notas,createdAt:now,updatedAt:now,
+      estructuraLicitacionVersion:1,stages:[],currentStageId:""};
+    item.stages=licitacionDefaultStages(item);
+    var newStageIndex=licitacionStageIndexForEstado(estado);
+    item.currentStageId=item.stages[newStageIndex]?item.stages[newStageIndex].id:"";
     state.licitaciones.push(item);
   }
   var action=editingId?"modificar":"crear";
   var text=(editingId?"Licitación editada: ":"Licitación agregada: ")+licitacionLabel(item);
-  logActivity(action,text,null);
+  licitacionActivity(action,text,item);
   closeLicitacionDialog();
   persist({campo:text,nuevo:estado,accion:action,_activityLogged:true});
+  if(!editingId){
+    openLicStepId=null;
+    view={name:"licitacion",projectId:null,stepId:null,licitacionId:item.id};
+  }
   render();
   toast(editingId?"Licitación guardada: "+licitacionLabel(item)
     :"Licitación agregada: "+licitacionLabel(item));
@@ -4951,12 +5420,17 @@ async function deleteLicitacion(id){
     "Borrar licitación","Borrar licitación",true);
   if(!ok)return;
   if(!canManageLicitaciones()){denyAction();return;}
+  flushDeferredBeforeNavigation();
   item=findLicitacion(id);
   if(!item){toast("Esa licitación ya no está en la lista.");render();return;}
   state.licitaciones=state.licitaciones.filter(function(x){return x.id!==id;});
   var text="Licitación borrada: "+licitacionLabel(item);
-  logActivity("borrar",text,null);
+  licitacionActivity("borrar",text,item);
   persist({campo:text,anterior:licitacionLabel(item),nuevo:"",accion:"borrar",_activityLogged:true});
+  if(view.name==="licitacion"&&view.licitacionId===id){
+    openLicStepId=null;
+    view={name:"licitaciones",projectId:null,stepId:null,licitacionId:null};
+  }
   render();
   toast("Licitación borrada: "+licitacionLabel(item));
 }
@@ -4988,6 +5462,11 @@ function licitacionDateHtml(label,item,value){
   return '<div class="licitacion-date '+esc(urgency.kind)+'"><span>'+esc(label)+'</span>'
     +'<b>'+esc(fmtLicitacionDateTime(value))+'</b><small>'+esc(urgency.text)+'</small></div>';
 }
+function licitacionRowDate(label,item,value){
+  var urgency=licitacionUrgency(item,value);
+  return '<span><b>'+esc(label)+':</b> '+esc(fmtLicitacionDateTime(value))
+    +' <span class="urgency-'+esc(urgency.kind)+'">· '+esc(urgency.text)+'</span></span>';
+}
 function renderLicitaciones(el){
   ensureStateShape(state);
   var all=sortedLicitaciones(state.licitaciones||[]);
@@ -5012,7 +5491,7 @@ function renderLicitaciones(el){
     +'</div>'
     +'<div class="licitaciones-tools">'
     +'<div><label for="licitacionesSearch">Buscar</label>'
-    +'<input id="licitacionesSearch" type="search" autocomplete="off" placeholder="Institución, número, objeto o responsable" value="'+esc(licitacionesSearch)+'"></div>'
+    +'<input id="licitacionesSearch" type="search" autocomplete="off" placeholder="Institución, número, objeto, responsable o paso" value="'+esc(licitacionesSearch)+'"></div>'
     +'<div><label for="licitacionesEstado">Estado</label><select id="licitacionesEstado">'
     +'<option value="">Todos los estados</option>'
     +LICITACION_ESTADOS.map(function(estado){
@@ -5026,7 +5505,7 @@ function renderLicitaciones(el){
     +'</div>';
   if(!all.length){
     html+='<div class="licitaciones-empty"><h3>Todavía no hay licitaciones registradas</h3>'
-      +'<p>Cuando agregues la primera, aquí verás su junta, apertura, estado y responsable, ordenada por la próxima apertura.</p>'
+      +'<p>Cuando agregues la primera, nacerá con sus etapas y pasos, igual que un proyecto.</p>'
       +(canManage?'<button type="button" class="btn-main" data-add-licitacion>Agregar primera licitación</button>'
         :'<p>Un Administrador o Supervisor puede agregar la primera.</p>')
       +'</div>';
@@ -5035,50 +5514,90 @@ function renderLicitaciones(el){
       +'<p>Prueba con otra búsqueda o limpia los filtros.</p>'
       +'<button type="button" class="btn-soft" data-clear-licitaciones-filters>Limpiar filtros</button></div>';
   }else{
-    html+='<div class="licitacion-list">';
+    html+='<div class="licitacion-list">'
+      +'<div class="licitacion-list-head"><span>Licitación</span><span>Avance</span>'
+      +'<span>Fechas y responsable</span><span></span><span></span></div>';
     visible.forEach(function(item){
+      var c=licitacionCounts(item);
       var aperturaUrgency=licitacionUrgency(item,item.aperturaAt);
-      var cardClass=licitacionIsClosed(item)?" closed"
-        :(aperturaUrgency.kind==="overdue"||aperturaUrgency.kind==="today"?" urgent"
-          :(aperturaUrgency.kind==="soon"?" soon":""));
-      html+='<article class="licitacion-card'+cardClass+'">'
-        +'<div class="licitacion-top"><div class="licitacion-title">'
-        +'<h3>'+esc(item.institucion||"Institución sin registrar")+'</h3>'
-        +(item.numero?'<p class="licitacion-number">'+esc(item.numero)+'</p>':'')
-        +'</div><span class="licitacion-state '+esc(licitacionEstadoClass(item.estado))+'">'
-        +esc(item.estado)+'</span></div>'
-        +(item.objeto?'<p class="licitacion-object">'+esc(item.objeto)+'</p>':'')
-        +'<div class="licitacion-dates">'
-        +licitacionDateHtml("Junta de aclaraciones",item,item.juntaAt)
-        +licitacionDateHtml("Apertura",item,item.aperturaAt)
-        +'</div>'
-        +'<div class="licitacion-meta"><span>Responsable: <b>'
-        +esc(item.responsable||"Sin asignar")+'</b></span></div>'
-        +(item.notas?'<p class="licitacion-notes">'+esc(item.notas)+'</p>':'');
-      if(item.enlace||canManage){
-        html+='<div class="licitacion-actions">';
-        if(item.enlace)
-          html+='<a class="btn-soft" href="'+esc(item.enlace)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a>';
-        if(canManage)
-          html+='<button type="button" class="btn-soft" data-edit-licitacion="'+esc(item.id)+'">Editar</button>'
-            +'<button type="button" class="btn-soft licitacion-delete" data-delete-licitacion="'+esc(item.id)+'">Borrar</button>';
-        html+='</div>';
-      }
-      html+='</article>';
+      var juntaUrgency=licitacionUrgency(item,item.juntaAt);
+      var urgentKind=(aperturaUrgency.kind==="overdue"||aperturaUrgency.kind==="today"
+        ||juntaUrgency.kind==="overdue"||juntaUrgency.kind==="today")?" urgent"
+        :((aperturaUrgency.kind==="soon"||juntaUrgency.kind==="soon")?" soon":"");
+      var rowClass=licitacionIsClosed(item)?" closed":urgentKind;
+      var title=item.institucion||"Institución sin registrar";
+      var sub=[item.numero,item.objeto].filter(Boolean).join(" · ")||"Sin número ni objeto";
+      html+='<article class="licitacion-row'+rowClass+'" data-open-licitacion="'+esc(item.id)
+        +'" tabindex="0" role="button" aria-label="Abrir licitación '+esc(licitacionLabel(item))+'">'
+        +'<div class="licitacion-main"><div class="licitacion-mark" aria-hidden="true">LI</div>'
+        +'<div class="licitacion-text"><h3>'+esc(title)+'</h3>'
+        +'<p title="'+esc(sub)+'">'+esc(sub)+'</p>'
+        +'<span class="licitacion-stage-meta">Etapa actual: <b>'
+        +esc(licitacionCurrentStage(item))+'</b> · '+item.stages.length+' etapas</span>'
+        +'</div></div>'
+        +'<div class="licitacion-progress"><div class="licitacion-progress-top">'
+        +'<span class="num">'+c.done+' de '+c.total+' pasos</span><b class="num">'+c.pct+'%</b></div>'
+        +'<span class="bar" role="progressbar" aria-valuenow="'+c.pct
+        +'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de '
+        +esc(licitacionLabel(item))+'" style="display:block"><i style="width:'+c.pct+'%"></i></span></div>'
+        +'<div class="licitacion-keydates">'
+        +licitacionRowDate("Junta",item,item.juntaAt)
+        +licitacionRowDate("Apertura",item,item.aperturaAt)
+        +'<span class="licitacion-row-state"><span>Responsable: <b>'
+        +esc(item.responsable||"Sin asignar")+'</b></span>'
+        +'<span class="licitacion-state '+esc(licitacionEstadoClass(item.estado))+'">'
+        +esc(item.estado)+'</span></span></div>'
+        +(canManage?gearMenu("Opciones de la licitación",
+            '<button type="button" data-edit-licitacion="'+esc(item.id)+'">Editar licitación</button>'
+            +(item.enlace?'<button type="button" data-open-licitacion-link="'+esc(item.id)+'">Abrir enlace ↗</button>':'')
+            +'<div class="gear-sep"></div><button type="button" class="danger" data-delete-licitacion="'
+            +esc(item.id)+'">Borrar licitación</button>')
+          :'<span></span>')
+        +'<span class="row-chevron" aria-hidden="true">›</span></article>';
     });
     html+='</div>';
   }
   el.innerHTML=html;
+  bindGearMenus(el);
+  function openLicitacion(id){
+    flushDeferredBeforeNavigation();
+    openLicStepId=null;
+    view={name:"licitacion",projectId:null,stepId:null,licitacionId:id};
+    render();
+  }
+  el.querySelectorAll("[data-open-licitacion]").forEach(function(row){
+    row.addEventListener("click",function(e){
+      if(e.target.closest(".gear-wrap"))return;
+      openLicitacion(row.getAttribute("data-open-licitacion"));
+    });
+    row.addEventListener("keydown",function(e){
+      if(e.target!==row||(e.key!=="Enter"&&e.key!==" "))return;
+      e.preventDefault();openLicitacion(row.getAttribute("data-open-licitacion"));
+    });
+  });
   var btnNew=document.getElementById("btnNewLicitacion");
   if(btnNew)btnNew.addEventListener("click",function(){openLicitacionDialog(null);});
   el.querySelectorAll("[data-add-licitacion]").forEach(function(b){
     b.addEventListener("click",function(){openLicitacionDialog(null);});
   });
   el.querySelectorAll("[data-edit-licitacion]").forEach(function(b){
-    b.addEventListener("click",function(){openLicitacionDialog(b.getAttribute("data-edit-licitacion"));});
+    b.addEventListener("click",function(e){
+      e.stopPropagation();closeGearMenus();
+      openLicitacionDialog(b.getAttribute("data-edit-licitacion"));
+    });
   });
   el.querySelectorAll("[data-delete-licitacion]").forEach(function(b){
-    b.addEventListener("click",function(){deleteLicitacion(b.getAttribute("data-delete-licitacion"));});
+    b.addEventListener("click",function(e){
+      e.stopPropagation();closeGearMenus();
+      deleteLicitacion(b.getAttribute("data-delete-licitacion"));
+    });
+  });
+  el.querySelectorAll("[data-open-licitacion-link]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();closeGearMenus();
+      var item=findLicitacion(b.getAttribute("data-open-licitacion-link"));
+      if(item&&item.enlace)window.open(item.enlace,"_blank","noopener");
+    });
   });
   function clearFilters(){
     licitacionesSearch="";licitacionesEstadoFilter="";render();
@@ -5100,6 +5619,1008 @@ function renderLicitaciones(el){
   });
 }
 
+function licStepDocsHtml(step){
+  return (step.docs||[]).map(function(doc){
+    var mine=currentUser&&doc.authorEmail===String(currentUser.email||"").trim().toLowerCase();
+    var canDelete=currentRole==="admin"||currentRole==="supervisor"||mine;
+    var meta=((doc.author||doc.authorEmail)?esc(personShortName(doc.author,doc.authorEmail)):"")
+      +(doc.at?" · "+esc(fmtDate(doc.at)):"");
+    if(doc.kind==="image")
+      return '<div class="doc-item"><img class="doc-thumb" src="'+esc(doc.src)
+        +'" alt="'+esc(doc.title||doc.name||"Imagen adjunta")
+        +'" data-lic-doc-image="'+esc(doc.id)+'" title="Ver imagen grande">'
+        +'<div class="doc-main"><b>'+esc(doc.title||doc.name||"Imagen adjunta")+'</b>'
+        +'<div class="doc-meta">Imagen'+(doc.size?" · "+esc(fmtBytes(doc.size)):"")
+        +(meta?" · "+meta:"")+'</div></div>'
+        +(canDelete?'<button type="button" class="btn-mini" data-delete-lic-doc="'
+          +esc(doc.id)+'">Eliminar</button>':"")+'</div>';
+    if(doc.kind==="file")
+      return '<div class="doc-item"><div class="file-badge" aria-hidden="true">'
+        +esc(attachmentLabel(doc))+'</div><div class="doc-main"><b>'
+        +esc(doc.title||doc.name||"Archivo adjunto")+'</b><div class="doc-meta">'
+        +esc(attachmentLabel(doc))+" · "+esc(doc.name||"")
+        +(doc.size?" · "+esc(fmtBytes(doc.size)):"")+(meta?" · "+meta:"")
+        +'</div></div><div class="doc-actions">'
+        +'<button type="button" class="btn-open-file" data-open-lic-doc="'+esc(doc.id)+'">'
+        +(attachmentExt(doc.name)==="pdf"?"Abrir":"Descargar")+'</button>'
+        +(canDelete?'<button type="button" class="btn-mini" data-delete-lic-doc="'
+          +esc(doc.id)+'">Eliminar</button>':"")+'</div></div>';
+    return '<div class="doc-item"><div class="doc-main"><a href="'+esc(doc.url)
+      +'" target="_blank" rel="noopener noreferrer">'+esc(doc.title||doc.url)+'</a>'
+      +'<div class="doc-meta">'+esc(doc.url)+(meta?" · "+meta:"")+'</div></div>'
+      +(canDelete?'<button type="button" class="btn-mini" data-delete-lic-doc="'
+        +esc(doc.id)+'">Eliminar</button>':"")+'</div>';
+  }).join("");
+}
+function licStepCommentsHtml(step){
+  return (step.comments||[]).map(function(cm){
+    var mine=currentUser&&cm.authorEmail===String(currentUser.email||"").trim().toLowerCase();
+    var canDelete=currentRole==="admin"||currentRole==="supervisor"||mine;
+    return '<div class="comment-item"><div class="comment-main">'
+      +'<div class="comment-text">'+esc(cm.text)+'</div>'
+      +'<div class="comment-meta">'+esc(personShortName(cm.author,cm.authorEmail)||"Equipo")
+      +(cm.at?" · "+esc(fmtDateTime(cm.at)):"")+'</div></div>'
+      +(canDelete?'<button type="button" class="btn-mini" data-delete-lic-comment="'
+        +esc(cm.id)+'">Borrar</button>':"")+'</div>';
+  }).join("");
+}
+function licStepAttachHtml(){
+  return '<div class="doc-form">'
+    +'<input class="f-lic-doc-title" type="text" maxlength="120" placeholder="Título (máx. 120), ej. Bases de la licitación" aria-label="Título del documento">'
+    +'<input class="f-lic-doc-url" type="url" placeholder="Link https://… máx. 2,000 caracteres (opcional si adjuntas archivo)" aria-label="Link del documento">'
+    +'<button type="button" class="btn-soft" data-add-lic-doc>Agregar link</button></div>'
+    +'<div class="attach-actions"><input type="file" class="hidden" data-lic-attach-input multiple '
+    +'accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
+    +'<button type="button" class="btn-soft" data-lic-attach-file>Adjuntar archivo</button>'
+    +'<button type="button" class="btn-soft" data-lic-paste-capture>Pegar captura (Ctrl+V)</button>'
+    +'<span class="attach-hint">Foto, PDF o Excel. Imagen máx. 180 KB ya comprimida; PDF/Excel máx. 250 KB.</span></div>';
+}
+function licStepDetailHtml(item,stage,step){
+  var dueClass=(!step.done&&step.dueDate)
+    ?(step.dueDate<todayLocal()?"due-overdue":step.dueDate===todayLocal()?"due-today":""):"";
+  var owner=personShortName(step.owner,"")||"Sin responsable";
+  var completedBy=step.done?(personShortName(step.doneBy,step.doneByEmail)||"Equipo"):"";
+  var comments=licStepCommentsHtml(step),docs=licStepDocsHtml(step);
+  return '<div class="step-detail"><div class="detail-actions">'
+    +(can("editStepInfo")?'<button type="button" class="btn-main" data-lic-step-mode="edit">Editar información</button>':"")
+    +(can("comment")?'<button type="button" class="btn-soft" data-lic-step-mode="comment">Comentar</button>':"")
+    +(can("addDoc")?'<button type="button" class="btn-soft" data-lic-step-mode="attach">Adjuntar documento</button>':"")
+    +(!step.done&&can("completeStep")?'<button type="button" class="btn-soft" data-lic-detail-complete>✓ Completar</button>':"")
+    +(step.done&&can("undoStep")?'<button type="button" class="btn-soft" data-lic-detail-undo>Desmarcar</button>':"")
+    +'<span class="spacer"></span><button type="button" class="btn-link" data-lic-step-close>Cerrar</button></div>'
+    +'<dl class="detail-grid">'
+    +'<div><dt>Información / resultado</dt><dd class="'+(step.value?"":"empty")+'">'
+    +esc(step.value||"Sin información todavía")+'</dd></div>'
+    +'<div><dt>Estado</dt><dd><span class="'+dueClass+'">'+esc(stepStateText(step))+'</span></dd></div>'
+    +'<div><dt>Responsable</dt><dd class="'+(step.owner?"":"empty")+'">'+esc(owner)+'</dd></div>'
+    +'<div><dt>Completado por</dt><dd class="'+(step.done?"":"empty")+'">'
+    +esc(step.done?(completedBy+(step.doneAt?" · "+fmtDate(step.doneAt):"")):"Todavía no")+'</dd></div>'
+    +'<div><dt>Fecha compromiso</dt><dd class="'+(step.dueDate?"":"empty")+'">'
+    +esc(step.dueDate?fmtDate(step.dueDate):"Sin fecha")+'</dd></div></dl>'
+    +(step.table?'<div class="step-subsection"><h4>Tabla de números</h4>'
+      +stepTableHtml(step,false)+'</div>':"")
+    +'<div class="step-subsection"><h4>Comentarios'
+    +((step.comments||[]).length?" ("+step.comments.length+")":"")+'</h4>'
+    +(comments||'<p class="empty-note">Sin comentarios todavía.</p>')
+    +(openLicStepMode==="comment"&&can("comment")
+      ?'<div class="add-inline"><textarea class="f-lic-comment" rows="2" maxlength="500" '
+       +'placeholder="Escribe un comentario corto para el equipo, máx. 500 caracteres (Enter para comentar)" '
+       +'aria-label="Nuevo comentario"></textarea>'
+       +'<button type="button" class="btn-soft" data-add-lic-comment>Comentar</button></div>':"")
+    +'</div><div class="step-subsection"><h4>Documentos y adjuntos'
+    +((step.docs||[]).length?" ("+step.docs.length+")":"")+'</h4>'
+    +(docs||'<p class="empty-note">Sin documentos ni adjuntos todavía.</p>')
+    +(openLicStepMode==="attach"&&can("addDoc")?licStepAttachHtml():"")
+    +'</div></div>';
+}
+function licStepEditorHtml(item,stage,step){
+  var infoHelp=(step.field&&step.field!=="Información del paso"
+      &&step.field!=="Información / resultado de este paso")
+    ?step.field:"Qué se acordó, qué quedó definido o el dato que deja este paso.";
+  var comments=licStepCommentsHtml(step),docs=licStepDocsHtml(step);
+  return '<div class="step-editor"><div class="editor-head">'
+    +'<span class="draft-note" aria-live="polite">Se guarda solo al escribir.</span>'
+    +'<button type="button" class="btn-link" data-lic-step-close>Cerrar</button></div>'
+    +'<label class="field"><span>Nombre del paso</span>'
+    +'<input class="f-lic-title" type="text" maxlength="240" placeholder="Nombre del paso (máx. 240)" value="'
+    +esc(step.title||"")+'" aria-label="Nombre del paso"'
+    +(can("editStepTitle")?"":' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')
+    +'></label><div class="owner-row">'
+    +'<label class="field"><span>Información / resultado de este paso</span>'
+    +'<div class="field-help">'+esc(infoHelp)+' Máx. 2,000 caracteres.</div>'
+    +(step.type==="date"
+      ?'<input class="f-lic-value" type="date" value="'+esc(validDateValue(step.value))+'">'
+      :'<textarea class="f-lic-value" rows="3" maxlength="2000" placeholder="Escribe aquí el resultado">'
+       +esc(step.value||"")+'</textarea>')
+    +'</label><label class="field"><span>Responsable</span>'
+    +'<div class="field-help">Quién lo hace o lo confirma.</div>'
+    +'<input class="f-lic-owner" type="text" maxlength="160" placeholder="Ej. Claudia, Gael o un socio (máx. 160)" value="'
+    +esc(step.owner||"")+'"></label>'
+    +'<label class="field"><span>Fecha compromiso</span>'
+    +'<div class="field-help">Para cuándo debe quedar.</div>'
+    +'<input class="f-lic-due" type="date" value="'+esc(step.dueDate||"")
+    +'" aria-label="Fecha compromiso"></label></div>'
+    +'<div class="step-subsection"><h4>Documentos y adjuntos</h4>'
+    +(docs||'<p class="empty-note">Sin documentos. Adjunta bases, anexos, foto, PDF o Excel, pega una captura o agrega un link.</p>')
+    +(can("addDoc")?licStepAttachHtml():"")+'</div>'
+    +'<div class="step-subsection"><h4>Comentarios</h4>'
+    +(comments||'<p class="empty-note">Sin comentarios todavía.</p>')
+    +(can("comment")?'<div class="add-inline">'
+      +'<textarea class="f-lic-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo, máx. 500 caracteres (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
+      +'<button type="button" class="btn-soft" data-add-lic-comment>Comentar</button></div>':"")
+    +'</div><div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
+    +'<button type="button" class="btn-link" data-lic-step-close>Listo, cerrar</button></div></div>';
+}
+function renderLicitacionDetail(el,item){
+  ensureStateShape(state);
+  item=findLicitacion(item.id)||item;
+  var c=licitacionCounts(item);
+  var current=licitacionCurrentStageObj(item);
+  var canManage=canManageLicitaciones();
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},
+      {label:"Licitaciones",view:"licitaciones"},{label:licitacionLabel(item)}])
+    +'<div class="back-row"><button type="button" class="btn-back" id="btnBackLicitaciones">← Licitaciones</button></div>'
+    +'<section class="project-head licitacion-head"><div class="project-head-top">'
+    +'<div class="licitacion-head-mark" aria-hidden="true">LI</div>'
+    +'<div class="project-head-text"><h2>'+esc(item.institucion||"Institución sin registrar")+'</h2>'
+    +'<p class="desc">'+esc([item.numero,item.objeto].filter(Boolean).join(" · ")
+      ||"Sin número ni objeto registrado.")+'</p></div>'
+    +gearMenu("Opciones de la licitación",
+        (canManage?'<button type="button" data-lic-action="edit">Editar licitación</button>':"")
+        +(item.enlace?'<button type="button" data-lic-action="open-link">Abrir enlace ↗</button>':"")
+        +(can("addStage")?'<button type="button" data-lic-action="add-stage">Agregar etapa</button>':"")
+        +(canManage?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-action="delete">Borrar licitación</button>':""),
+        "Opciones")
+    +'</div><div class="head-meta">'
+    +'<div><span>Estado</span><b>'+esc(item.estado)+'</b></div>'
+    +'<div><span>Etapa actual</span><b>'+esc(licitacionCurrentStage(item))+'</b></div>'
+    +'<div><span>Pasos</span><b class="num">'+c.done+' de '+c.total+' completados</b></div>'
+    +'<div><span>Junta de aclaraciones</span><b>'+esc(fmtLicitacionDateTime(item.juntaAt))
+    +' · '+esc(licitacionUrgency(item,item.juntaAt).text)+'</b></div>'
+    +'<div><span>Apertura</span><b>'+esc(fmtLicitacionDateTime(item.aperturaAt))
+    +' · '+esc(licitacionUrgency(item,item.aperturaAt).text)+'</b></div>'
+    +'<div><span>Responsable</span><b>'+esc(item.responsable||"Sin asignar")+'</b></div>'
+    +'</div>'
+    +(item.enlace?'<a class="licitacion-head-link" href="'+esc(item.enlace)
+      +'" target="_blank" rel="noopener noreferrer">Abrir enlace de la licitación ↗</a>':"")
+    +(item.notas?'<p class="licitacion-head-notes">'+esc(item.notas)+'</p>':"")
+    +'<div class="head-progress"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
+    +'<div class="pct num">'+c.pct+'%</div></div></section>'
+    +'<h3 class="stage-tabs-title">Etapas <span>— toca una para abrirla</span></h3>'
+    +'<nav class="stage-tabs" aria-label="Etapas de la licitación">'
+    +item.stages.map(function(stage,si){
+        var stateName=licitacionStageState(stage,item);
+        var doneCount=stage.steps.filter(function(x){return x.done;}).length;
+        var isCurrent=stateName==="current";
+        if(stateName!=="done"&&doneCount>0)stateName="progress";
+        var label=stateName==="done"?"✓ Completada"
+          :doneCount>0?("En curso · "+doneCount+" de "+stage.steps.length)
+          :isCurrent?"Etapa actual":"Pendiente";
+        var clean=stage.name.replace(/^\d+\.\s*/,"");
+        var key=stageKey(item.id,stage.id);
+        var isOpen=Object.prototype.hasOwnProperty.call(openStageIds,key)
+          ?openStageIds[key]:isCurrent;
+        var pct=stage.steps.length?Math.round(doneCount*100/stage.steps.length):0;
+        return '<button type="button" class="stage-tab '+stateName+(isCurrent?" current":"")
+          +(isOpen?" open":"")+'" data-lic-goto="'+esc(stage.id)
+          +'" aria-expanded="'+(isOpen?"true":"false")+'" aria-label="'
+          +esc("Abrir etapa "+(si+1)+". "+clean+" · "+label)+'" title="'
+          +esc((si+1)+". "+clean+" · "+label)+'">'
+          +'<span class="tab-top"><b>'+(si+1)+'. '+esc(clean)
+          +'</b><span class="tab-chevron" aria-hidden="true">›</span></span>'
+          +'<span class="tab-state">'+label+'</span>'
+          +'<span class="tab-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span></button>';
+      }).join("")
+    +'</nav>';
+  item.stages.forEach(function(stage,si){
+    var doneCount=stage.steps.filter(function(x){return x.done;}).length;
+    var pct=stage.steps.length?Math.round(doneCount*100/stage.steps.length):0;
+    var stageDone=stage.steps.length&&doneCount===stage.steps.length;
+    var stageLabel=stageDone?"Completada"
+      :doneCount>0?("En curso · "+doneCount+" de "+stage.steps.length)
+      :(current&&current.id===stage.id)?"Etapa actual":"Pendiente";
+    var key=stageKey(item.id,stage.id);
+    var open=Object.prototype.hasOwnProperty.call(openStageIds,key)
+      ?openStageIds[key]:(current&&current.id===stage.id);
+    html+='<details id="lic-stage-'+esc(stage.id)+'" data-stage-key="'+esc(key)
+      +'" class="stage'+(stageDone?" done-stage":"")+'"'+(open?" open":"")+'>'
+      +'<summary><div class="stage-head"><div class="stage-num">'
+      +(stageDone?"✓":(si+1))+'</div><h3>'+esc(stage.name)
+      +'<small>'+esc(stageLabel)+'</small></h3>'
+      +'<div class="stage-count num">'+doneCount+"/"+stage.steps.length+' pasos</div>'
+      +(can("editStage")?gearMenu("Opciones de la etapa",
+          '<button type="button" data-lic-stage-action="rename" data-stage-id="'+esc(stage.id)+'">Renombrar etapa</button>'
+          +'<button type="button" data-lic-stage-action="move-up" data-stage-id="'+esc(stage.id)+'"'
+          +(si===0?" disabled":"")+'>↑ Subir etapa</button>'
+          +'<button type="button" data-lic-stage-action="move-down" data-stage-id="'+esc(stage.id)+'"'
+          +(si===item.stages.length-1?" disabled":"")+'>↓ Bajar etapa</button>'
+          +'<div class="gear-sep"></div><button type="button" class="danger" data-lic-stage-action="delete" data-stage-id="'
+          +esc(stage.id)+'">Borrar etapa</button>'):"")
+      +'<span class="chevron">⌄</span></div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
+      +'<div class="stage-body"><div class="steps-head"><span></span><span>Paso</span>'
+      +'<span>Información / resultado</span><span>Estado</span><span></span></div>'
+      +'<ol class="steps-list">';
+    stage.steps.forEach(function(step,idx){
+      var dueClass=(!step.done&&step.dueDate)
+        ?(step.dueDate<todayLocal()?" due-overdue":step.dueDate===todayLocal()?" due-today":""):"";
+      var stateLine1=stepStateText(step);
+      var owner=personShortName(step.owner,"")||"Sin responsable";
+      var completedBy=step.done?(personShortName(step.doneBy,step.doneByEmail)||"Equipo"):"";
+      var stateLine2=step.done?("Completado por "+completedBy):("Responsable: "+owner);
+      var lastComment=(step.comments||[]).length?step.comments[step.comments.length-1]:null;
+      html+='<li class="step-item'+(step.done?" done":"")+'" data-lic-stage="'+esc(stage.id)
+        +'" data-lic-step="'+esc(step.id)+'">'
+        +'<div class="step-row" data-lic-step-row tabindex="0" role="button" aria-label="'
+        +esc((step.title||"Paso sin nombre")
+          +(openLicStepId===step.id?". Cerrar detalle":". Ver detalle"))
+        +'" aria-expanded="'+(openLicStepId===step.id?"true":"false")
+        +'" title="Tocar para ver detalle">'
+        +(step.done
+          ?'<button type="button" class="step-check" data-lic-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
+          :'<button type="button" class="step-check" data-lic-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
+        +'<div style="min-width:0"><div class="step-name'+(step.title?"":" unnamed")+'">'
+        +esc(step.title||"Paso sin nombre")+'</div>'
+        +(((step.comments||[]).length||(step.docs||[]).length||step.table)
+          ?'<div class="step-counts">'+[
+              (step.comments||[]).length?((step.comments||[]).length
+                +((step.comments||[]).length===1?" comentario":" comentarios")):"",
+              (step.docs||[]).length?((step.docs||[]).length
+                +((step.docs||[]).length===1?" documento":" documentos")):"",
+              step.table?"tabla":""].filter(Boolean).join(" · ")+'</div>':"")
+        +(lastComment?'<div class="step-last-comment">Último comentario: '
+          +esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
+          +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")
+          +'</span></div>':"")
+        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'
+        +esc(stateLine1)+'</span> · '+esc(stateLine2)
+        +(step.value?" · "+esc(step.value):"")+'</div></div>'
+        +'<div class="step-cell">'+esc(step.value||"Sin información todavía")+'</div>'
+        +'<div class="step-state'+(step.done?" done":"")+'"><span class="state-line1'
+        +dueClass+'">'+esc(stateLine1)+'</span><span class="state-line2">'
+        +esc(stateLine2)+'</span></div>'
+        +gearMenu("Opciones del paso",
+            '<button type="button" data-lic-step-action="edit">'
+            +(can("editStepTitle")?"Editar paso":"Editar información")+'</button>'
+            +(step.done
+              ?(can("undoStep")?'<button type="button" data-lic-step-action="undo">Desmarcar / corregir</button>':"")
+              :(can("completeStep")?'<button type="button" data-lic-step-action="complete">Marcar completado</button>':""))
+            +(can("reorderStep")?'<div class="gear-sep"></div>'
+              +'<button type="button" data-lic-step-action="move-up"'+(idx===0?" disabled":"")+'>↑ Subir paso</button>'
+              +'<button type="button" data-lic-step-action="move-down"'
+              +(idx===stage.steps.length-1?" disabled":"")+'>↓ Bajar paso</button>'
+              +(item.stages.length>1
+                ?'<button type="button" data-lic-step-action="move-stage-menu">Mover a etapa…</button>'
+                 +'<div class="gear-submenu hidden" data-lic-move-submenu><div class="gear-sub-label">Mover a</div>'
+                 +item.stages.filter(function(x){return x.id!==stage.id;}).map(function(x){
+                     return '<button type="button" data-lic-move-to-stage="'+esc(x.id)+'">'
+                       +esc(x.name)+'</button>';}).join("")+'</div>':"")
+              :"")
+            +(can("deleteStep")?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-step-action="delete">Borrar paso</button>':""))
+        +'</div>';
+      if(openLicStepId===step.id)
+        html+=openLicStepMode==="edit"
+          ?licStepEditorHtml(item,stage,step)
+          :licStepDetailHtml(item,stage,step);
+      html+='</li>';
+    });
+    html+='</ol>'+(stage.steps.length?""
+        :'<p class="empty-note" style="padding:10px 4px">Esta etapa todavía no tiene pasos.</p>')
+      +(can("addStep")?'<div class="add-row"><button type="button" class="btn-soft" data-add-lic-step="'
+        +esc(stage.id)+'">+ Agregar paso</button></div>':"")
+      +'</div></details>';
+  });
+  if(can("addStage"))
+    html+='<button type="button" class="btn-soft" id="btnAddLicStage">+ Agregar etapa</button>';
+  el.innerHTML=html;
+  bindLicitacionDetail(el,item);
+}
+function bindLicitacionDetail(el,item){
+  var licId=item.id;
+  function freshItem(){
+    var live=findLicitacion(licId);
+    if(live)item=live;
+    return live||null;
+  }
+  function resolveStage(stageId){
+    flushDeferredBeforeNavigation();
+    if(!freshItem())return null;
+    return item.stages.filter(function(x){return x.id===stageId;})[0]||null;
+  }
+  async function addStage(){
+    if(!can("addStage")){denyAction();return;}
+    if(item.stages.length>=50){toast("Esta licitación ya tiene 50 etapas, el máximo.");return;}
+    var name=await appPrompt("Agregar etapa","Etapa nueva","Nombre de la nueva etapa (máx. 160)");
+    if(!name||!name.trim())return;
+    flushDeferredBeforeNavigation();
+    if(!freshItem()){toast("Esa licitación ya no existe; la etapa no se creó.");render();return;}
+    if(item.stages.length>=50){toast("Esta licitación ya tiene 50 etapas, el máximo.");render();return;}
+    name=name.trim().slice(0,160);
+    if(item.stages.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
+      toast("Ya hay una etapa con ese nombre en esta licitación.");return;
+    }
+    var stage={id:uid("etapa"),name:name,steps:[
+      step(uid("paso"),"","Información / resultado de este paso","text","",false,"","",item.responsable||"")]};
+    item.stages.push(stage);
+    openStageIds[stageKey(item.id,stage.id)]=true;
+    licitacionActivity("etapa","Etapa agregada en "+licitacionLabel(item)+": "+name,item);
+    persist(licitacionPersistLog(item,"Etapa nueva","",name,"crear"));
+    render();
+    var node=document.getElementById("lic-stage-"+stage.id);
+    if(node)node.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  document.getElementById("btnBackLicitaciones").addEventListener("click",async function(){
+    if(!await confirmUnsentCommentInView())return;
+    flushDeferredBeforeNavigation();
+    openLicStepId=null;
+    view={name:"licitaciones",projectId:null,stepId:null,licitacionId:null};
+    render();
+  });
+  bindGearMenus(el);
+  el.querySelectorAll("[data-lic-action]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      closeGearMenus();
+      var action=btn.getAttribute("data-lic-action");
+      if(action==="edit")openLicitacionDialog(licId);
+      else if(action==="delete")deleteLicitacion(licId);
+      else if(action==="add-stage")addStage();
+      else if(action==="open-link"){
+        var live=findLicitacion(licId);
+        if(live&&live.enlace)window.open(live.enlace,"_blank","noopener");
+      }
+    });
+  });
+  var btnAddStage=document.getElementById("btnAddLicStage");
+  if(btnAddStage)btnAddStage.addEventListener("click",addStage);
+  el.querySelectorAll("[data-lic-goto]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var stageId=btn.getAttribute("data-lic-goto");
+      var target=document.getElementById("lic-stage-"+stageId);
+      if(!target)return;
+      openStageIds[stageKey(licId,stageId)]=true;
+      target.open=true;
+      btn.classList.add("open");btn.setAttribute("aria-expanded","true");
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  el.querySelectorAll("details[data-stage-key]").forEach(function(details){
+    details.addEventListener("toggle",function(){
+      openStageIds[details.getAttribute("data-stage-key")]=!!details.open;
+      var stageId=details.id&&details.id.indexOf("lic-stage-")===0
+        ?details.id.slice(10):null;
+      if(stageId)el.querySelectorAll("[data-lic-goto]").forEach(function(btn){
+        if(btn.getAttribute("data-lic-goto")===stageId){
+          btn.classList.toggle("open",!!details.open);
+          btn.setAttribute("aria-expanded",details.open?"true":"false");
+        }
+      });
+    });
+  });
+  el.querySelectorAll("[data-lic-stage-action]").forEach(function(btn){
+    btn.addEventListener("click",async function(e){
+      e.preventDefault();e.stopPropagation();closeGearMenus();
+      if(!can("editStage")){denyAction();return;}
+      var stageId=btn.getAttribute("data-stage-id");
+      var action=btn.getAttribute("data-lic-stage-action");
+      var stage=item.stages.filter(function(x){return x.id===stageId;})[0];
+      if(!stage)return;
+      if(action==="rename"){
+        var name=await appPrompt("Renombrar etapa",stage.name,"Nombre de la etapa (máx. 160)");
+        if(!name||!name.trim())return;
+        stage=resolveStage(stageId);
+        if(!stage){toast("Esa etapa ya no existe; no se renombró nada.");render();return;}
+        name=name.trim().slice(0,160);
+        if(name===stage.name)return;
+        if(item.stages.some(function(x){
+          return x.id!==stage.id&&normalizeName(x.name)===normalizeName(name);})){
+          toast("Ya hay otra etapa con ese nombre en esta licitación.");return;
+        }
+        var oldName=stage.name;stage.name=name;
+        licitacionActivity("etapa","Etapa renombrada en "+licitacionLabel(item)
+          +": "+oldName+" → "+name,item);
+        persist(licitacionPersistLog(item,"Etapa",oldName,name,"modificar"));
+        render();toast("Etapa renombrada: "+name);
+      }else if(action==="move-up"||action==="move-down"){
+        stage=resolveStage(stageId);
+        if(!stage){toast("Esa etapa ya no existe.");render();return;}
+        var idx=item.stages.indexOf(stage);
+        var target=idx+(action==="move-up"?-1:1);
+        if(target<0||target>=item.stages.length)return;
+        item.stages.splice(idx,1);item.stages.splice(target,0,stage);
+        openStageIds[stageKey(item.id,stage.id)]=true;
+        licitacionActivity("etapa","Etapas reordenadas en "+licitacionLabel(item),item);
+        persist(licitacionPersistLog(item,"","Orden anterior",
+          "Orden de etapas actualizado","reordenar"));
+        render();
+      }else if(action==="delete"){
+        if(item.stages.length<=1){
+          toast("La licitación debe conservar al menos una etapa.");return;
+        }
+        var warn=stage.steps.length
+          ?" Tiene "+stage.steps.length+" paso(s) y también se borrarán.":"";
+        warn+=contentCountsText(contentCounts(stage.steps),0);
+        if(!await appConfirm("¿Borrar la etapa “"+stage.name+"”?"+warn
+            +" Esta acción no se puede deshacer.",
+            "Borrar etapa","Borrar etapa",true))return;
+        stage=resolveStage(stageId);
+        if(!stage){toast("Esa etapa ya fue borrada.");render();return;}
+        if(item.stages.length<=1){
+          toast("La licitación debe conservar al menos una etapa.");render();return;
+        }
+        var deletedName=stage.name,deletedSteps=stage.steps.length;
+        item.stages=item.stages.filter(function(x){return x.id!==stage.id;});
+        if(item.currentStageId===stage.id){
+          var current=licitacionCurrentStageObj(item);
+          item.currentStageId=current?current.id:(item.stages[0]?item.stages[0].id:"");
+        }
+        if(openLicStepId&&!findLicStepInState(openLicStepId))openLicStepId=null;
+        licitacionActivity("etapa","Etapa borrada en "+licitacionLabel(item)
+          +": "+deletedName,item);
+        persist(licitacionPersistLog(item,deletedName,deletedSteps+" paso(s)",
+          "Etapa borrada","borrar"));
+        render();toast("Etapa borrada: "+deletedName);
+      }
+    });
+  });
+  el.querySelectorAll("[data-add-lic-step]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(!can("addStep")){denyAction();return;}
+      var stage=resolveStage(btn.getAttribute("data-add-lic-step"));
+      if(!stage){toast("Esa etapa ya no existe.");render();return;}
+      var newStep=step(uid("paso"),"","Información / resultado de este paso",
+        "text","",false,"","",item.responsable||"");
+      stage.steps.push(newStep);
+      openStageIds[stageKey(item.id,stage.id)]=true;
+      openLicStepId=newStep.id;openLicStepMode="edit";
+      licitacionActivity("crear","Paso nuevo en "+licitacionLabel(item)
+        +" · "+stage.name,item);
+      persist(licitacionPersistLog(item,stage.name,"","Paso nuevo","crear"));
+      render();
+      var input=el.querySelector('[data-lic-step="'+cssEscapeValue(newStep.id)+'"] .f-lic-title');
+      if(input){
+        input.scrollIntoView({behavior:"smooth",block:"nearest"});
+        try{input.focus({preventScroll:true});}catch(e){input.focus();}
+      }
+    });
+  });
+
+  el.querySelectorAll("[data-lic-step]").forEach(function(node){
+    var stage=item.stages.filter(function(x){
+      return x.id===node.getAttribute("data-lic-stage");})[0];
+    if(!stage)return;
+    var stepObj=stage.steps.filter(function(x){
+      return x.id===node.getAttribute("data-lic-step");})[0];
+    if(!stepObj)return;
+    var titleInput=node.querySelector(".f-lic-title");
+    var valueInput=node.querySelector(".f-lic-value");
+    var ownerInput=node.querySelector(".f-lic-owner");
+    var dueInput=node.querySelector(".f-lic-due");
+    var dirtyFields={};
+    var initialFields={title:stepObj.title||"",value:stepObj.value||"",
+      owner:stepObj.owner||"",dueDate:stepObj.dueDate||""};
+    function fresh(){
+      var loc=findLicStepInState(stepObj.id);
+      if(loc){item=loc.licitacion;stage=loc.stage;stepObj=loc.step;}
+      return loc;
+    }
+    function fieldOf(input){
+      if(input===titleInput)return "title";
+      if(input===valueInput)return "value";
+      if(input===ownerInput)return "owner";
+      if(input===dueInput)return "dueDate";
+      return "";
+    }
+    function grab(){
+      var loc=fresh();if(!loc)return loc;
+      if(dirtyFields.title&&can("editStepTitle")&&titleInput)
+        stepObj.title=titleInput.value.trim().slice(0,240);
+      if(dirtyFields.value&&can("editStepInfo")&&valueInput)
+        stepObj.value=String(valueInput.value||"").slice(0,2000);
+      if(dirtyFields.owner&&can("editStepInfo")&&ownerInput)
+        stepObj.owner=String(ownerInput.value||"").slice(0,160);
+      if(dirtyFields.dueDate&&can("editStepInfo")&&dueInput)
+        stepObj.dueDate=validDateValue(dueInput.value);
+      return loc;
+    }
+    function persistStep(previous,next,action){
+      persist(licitacionPersistLog(item,stage.name+" · "
+        +(stepObj.title||"Paso sin nombre"),previous,next,action||"modificar"));
+    }
+    [titleInput,valueInput,ownerInput,dueInput].filter(Boolean).forEach(function(input){
+      input.addEventListener("input",function(){
+        var field=fieldOf(input);if(field)dirtyFields[field]=true;
+        if(!grab())return;
+        saveLocal();
+        var note=node.querySelector(".draft-note");
+        if(note){note.textContent="Sincronizando…";note.classList.remove("saved");}
+        clearTimeout(node._licDraftTimer);
+        node._licDraftTimer=setTimeout(function(){
+          grab();persist();
+          if(note){note.textContent="✓ Guardado automático";note.classList.add("saved");}
+        },650);
+      });
+      function commitField(){
+        var field=fieldOf(input);
+        if(!grab())return;
+        if(field&&dirtyFields[field]
+            &&String(stepObj[field]||"")!==String(initialFields[field]||"")){
+          var labels={title:"Nombre del paso",value:"Información del paso",
+            owner:"Responsable",dueDate:"Fecha compromiso"};
+          licitacionActivity("modificar",labels[field]+" actualizado en "
+            +licitacionLabel(item)+" · "+(stepObj.title||"Paso sin nombre"),item);
+          persistStep(String(initialFields[field]||"(vacío)").slice(0,120),
+            String(stepObj[field]||"(vacío)").slice(0,120),"modificar");
+          initialFields[field]=stepObj[field]||"";
+        }else persist();
+      }
+      input.addEventListener("change",commitField);
+      input.addEventListener("blur",commitField);
+      input.addEventListener("click",function(e){e.stopPropagation();});
+    });
+    async function closeStep(){
+      if(!await confirmUnsentCommentInView())return;
+      var before=cloneJSON(state);
+      grab();flushDeferredBeforeNavigation();
+      if(!stateContentEqual(state,before))persist();
+      openLicStepId=null;render();
+    }
+    async function openStep(mode){
+      if(openLicStepId===stepObj.id&&mode==="detail"){
+        await closeStep();return;
+      }
+      if(openLicStepId&&openLicStepId!==stepObj.id
+          &&!await confirmUnsentCommentInView())return;
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
+      openLicStepMode=mode;openLicStepId=stepObj.id;
+      openStageIds[stageKey(item.id,stage.id)]=true;
+      render();
+      var selector=mode==="edit"?".f-lic-title"
+        :(mode==="comment"?".f-lic-comment":(mode==="attach"?".f-lic-doc-title":null));
+      if(selector){
+        var input=el.querySelector('[data-lic-step="'
+          +cssEscapeValue(stepObj.id)+'"] '+selector);
+        if(input&&!input.disabled){
+          try{input.focus({preventScroll:true});}catch(e){input.focus();}
+        }
+      }
+    }
+    function completeStep(){
+      if(!can("completeStep")){denyAction();return;}
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      if(!String(stepObj.title||"").trim()){
+        if(!can("editStepTitle")){
+          toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");
+          return;
+        }
+        toast("Primero escribe el nombre del paso.");
+        openStep("edit");return;
+      }
+      var wasCurrent=item.currentStageId===stage.id;
+      stepObj.done=true;
+      stepObj.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
+      stepObj.doneByEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
+      stepObj.doneAt=todayLocal();
+      if(wasCurrent){
+        var next=licitacionCurrentStageObj(item);
+        if(next)item.currentStageId=next.id;
+      }
+      licitacionActivity("completar","Paso completado en "+licitacionLabel(item)
+        +" · "+stepObj.title,item);
+      persistStep("Pendiente",stepObj.value||"Completado","completar");
+      render();
+      toast("✓ Paso completado: "+stepObj.title,"Deshacer",function(){
+        var loc=findLicStepInState(stepObj.id);
+        if(!loc||!loc.step.done)return;
+        loc.step.done=false;loc.step.doneBy="";loc.step.doneByEmail="";loc.step.doneAt="";
+        loc.licitacion.currentStageId=loc.stage.id;
+        licitacionActivity("desmarcar","Paso regresado a pendiente en "
+          +licitacionLabel(loc.licitacion)+" · "+loc.step.title,loc.licitacion);
+        persist(licitacionPersistLog(loc.licitacion,
+          loc.stage.name+" · "+loc.step.title,"Completado","Pendiente","desmarcar"));
+        render();toast("Paso regresado a pendiente.");
+      });
+    }
+    async function undoStep(){
+      if(!can("undoStep")){denyAction();return;}
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
+      if(!await appConfirm("¿Regresar “"+(stepObj.title||"Paso sin nombre")
+          +"” a pendiente? Se quitará la palomita y quedará registrado en Actividad.",
+          "Desmarcar paso","Desmarcar"))return;
+      flushDeferredBeforeNavigation();
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
+      stepObj.done=false;stepObj.doneBy="";stepObj.doneByEmail="";stepObj.doneAt="";
+      item.currentStageId=stage.id;
+      licitacionActivity("desmarcar","Paso regresado a pendiente en "
+        +licitacionLabel(item)+" · "+stepObj.title,item);
+      persistStep("Completado","Pendiente","desmarcar");
+      render();toast("Paso regresado a pendiente.");
+    }
+    function moveStepBy(delta){
+      if(!can("reorderStep")){denyAction();return;}
+      grab();
+      var idx=stage.steps.indexOf(stepObj),target=idx+delta;
+      if(idx<0||target<0||target>=stage.steps.length)return;
+      stage.steps.splice(idx,1);stage.steps.splice(target,0,stepObj);
+      openStageIds[stageKey(item.id,stage.id)]=true;
+      licitacionActivity("reordenar","Pasos reordenados en "
+        +licitacionLabel(item)+" · "+stage.name,item);
+      persistStep("Orden anterior","Orden de pasos actualizado","reordenar");
+      render();
+    }
+    function moveStepToStage(destId){
+      if(!can("reorderStep")){denyAction();return;}
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      var dest=item.stages.filter(function(x){return x.id===destId;})[0];
+      if(!dest||dest.id===stage.id)return;
+      var fromName=stage.name;
+      stage.steps=stage.steps.filter(function(x){return x.id!==stepObj.id;});
+      dest.steps.push(stepObj);
+      openStageIds[stageKey(item.id,stage.id)]=true;
+      openStageIds[stageKey(item.id,dest.id)]=true;
+      licitacionActivity("mover","Paso movido en "+licitacionLabel(item)
+        +": "+(stepObj.title||"Paso sin nombre")+" → "+dest.name,item);
+      persist(licitacionPersistLog(item,stepObj.title||"Paso sin nombre",
+        fromName,"Movido a "+dest.name,"mover"));
+      render();toast("Paso movido a "+dest.name+".");
+    }
+    async function deleteStep(){
+      if(!can("deleteStep")){denyAction();return;}
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
+      var extra=contentCountsText(contentCounts([stepObj]),0);
+      if(!await appConfirm("¿Borrar el paso “"+(stepObj.title||"Paso sin nombre")
+          +"” de la etapa “"+stage.name+"”?"+extra
+          +" Esta acción no se puede deshacer.",
+          "Borrar paso","Borrar paso",true))return;
+      flushDeferredBeforeNavigation();
+      if(!fresh()){toast("Ese paso ya fue borrado.");render();return;}
+      var deletedTitle=stepObj.title||"Paso sin nombre",stageName=stage.name;
+      stage.steps=stage.steps.filter(function(x){return x.id!==stepObj.id;});
+      if(openLicStepId===stepObj.id)openLicStepId=null;
+      licitacionActivity("borrar","Paso borrado en "+licitacionLabel(item)
+        +" · "+deletedTitle,item);
+      persist(licitacionPersistLog(item,stageName+" · "+deletedTitle,
+        "Paso","Paso borrado","borrar"));
+      render();toast("Paso borrado: "+deletedTitle);
+    }
+    var row=node.querySelector("[data-lic-step-row]");
+    row.addEventListener("click",function(e){
+      if(e.target.closest(".gear-wrap")
+          ||e.target.closest("[data-lic-step-complete]")
+          ||e.target.closest("[data-lic-step-undo]"))return;
+      grab();openStep("detail");
+    });
+    row.addEventListener("keydown",function(e){
+      if(e.target!==row||(e.key!=="Enter"&&e.key!==" "))return;
+      e.preventDefault();grab();openStep("detail");
+    });
+    var check=node.querySelector("[data-lic-step-complete]");
+    if(check)check.addEventListener("click",function(e){
+      e.stopPropagation();completeStep();
+    });
+    var undoCheck=node.querySelector("[data-lic-step-undo]");
+    if(undoCheck)undoCheck.addEventListener("click",function(e){
+      e.stopPropagation();undoStep();
+    });
+    node.querySelectorAll("[data-lic-step-close]").forEach(function(btn){
+      btn.addEventListener("click",function(e){e.stopPropagation();closeStep();});
+    });
+    node.querySelectorAll("[data-lic-step-mode]").forEach(function(btn){
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();openStep(btn.getAttribute("data-lic-step-mode"));
+      });
+    });
+    var detailComplete=node.querySelector("[data-lic-detail-complete]");
+    if(detailComplete)detailComplete.addEventListener("click",function(e){
+      e.stopPropagation();completeStep();
+    });
+    var detailUndo=node.querySelector("[data-lic-detail-undo]");
+    if(detailUndo)detailUndo.addEventListener("click",function(e){
+      e.stopPropagation();undoStep();
+    });
+    node.querySelectorAll("[data-lic-step-action]").forEach(function(btn){
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();
+        var action=btn.getAttribute("data-lic-step-action");
+        if(action==="move-stage-menu"){
+          var submenu=node.querySelector("[data-lic-move-submenu]");
+          if(submenu){
+            submenu.classList.toggle("hidden");
+            btn.setAttribute("aria-expanded",
+              submenu.classList.contains("hidden")?"false":"true");
+          }
+          return;
+        }
+        closeGearMenus();
+        if(action==="edit")openStep("edit");
+        else if(action==="complete")completeStep();
+        else if(action==="undo")undoStep();
+        else if(action==="move-up")moveStepBy(-1);
+        else if(action==="move-down")moveStepBy(1);
+        else if(action==="delete")deleteStep();
+      });
+    });
+    node.querySelectorAll("[data-lic-move-to-stage]").forEach(function(btn){
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();closeGearMenus();
+        moveStepToStage(btn.getAttribute("data-lic-move-to-stage"));
+      });
+    });
+
+    function submitComment(){
+      var box=node.querySelector(".f-lic-comment");
+      var text=box?box.value.trim():"";
+      if(!text){toast("Escribe el comentario primero.");if(box)box.focus();return;}
+      if(!can("comment")){denyAction();return;}
+      if(!grab()){toast("Este paso ya no existe; el comentario no se publicó.");return;}
+      if(!Array.isArray(stepObj.comments))stepObj.comments=[];
+      if(stepObj.comments.length>=200){
+        toast("Este paso ya tiene 200 comentarios, el máximo. Borra alguno para agregar otro.");
+        return;
+      }
+      stepObj.comments.push({id:uid("comentario"),text:text.slice(0,500),
+        author:currentUser?(currentUser.displayName||currentUser.email):"",
+        authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+        at:new Date().toISOString()});
+      if(box)box.value="";
+      licitacionActivity("comentario","Comentario en "+licitacionLabel(item)
+        +" · "+(stepObj.title||"Paso sin nombre")+": "+text.slice(0,120),item);
+      persistStep("","Comentario: "+text.slice(0,120),"comentar");
+      openLicStepMode="detail";render();toast("Comentario agregado.");
+    }
+    var addComment=node.querySelector("[data-add-lic-comment]");
+    if(addComment)addComment.addEventListener("click",function(e){
+      e.stopPropagation();submitComment();
+    });
+    var commentBox=node.querySelector(".f-lic-comment");
+    if(commentBox)commentBox.addEventListener("keydown",function(e){
+      if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submitComment();}
+    });
+    node.querySelectorAll("[data-delete-lic-comment]").forEach(function(btn){
+      btn.addEventListener("click",async function(e){
+        e.stopPropagation();
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
+        var comment=(stepObj.comments||[]).filter(function(x){
+          return x.id===btn.getAttribute("data-delete-lic-comment");})[0];
+        var mine=currentUser&&comment&&comment.authorEmail
+          ===String(currentUser.email||"").trim().toLowerCase();
+        if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){
+          denyAction();return;
+        }
+        if(!await appConfirm("¿Borrar este comentario?","Borrar comentario","Borrar",true))return;
+        flushDeferredBeforeNavigation();
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
+        var commentId=btn.getAttribute("data-delete-lic-comment");
+        if(!(stepObj.comments||[]).some(function(x){return x.id===commentId;})){
+          toast("Ese comentario ya fue borrado.");render();return;
+        }
+        stepObj.comments=(stepObj.comments||[]).filter(function(x){return x.id!==commentId;});
+        licitacionActivity("borrar","Comentario borrado en "+licitacionLabel(item)
+          +" · "+(stepObj.title||"Paso sin nombre"),item);
+        persistStep("Comentario","Comentario borrado","borrar");
+        render();toast("Comentario borrado.");
+      });
+    });
+
+    var addDoc=node.querySelector("[data-add-lic-doc]");
+    if(addDoc)addDoc.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(!can("addDoc")){denyAction();return;}
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      if((stepObj.docs||[]).length>=50){
+        toast("Este paso ya tiene 50 documentos, el máximo. Elimina uno para agregar otro.");
+        return;
+      }
+      var titleBox=node.querySelector(".f-lic-doc-title");
+      var urlBox=node.querySelector(".f-lic-doc-url");
+      var url=urlBox?urlBox.value.trim():"";
+      if(url&&!/^[a-z][a-z0-9+.-]*:/i.test(url)&&/^[^\s]+\.[^\s]+$/.test(url))
+        url="https://"+url;
+      var parsed=null;
+      try{parsed=new URL(url);}catch(err){parsed=null;}
+      if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:")
+          ||parsed.username||parsed.password||url.length>2000){
+        toast("Pega un link válido, ej. drive.google.com/… o https://…");
+        if(urlBox)urlBox.focus();
+        return;
+      }
+      if(!Array.isArray(stepObj.docs))stepObj.docs=[];
+      var title=titleBox?titleBox.value.trim():"";
+      stepObj.docs.push({id:uid("doc"),kind:"link",
+        title:(title||parsed.hostname).slice(0,120),url:parsed.href,
+        author:currentUser?(currentUser.displayName||currentUser.email):"",
+        authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+        at:todayLocal()});
+      licitacionActivity("documento","Documento agregado en "+licitacionLabel(item)
+        +" · "+(stepObj.title||"Paso sin nombre")+": "+(title||parsed.hostname),item);
+      persistStep("","Documento: "+(title||parsed.href),"crear");
+      openLicStepMode="detail";render();toast("Documento agregado.");
+    });
+    node.querySelectorAll(".f-lic-doc-title,.f-lic-doc-url").forEach(function(input){
+      input.addEventListener("keydown",function(e){
+        if(e.key==="Enter"){e.preventDefault();if(addDoc)addDoc.click();}
+      });
+      input.addEventListener("click",function(e){e.stopPropagation();});
+    });
+    function addFiles(files,sourceLabel){
+      if(!can("addDoc")){denyAction();return;}
+      files=Array.prototype.slice.call(files||[]);
+      if(!files.length)return;
+      if(!grab()){toast("Este paso ya no existe; no se adjuntó nada.");render();return;}
+      var slots=50-(stepObj.docs||[]).length;
+      if(slots<=0){
+        toast("Este paso ya tiene 50 documentos, el máximo. Elimina uno para adjuntar otro.");
+        return;
+      }
+      if(files.length>slots){
+        toast("Solo caben "+slots+" documento(s) más en este paso (máximo 50).");
+        files=files.slice(0,slots);
+      }
+      var titleBox=node.querySelector(".f-lic-doc-title");
+      var customTitle=titleBox?titleBox.value.trim():"";
+      var added=0,failed=[];
+      function next(i){
+        if(i>=files.length){
+          if(added&&fresh()){
+            licitacionActivity("documento",added+" adjunto(s) agregado(s) en "
+              +licitacionLabel(item)+" · "+(stepObj.title||"Paso sin nombre"),item);
+            persistStep("",added+" adjunto(s) agregado(s)","crear");
+            openLicStepMode="detail";
+          }
+          render();
+          if(added)toast(added===1?"Adjunto agregado al paso."
+            :added+" adjuntos agregados al paso.");
+          if(failed.length)appAlert(failed.join("\n"),"No se pudo adjuntar");
+          return;
+        }
+        processAttachmentFile(files[i],MAX_STEP_IMAGE_BYTES).then(function(result){
+          if(!fresh()){
+            failed.push((files[i].name||"Archivo")+": el paso ya no existe.");
+            next(files.length);return;
+          }
+          if((stepObj.docs||[]).length>=50){
+            failed.push((files[i].name||"Archivo")+": el paso ya llegó a 50 documentos.");
+            next(files.length);return;
+          }
+          if(!Array.isArray(stepObj.docs))stepObj.docs=[];
+          var isCapture=sourceLabel==="captura";
+          var doc={id:uid("doc"),kind:result.kind,
+            title:(files.length===1&&customTitle)?customTitle.slice(0,120)
+              :(isCapture?"Captura de pantalla":result.name),
+            name:result.name,size:result.bytes,
+            author:currentUser?(currentUser.displayName||currentUser.email):"",
+            authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+            at:todayLocal()};
+          if(result.kind==="image")doc.src=result.src;
+          else{doc.data=result.data;doc.mime=result.mime;}
+          if(!attachmentFitsState(doc)){
+            failed.push((files[i].name||"Archivo")+": "
+              +attachmentTooBigMessage(byteLengthOf(doc)));
+            next(files.length);return;
+          }
+          stepObj.docs.push(doc);added++;next(i+1);
+        }).catch(function(err){
+          failed.push((files[i].name||"Archivo")+": "
+            +(err&&err.message?err.message:"no se pudo adjuntar."));
+          next(i+1);
+        });
+      }
+      next(0);
+    }
+    var attachBtn=node.querySelector("[data-lic-attach-file]");
+    var attachInput=node.querySelector("[data-lic-attach-input]");
+    if(attachBtn&&attachInput){
+      attachBtn.addEventListener("click",function(e){
+        e.stopPropagation();attachInput.click();
+      });
+      attachInput.addEventListener("click",function(e){e.stopPropagation();});
+      attachInput.addEventListener("change",function(){
+        var files=Array.prototype.slice.call(attachInput.files||[]);
+        attachInput.value="";addFiles(files,"archivo");
+      });
+    }
+    var pasteBtn=node.querySelector("[data-lic-paste-capture]");
+    if(pasteBtn)pasteBtn.addEventListener("click",async function(e){
+      e.stopPropagation();
+      if(navigator.clipboard&&navigator.clipboard.read){
+        try{
+          var items=await navigator.clipboard.read();
+          for(var i=0;i<items.length;i++){
+            var types=items[i].types||[];
+            for(var j=0;j<types.length;j++){
+              if(types[j].indexOf("image/")===0){
+                var blob=await items[i].getType(types[j]);
+                var ext=types[j].split("/")[1]||"png";
+                var file;
+                try{file=new File([blob],"captura-"+todayLocal()+"."+ext,{type:types[j]});}
+                catch(err){blob.name="captura-"+todayLocal()+"."+ext;file=blob;}
+                addFiles([file],"captura");return;
+              }
+            }
+          }
+          toast("No hay una imagen copiada. Copia la captura y pégala con Ctrl+V en el editor.");
+        }catch(err){
+          toast("El navegador no dejó leer el portapapeles. Pega la captura con Ctrl+V en el editor.");
+        }
+      }else toast("Pega la captura con Ctrl+V en cualquier parte del editor del paso.");
+      var editor=node.querySelector(".step-editor,.step-detail");
+      if(editor){editor.setAttribute("tabindex","-1");editor.focus({preventScroll:true});}
+    });
+    var editorNode=node.querySelector(".step-editor,.step-detail");
+    if(editorNode)editorNode.addEventListener("paste",function(e){
+      if(!can("addDoc"))return;
+      var clipboard=e.clipboardData;if(!clipboard)return;
+      var files=[];
+      if(clipboard.files&&clipboard.files.length)
+        files=Array.prototype.slice.call(clipboard.files);
+      else if(clipboard.items){
+        Array.prototype.slice.call(clipboard.items).forEach(function(clipItem){
+          if(clipItem.kind==="file"&&clipItem.type
+              &&clipItem.type.indexOf("image/")===0){
+            var file=clipItem.getAsFile();
+            if(file){
+              if(!file.name||file.name==="image.png"){
+                try{file=new File([file],"captura-"+todayLocal()+".png",
+                  {type:file.type||"image/png"});}catch(err){}
+              }
+              files.push(file);
+            }
+          }
+        });
+      }
+      files=files.filter(function(file){
+        return file&&String(file.type||"").indexOf("image/")===0;});
+      if(!files.length)return;
+      e.preventDefault();e.stopPropagation();addFiles(files,"captura");
+    });
+    node.querySelectorAll("[data-open-lic-doc]").forEach(function(btn){
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();
+        if(!fresh())return;
+        var doc=(stepObj.docs||[]).filter(function(x){
+          return x.id===btn.getAttribute("data-open-lic-doc");})[0];
+        if(doc)downloadAttachment(doc);
+      });
+    });
+    node.querySelectorAll("[data-lic-doc-image]").forEach(function(img){
+      img.addEventListener("click",function(e){
+        e.stopPropagation();
+        if(!fresh())return;
+        var doc=(stepObj.docs||[]).filter(function(x){
+          return x.id===img.getAttribute("data-lic-doc-image");})[0];
+        if(doc)openPhotoViewer([{src:doc.src,
+          caption:doc.title||doc.name||"Imagen adjunta"}],0);
+      });
+    });
+    node.querySelectorAll("[data-delete-lic-doc]").forEach(function(btn){
+      btn.addEventListener("click",async function(e){
+        e.stopPropagation();
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
+        var doc=(stepObj.docs||[]).filter(function(x){
+          return x.id===btn.getAttribute("data-delete-lic-doc");})[0];
+        var mine=currentUser&&doc&&doc.authorEmail
+          ===String(currentUser.email||"").trim().toLowerCase();
+        if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){
+          denyAction();return;
+        }
+        if(!await appConfirm(doc&&(doc.kind==="file"||doc.kind==="image")
+            ?"¿Eliminar este adjunto del paso? Se quitará de la app para todo el equipo."
+            :"¿Eliminar este documento del paso? El archivo original no se borra, solo el link.",
+            "Eliminar documento","Eliminar",true))return;
+        flushDeferredBeforeNavigation();
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
+        var docId=btn.getAttribute("data-delete-lic-doc");
+        if(!(stepObj.docs||[]).some(function(x){return x.id===docId;})){
+          toast("Ese documento ya fue eliminado.");render();return;
+        }
+        stepObj.docs=(stepObj.docs||[]).filter(function(x){return x.id!==docId;});
+        licitacionActivity("borrar","Documento eliminado en "+licitacionLabel(item)
+          +" · "+(stepObj.title||"Paso sin nombre"),item);
+        persistStep("Documento","Documento eliminado","borrar");
+        render();toast("Documento eliminado.");
+      });
+    });
+  });
+}
 function renderPortal(el){
   ensureStateShape(state);
   var ps=projectsSummary();
@@ -5369,7 +6890,7 @@ function toggleReorderMode(stageId){
 }
 
 function unsentCommentBox(){
-  var boxes=document.querySelectorAll(".f-comment");
+  var boxes=document.querySelectorAll(".f-comment,.f-lic-comment");
   for(var i=0;i<boxes.length;i++)if(boxes[i].value.trim())return boxes[i];
   return null;
 }
@@ -5383,8 +6904,8 @@ async function confirmUnsentCommentInView(){
     extraLabel:"Seguir editando"});
   if(result==="extra"||result===null)return false;
   if(result===true){
-    var node=box.closest("[data-step]");
-    var btn=node?node.querySelector("[data-add-comment]"):null;
+    var node=box.closest("[data-step],[data-lic-step]");
+    var btn=node?node.querySelector("[data-add-comment],[data-add-lic-comment]"):null;
     if(btn)btn.click();else box.value="";
     return true;
   }
@@ -7042,7 +8563,7 @@ function init(){
     paramRef=null;
     currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
     view={name:"portal",projectId:null,stepId:null};
-    openStepId=null;reorderStageId=null;deferredRemote=null;deferredRemoteSeq=0;
+    openStepId=null;reorderStageId=null;openLicStepId=null;deferredRemote=null;deferredRemoteSeq=0;
     lastRemoteStamp="";baseState=null;baseUsersRoles=null;firstSnapshotDone=false;localCopyMode=false;
     pendingStateWrite=false;pendingUsersWrite=false;pendingWriteLogs=[];pendingUsersLogs=[];
     lastWriteFailed=false;usersWriteFailed=false;lastSyncError="";
@@ -7055,7 +8576,7 @@ function init(){
     closeGearMenus();closePhotoViewer();
     while(appDialogQueue.length){var queued=appDialogQueue.shift();queued.resolve(null);}
     if(appDialogState)closeAppDialog(null);
-    pendingHashProject=null;pendingHashStep=null;
+    pendingHashProject=null;pendingHashStep=null;pendingHashLicitacion=null;
     replaceHashRoute("#/");
     showScreen("loginScreen");loginStatus("");
     auth.signOut().catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
@@ -7163,9 +8684,9 @@ function init(){
           currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
           if(hadSession){
             explicitLoginPending=false;clearAttempt();
-            pendingHashProject=null;pendingHashStep=null;
-            view={name:"portal",projectId:null,stepId:null};
-            openStepId=null;reorderStageId=null;
+            pendingHashProject=null;pendingHashStep=null;pendingHashLicitacion=null;
+            view={name:"portal",projectId:null,stepId:null,licitacionId:null};
+            openStepId=null;reorderStageId=null;openLicStepId=null;
             if(location.hash!=="#/privacidad")replaceHashRoute("#/");
           }
           showScreen("loginScreen");loginBusy(false);loginStatus("");
