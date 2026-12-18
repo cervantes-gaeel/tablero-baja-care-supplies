@@ -168,8 +168,8 @@ h2.view-title{font-size:22px;font-weight:650;margin:0;line-height:1.25}
 /* Pasos en lista: filas compactas, sin formulario permanente.
    Las acciones viven en la ruedita ⚙ de cada fila. */
 .steps-list{list-style:none;margin:0;padding:0}
-.steps-head,.step-row{display:grid;grid-template-columns:36px minmax(190px,1.3fr) minmax(160px,1.05fr) 140px 172px 36px;gap:14px;align-items:center;padding:10px 4px}
-.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(180px,1.25fr) minmax(150px,1fr) 132px 164px 36px;gap:12px}
+.steps-head,.step-row{display:grid;grid-template-columns:36px minmax(200px,1.3fr) minmax(170px,1.05fr) 196px 36px;gap:14px;align-items:center;padding:10px 4px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(190px,1.25fr) minmax(160px,1fr) 188px 36px;gap:12px}
 .steps-head{padding-top:12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--faint);font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
 .step-item{border-bottom:1px solid var(--line)}
 .step-item:last-child{border-bottom:0}
@@ -206,7 +206,24 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .step-state{font-size:13px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .step-state.done{color:var(--green);font-weight:600}
 .step-state small{color:var(--muted);font-weight:400;font-size:12.5px}
+.step-state .state-line1{display:block;font-weight:600;color:var(--ink)}
+.step-state.done .state-line1{color:var(--green)}
+.step-state .state-line2{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.step-state .state-line1.due-overdue{color:#9c1128}
+.step-state .state-line1.due-today{color:#9a6200}
+.step-meta-mobile .due-overdue{color:#9c1128;font-weight:600}
+.step-meta-mobile .due-today{color:#9a6200;font-weight:600}
+.step-last-comment{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.4;overflow-wrap:anywhere}
 .step-meta-mobile{display:none;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+.step-detail{margin:2px 4px 14px 50px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 16px;cursor:default}
+.step-item.done .step-detail{border-color:var(--green-line)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:0}
+.detail-grid dt{font-size:12px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.detail-grid dd{margin:2px 0 0;font-size:14.5px;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.detail-grid dd.empty{color:var(--faint)}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.detail-actions .spacer{flex:1}
+@media(max-width:820px){.step-detail{margin-left:2px;margin-right:2px;padding:12px}.detail-grid{grid-template-columns:1fr}.detail-actions .btn-soft,.detail-actions .btn-main{flex:1 1 44%}}
 .step-editor{margin:2px 4px 14px 50px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;padding:14px 16px;cursor:default}
 .step-item.done .step-editor{background:#fff;border-color:var(--green-line)}
 .step-editor .field{display:block;min-width:0}
@@ -369,7 +386,7 @@ button.activity-item:hover{background:#f7f9fb}
 /* Información y Responsable comparten las mismas filas de etiqueta,
    ayuda e input: los dos cuadros quedan en la misma línea horizontal
    aunque una ayuda ocupe dos líneas y la otra una. */
-.step-editor .owner-row{grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:0;align-items:start}
+.step-editor .owner-row{grid-template-columns:1.2fr .72fr .58fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:0;align-items:start}
 .step-editor .owner-row .field{display:grid;grid-template-rows:subgrid;grid-row:1/span 3;align-content:start;min-width:0}
 .step-editor .owner-row .field>span{align-self:start}
 .step-editor .owner-row .field-help{align-self:start}
@@ -382,8 +399,8 @@ button.activity-item:hover{background:#f7f9fb}
 }
 @media(max-width:1020px){
 .stage-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.steps-head,.step-row{grid-template-columns:36px minmax(150px,1.2fr) minmax(120px,1fr) 116px 148px 36px;gap:10px}
-.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(140px,1.15fr) minmax(110px,1fr) 110px 140px 36px;gap:9px}
+.steps-head,.step-row{grid-template-columns:36px minmax(150px,1.2fr) minmax(120px,1fr) 172px 36px;gap:10px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:28px 36px minmax(140px,1.15fr) minmax(110px,1fr) 164px 36px;gap:9px}
 .list-head,.project-row{grid-template-columns:minmax(0,1fr) 190px 128px 24px;gap:14px}
 .users-form{grid-template-columns:1fr 1fr}
 }
@@ -705,7 +722,7 @@ function denyAction(){
    Etapas simplificadas desde el checklist de 116 tareas (12 fases).
    Solo llevan palomita los pasos con evidencia real a dic 2026. */
 function step(id,title,field,type,value,done,doneBy,doneAt,owner){
-  return {id:id,title:title,field:field,type:type||"text",value:value||"",owner:owner||"",
+  return {id:id,title:title,field:field,type:type||"text",value:value||"",owner:owner||"",dueDate:"",
           done:!!done,doneBy:doneBy||"",doneAt:doneAt||""};
 }
 function seedState(){
@@ -1155,6 +1172,7 @@ function ensureStateShape(obj){
         step.title=str(step.title,240);step.field=str(step.field,240);
         step.type=step.type==="date"?"date":"text";
         step.value=str(step.value,2000);step.owner=str(step.owner,160);
+        step.dueDate=validDateValue(step.dueDate);
         step.done=step.done===true;
         step.doneBy=str(step.doneBy,160);
         step.doneByEmail=str(step.doneByEmail,254).trim().toLowerCase();
@@ -1993,10 +2011,10 @@ window.addEventListener("hashchange",function(){
 });
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
-  if(openStepId)return true;
+  if(openStepId&&openStepMode!=="detail")return true;
   var ae=document.activeElement;
   return !!(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")
-    ||ae.classList.contains("f-owner")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name")
+    ||ae.classList.contains("f-owner")||ae.classList.contains("f-due")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name")
     ||ae.classList.contains("f-comment")||ae.classList.contains("f-doc-title")||ae.classList.contains("f-doc-url")
     ||ae.id==="npName"||ae.id==="npDesc"||ae.id==="npStages"
     ||ae.id==="newUserEmail"||ae.id==="newUserName"||ae.id==="newUserRole"));
@@ -2033,7 +2051,7 @@ function mergeDeferredRemote(opts){
   if(opts.preserveStep){
     var loc=findStepInState(opts.preserveStep.id);
     if(loc){
-      ["title","value","owner","done","doneBy","doneByEmail","doneAt"].forEach(function(k){
+      ["title","value","owner","dueDate","done","doneBy","doneByEmail","doneAt"].forEach(function(k){
         loc.step[k]=opts.preserveStep[k];
       });
       ["comments","docs"].forEach(function(k){
@@ -2118,7 +2136,7 @@ function captureFocus(el){
     start:null,end:null,selector:null};
   try{cap.start=ae.selectionStart;cap.end=ae.selectionEnd;}catch(e){}
   var stepNode=ae.closest?ae.closest("[data-step]"):null;
-  var draftClass=["f-title","f-value","f-owner","f-comment","f-doc-title","f-doc-url"].filter(function(c){return ae.classList&&ae.classList.contains(c);})[0];
+  var draftClass=["f-title","f-value","f-owner","f-due","f-comment","f-doc-title","f-doc-url"].filter(function(c){return ae.classList&&ae.classList.contains(c);})[0];
   if(stepNode&&draftClass)cap.selector='[data-step="'+stepNode.getAttribute("data-step")+'"] .'+draftClass;
   else if(ae.classList&&ae.classList.contains("f-caption"))
     cap.selector='[data-photo-caption="'+ae.getAttribute("data-photo-caption")+'"]';
@@ -2591,11 +2609,11 @@ function csvCell(v){
 function exportProjectCsv(p){
   ensureStateShape(state);
   var rows=[["Proyecto","Etapa","Paso","Estado","Información / resultado","Responsable",
-    "Completado por","Fecha de completado","Comentarios","Documentos"]];
+    "Fecha compromiso","Completado por","Fecha de completado","Comentarios","Documentos"]];
   p.stages.forEach(function(st){
     st.steps.forEach(function(s){
       rows.push([p.name,st.name,s.title||"Paso sin nombre",s.done?"Completado":"Pendiente",
-        s.value||"",s.owner||"",s.done?personShortName(s.doneBy,s.doneByEmail):"",
+        s.value||"",s.owner||"",s.dueDate||"",s.done?personShortName(s.doneBy,s.doneByEmail):"",
         s.doneAt||"",String((s.comments||[]).length),
         (s.docs||[]).map(function(d){
           if(d.kind==="file"||d.kind==="image")
@@ -2624,17 +2642,17 @@ function printProject(p){
     +' · <b>Fecha:</b> '+esc(fmtDate(todayLocal()))+'</p>';
   p.stages.forEach(function(st){
     html+='<h2>'+esc(st.name)+'</h2><table><thead><tr><th>Paso</th><th>Estado</th>'
-      +'<th>Información / resultado</th><th>Responsable</th><th>Completado por</th></tr></thead><tbody>';
+      +'<th>Información / resultado</th><th>Responsable</th><th>Fecha compromiso</th><th>Completado por</th></tr></thead><tbody>';
     st.steps.forEach(function(s){
-      html+='<tr><td>'+esc(s.title||"Paso sin nombre")+'</td><td>'+(s.done?"✓ Completado":"Pendiente")+'</td>'
-        +'<td>'+esc(s.value||"—")+'</td><td>'+esc(s.owner||"—")+'</td>'
+      html+='<tr><td>'+esc(s.title||"Paso sin nombre")+'</td><td>'+(s.done?"✓ Completado":("Pendiente"+(s.dueDate?" - "+esc(fmtDate(s.dueDate)):" - sin fecha")))+'</td>'
+        +'<td>'+esc(s.value||"—")+'</td><td>'+esc(s.owner||"—")+'</td><td>'+esc(s.dueDate?fmtDate(s.dueDate):"—")+'</td>'
         +'<td>'+esc(s.done?personShortName(s.doneBy,s.doneByEmail)+(s.doneAt?" · "+fmtDate(s.doneAt):""):"—")+'</td></tr>';
       (s.docs||[]).forEach(function(d){
         if(d.kind==="file"||d.kind==="image")
-          html+='<tr><td colspan="5">Adjunto: '+esc(d.name||d.title||"Archivo")
+          html+='<tr><td colspan="6">Adjunto: '+esc(d.name||d.title||"Archivo")
             +' ('+esc(attachmentLabel(d))+(d.size?', '+esc(fmtBytes(d.size)):'')+')</td></tr>';
         else
-          html+='<tr><td colspan="5">Documento: '+esc(d.title||d.url)+' — '+esc(d.url)+'</td></tr>';
+          html+='<tr><td colspan="6">Documento: '+esc(d.title||d.url)+' — '+esc(d.url)+'</td></tr>';
       });
     });
     html+='</tbody></table>';
@@ -2752,7 +2770,7 @@ function showNewProjectForm(){
    Modo Reordenar: las asitas ⋮⋮ están ocultas normalmente para no
    saturar la lista; "Reordenar pasos" las muestra en todos los
    pasos y "Listo" las oculta otra vez. */
-var openStepId=null;
+var openStepId=null,openStepMode="detail";
 var reorderStageId=null;
 function closeGearMenus(except){
   document.querySelectorAll(".gear-menu").forEach(function(m){
@@ -2892,18 +2910,21 @@ function renderProject(el,p){
       +'<div class="bar"><i style="width:'+sc.pct+'%"></i></div></summary>'
       +'<div class="stage-body'+(showHandles?" reorder-mode":"")+'">'
       +(showHandles?'<div class="reorder-hint">Arrastra cada paso desde ⋮⋮ y toca <b>Listo</b> arriba para salir.</div>':'')
-      +'<div class="steps-head'+(showHandles?" reorderable":"")+'">'+(showHandles?'<span></span>':'')+'<span></span><span>Paso</span><span>Información / resultado</span><span>Responsable</span><span>Estado</span><span></span></div>'
+      +'<div class="steps-head'+(showHandles?" reorderable":"")+'">'+(showHandles?'<span></span>':'')+'<span></span><span>Paso</span><span>Información / resultado</span><span>Estado</span><span></span></div>'
       +'<ol class="steps-list">';
     st.steps.forEach(function(s,idx){
       var isGenericTitle=(s.title==="Primer paso de esta etapa");
       var infoHelp=(s.field&&s.field!=="Información del paso"&&s.field!=="Información / resultado de este paso")
         ? s.field
         : "Qué se acordó, qué quedó definido o el dato que deja este paso.";
-      var stateText=s.done?("✓ Completado"+(s.doneAt?" · "+fmtDate(s.doneAt):"")):"Pendiente";
-      var metaMobile=[s.value||"",s.owner?("Responsable: "+s.owner):"",stateText+(s.done&&(s.doneBy||s.doneByEmail)?" · "+personShortName(s.doneBy,s.doneByEmail):"")]
-        .filter(Boolean).join(" · ");
+      var dueClass=(!s.done&&s.dueDate)?(s.dueDate<todayLocal()?" due-overdue":s.dueDate===todayLocal()?" due-today":""):"";
+      var stateLine1=s.done?"✓ Completado"
+        :("Pendiente - "+(s.dueDate?fmtDate(s.dueDate):"sin fecha"));
+      var stateOwner=personShortName(s.owner,"")||(s.done?personShortName(s.doneBy,s.doneByEmail):"")||"Sin responsable";
+      var lastComment=(s.comments||[]).length?s.comments[s.comments.length-1]:null;
+      var metaMobile=[stateLine1,stateOwner,s.value||""].filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
-        +'<div class="step-row'+(showHandles?" reorderable":"")+'" data-step-row tabindex="0" role="button" aria-label="'+esc((s.title||"Paso sin nombre")+(openStepId===s.id?". Cerrar editor":". Abrir editor"))+'" aria-expanded="'+(openStepId===s.id?"true":"false")+'" title="'+(showHandles?"Arrastra desde ⋮⋮ para reordenar":"Tocar para editar")+'">'
+        +'<div class="step-row'+(showHandles?" reorderable":"")+'" data-step-row tabindex="0" role="button" aria-label="'+esc((s.title||"Paso sin nombre")+(openStepId===s.id?". Cerrar detalle":". Ver detalle"))+'" aria-expanded="'+(openStepId===s.id?"true":"false")+'" title="'+(showHandles?"Arrastra desde ⋮⋮ para reordenar":"Tocar para ver detalle")+'">'
         +(showHandles?'<button type="button" class="drag-handle" data-drag-handle aria-label="Arrastrar para reordenar paso" title="Arrastrar para reordenar">⋮⋮</button>':'')
         +(s.done
           ?'<button type="button" class="step-check" data-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
@@ -2913,12 +2934,13 @@ function renderProject(el,p){
           ?'<div class="step-counts">'+[(s.comments||[]).length?((s.comments||[]).length+((s.comments||[]).length===1?' comentario':' comentarios')):'',
               (s.docs||[]).length?((s.docs||[]).length+((s.docs||[]).length===1?' documento':' documentos')):'']
               .filter(Boolean).join(' · ')+'</div>':'')
-        +'<div class="step-meta-mobile">'+esc(metaMobile)+'</div></div>'
+        +(lastComment?'<div class="step-last-comment">💬 '+esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
+          +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")+'</span></div>':'')
+        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'+esc(stateLine1)+'</span> · '+esc(stateOwner)
+        +(s.value?' · '+esc(s.value):'')+'</div></div>'
         +'<div class="step-cell">'+esc(s.value||"Sin información todavía")+'</div>'
-        +'<div class="step-cell">'+esc(s.owner||"Sin responsable")+'</div>'
-        +'<div class="step-state'+(s.done?" done":"")+'">'+esc(s.done?"✓ Completado":"Pendiente")
-        +(s.done&&(s.doneBy||s.doneByEmail)?'<small> · '+esc(personShortName(s.doneBy,s.doneByEmail))+(s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</small>':'')
-        +'</div>'
+        +'<div class="step-state'+(s.done?" done":"")+'"><span class="state-line1'+dueClass+'">'+esc(stateLine1)+'</span>'
+        +'<span class="state-line2">'+esc(stateOwner)+(s.done&&s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</span></div>'
         +gearMenu("Opciones del paso",
             '<button type="button" data-step-action="edit">'+(can("editStepTitle")?'Editar paso':'Editar información')+'</button>'
             +(s.done
@@ -2935,7 +2957,61 @@ function renderProject(el,p){
               :'')
             +(can("deleteStep")?'<div class="gear-sep"></div><button type="button" class="danger" data-step-action="delete">Borrar paso</button>':''))
         +'</div>';
-      if(openStepId===s.id){
+      if(openStepId===s.id&&openStepMode!=="edit"){
+        var detailDocs=(s.docs||[]).map(function(d){
+          var meta=((d.author||d.authorEmail)?esc(personShortName(d.author,d.authorEmail)):'')
+            +(d.at?' · '+esc(fmtDate(d.at)):'');
+          if(d.kind==="image")
+            return '<div class="doc-item"><img class="doc-thumb" src="'+esc(d.src)+'" alt="'+esc(d.title||d.name||"Imagen adjunta")+'" data-doc-image="'+esc(d.id)+'" title="Ver imagen grande">'
+              +'<div class="doc-main"><b>'+esc(d.title||d.name||"Imagen adjunta")+'</b><div class="doc-meta">Imagen'+(meta?' · '+meta:'')+'</div></div></div>';
+          if(d.kind==="file")
+            return '<div class="doc-item"><div class="file-badge" aria-hidden="true">'+esc(attachmentLabel(d))+'</div>'
+              +'<div class="doc-main"><b>'+esc(d.title||d.name||"Archivo adjunto")+'</b>'
+              +'<div class="doc-meta">'+esc(attachmentLabel(d))+' · '+esc(d.name||"")+(d.size?' · '+esc(fmtBytes(d.size)):'')+(meta?' · '+meta:'')+'</div></div>'
+              +'<div class="doc-actions"><button type="button" class="btn-open-file" data-open-doc="'+esc(d.id)+'">'
+              +(attachmentExt(d.name)==="pdf"?'Abrir':'Descargar')+'</button></div></div>';
+          return '<div class="doc-item"><div class="doc-main"><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'
+            +esc(d.title||d.url)+'</a><div class="doc-meta">'+esc(d.url)+(meta?' · '+meta:'')+'</div></div></div>';
+        }).join("");
+        var detailComments=(s.comments||[]).map(function(cm){
+          return '<div class="comment-item"><div class="comment-main">'
+            +'<div class="comment-text">'+esc(cm.text)+'</div>'
+            +'<div class="comment-meta">'+esc(personShortName(cm.author,cm.authorEmail)||"Equipo")
+            +(cm.at?' · '+esc(fmtDateTime(cm.at)):'')+'</div></div></div>';
+        }).join("");
+        html+='<div class="step-detail">'
+          +'<dl class="detail-grid">'
+          +'<div><dt>Información / resultado</dt><dd class="'+(s.value?"":"empty")+'">'+esc(s.value||"Sin información todavía")+'</dd></div>'
+          +'<div><dt>Estado</dt><dd><span class="'+dueClass.trim()+'">'+esc(stateLine1)+'</span></dd></div>'
+          +'<div><dt>Responsable</dt><dd class="'+(s.owner?"":"empty")+'">'+esc(stateOwner)+'</dd></div>'
+          +'<div><dt>Fecha compromiso</dt><dd class="'+(s.dueDate?"":"empty")+'">'+esc(s.dueDate?fmtDate(s.dueDate):"Sin fecha")+'</dd></div>'
+          +'</dl>'
+          +'<div class="step-subsection"><h4>Comentarios'+((s.comments||[]).length?' ('+s.comments.length+')':'')+'</h4>'
+          +(detailComments||'<p class="empty-note">Sin comentarios todavía.</p>')
+          +(openStepMode==="comment"&&can("comment")
+            ?'<div class="add-inline"><textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
+             +'<button type="button" class="btn-soft" data-add-comment>Comentar</button></div>':'')
+          +'</div>'
+          +'<div class="step-subsection"><h4>Documentos y adjuntos'+((s.docs||[]).length?' ('+s.docs.length+')':'')+'</h4>'
+          +(detailDocs||'<p class="empty-note">Sin documentos ni adjuntos todavía.</p>')
+          +(openStepMode==="attach"&&can("addDoc")
+            ?'<div class="doc-form"><input class="f-doc-title" type="text" maxlength="120" placeholder="Título, ej. Cotización tomógrafo" aria-label="Título del documento">'
+             +'<input class="f-doc-url" type="url" placeholder="Link https://… (opcional si adjuntas archivo)" aria-label="Link del documento">'
+             +'<button type="button" class="btn-soft" data-add-doc>Agregar link</button></div>'
+             +'<div class="attach-actions"><input type="file" class="hidden" data-attach-input multiple accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
+             +'<button type="button" class="btn-soft" data-attach-file>Adjuntar archivo</button>'
+             +'<button type="button" class="btn-soft" data-paste-capture>Pegar captura (Ctrl+V)</button>'
+             +'<span class="attach-hint">Foto, PDF o Excel. Imagen máx. 180 KB ya comprimida; PDF/Excel máx. 250 KB.</span></div>':'')
+          +'</div>'
+          +'<div class="detail-actions">'
+          +(can("editStepInfo")?'<button type="button" class="btn-main" data-step-mode="edit">Editar información</button>':'')
+          +(can("comment")?'<button type="button" class="btn-soft" data-step-mode="comment">Comentar</button>':'')
+          +(can("addDoc")?'<button type="button" class="btn-soft" data-step-mode="attach">Adjuntar documento</button>':'')
+          +(!s.done&&can("completeStep")?'<button type="button" class="btn-soft" data-detail-complete>✓ Completar</button>':'')
+          +(s.done&&can("undoStep")?'<button type="button" class="btn-soft" data-detail-undo>Desmarcar</button>':'')
+          +'<span class="spacer"></span><button type="button" class="btn-link" data-step-close>Cerrar</button>'
+          +'</div></div>';
+      }else if(openStepId===s.id){
         html+='<div class="step-editor">'
           +'<div class="editor-head"><span class="draft-note" aria-live="polite">Se guarda solo al escribir.</span>'
           +'<button type="button" class="btn-link" data-step-close>Cerrar</button></div>'
@@ -2947,7 +3023,10 @@ function renderProject(el,p){
           +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" maxlength="2000" placeholder="Escribe aquí el resultado" value="'+esc(s.value||"")+'"></label>'
           +'<label class="field"><span>Responsable</span>'
           +'<div class="field-help">Quién lo hace o lo confirma.</div>'
-          +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label></div>'
+          +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label>'
+          +'<label class="field"><span>Fecha compromiso</span>'
+          +'<div class="field-help">Para cuándo debe quedar.</div>'
+          +'<input class="f-due" type="date" value="'+esc(s.dueDate||"")+'" aria-label="Fecha compromiso"></label></div>'
           +'<div class="step-subsection"><h4>Documentos y adjuntos</h4>'
           +((s.docs||[]).length?(s.docs||[]).map(function(d){
               var mine=currentUser&&d.authorEmail===String(currentUser.email||"").trim().toLowerCase();
@@ -2998,7 +3077,7 @@ function renderProject(el,p){
                 +'</div>';}).join("")
             :'<p class="empty-note">Sin comentarios todavía.</p>')
           +(can("comment")?'<div class="add-inline">'
-            +'<textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo" aria-label="Nuevo comentario"></textarea>'
+            +'<textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
             +'<button type="button" class="btn-soft" data-add-comment>Comentar</button></div>':'')
           +'</div>'
           +'<div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
@@ -3302,7 +3381,7 @@ function renderProject(el,p){
       var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-add-step");})[0];
       var ns=step(uid("paso"),"","Información / resultado de este paso");
       if(!mergeDeferredRemote({addStep:ns,addStepStageId:st.id}))st.steps.push(ns);
-      openStageIds[stageKey(p.id,st.id)]=true;openStepId=ns.id;
+      openStageIds[stageKey(p.id,st.id)]=true;openStepId=ns.id;openStepMode="edit";
       persist({campo:"Paso nuevo en "+p.name,nuevo:"(sin nombre todavía)",accion:"crear"});render();
       var node=el.querySelector('[data-step="'+ns.id+'"] .f-title');
       if(node){node.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -3312,9 +3391,19 @@ function renderProject(el,p){
   el.querySelectorAll(".step-item").forEach(function(node){
     var st=p.stages.filter(function(x){return x.id===node.getAttribute("data-stage");})[0];
     var s=st.steps.filter(function(x){return x.id===node.getAttribute("data-step");})[0];
-    var t=node.querySelector(".f-title"),v=node.querySelector(".f-value"),o=node.querySelector(".f-owner");
+    var t=node.querySelector(".f-title"),v=node.querySelector(".f-value"),o=node.querySelector(".f-owner"),due=node.querySelector(".f-due");
     var note=node.querySelector(".draft-note");
-    function grab(){if(t){if(can("editStepTitle"))s.title=t.value.trim();s.value=v.value;s.owner=o.value;}}
+    /* Tras una fusión/sincronización el objeto state se reemplaza y
+       la referencia s de este editor queda huérfana: escribir ahí
+       perdía comentarios e información en silencio (bug Gael 17 dic).
+       fresh() re-apunta al paso vivo antes de cada mutación. */
+    function fresh(){
+      var loc=findStepInState(s.id);
+      if(loc){s=loc.step;st=loc.stage;p=loc.project;}
+      return loc;
+    }
+    function grab(){fresh();if(t){if(can("editStepTitle"))s.title=t.value.trim();s.value=v.value;s.owner=o.value;
+      if(due)s.dueDate=validDateValue(due.value);}}
     function autosave(){
       grab();saveLocal();
       if(note){note.textContent="Guardando…";note.classList.remove("saved");}
@@ -3324,7 +3413,7 @@ function renderProject(el,p){
         if(note){note.textContent="✓ Guardado automáticamente";note.classList.add("saved");}
       },650);
     }
-    if(t)[t,v,o].forEach(function(inp){
+    if(t)[t,v,o,due].filter(Boolean).forEach(function(inp){
       inp.addEventListener("input",autosave);
       inp.addEventListener("change",function(){grab();persist();});
       inp.addEventListener("blur",function(){
@@ -3335,12 +3424,21 @@ function renderProject(el,p){
       inp.addEventListener("click",function(e){e.stopPropagation();});
     });
     function closeEditor(){
+      if(typeof submitComment==="function")submitComment(true);
       grab();
       mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
       persist();openStepId=null;render();
     }
     function openEditor(focusTitle){
       if(openStepId===s.id&&!focusTitle){closeEditor();return;}
+      openStepMode=focusTitle?"edit":"detail";
+      /* Comentario escrito en otro paso sin dar Comentar: se envía
+         antes de cambiar de editor, no se pierde. */
+      el.querySelectorAll("[data-step]").forEach(function(other){
+        if(other.getAttribute("data-step")===s.id)return;
+        var ob=other.querySelector(".f-comment"),obtn=other.querySelector("[data-add-comment]");
+        if(ob&&obtn&&ob.value.trim())obtn.click();
+      });
       reorderStageId=null;
       openStepId=s.id;
       openStageIds[stageKey(p.id,st.id)]=true;
@@ -3357,7 +3455,7 @@ function renderProject(el,p){
       grab();
       if(!String(s.title||"").trim()){
         if(!can("editStepTitle")){toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");return;}
-        toast("Primero escribe el nombre del paso.");openStepId=s.id;
+        toast("Primero escribe el nombre del paso.");openStepId=s.id;openStepMode="edit";
         openStageIds[stageKey(p.id,st.id)]=true;render();
         var n2=el.querySelector('[data-step="'+s.id+'"] .f-title');
         if(n2){try{n2.focus({preventScroll:true});}catch(e){n2.focus();}}return;}
@@ -3389,6 +3487,7 @@ function renderProject(el,p){
     }
     function moveStepBy(delta){
       if(!can("reorderStep")){denyAction();return;}
+      fresh();
       var idx=st.steps.indexOf(s),target=idx+delta;
       if(idx<0||target<0||target>=st.steps.length)return;
       var arr=st.steps.slice();
@@ -3414,28 +3513,38 @@ function renderProject(el,p){
       inp.addEventListener("click",function(e){e.stopPropagation();});
     });
     var addCommentBtn=node.querySelector("[data-add-comment]");
-    if(addCommentBtn)addCommentBtn.addEventListener("click",function(e){
-      e.stopPropagation();
-      if(!can("comment")){denyAction();return;}
-      grab();
+    function submitComment(fromClose){
       var box=node.querySelector(".f-comment");
       var text=box?box.value.trim():"";
-      if(!text){toast("Escribe el comentario primero.");if(box)box.focus();return;}
+      if(!text){if(!fromClose){toast("Escribe el comentario primero.");if(box)box.focus();}return false;}
+      if(!can("comment")){if(!fromClose)denyAction();return false;}
+      grab();
       if(!Array.isArray(s.comments))s.comments=[];
       s.comments.push({id:uid("comentario"),text:text.slice(0,500),
         author:currentUser?(currentUser.displayName||currentUser.email):"",
         authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
         at:new Date().toISOString()});
+      /* Limpiar antes de render: si no, captureDrafts restauraba el
+         texto y parecía que el comentario no se había guardado. */
+      if(box)box.value="";
       logActivity("comentario","Comentario en "+(s.title||"Paso sin nombre")+": "+text.slice(0,120),p);
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Comentario: "+text.slice(0,120),accion:"comentar",_activityLogged:true});
-      render();toast("Comentario agregado.");
-      var box2=el.querySelector('[data-step="'+s.id+'"] .f-comment');
-      if(box2)box2.focus({preventScroll:true});
+      if(!fromClose){
+        if(openStepMode==="comment")openStepMode="detail";
+        render();toast("Comentario agregado.");
+        var box2=el.querySelector('[data-step="'+s.id+'"] .f-comment');
+        if(box2)try{box2.focus({preventScroll:true});}catch(err){box2.focus();}
+      }
+      return true;
+    }
+    if(addCommentBtn)addCommentBtn.addEventListener("click",function(e){
+      e.stopPropagation();submitComment(false);
     });
     var commentBox=node.querySelector(".f-comment");
     if(commentBox)commentBox.addEventListener("keydown",function(e){
-      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(addCommentBtn)addCommentBtn.click();}
+      if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submitComment(false);}
     });
     node.querySelectorAll("[data-delete-comment]").forEach(function(b){
       b.addEventListener("click",async function(e){
@@ -3476,7 +3585,7 @@ function renderProject(el,p){
       logActivity("documento","Documento agregado en "+(s.title||"Paso sin nombre")+": "+(title||parsed.hostname),p);
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Documento: "+(title||parsed.href),accion:"crear",_activityLogged:true});
-      render();toast("Documento agregado.");
+      openStepMode="detail";render();toast("Documento agregado.");
       var title2=el.querySelector('[data-step="'+s.id+'"] .f-doc-title');
       if(title2)title2.focus({preventScroll:true});
     });
@@ -3501,6 +3610,7 @@ function renderProject(el,p){
             persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
               nuevo:added+" adjunto(s) agregado(s)",accion:"crear",_activityLogged:true});
           }
+          if(added)openStepMode="detail";
           render();
           if(added)toast(added===1?"Adjunto agregado al paso.":added+" adjuntos agregados al paso.");
           if(failed.length)appAlert(failed.join("\n"),"No se pudo adjuntar");
@@ -3572,7 +3682,7 @@ function renderProject(el,p){
       var editor=node.querySelector(".step-editor");
       if(editor){editor.setAttribute("tabindex","-1");editor.focus({preventScroll:true});}
     });
-    var editorNode=node.querySelector(".step-editor");
+    var editorNode=node.querySelector(".step-editor,.step-detail");
     if(editorNode)editorNode.addEventListener("paste",function(e){
       if(!can("addDoc"))return;
       var cd=e.clipboardData;
@@ -3600,14 +3710,14 @@ function renderProject(el,p){
     node.querySelectorAll("[data-open-doc]").forEach(function(b){
       b.addEventListener("click",function(e){
         e.stopPropagation();
-        var doc=(s.docs||[]).filter(function(x){return x.id===b.getAttribute("data-open-doc");})[0];
+        fresh();var doc=(s.docs||[]).filter(function(x){return x.id===b.getAttribute("data-open-doc");})[0];
         if(doc)downloadAttachment(doc);
       });
     });
     node.querySelectorAll("[data-doc-image]").forEach(function(img){
       img.addEventListener("click",function(e){
         e.stopPropagation();
-        var doc=(s.docs||[]).filter(function(x){return x.id===img.getAttribute("data-doc-image");})[0];
+        fresh();var doc=(s.docs||[]).filter(function(x){return x.id===img.getAttribute("data-doc-image");})[0];
         if(doc)openPhotoViewer([{src:doc.src,caption:doc.title||doc.name||"Imagen adjunta"}],0);
       });
     });
@@ -3660,6 +3770,39 @@ function renderProject(el,p){
     });
     node.querySelectorAll("[data-step-close]").forEach(function(cb){
       cb.addEventListener("click",function(){closeEditor();});});
+    node.querySelectorAll("[data-step-mode]").forEach(function(mb){
+      mb.addEventListener("click",function(e){
+        e.stopPropagation();
+        var mode=mb.getAttribute("data-step-mode");
+        if(openStepMode==="comment"&&mode!=="comment")submitComment(true);
+        grab();openStepMode=mode;render();
+        var freshNode=el.querySelector('[data-step="'+s.id+'"]');
+        if(!freshNode)return;
+        if(mode==="comment"){
+          var cb2=freshNode.querySelector(".f-comment");
+          if(cb2)try{cb2.focus({preventScroll:true});}catch(err){cb2.focus();}
+        }else if(mode==="attach"){
+          var ab=freshNode.querySelector("[data-attach-file]");
+          if(ab)ab.click();
+        }else if(mode==="edit"){
+          var eb=freshNode.querySelector(can("editStepTitle")?".f-title":".f-value");
+          if(eb)try{eb.focus({preventScroll:true});}catch(err){eb.focus();}
+        }
+      });
+    });
+    var detailComplete=node.querySelector("[data-detail-complete]");
+    if(detailComplete)detailComplete.addEventListener("click",function(e){
+      e.stopPropagation();completeStep();});
+    var detailUndo=node.querySelector("[data-detail-undo]");
+    if(detailUndo)detailUndo.addEventListener("click",async function(e){
+      e.stopPropagation();
+      if(!can("undoStep")){denyAction();return;}
+      if(!await appConfirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente.","Desmarcar paso","Desmarcar"))return;
+      grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
+      render();toast("Paso regresado a pendiente.");
+    });
     node.querySelectorAll("[data-step-action]").forEach(function(b){
       b.addEventListener("click",async function(e){
         e.stopPropagation();
