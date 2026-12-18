@@ -896,6 +896,23 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitacion-dialog{padding:18px}
 }
 
+
+/* ===== v44: Programas a la derecha, clasificación y filtros ===== */
+.portal-col-programs .portal-section-head{margin-top:20px}
+.portal-col-programs .program-grid{grid-template-columns:minmax(0,1fr)}
+.program-tools{background:#fff;border:1px solid var(--line);border-radius:6px;padding:13px 14px;margin:0 0 12px;display:grid;gap:10px}
+.program-tools label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:5px}
+.program-tools input,.program-tools select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;outline:none}
+.program-tools input:focus,.program-tools select:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.program-filter-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;line-height:1.4}
+.program-filter-meta .btn-soft{min-height:40px;flex:0 0 auto}
+.program-classification{display:inline-block;max-width:100%;margin-top:7px;border:1px solid #b9cee4;background:#e8f0f8;color:#123f6d;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.program-empty-filter{background:#fff;border:1px dashed var(--line-strong);border-radius:6px;padding:18px;color:var(--muted);font-size:14px;line-height:1.5}
+.program-empty-filter p{margin:0 0 12px}
+.program-empty-filter .btn-soft{min-height:44px}
+@media(max-width:820px){
+.program-filter-meta .btn-soft{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -1109,6 +1126,10 @@ button.portal-activity-item:hover{background:#f7f9fb}
     <input id="programName" type="text" maxlength="80" autocomplete="off" placeholder="Ej. Recursos Humanos">
     <label for="programDesc">Descripción</label>
     <textarea id="programDesc" maxlength="240" rows="3" placeholder="Para qué sirve, en una frase breve"></textarea>
+    <label for="programClassification">Clasificación</label>
+    <input id="programClassification" type="text" maxlength="60" autocomplete="off" list="programClassificationOptions" placeholder="Ej. Operaciones, Finanzas, Salud">
+    <datalist id="programClassificationOptions"></datalist>
+    <p class="field-hint">Opcional. Escribe una nueva o elige una clasificación ya usada para poder filtrar Programas en Inicio.</p>
     <label for="programUrl">Enlace seguro (https)</label>
     <input id="programUrl" type="url" maxlength="2000" autocomplete="off" inputmode="url" placeholder="https://programa.empresa.com">
     <p class="field-hint">Solo enlaces https y sin usuario ni contraseña dentro del enlace.</p>
@@ -1924,6 +1945,49 @@ function programRolesText(program){
   if(!roles.length)return "Oculto para todos los roles · solo administración";
   return "Visible para: "+roles.map(function(role){return ROLE_LABELS[role]||role;}).join(", ");
 }
+function normalizeProgramClassification(raw){
+  return String(raw||"").replace(/\s+/g," ").trim().slice(0,60);
+}
+function programClassificationKey(raw){
+  return normalizeProgramClassification(raw).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+function programClassifications(programs){
+  var seen={},out=[];
+  (Array.isArray(programs)?programs:[]).forEach(function(program){
+    var value=normalizeProgramClassification(program&&program.classification);
+    var key=programClassificationKey(value);
+    if(value&&!seen[key]){seen[key]=true;out.push(value);}
+  });
+  return out.sort(function(a,b){return a.localeCompare(b,"es",{sensitivity:"base"});});
+}
+function canonicalProgramClassification(raw,programs){
+  var value=normalizeProgramClassification(raw);
+  if(!value)return "";
+  var key=programClassificationKey(value);
+  var existing=programClassifications(programs).filter(function(item){
+    return programClassificationKey(item)===key;
+  })[0];
+  return existing||value;
+}
+function programSearchKey(raw){
+  return String(raw||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/\s+/g," ").trim();
+}
+function filterPrograms(programs,search,classificationFilter){
+  var query=programSearchKey(search);
+  var filter=String(classificationFilter||"");
+  var filterKey=programClassificationKey(filter);
+  return (Array.isArray(programs)?programs:[]).filter(function(program){
+    var classification=normalizeProgramClassification(program&&program.classification);
+    if(filter==="__none__"&&classification)return false;
+    if(filter&&filter!=="__none__"&&programClassificationKey(classification)!==filterKey)return false;
+    if(!query)return true;
+    var haystack=programSearchKey((program&&program.name||"")+" "
+      +(program&&program.desc||"")+" "+classification);
+    return haystack.indexOf(query)>=0;
+  });
+}
 function mergeProgramCatalog(base,local,remote,conflicts){
   conflicts=conflicts||[];
   function index(list){
@@ -1946,6 +2010,7 @@ function mergeProgramCatalog(base,local,remote,conflicts){
     }
     var data=mergeEntityFields(b,l,r,{},conflicts,"Programa «"+(((l||r)&&((l||r).name))||"")+"»");
     data.id=id;
+    data.classification=normalizeProgramClassification(data.classification);
     data.roles=normalizeProgramRoles(data.roles);
     out[id]=data;
   });
@@ -2137,6 +2202,7 @@ function ensureStateShape(obj){
     program.id=safeId(program.id,"programa");
     program.name=str(program.name,80).trim();
     program.desc=str(program.desc,240).trim();
+    program.classification=normalizeProgramClassification(program.classification);
     program.url=validateProgramUrl(program.url);
     program.roles=normalizeProgramRoles(program.roles);
   });
@@ -4376,6 +4442,18 @@ function portalTodayText(){
 
 /* ===== Administrar catálogo de Programas (solo Administrador) ===== */
 var programDialogState=null;
+var programsSearch="";
+var programsClassificationFilter="";
+try{
+  programsSearch=sessionStorage.getItem("bcsProgramsSearch")||"";
+  programsClassificationFilter=sessionStorage.getItem("bcsProgramsClassificationFilter")||"";
+}catch(e){}
+function saveProgramsFilterSession(){
+  try{
+    sessionStorage.setItem("bcsProgramsSearch",programsSearch);
+    sessionStorage.setItem("bcsProgramsClassificationFilter",programsClassificationFilter);
+  }catch(e){}
+}
 function canManagePrograms(){
   return currentRole==="admin"&&!editingBlockedReason("managePrograms");
 }
@@ -4403,6 +4481,13 @@ function openProgramDialog(programId){
     program?"Editar programa":"Agregar programa";
   document.getElementById("programName").value=program?program.name:"";
   document.getElementById("programDesc").value=program?program.desc:"";
+  document.getElementById("programClassification").value=
+    program?normalizeProgramClassification(program.classification):"";
+  var classificationOptions=document.getElementById("programClassificationOptions");
+  if(classificationOptions){
+    classificationOptions.innerHTML=programClassifications(state.programasCatalogo)
+      .map(function(value){return '<option value="'+esc(value)+'"></option>';}).join("");
+  }
   document.getElementById("programUrl").value=program?program.url:"";
   var roles=program?normalizeProgramRoles(program.roles):PROGRAM_ROLES.slice();
   overlay.querySelectorAll("[data-program-role]").forEach(function(box){
@@ -4433,6 +4518,8 @@ function saveProgramDialog(){
   if(!canManagePrograms()){closeProgramDialog();denyAction();return;}
   var name=document.getElementById("programName").value.trim().slice(0,80);
   var desc=document.getElementById("programDesc").value.trim().slice(0,240);
+  var classification=canonicalProgramClassification(
+    document.getElementById("programClassification").value,state.programasCatalogo);
   var url=validateProgramUrl(document.getElementById("programUrl").value);
   var roles=[];
   document.querySelectorAll("[data-program-role]").forEach(function(box){
@@ -4457,13 +4544,14 @@ function saveProgramDialog(){
   }
   var oldName=program?program.name:"";
   if(program){
-    program.name=name;program.desc=desc;program.url=url;program.roles=roles;
+    program.name=name;program.desc=desc;program.classification=classification;
+    program.url=url;program.roles=roles;
   }else{
     if(state.programasCatalogo.length>=MAX_PROGRAMS_CATALOG){
       setProgramDialogError("El catálogo ya tiene el máximo de "+MAX_PROGRAMS_CATALOG+" programas.");
       return;
     }
-    program={id:uid("programa"),name:name,desc:desc,url:url,roles:roles};
+    program={id:uid("programa"),name:name,desc:desc,classification:classification,url:url,roles:roles};
     state.programasCatalogo.push(program);
   }
   var action=editingId?"modificar":"crear";
@@ -4524,7 +4612,7 @@ document.addEventListener("DOMContentLoaded",function(){
   overlay.addEventListener("keydown",function(e){
     if(!programDialogState)return;
     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeProgramDialog();return;}
-    if(e.key==="Enter"&&(e.target.id==="programName"||e.target.id==="programUrl")){
+    if(e.key==="Enter"&&(e.target.id==="programName"||e.target.id==="programClassification"||e.target.id==="programUrl")){
       e.preventDefault();saveProgramDialog();return;
     }
     if(e.key==="Tab"){
@@ -4548,19 +4636,58 @@ function programsSectionHtml(){
       ?'<button type="button" class="btn-soft" data-add-program>+ Agregar programa</button>':'')
     +'</div>';
   if(!all.length){
-    return html+'<div class="program-empty"><p>Todavía no hay programas en el catálogo. Agrega el primero con su enlace https y elige qué roles lo verán en Inicio.</p>'
+    return html+'<div class="program-empty"><p>Todavía no hay programas en el catálogo. Agrega el primero con su enlace https, su clasificación y elige qué roles lo verán en Inicio.</p>'
       +'<button type="button" class="btn-main" data-add-program>Agregar primer programa</button></div>';
   }
   if(!visible.length)return "";
+  var classifications=programClassifications(visible);
+  var hasUnclassified=visible.some(function(program){
+    return !normalizeProgramClassification(program.classification);
+  });
+  if(programsClassificationFilter==="__none__"&&!hasUnclassified){
+    programsClassificationFilter="";saveProgramsFilterSession();
+  }else if(programsClassificationFilter&&programsClassificationFilter!=="__none__"
+      &&!classifications.some(function(value){
+        return programClassificationKey(value)===programClassificationKey(programsClassificationFilter);
+      })){
+    programsClassificationFilter="";saveProgramsFilterSession();
+  }
+  var filtered=filterPrograms(visible,programsSearch,programsClassificationFilter);
+  var hasFilters=!!(programsSearch.trim()||programsClassificationFilter);
+  html+='<div class="program-tools">'
+    +'<div><label for="programsSearch">Buscar programa</label>'
+    +'<input id="programsSearch" type="search" autocomplete="off" placeholder="Nombre o descripción" value="'+esc(programsSearch)+'"></div>'
+    +'<div><label for="programsClassificationFilter">Clasificación</label>'
+    +'<select id="programsClassificationFilter">'
+    +'<option value=""'+(!programsClassificationFilter?' selected':'')+'>Todas las clasificaciones</option>'
+    +classifications.map(function(value){
+      return '<option value="'+esc(value)+'"'
+        +(programClassificationKey(value)===programClassificationKey(programsClassificationFilter)?' selected':'')
+        +'>'+esc(value)+'</option>';
+    }).join("")
+    +(hasUnclassified?'<option value="__none__"'
+      +(programsClassificationFilter==="__none__"?' selected':'')+'>Sin clasificación</option>':'')
+    +'</select></div>'
+    +'<div class="program-filter-meta"><span class="num">'
+    +filtered.length+' de '+visible.length+(visible.length===1?' programa':' programas')
+    +'</span>'
+    +(hasFilters?'<button type="button" class="btn-soft" data-clear-programs-filters>Limpiar filtros</button>':'')
+    +'</div></div>';
+  if(!filtered.length){
+    return html+'<div class="program-empty-filter"><p>Ningún programa coincide con esa búsqueda y clasificación.</p>'
+      +'<button type="button" class="btn-soft" data-clear-programs-filters>Limpiar filtros</button></div>';
+  }
   html+='<div class="program-grid">';
-  visible.forEach(function(program){
+  filtered.forEach(function(program){
     var index=all.indexOf(program);
+    var classification=normalizeProgramClassification(program.classification);
     html+='<article class="program-card">'
       +'<a class="program-link" href="'+esc(program.url)+'" target="_blank" rel="noopener noreferrer"'
       +' aria-label="Abrir '+esc(program.name)+' en una pestaña nueva">'
       +'<span class="program-mark" aria-hidden="true">'+esc(programInitials(program.name))+'</span>'
       +'<span class="program-text"><h3>'+esc(program.name)+'</h3>'
       +'<p>'+esc(program.desc||"Sin descripción.")+'</p>'
+      +(classification?'<span class="program-classification">'+esc(classification)+'</span>':'')
       +'<span class="program-host">'+esc(programHost(program.url))+'</span></span>'
       +'<span class="program-external" aria-hidden="true">↗</span></a>';
     if(admin){
@@ -4591,6 +4718,21 @@ function bindProgramsSection(el){
   el.querySelectorAll("[data-program-move]").forEach(function(b){
     b.addEventListener("click",function(){
       moveProgram(b.getAttribute("data-program-move"),Number(b.getAttribute("data-delta"))||0);
+    });
+  });
+  var search=el.querySelector("#programsSearch");
+  if(search)search.addEventListener("input",function(){
+    programsSearch=this.value;saveProgramsFilterSession();render();
+  });
+  var classification=el.querySelector("#programsClassificationFilter");
+  if(classification)classification.addEventListener("change",function(){
+    programsClassificationFilter=this.value;saveProgramsFilterSession();render();
+  });
+  el.querySelectorAll("[data-clear-programs-filters]").forEach(function(b){
+    b.addEventListener("click",function(){
+      programsSearch="";programsClassificationFilter="";saveProgramsFilterSession();render();
+      var nextSearch=document.getElementById("programsSearch");
+      if(nextSearch)nextSearch.focus({preventScroll:true});
     });
   });
 }
@@ -5020,7 +5162,6 @@ function renderPortal(el){
       +detail+'</span>'+summary+'<span class="row-chevron" aria-hidden="true">›</span></button>';
   });
   if(allowedServices.length)html+='</div>';
-  html+=programsSectionHtml();
   if(canProjects){
     html+='<h3 class="portal-section-title">Tus proyectos</h3><div class="portal-project-list">';
     if(!ps.projects.length)
@@ -5039,7 +5180,7 @@ function renderPortal(el){
     html+='</div>';
   }
   html+='</div>';
-  html+='<div class="portal-col portal-reserved" aria-hidden="true"></div>';
+  html+='<div class="portal-col portal-col-programs">'+programsSectionHtml()+'</div>';
   html+='</div>'
     +'<div class="portal-footer"><a href="#/privacidad">Política de privacidad</a></div></div>';
   el.innerHTML=html;
