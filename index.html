@@ -623,7 +623,7 @@ input,textarea,select{font-size:16px}
           <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
         </div>
         <h1>Iniciar sesión</h1>
-        <p class="desc">Acceso restringido al equipo autorizado. Usa el correo de Google que el Administrador agregó en Usuarios; si entras con otro correo, no verás los proyectos.</p>
+        <p class="desc">Inicia sesión para continuar.</p>
         <button id="btnGoogle" class="btn-google" type="button">
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
           <span id="btnGoogleText">Continuar con Google</span>
@@ -645,7 +645,7 @@ input,textarea,select{font-size:16px}
       <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
     </div>
     <h1>Sin acceso</h1>
-    <p class="desc" id="deniedText">Tu cuenta no está autorizada para ver los proyectos de Baja Care Supplies.</p>
+    <p class="desc" id="deniedText">No pudimos confirmar tu acceso. Vuelve a intentarlo o usa otra cuenta.</p>
     <button id="btnRetryAccess" class="btn-google" type="button">Volver a comprobar mi acceso</button>
     <button id="btnSignOutDenied" class="btn-google" type="button" style="margin-top:10px">Salir y usar otra cuenta</button>
   </div>
@@ -863,7 +863,7 @@ function denyAction(){
   var reason=editingBlockedReason("edit");
   if(reason==="loading"){toast("Cargando proyectos del equipo… espera a que sincronice para editar.");return;}
   if(reason==="archived"){toast("Este proyecto está archivado y es de solo lectura. Restáuralo para editarlo.");return;}
-  if(reason==="revoked"){toast("Tu acceso fue retirado. Pide al Administrador que te vuelva a agregar.");return;}
+  if(reason==="revoked"){toast("Tu acceso ya no está disponible.");return;}
   toast("Tu rol ("+(ROLE_LABELS[currentRole]||"sin rol")+") no permite esa acción.");
 }
 
@@ -2098,7 +2098,7 @@ function friendlySyncError(err){
   if(code==="unavailable"||code==="failed-precondition")return "Sin conexión con la nube por ahora; se reintentará solo.";
   if(code==="aborted")return "Otro socio guardó al mismo tiempo y la fusión se reintentará.";
   if(code==="deadline-exceeded")return "La nube tardó demasiado en responder; se reintentará.";
-  if(code==="resource-exhausted")return "Se alcanzó un límite de Firestore; avisa al Administrador.";
+  if(code==="resource-exhausted")return "Se alcanzó un límite del servicio. Inténtalo más tarde.";
   if(code==="invalid-argument")return "El documento compartido quedó demasiado grande o con un dato inválido; elimina fotos/adjuntos pesados.";
   if(code==="unauthenticated")return "La sesión venció; sal y vuelve a entrar.";
   return "No se pudo sincronizar"+(code?" ("+code+")":"")+"; se reintentará.";
@@ -2108,7 +2108,7 @@ function refreshSyncPill(){
   var failed=lastWriteFailed||usersWriteFailed;
   if(retry)retry.classList.toggle("hidden",!failed||accessRevoked);
   if(accessRevoked){
-    setSync("local","Sin acceso a los proyectos");
+    setSync("local","Sin acceso");
   }else if(currentUser&&!firstSnapshotDone&&!localCopyMode){
     setSync("pendiente","Cargando proyectos del equipo…");
   }else if(currentUser&&!firstSnapshotDone&&localCopyMode){
@@ -2430,9 +2430,8 @@ function handleAccessRevoked(){
   closeGearMenus();closePhotoViewer();
   var email=deniedUser?deniedUser.email:"";
   document.getElementById("deniedText").textContent=
-    "Tu cuenta "+email+" ya no tiene acceso a los proyectos de Baja Care Supplies. "
-    +"Pide al Administrador que agregue exactamente ese correo en Usuarios. "
-    +"Si te vuelven a agregar, toca «Volver a comprobar mi acceso».";
+    "No pudimos confirmar el acceso de esta cuenta. "
+    +"Puedes volver a comprobarlo o salir y usar otra cuenta.";
   showScreen("deniedScreen");refreshSyncPill();
   scheduleAccessRetry();
 }
@@ -2458,12 +2457,10 @@ function attemptAccessRecovery(manual){
       toast("Acceso restablecido. Sincronizando proyectos…");
       return true;
     }
-    if(manual)toast("Ese correo todavía no está agregado en Usuarios.");
+    if(manual)toast("Todavía no se pudo confirmar tu acceso.");
     scheduleAccessRetry();return false;
   }).catch(function(err){
-    if(manual)toast(err&&err.code==="permission-denied"
-      ?"Ese correo todavía no tiene acceso. Pide al Administrador que lo agregue en Usuarios."
-      :"No se pudo comprobar el acceso. Revisa tu conexión e inténtalo de nuevo.");
+    if(manual)toast("No se pudo comprobar el acceso. Revisa tu conexión e inténtalo de nuevo.");
     scheduleAccessRetry();return false;
   });
 }
@@ -5259,20 +5256,20 @@ function loginError(msg,err){
 }
 function friendlyAuthError(err){
   var code=err&&err.code||"";
-  if(code==="auth/unauthorized-domain")return "Este dominio no está autorizado en Firebase Authentication. Hay que agregarlo en la consola de Firebase (Authentication → Settings → Authorized domains).";
-  if(code==="auth/operation-not-allowed")return "El acceso con Google está desactivado en Firebase Authentication.";
+  if(code==="auth/unauthorized-domain")return "No se pudo completar el inicio de sesión. Inténtalo de nuevo.";
+  if(code==="auth/operation-not-allowed")return "El inicio de sesión no está disponible por ahora. Inténtalo más tarde.";
   if(code==="auth/popup-blocked")return "El navegador bloqueó la ventana de Google. Se intentará el otro método.";
   if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return "Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.";
-  if(code==="auth/network-request-failed")return "Falló la red al hablar con Google/Firebase. Revisa tu conexión e inténtalo de nuevo.";
-  if(code==="auth/internal-error")return "Firebase devolvió un error interno. Puede ser la restricción de la clave web (referrers) o la configuración del proyecto; el código de abajo es la pista exacta.";
-  if(code==="auth/user-disabled")return "Esta cuenta de Google está desactivada. Usa otra cuenta autorizada o pide al Administrador que revise tu acceso.";
+  if(code==="auth/network-request-failed")return "Revisa tu conexión e inténtalo de nuevo.";
+  if(code==="auth/internal-error")return "No se pudo completar el inicio de sesión. Inténtalo de nuevo.";
+  if(code==="auth/user-disabled")return "Esta cuenta no puede iniciar sesión. Prueba con otra cuenta.";
   if(code==="auth/too-many-requests")return "Hubo demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.";
-  if(code==="auth/account-exists-with-different-credential")return "Ese correo ya existe con otro método de acceso. Entra con el método de siempre o pide ayuda al Administrador.";
+  if(code==="auth/account-exists-with-different-credential")return "Prueba con el método de acceso que usas normalmente.";
   if(code==="auth/invalid-credential"||code==="auth/user-not-found"||code==="auth/wrong-password")
-    return "Google no aceptó esas credenciales. Revisa que sea el correo autorizado e inténtalo de nuevo.";
+    return "No se pudo completar el inicio de sesión. Inténtalo de nuevo.";
   if(code==="auth/unauthorized-continue-uri"||code==="auth/invalid-continue-uri")
-    return "La dirección de regreso del acceso no está autorizada en Firebase. Avisa al Administrador.";
-  return "No se pudo completar el inicio de sesión. Revisa tu conexión, confirma que sea el correo autorizado e inténtalo de nuevo.";
+    return "No se pudo completar el inicio de sesión. Inténtalo de nuevo.";
+  return "No se pudo completar el inicio de sesión. Revisa tu conexión e inténtalo de nuevo.";
 }
 function isStandalone(){
   return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
@@ -5460,9 +5457,9 @@ function init(){
         usersRolesFromRemote=true;baseState=null;baseUsersRoles=null;
         var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
         document.getElementById("deniedText").textContent=
-          "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies. "
+          "No pudimos confirmar el acceso de esta cuenta. "
           +(extra?extra+" ":"")
-          +"Si el Administrador ya te agregó, toca «Volver a comprobar mi acceso».";
+          +"Puedes volver a comprobarlo o salir y usar otra cuenta.";
         showScreen("deniedScreen");scheduleAccessRetry();
       }
       auth.onAuthStateChanged(function(user){
@@ -5490,10 +5487,10 @@ function init(){
           var data=snap.exists?(snap.data()||{}):{};
           applyRemoteUsersRoles(data.usuariosRoles);
           if(hasAccess(email))enterApp(user);
-          else denyAccess(user,"Pide al Administrador que agregue tu correo en Usuarios.");
+          else denyAccess(user,"");
         }).catch(function(err){
           console.error("[BCS] No se pudo verificar acceso:",err&&err.code);
-          denyAccess(user,"No se pudo verificar tu acceso. Revisa tu conexión, o pide al Administrador que confirme que tu correo está agregado en Usuarios.");
+          denyAccess(user,"Revisa tu conexión e inténtalo de nuevo.");
         });
       });
     });
