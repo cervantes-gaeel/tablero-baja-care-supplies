@@ -1371,7 +1371,25 @@ function activityFromLog(logEntry){
    final pero queda aviso en Actividad con el valor reemplazado.
    Borrar algo que otro editó a la vez lo conserva y avisa. */
 function cloneJSON(v){return v==null?v:JSON.parse(JSON.stringify(v));}
-function deepEqualJSON(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function stableStringify(v){
+  if(v===null||typeof v!=="object")return JSON.stringify(v);
+  if(Array.isArray(v))return "["+v.map(stableStringify).join(",")+"]";
+  return "{"+Object.keys(v).sort().filter(function(k){return v[k]!==undefined;})
+    .map(function(k){return JSON.stringify(k)+":"+stableStringify(v[k]);}).join(",")+"}";
+}
+/* Comparación canónica: Firestore devuelve las llaves de los mapas
+   en otro orden que el objeto local. Con JSON.stringify directo el
+   eco del propio guardado parecía un cambio nuevo y cada snapshot
+   disparaba otro guardado: loop Guardando/pendiente sin sincronizar. */
+function deepEqualJSON(a,b){return stableStringify(a)===stableStringify(b);}
+/* Igualdad de contenido del estado ignorando updatedAt: abrir/cerrar
+   un detalle o recibir el eco no es un cambio que guardar. */
+function stateContentEqual(a,b){
+  if(!a||!b)return false;
+  var ca=cloneJSON(a),cb=cloneJSON(b);
+  delete ca.updatedAt;delete cb.updatedAt;
+  return deepEqualJSON(ca,cb);
+}
 function mergeHash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return (h>>>0).toString(36);}
 function mergeScalar(base,local,remote,conflicts,label){
   if(deepEqualJSON(local,base))return cloneJSON(remote);
@@ -1795,7 +1813,7 @@ function setSync(mode,msg){
    anota además en la colección `cambios`. Si Firestore rechaza la
    escritura, la app sigue con guardado local y lo dice en pantalla. */
 var writeQueue=Promise.resolve(),writesInFlight=0,lastWriteFailed=false;
-var usersWriteFailed=false,usersRetryTimer=null,pendingUsersLog=null;
+var usersWriteFailed=false,usersRetryTimer=null,pendingUsersLog=null,stateRetryTimer=null;
 function refreshSyncPill(){
   if(lastWriteFailed){
     setSync("local","Guardado en este equipo · proyectos pendientes de sincronizar. Se reintentará al volver la conexión.");
@@ -1840,7 +1858,8 @@ function writeStateNow(logEntry){
         }
       }else merged=cloneJSON(localSnapshot);
       merged=ensureStateShape(merged);
-      merged.updatedAt=new Date().toISOString();
+      if(remote&&stateContentEqual(merged,remote))merged.updatedAt=remote.updatedAt||merged.updatedAt||"";
+      else merged.updatedAt=new Date().toISOString();
       written=merged;
       return merged;
     }
@@ -1853,6 +1872,9 @@ function writeStateNow(logEntry){
         return tx.get(paramRef).then(function(snap){
           var data=snap.exists?(snap.data()||{}):{};
           var merged=doWrite(data.multiproyectos);
+          /* Sin cambio de contenido contra la nube no se escribe:
+             el eco de este guardado no debe generar otro. */
+          if(snap.exists&&stateContentEqual(merged,data.multiproyectos))return merged;
           var payload={multiproyectos:merged,
             multiproyectosActualizadoPor:currentUser?currentUser.email:"",
             multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
@@ -1863,6 +1885,8 @@ function writeStateNow(logEntry){
     }else{
       writePromise=paramRef.get().then(function(snap){
         var merged=doWrite(snap.exists?(snap.data()||{}).multiproyectos:null);
+        if(snap.exists&&stateContentEqual(merged,(snap.data()||{}).multiproyectos))
+          return Promise.resolve(merged);
         return paramRef.update({multiproyectos:merged,
           multiproyectosActualizadoPor:currentUser?currentUser.email:"",
           multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()})
@@ -1871,15 +1895,16 @@ function writeStateNow(logEntry){
     }
     return writePromise.then(function(merged){
       lastWriteFailed=false;
+      if(stateRetryTimer){clearTimeout(stateRetryTimer);stateRetryTimer=null;}
       baseState=cloneJSON(merged);lastRemoteStamp=merged.updatedAt;
       /* Si el usuario siguió editando durante el guardado, esos
          cambios nuevos se fusionan sobre lo escrito, no se pierden. */
-      if(!deepEqualJSON(state,localSnapshot)){
+      if(!stateContentEqual(state,localSnapshot)){
         var res2=mergeStates3(localSnapshot,state,merged);
         state=ensureStateShape(res2.state);saveLocal();
         if(!isEditingDraft())render();
         persist();
-      }else if(!deepEqualJSON(state,merged)){
+      }else if(!stateContentEqual(state,merged)){
         state=ensureStateShape(cloneJSON(merged));saveLocal();
         if(!isEditingDraft())render();else deferredRemote=null;
       }
@@ -1898,6 +1923,17 @@ function writeStateNow(logEntry){
       lastWriteFailed=true;
       console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
       refreshSyncPill();
+      /* Reintento solo: sin esto, un fallo por conexión dejaba el
+         indicador en pendiente para siempre si no llegaba el
+         evento online. */
+      var retryable=["failed-precondition","unavailable","aborted","deadline-exceeded","internal"]
+        .indexOf(err&&err.code)>=0;
+      if(retryable&&!stateRetryTimer){
+        stateRetryTimer=setTimeout(function(){
+          stateRetryTimer=null;
+          if(lastWriteFailed&&paramRef)writeStateNow(null);
+        },15000);
+      }
       return false;
     });
   });
@@ -1925,6 +1961,11 @@ window.addEventListener("online",function(){
 function persist(logEntry){
   ensureStateShape(state);
   if(logEntry)activityFromLog(logEntry);
+  /* Abrir/cerrar un detalle sin cambios, o el eco del snapshot, no
+     guarda nada ni mueve el indicador de sincronizado. */
+  if(!logEntry&&baseState&&!lastWriteFailed&&stateContentEqual(state,baseState)){
+    saveLocal();refreshSyncPill();return;
+  }
   state.updatedAt=new Date().toISOString();
   saveLocal();
   if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return;}
@@ -2099,14 +2140,15 @@ function startSync(){
     if(remote&&Array.isArray(remote.projects)){
       remote=ensureStateShape(cloneJSON(remote));
       var isFirst=!firstSnapshotDone;firstSnapshotDone=true;
-      if(baseState&&deepEqualJSON(remote,baseState)){
+      if(baseState&&stateContentEqual(remote,baseState)){
         /* Eco de nuestro propio guardado o sin cambios remotos. */
       }else if(isFirst&&!baseState){
         /* Primer snapshot: si lo local es más nuevo (cambios sin
            sincronizar de una sesión anterior), se fusiona sobre lo
            remoto; si no, manda la nube. */
         baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
-        if(state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow){
+        if(state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow
+            &&!stateContentEqual(state,remote)){
           var firstMerge=mergeStates3(remote,state,remote);
           state=ensureStateShape(firstMerge.state);saveLocal();render();didRender=true;
           persist();
@@ -2122,7 +2164,7 @@ function startSync(){
         var res=mergeStates3(baseState||remote,state,remote);
         baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
         var mergedState=ensureStateShape(res.state);
-        var localHadChanges=!deepEqualJSON(mergedState,remote);
+        var localHadChanges=!stateContentEqual(mergedState,remote);
         state=mergedState;saveLocal();render();didRender=true;
         notifyConflicts(res.conflicts);
         if(localHadChanges||remoteMigrationChanged)persist();
@@ -2307,7 +2349,9 @@ function mergeDeferredRemote(opts){
 function flushDeferredBeforeNavigation(){
   if(!deferredRemote)return;
   var loc=openStepId?findStepInState(openStepId):null;
-  if(mergeDeferredRemote(loc?{preserveStep:copyStepFields(loc.step),preserveStageId:loc.stage.id}:{}))persist();
+  var beforeFlush=cloneJSON(state);
+  if(mergeDeferredRemote(loc?{preserveStep:copyStepFields(loc.step),preserveStageId:loc.stage.id}:{})
+      &&!stateContentEqual(state,beforeFlush))persist();
 }
 function rememberOpenStages(el){
   el.querySelectorAll("details[data-stage-key]").forEach(function(d){
@@ -3697,10 +3741,14 @@ function renderProject(el,p){
       inp.addEventListener("click",function(e){e.stopPropagation();});
     });
     function closeEditor(){
+      var beforeClose=cloneJSON(state);
       if(typeof submitComment==="function")submitComment(true);
       grab();
       mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
-      persist();openStepId=null;render();
+      /* Cerrar sin tocar nada no guarda: solo si el contenido cambió
+         (comentario enviado, campo editado o fusión remota real). */
+      if(!stateContentEqual(state,beforeClose))persist();
+      openStepId=null;render();
     }
     function openEditor(focusTitle){
       if(openStepId===s.id&&!focusTitle){closeEditor();return;}
