@@ -223,6 +223,28 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .detail-grid dd.empty{color:var(--faint)}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .detail-actions .spacer{flex:1}
+.step-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:6px;background:#fff}
+.step-table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+.step-table th,.step-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;min-width:96px;overflow-wrap:anywhere}
+.step-table th{background:#f2f4f6;font-weight:650;color:var(--ink)}
+.step-table td.num,.step-table th.num,.step-table tfoot td{text-align:right;font-variant-numeric:tabular-nums}
+.step-table tfoot td{background:#f7f9fb;font-weight:650;border-top:2px solid var(--line-strong)}
+.step-table tr:last-child td{border-bottom:0}
+.step-table th:last-child,.step-table td:last-child{border-right:0}
+.step-table input{width:100%;min-width:84px;height:38px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:14px;outline:none}
+.step-table input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.step-table th input{font-weight:650;background:#fff}
+.table-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.table-tools .spacer{flex:1}
+.table-hint{color:var(--faint);font-size:12.5px}
+.table-size-options{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.table-size-custom{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.table-size-custom label{font-size:13px;font-weight:600;color:var(--muted)}
+.table-size-custom input{display:block;width:96px;height:40px;margin-top:5px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px}
+.table-preview{display:grid;gap:2px;margin-top:12px;max-width:320px}
+.table-preview i{display:block;height:12px;background:#dbe4ee;border-radius:2px}
+.table-preview i.head{background:var(--navy)}
+@media(max-width:820px){.step-table{min-width:520px}.step-table input{font-size:16px}}
 @media(max-width:820px){.step-detail{margin-left:2px;margin-right:2px;padding:12px}.detail-grid{grid-template-columns:1fr}.detail-actions .btn-soft,.detail-actions .btn-main{flex:1 1 44%}}
 .step-editor{margin:2px 4px 14px 50px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;padding:14px 16px;cursor:default}
 .step-item.done .step-editor{background:#fff;border-color:var(--green-line)}
@@ -378,7 +400,9 @@ button.activity-item:hover{background:#f7f9fb}
   .print-area th,.print-area td{border-bottom:1px solid #d8dee5;text-align:left;vertical-align:top;padding:6px 8px}
   .print-area th{font-size:10.5px;text-transform:uppercase;color:#5f6b78}
   .print-note{display:none}
-  .print-area td{overflow-wrap:anywhere}
+.print-area td{overflow-wrap:anywhere}
+  .print-area .step-table{min-width:0;font-size:11px}
+  .print-area .step-table th,.print-area .step-table td{border:1px solid #d8dee5;padding:4px 6px}
   .print-area tr{break-inside:avoid}
   .print-area h2{break-after:avoid}
 }
@@ -676,6 +700,20 @@ function normalizeUsersRoles(raw){
   }
   return map;
 }
+/* Comparación canónica de usuarios: Firestore puede devolver el mapa
+   en otro orden de llaves; eso NO es un cambio y no debe disparar
+   un guardado de usuarios (bug: eco de snapshot -> transacción
+   innecesaria -> failed-precondition si el cliente está offline). */
+function canonicalUsersRoles(raw){
+  var normalized=normalizeUsersRoles(raw);
+  if(!normalized)return null;
+  var out={};
+  Object.keys(normalized).sort().forEach(function(email){out[email]=normalized[email];});
+  return out;
+}
+function equalUsersRoles(a,b){
+  return JSON.stringify(canonicalUsersRoles(a))===JSON.stringify(canonicalUsersRoles(b));
+}
 var USERS_LS_KEY="bcs_usuarios_roles_v1";
 function loadLocalUsersRoles(){
   try{return normalizeUsersRoles(JSON.parse(localStorage.getItem(USERS_LS_KEY)||"null"));}
@@ -707,10 +745,10 @@ function can(action){
     return ["createProject","editProject","addStage","addStep","editStepTitle",
       "editStepInfo","completeStep","undoStep","deleteStep","reorderStep","coverPhoto",
       "addPhotos","deletePhoto","editCaption","comment","addDoc","deleteComment","deleteDoc",
-      "editStage","archiveProject","exportProject","renameProject"].indexOf(action)>=0;
+      "editStage","archiveProject","exportProject","renameProject","editTable","deleteTable"].indexOf(action)>=0;
   }
   if(currentRole==="colaborador"){
-    return ["editStepInfo","completeStep","addPhotos","editCaption","comment","addDoc","exportProject"].indexOf(action)>=0;
+    return ["editStepInfo","completeStep","addPhotos","editCaption","comment","addDoc","exportProject","editTable"].indexOf(action)>=0;
   }
   return false;
 }
@@ -1125,6 +1163,61 @@ function attachmentLabel(item){
   var ext=attachmentExt(item&&(item.name||item.title)||"");
   return ATTACHMENT_TYPES[ext]?ATTACHMENT_TYPES[ext].label:ext.toUpperCase();
 }
+/* Tabla opcional de números por paso: 5 columnas x 10 filas al
+   crearla (primera fila = encabezados), límites 2-8 columnas y
+   2-30 filas. Celdas texto/número cortos; totales al pie. */
+var TABLE_MIN_COLS=2,TABLE_MAX_COLS=10,TABLE_MIN_ROWS=2,TABLE_MAX_ROWS=30,TABLE_CELL_MAX=80;
+function normalizeStepTable(raw){
+  if(!raw||typeof raw!=="object"||!Array.isArray(raw.rows))return null;
+  var cols=Math.max(TABLE_MIN_COLS,Math.min(TABLE_MAX_COLS,parseInt(raw.cols,10)||
+    Math.max.apply(null,raw.rows.map(function(r){return Array.isArray(r)?r.length:0;}).concat([5]))));
+  var rows=raw.rows.slice(0,TABLE_MAX_ROWS).map(function(row){
+    var out=[];
+    for(var c=0;c<cols;c++)out.push(typeof (row||[])[c]==="string"?(row[c]).slice(0,TABLE_CELL_MAX):"");
+    return out;
+  });
+  while(rows.length<TABLE_MIN_ROWS)rows.push(Array(cols).fill(""));
+  return {cols:cols,rows:rows};
+}
+function newStepTable(cols,rowCount){
+  cols=Math.max(TABLE_MIN_COLS,Math.min(TABLE_MAX_COLS,parseInt(cols,10)||5));
+  rowCount=Math.max(TABLE_MIN_ROWS,Math.min(TABLE_MAX_ROWS,parseInt(rowCount,10)||10));
+  var rows=[];
+  for(var r=0;r<rowCount;r++)rows.push(Array(cols).fill(""));
+  return {cols:cols,rows:rows};
+}
+function parseTableNumber(v){
+  var t=String(v==null?"":v).trim().replace(/[$€\s]/g,"");
+  if(!t)return null;
+  if(t.slice(-1)==="%")t=t.slice(0,-1);
+  if(/^\(/.test(t)&&/\)$/.test(t))t="-"+t.slice(1,-1);
+  if(t.indexOf(",")>=0&&t.indexOf(".")<0)t=t.replace(",",".");
+  else t=t.replace(/,/g,"");
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return null;
+  var n=Number(t);return isFinite(n)?n:null;
+}
+function stepTableTotals(table){
+  var t=normalizeStepTable(table);if(!t)return [];
+  var totals=[];
+  for(var c=0;c<t.cols;c++){
+    var sum=0,found=false;
+    for(var r=1;r<t.rows.length;r++){
+      var n=parseTableNumber(t.rows[r][c]);
+      if(n!==null){sum+=n;found=true;}
+    }
+    totals.push(found?sum:null);
+  }
+  return totals;
+}
+function fmtTableNumber(n){
+  if(n===null||n===undefined)return "—";
+  var rounded=Math.round(n*100)/100;
+  return rounded.toLocaleString("es-MX",{maximumFractionDigits:2});
+}
+function stepTableHasData(table){
+  var t=normalizeStepTable(table);
+  return !!t&&t.rows.some(function(row){return row.some(function(cell){return String(cell||"").trim();});});
+}
 function ensureStateShape(obj){
   if(!obj||typeof obj!=="object")obj={projects:[]};
   if(!Array.isArray(obj.projects))obj.projects=[];
@@ -1177,6 +1270,7 @@ function ensureStateShape(obj){
         step.doneBy=str(step.doneBy,160);
         step.doneByEmail=str(step.doneByEmail,254).trim().toLowerCase();
         step.doneAt=step.done?validDateValue(step.doneAt):"";
+        step.table=normalizeStepTable(step.table);
         if(!Array.isArray(step.comments))step.comments=[];
         step.comments=step.comments.filter(function(cm){
           return cm&&typeof cm==="object"&&typeof cm.text==="string"&&cm.text.trim();
@@ -1411,7 +1505,9 @@ function mergeStates3(base,local,remote){
       steps[id]={data:cloneJSON(kept.data),stageId:kept.stageId};return;
     }
     var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,
-      {comments:true,docs:true},conflicts,"Paso «"+(((l||r).data.title)||"")+"»");
+      {comments:true,docs:true,table:true},conflicts,"Paso «"+(((l||r).data.title)||"")+"»");
+    data.table=mergeStepTable(b&&b.data.table,l&&l.data.table,r&&r.data.table,conflicts,
+      "Tabla del paso «"+(((l||r).data.title)||"")+"»");
     data.id=id;
     steps[id]={data:data,stageId:mergeScalar(b?b.stageId:undefined,l?l.stageId:undefined,
       r?r.stageId:undefined,conflicts,"Paso «"+(data.title||"")+"» · etapa")};
@@ -1540,6 +1636,53 @@ function conflictActivityEntries(conflicts,actorEmail){
       actor:"",actorEmail:actorEmail||"",projectId:"",projectName:""};
   });
 }
+function mergeStepTable(base,local,remote,conflicts,label){
+  var b=normalizeStepTable(base),l=normalizeStepTable(local),r=normalizeStepTable(remote);
+  if(deepEqualJSON(l,b))return cloneJSON(r);
+  if(deepEqualJSON(r,b)||deepEqualJSON(l,r))return cloneJSON(l);
+  if(b&&(!l||!r)){
+    var kept=l||r;
+    if(deepEqualJSON(kept,b))return null;
+    conflicts.push(label+": un socio borró la tabla mientras otro la editaba; se conservó la tabla editada.");
+    return cloneJSON(kept);
+  }
+  if(!l)return cloneJSON(r);
+  if(!r)return cloneJSON(l);
+  var baseRows=b?b.rows.length:0,baseCols=b?b.cols:0;
+  function desiredDim(baseDim,localDim,remoteDim){
+    if(localDim===baseDim)return remoteDim;
+    if(remoteDim===baseDim)return localDim;
+    if(localDim===remoteDim)return localDim;
+    conflicts.push(label+": dos socios cambiaron el tamaño de la tabla; se conservó el tamaño mayor para no perder celdas.");
+    return Math.max(localDim,remoteDim);
+  }
+  var rows=desiredDim(baseRows,l.rows.length,r.rows.length);
+  var cols=desiredDim(baseCols,l.cols,r.cols);
+  function cell(t,row,col){return t&&t.rows[row]?String(t.rows[row][col]||""):"";}
+  /* Si alguien quitó filas/columnas pero el otro escribió ahí, se
+     conserva esa zona en vez de perderla en silencio. */
+  var needRows=rows,needCols=cols;
+  [l,r].forEach(function(t){
+    for(var row=0;row<t.rows.length;row++)for(var col=0;col<t.cols;col++){
+      if((row>=rows||col>=cols)&&cell(t,row,col)!==cell(b,row,col)){
+        needRows=Math.max(needRows,row+1);needCols=Math.max(needCols,col+1);
+      }
+    }
+  });
+  if(needRows>rows||needCols>cols)
+    conflicts.push(label+": se quitaron filas/columnas que otro socio estaba editando; se conservaron esas celdas.");
+  rows=Math.min(TABLE_MAX_ROWS,needRows);cols=Math.min(TABLE_MAX_COLS,needCols);
+  var out=[];
+  for(var row=0;row<rows;row++){
+    var line=[];
+    for(var col=0;col<cols;col++){
+      line.push(mergeScalar(cell(b,row,col),cell(l,row,col),cell(r,row,col),conflicts,
+        label+" · celda fila "+(row+1)+", columna "+(col+1)));
+    }
+    out.push(line);
+  }
+  return normalizeStepTable({cols:cols,rows:out});
+}
 function mergeUsersRoles3(base,local,remote){
   var conflicts=[],out={},emails={};
   [base,local,remote].forEach(function(m){Object.keys(m||{}).forEach(function(e){emails[e]=true;});});
@@ -1652,6 +1795,20 @@ function setSync(mode,msg){
    anota además en la colección `cambios`. Si Firestore rechaza la
    escritura, la app sigue con guardado local y lo dice en pantalla. */
 var writeQueue=Promise.resolve(),writesInFlight=0,lastWriteFailed=false;
+var usersWriteFailed=false,usersRetryTimer=null,pendingUsersLog=null;
+function refreshSyncPill(){
+  if(lastWriteFailed){
+    setSync("local","Guardado en este equipo · proyectos pendientes de sincronizar. Se reintentará al volver la conexión.");
+  }else if(usersWriteFailed){
+    /* El estado principal sí sincronizó: no asustar con error de
+       usuarios como si todo hubiera fallado. */
+    setSync("local","Proyectos sincronizados · cambio de usuarios pendiente; se reintentará solo.");
+  }else if(writesInFlight>0){
+    setSync("pendiente","Guardando…");
+  }else{
+    setSync("ok","Sincronizado con el equipo");
+  }
+}
 function queueWrite(fn){
   writesInFlight++;
   var run=writeQueue.then(fn,fn);
@@ -1727,7 +1884,7 @@ function writeStateNow(logEntry){
         if(!isEditingDraft())render();else deferredRemote=null;
       }
       notifyConflicts(conflicts);
-      if(writesInFlight<=1)setSync("ok","Sincronizado con el equipo");
+      if(writesInFlight<=1)refreshSyncPill();
       if(logEntry&&db){
         db.collection("cambios").add({
           email:currentUser?currentUser.email:"",
@@ -1740,7 +1897,7 @@ function writeStateNow(logEntry){
     }).catch(function(err){
       lastWriteFailed=true;
       console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
-      setSync("local","Guardado en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+"). Se reintentará al volver la conexión.");
+      refreshSyncPill();
       return false;
     });
   });
@@ -1751,11 +1908,19 @@ function flushPersist(){
     clearTimeout(saveTimer);saveTimer=null;
     var logEntry=pendingPersistLog;pendingPersistLog=null;
     p=writeStateNow(logEntry);
+  }else if(lastWriteFailed&&paramRef){
+    p=writeStateNow(null);
   }else p=Promise.resolve(true);
-  return p.then(function(){return writeQueue;}).then(function(){return !lastWriteFailed;});
+  return p.then(function(){
+    if(usersWriteFailed&&paramRef)return persistUsersRoles(pendingUsersLog);
+    return true;
+  }).then(function(){return writeQueue;})
+    .then(function(){return !lastWriteFailed&&!usersWriteFailed;});
 }
 window.addEventListener("online",function(){
-  if(lastWriteFailed&&paramRef){lastWriteFailed=false;persist();}
+  if(!paramRef)return;
+  if(lastWriteFailed)persist();
+  if(usersWriteFailed)persistUsersRoles(pendingUsersLog);
 });
 function persist(logEntry){
   ensureStateShape(state);
@@ -1772,18 +1937,26 @@ function persist(logEntry){
   },700);
 }
 function persistUsersRoles(logEntry){
+  usersRoles=canonicalUsersRoles(usersRoles)||usersRoles;
   saveLocalUsersRoles();
   if(!paramRef)return Promise.resolve(false);
   var localRoles=cloneJSON(usersRoles);
-  var baseRoles=baseUsersRoles?cloneJSON(baseUsersRoles):null;
+  var baseRoles=baseUsersRoles?canonicalUsersRoles(baseUsersRoles):null;
+  /* Sin cambios reales de usuarios no se escribe nada: cerrar un
+     detalle o recibir el eco del snapshot no debe guardar usuarios. */
+  if(baseRoles&&equalUsersRoles(localRoles,baseRoles)&&!logEntry){
+    if(usersWriteFailed){usersWriteFailed=false;pendingUsersLog=null;refreshSyncPill();}
+    return Promise.resolve(true);
+  }
+  if(logEntry)pendingUsersLog=logEntry;
   return queueWrite(function(){
     var conflicts=[];
     function doWrite(remoteRaw){
-      var remote=normalizeUsersRoles(remoteRaw);
+      var remote=canonicalUsersRoles(remoteRaw);
       if(remote&&baseRoles){
         var res=mergeUsersRoles3(baseRoles,localRoles,remote);
         conflicts=res.conflicts;
-        return normalizeUsersRoles(res.roles)||res.roles;
+        return canonicalUsersRoles(res.roles)||res.roles;
       }
       return cloneJSON(localRoles);
     }
@@ -1793,33 +1966,45 @@ function persistUsersRoles(logEntry){
         return tx.get(paramRef).then(function(snap){
           var data=snap.exists?(snap.data()||{}):{};
           var merged=doWrite(data.usuariosRoles);
+          /* Si la fusión da lo mismo que ya está en la nube, la
+             transacción termina sin escribir. */
+          if(snap.exists&&equalUsersRoles(merged,data.usuariosRoles))
+            return {merged:merged,wrote:false};
           var payload={usuariosRoles:merged,
             usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
             usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
           if(snap.exists)tx.update(paramRef,payload);else tx.set(paramRef,payload);
-          return merged;
+          return {merged:merged,wrote:true};
         });
       });
     }else{
       writePromise=paramRef.get().then(function(snap){
-        var merged=doWrite(snap.exists?(snap.data()||{}).usuariosRoles:null);
-        return paramRef.update({usuariosRoles:merged,
+        var data=snap.exists?(snap.data()||{}):{};
+        var merged=doWrite(data.usuariosRoles);
+        if(snap.exists&&equalUsersRoles(merged,data.usuariosRoles))
+          return {merged:merged,wrote:false};
+        var payload={usuariosRoles:merged,
           usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
-          usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()})
-          .then(function(){return merged;});
+          usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+        var op=snap.exists?paramRef.update(payload):paramRef.set(payload,{merge:true});
+        return op.then(function(){return {merged:merged,wrote:true};});
       });
     }
-    return writePromise.then(function(merged){
+    return writePromise.then(function(result){
+      var merged=result.merged;
+      usersWriteFailed=false;pendingUsersLog=null;
+      if(usersRetryTimer){clearTimeout(usersRetryTimer);usersRetryTimer=null;}
       baseUsersRoles=cloneJSON(merged);
-      if(!deepEqualJSON(usersRoles,localRoles)){
-        usersRoles=mergeUsersRoles3(localRoles,usersRoles,merged).roles;
-        saveLocalUsersRoles();persistUsersRoles();
-      }else if(!deepEqualJSON(usersRoles,merged)){
+      if(!equalUsersRoles(usersRoles,localRoles)){
+        usersRoles=canonicalUsersRoles(mergeUsersRoles3(localRoles,usersRoles,merged).roles)||usersRoles;
+        saveLocalUsersRoles();
+        if(!equalUsersRoles(usersRoles,merged))persistUsersRoles();
+      }else if(!equalUsersRoles(usersRoles,merged)){
         usersRoles=cloneJSON(merged);saveLocalUsersRoles();
         if(!isEditingDraft())render();
       }
       notifyConflicts(conflicts);
-      setSync("ok","Sincronizado con el equipo");
+      refreshSyncPill();
       if(logEntry&&db){
         db.collection("cambios").add({
           email:currentUser?currentUser.email:"",
@@ -1830,28 +2015,45 @@ function persistUsersRoles(logEntry){
       }
       return true;
     }).catch(function(err){
-      lastWriteFailed=true;
+      /* failed-precondition en transacción Firestore = cliente
+         offline (las transacciones no se encolan como un update).
+         Se reintenta solo al volver la conexión o en 15 s. */
+      usersWriteFailed=true;
       console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
-      setSync("local","Usuarios guardados en este equipo · NO se pudo sincronizar ("+(err&&err.code||"error")+")");
+      refreshSyncPill();
+      var retryable=["failed-precondition","unavailable","aborted","deadline-exceeded","internal"]
+        .indexOf(err&&err.code)>=0;
+      if(retryable&&!usersRetryTimer){
+        usersRetryTimer=setTimeout(function(){
+          usersRetryTimer=null;
+          if(usersWriteFailed&&paramRef)persistUsersRoles(pendingUsersLog);
+        },15000);
+      }
       return false;
     });
   });
 }
 function applyRemoteUsersRoles(raw){
-  var remote=normalizeUsersRoles(raw);
+  var remote=canonicalUsersRoles(raw);
   if(!remote)return false;
-  var before=JSON.stringify(usersRoles);
-  if(baseUsersRoles&&!deepEqualJSON(remote,baseUsersRoles)){
+  var before=JSON.stringify(canonicalUsersRoles(usersRoles));
+  if(baseUsersRoles&&!equalUsersRoles(remote,baseUsersRoles)
+      &&!equalUsersRoles(usersRoles,baseUsersRoles)){
     /* Cambios locales de usuarios sin guardar + cambio remoto de
-       otro Administrador: fusionar, no pisar. */
-    var mergedRoles=mergeUsersRoles3(baseUsersRoles,usersRoles,remote);
-    usersRoles=normalizeUsersRoles(mergedRoles.roles)||mergedRoles.roles;
+       otro Administrador: fusionar, no pisar. Si lo local no cambió
+       (eco del snapshot con otro orden de llaves), se adopta lo
+       remoto sin escribir nada. */
+    var mergedRoles=mergeUsersRoles3(canonicalUsersRoles(baseUsersRoles),
+      canonicalUsersRoles(usersRoles),remote);
+    usersRoles=canonicalUsersRoles(mergedRoles.roles)||mergedRoles.roles;
     notifyConflicts(mergedRoles.conflicts);
-    if(!deepEqualJSON(usersRoles,remote)&&currentRole==="admin")persistUsersRoles();
-  }else usersRoles=remote;
+    if(!equalUsersRoles(usersRoles,remote)&&currentRole==="admin")persistUsersRoles();
+  }else if(equalUsersRoles(usersRoles,baseUsersRoles)||!baseUsersRoles){
+    usersRoles=remote;
+  }
   baseUsersRoles=cloneJSON(remote);
   usersRolesFromRemote=true;saveLocalUsersRoles();
-  var changed=before!==JSON.stringify(usersRoles);
+  var changed=before!==JSON.stringify(canonicalUsersRoles(usersRoles));
   if(currentUser){
     var email=String(currentUser.email||"").trim().toLowerCase();
     if(!hasAccess(email)){
@@ -1929,7 +2131,7 @@ function startSync(){
           &&!(remote.projects||[]).some(function(p){return normalizeName(p.name)==="proyecto de ia"&&p.estructuraIAVersion>=1;})){
         migrationDirty=false;persist();
       }
-      if(!writesInFlight&&!lastWriteFailed)setSync("ok","Sincronizado con el equipo");
+      if(!writesInFlight)refreshSyncPill();
     }else{
       firstSnapshotDone=true;
       persist();
@@ -2051,7 +2253,7 @@ function mergeDeferredRemote(opts){
   if(opts.preserveStep){
     var loc=findStepInState(opts.preserveStep.id);
     if(loc){
-      ["title","value","owner","dueDate","done","doneBy","doneByEmail","doneAt"].forEach(function(k){
+      ["title","value","owner","dueDate","done","doneBy","doneByEmail","doneAt","table"].forEach(function(k){
         loc.step[k]=opts.preserveStep[k];
       });
       ["comments","docs"].forEach(function(k){
@@ -2606,10 +2808,44 @@ function csvCell(v){
   if(/^[=+\-@\t\r|%]/.test(t.trim()))t="'"+t;
   return '"'+t.replace(/"/g,'""')+'"';
 }
+function stepTableHtml(step,editing){
+  var t=normalizeStepTable(step&&step.table);
+  if(!t)return "";
+  var totals=stepTableTotals(t);
+  var html='<div class="step-table-wrap"><table class="step-table"><thead><tr>';
+  for(var c=0;c<t.cols;c++){
+    html+=editing
+      ?'<th><input class="f-table-cell" data-table-row="0" data-table-col="'+c+'" maxlength="'+TABLE_CELL_MAX+'" value="'+esc(t.rows[0][c])+'" placeholder="Encabezado" aria-label="Encabezado columna '+(c+1)+'"></th>'
+      :'<th class="'+(parseTableNumber(t.rows[1]&&t.rows[1][c])!==null?'num':'')+'">'+esc(t.rows[0][c]||"—")+'</th>';
+  }
+  html+='</tr></thead><tbody>';
+  for(var r=1;r<t.rows.length;r++){
+    html+='<tr>';
+    for(var c2=0;c2<t.cols;c2++){
+      html+=editing
+        ?'<td><input class="f-table-cell" data-table-row="'+r+'" data-table-col="'+c2+'" maxlength="'+TABLE_CELL_MAX+'" value="'+esc(t.rows[r][c2])+'" inputmode="decimal" aria-label="Fila '+(r+1)+', columna '+(c2+1)+'"></td>'
+        :'<td class="'+(parseTableNumber(t.rows[r][c2])!==null?'num':'')+'">'+esc(t.rows[r][c2]||"")+'</td>';
+    }
+    html+='</tr>';
+  }
+  html+='</tbody><tfoot><tr>';
+  totals.forEach(function(total,idx){
+    html+='<td data-table-total="'+idx+'">'+(idx===0&&total===null?'Total':esc(fmtTableNumber(total)))+'</td>';
+  });
+  html+='</tr></tfoot></table></div>';
+  return html;
+}
+function stepTableCsvText(step){
+  var t=normalizeStepTable(step&&step.table);
+  if(!t)return "";
+  var lines=t.rows.map(function(row){return row.join(" ; ");});
+  lines.push("Total ; "+stepTableTotals(t).slice(1).map(fmtTableNumber).join(" ; "));
+  return lines.join(" | ");
+}
 function exportProjectCsv(p){
   ensureStateShape(state);
   var rows=[["Proyecto","Etapa","Paso","Estado","Información / resultado","Responsable",
-    "Fecha compromiso","Completado por","Fecha de completado","Comentarios","Documentos"]];
+    "Fecha compromiso","Completado por","Fecha de completado","Comentarios","Documentos","Tabla"]];
   p.stages.forEach(function(st){
     st.steps.forEach(function(s){
       rows.push([p.name,st.name,s.title||"Paso sin nombre",s.done?"Completado":"Pendiente",
@@ -2619,7 +2855,7 @@ function exportProjectCsv(p){
           if(d.kind==="file"||d.kind==="image")
             return (d.name||d.title||"Adjunto")+" ("+attachmentLabel(d)+(d.size?", "+fmtBytes(d.size):"")+")";
           return (d.title?d.title+": ":"")+d.url;
-        }).join(" | ")]);
+        }).join(" | "),stepTableCsvText(s)]);
     });
   });
   var csv="\ufeff"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
@@ -2647,6 +2883,11 @@ function printProject(p){
       html+='<tr><td>'+esc(s.title||"Paso sin nombre")+'</td><td>'+(s.done?"✓ Completado":("Pendiente"+(s.dueDate?" - "+esc(fmtDate(s.dueDate)):" - sin fecha")))+'</td>'
         +'<td>'+esc(s.value||"—")+'</td><td>'+esc(s.owner||"—")+'</td><td>'+esc(s.dueDate?fmtDate(s.dueDate):"—")+'</td>'
         +'<td>'+esc(s.done?personShortName(s.doneBy,s.doneByEmail)+(s.doneAt?" · "+fmtDate(s.doneAt):""):"—")+'</td></tr>';
+      if(s.table){
+        html+='<tr><td colspan="6"><b>Tabla del paso</b><div class="step-table-wrap" style="margin-top:6px">'
+          +stepTableHtml(s,false).replace('class="step-table-wrap"','class="print-step-table-wrap"')
+          +'</div></td></tr>';
+      }
       (s.docs||[]).forEach(function(d){
         if(d.kind==="file"||d.kind==="image")
           html+='<tr><td colspan="6">Adjunto: '+esc(d.name||d.title||"Archivo")
@@ -2930,9 +3171,10 @@ function renderProject(el,p){
           ?'<button type="button" class="step-check" data-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
           :'<button type="button" class="step-check" data-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
         +'<div style="min-width:0"><div class="step-name'+(s.title?"":" unnamed")+'">'+esc(s.title||"Paso sin nombre")+'</div>'
-        +(((s.comments||[]).length||(s.docs||[]).length)
+        +(((s.comments||[]).length||(s.docs||[]).length||s.table)
           ?'<div class="step-counts">'+[(s.comments||[]).length?((s.comments||[]).length+((s.comments||[]).length===1?' comentario':' comentarios')):'',
-              (s.docs||[]).length?((s.docs||[]).length+((s.docs||[]).length===1?' documento':' documentos')):'']
+              (s.docs||[]).length?((s.docs||[]).length+((s.docs||[]).length===1?' documento':' documentos')):'',
+              s.table?'tabla '+normalizeStepTable(s.table).cols+'×'+normalizeStepTable(s.table).rows.length:'']
               .filter(Boolean).join(' · ')+'</div>':'')
         +(lastComment?'<div class="step-last-comment">💬 '+esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
           +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")+'</span></div>':'')
@@ -2986,6 +3228,36 @@ function renderProject(el,p){
           +'<div><dt>Responsable</dt><dd class="'+(s.owner?"":"empty")+'">'+esc(stateOwner)+'</dd></div>'
           +'<div><dt>Fecha compromiso</dt><dd class="'+(s.dueDate?"":"empty")+'">'+esc(s.dueDate?fmtDate(s.dueDate):"Sin fecha")+'</dd></div>'
           +'</dl>'
+          +(s.table
+            ?'<div class="step-subsection"><h4>Tabla de números <span class="table-hint">'
+              +normalizeStepTable(s.table).cols+' columnas × '+normalizeStepTable(s.table).rows.length+' filas · primera fila encabezados</span></h4>'
+              +stepTableHtml(s,openStepMode==="table"&&can("editTable"))
+              +(openStepMode==="table"&&can("editTable")
+                ?'<div class="table-tools"><span class="draft-note" data-table-note aria-live="polite">Se guarda solo al escribir.</span>'
+                 +'<button type="button" class="btn-soft" data-table-add-row>+ Fila</button>'
+                 +'<button type="button" class="btn-soft" data-table-remove-row>− Fila</button>'
+                 +'<button type="button" class="btn-soft" data-table-add-col>+ Columna</button>'
+                 +'<button type="button" class="btn-soft" data-table-remove-col>− Columna</button>'
+                 +'<span class="spacer"></span>'
+                 +(can("deleteTable")?'<button type="button" class="btn-mini" data-table-delete>Borrar tabla</button>':'')
+                 +'<button type="button" class="btn-main" data-table-done>Listo</button></div>'
+                :(can("editTable")?'<div class="table-tools"><button type="button" class="btn-soft" data-table-edit>Editar tabla</button></div>':''))
+              +'</div>'
+            :(openStepMode==="table-size"&&can("editTable")
+              ?'<div class="step-subsection"><h4>Agregar tabla</h4>'
+               +'<p class="empty-note">Elige tamaño. La primera fila será de encabezados y al pie saldrán totales por columna numérica.</p>'
+               +'<div class="table-size-options">'
+               +'<button type="button" class="btn-soft" data-table-size="3x5">3 × 5</button>'
+               +'<button type="button" class="btn-soft" data-table-size="5x10">5 × 10</button>'
+               +'<button type="button" class="btn-soft" data-table-size="8x15">8 × 15</button>'
+               +'</div><div class="table-size-custom">'
+               +'<label>Columnas (2-10)<input type="number" min="2" max="10" value="5" data-table-custom-cols inputmode="numeric"></label>'
+               +'<label>Filas (2-30)<input type="number" min="2" max="30" value="10" data-table-custom-rows inputmode="numeric"></label>'
+               +'<button type="button" class="btn-main" data-table-create-custom>Crear personalizada</button>'
+               +'<button type="button" class="btn-link" data-table-size-cancel>Cancelar</button></div>'
+               +'<div class="table-preview" data-table-preview aria-hidden="true"></div>'
+               +'<p class="table-hint" data-table-preview-label></p></div>'
+              :''))
           +'<div class="step-subsection"><h4>Comentarios'+((s.comments||[]).length?' ('+s.comments.length+')':'')+'</h4>'
           +(detailComments||'<p class="empty-note">Sin comentarios todavía.</p>')
           +(openStepMode==="comment"&&can("comment")
@@ -3007,6 +3279,7 @@ function renderProject(el,p){
           +(can("editStepInfo")?'<button type="button" class="btn-main" data-step-mode="edit">Editar información</button>':'')
           +(can("comment")?'<button type="button" class="btn-soft" data-step-mode="comment">Comentar</button>':'')
           +(can("addDoc")?'<button type="button" class="btn-soft" data-step-mode="attach">Adjuntar documento</button>':'')
+          +(!s.table&&can("editTable")?'<button type="button" class="btn-soft" data-table-add>Agregar tabla</button>':'')
           +(!s.done&&can("completeStep")?'<button type="button" class="btn-soft" data-detail-complete>✓ Completar</button>':'')
           +(s.done&&can("undoStep")?'<button type="button" class="btn-soft" data-detail-undo>Desmarcar</button>':'')
           +'<span class="spacer"></span><button type="button" class="btn-link" data-step-close>Cerrar</button>'
@@ -3789,6 +4062,165 @@ function renderProject(el,p){
           if(eb)try{eb.focus({preventScroll:true});}catch(err){eb.focus();}
         }
       });
+    });
+    /* Tabla opcional de números */
+    function drawTablePreview(){
+      var colsBox=node.querySelector("[data-table-custom-cols]"),
+          rowsBox=node.querySelector("[data-table-custom-rows]"),
+          prev=node.querySelector("[data-table-preview]"),
+          label=node.querySelector("[data-table-preview-label]");
+      if(!colsBox||!rowsBox||!prev)return;
+      var cols=Math.max(TABLE_MIN_COLS,Math.min(TABLE_MAX_COLS,parseInt(colsBox.value,10)||5));
+      var rows=Math.max(TABLE_MIN_ROWS,Math.min(TABLE_MAX_ROWS,parseInt(rowsBox.value,10)||10));
+      prev.style.gridTemplateColumns="repeat("+cols+",1fr)";
+      var cells="";
+      for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)
+        cells+='<i class="'+(r===0?'head':'')+'"></i>';
+      prev.innerHTML=cells;
+      if(label)label.textContent="Vista previa: "+cols+" columnas × "+rows+" filas (primera fila encabezados).";
+    }
+    function createTable(cols,rows){
+      if(!can("editTable")){denyAction();return;}
+      grab();fresh();
+      if(s.table){toast("Este paso ya tiene tabla.");return;}
+      s.table=newStepTable(cols,rows);
+      logActivity("tabla","Tabla "+s.table.cols+"×"+s.table.rows.length+" agregada en "+(s.title||"Paso sin nombre"),p);
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+        nuevo:"Tabla "+s.table.cols+"×"+s.table.rows.length+" agregada",accion:"crear",_activityLogged:true});
+      openStepMode="table";render();toast("Tabla agregada. Escribe encabezados y números; se guarda solo.");
+      var first=el.querySelector('[data-step="'+s.id+'"] .f-table-cell');
+      if(first)try{first.focus({preventScroll:true});}catch(err){first.focus();}
+    }
+    var addTableBtn=node.querySelector("[data-table-add]");
+    if(addTableBtn)addTableBtn.addEventListener("click",function(e){
+      e.stopPropagation();grab();openStepMode="table-size";render();
+      var freshNode=el.querySelector('[data-step="'+s.id+'"]');
+      if(freshNode){
+        var colsBox=freshNode.querySelector("[data-table-custom-cols]");
+        if(colsBox){
+          var evt=document.createEvent("Event");evt.initEvent("input",true,false);
+          colsBox.dispatchEvent(evt);
+        }
+      }
+    });
+    node.querySelectorAll("[data-table-size]").forEach(function(b){
+      b.addEventListener("click",function(e){
+        e.stopPropagation();
+        var parts=b.getAttribute("data-table-size").split("x");
+        createTable(parseInt(parts[0],10),parseInt(parts[1],10));
+      });
+    });
+    var customCols=node.querySelector("[data-table-custom-cols]"),
+        customRows=node.querySelector("[data-table-custom-rows]");
+    [customCols,customRows].forEach(function(inp){
+      if(inp)inp.addEventListener("input",drawTablePreview);
+    });
+    if(customCols)drawTablePreview();
+    var createCustom=node.querySelector("[data-table-create-custom]");
+    if(createCustom)createCustom.addEventListener("click",function(e){
+      e.stopPropagation();
+      createTable(customCols?customCols.value:5,customRows?customRows.value:10);
+    });
+    var sizeCancel=node.querySelector("[data-table-size-cancel]");
+    if(sizeCancel)sizeCancel.addEventListener("click",function(e){
+      e.stopPropagation();openStepMode="detail";render();
+    });
+    var editTableBtn=node.querySelector("[data-table-edit]");
+    if(editTableBtn)editTableBtn.addEventListener("click",function(e){
+      e.stopPropagation();grab();openStepMode="table";render();
+      var first=el.querySelector('[data-step="'+s.id+'"] .f-table-cell');
+      if(first)try{first.focus({preventScroll:true});}catch(err){first.focus();}
+    });
+    function updateTableTotalsDom(){
+      fresh();
+      var totals=stepTableTotals(s.table);
+      node.querySelectorAll("[data-table-total]").forEach(function(td){
+        var idx=parseInt(td.getAttribute("data-table-total"),10);
+        td.textContent=(idx===0&&totals[idx]===null)?"Total":fmtTableNumber(totals[idx]);
+      });
+    }
+    node.querySelectorAll(".f-table-cell").forEach(function(inp){
+      inp.addEventListener("click",function(e){e.stopPropagation();});
+      inp.addEventListener("input",function(){
+        if(!can("editTable")){denyAction();return;}
+        fresh();
+        if(!s.table)s.table=newStepTable(5,10);
+        var r=parseInt(inp.getAttribute("data-table-row"),10),
+            c=parseInt(inp.getAttribute("data-table-col"),10);
+        if(s.table.rows[r])s.table.rows[r][c]=inp.value.slice(0,TABLE_CELL_MAX);
+        updateTableTotalsDom();saveLocal();
+        var note=node.querySelector("[data-table-note]");
+        if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+        clearTimeout(node._tableTimer);
+        node._tableTimer=setTimeout(function(){
+          persist();
+          if(note){note.textContent="✓ Guardado automáticamente";note.classList.add("saved");}
+        },650);
+      });
+      inp.addEventListener("change",function(){fresh();persist();});
+    });
+    function resizeTable(deltaRows,deltaCols){
+      if(!can("editTable")){denyAction();return;}
+      fresh();if(!s.table)return;
+      var t=normalizeStepTable(s.table);
+      var newRows=Math.max(TABLE_MIN_ROWS,Math.min(TABLE_MAX_ROWS,t.rows.length+deltaRows));
+      var newCols=Math.max(TABLE_MIN_COLS,Math.min(TABLE_MAX_COLS,t.cols+deltaCols));
+      if(newRows===t.rows.length&&newCols===t.cols){
+        toast(deltaRows||deltaCols?"La tabla ya está en el límite ("+TABLE_MAX_COLS+" columnas × "+TABLE_MAX_ROWS+" filas, mínimo 2×2).":"");
+        return Promise.resolve(false);
+      }
+      var removedHasData=false;
+      if(newRows<t.rows.length)
+        removedHasData=t.rows.slice(newRows).some(function(row){return row.some(function(cell){return String(cell||"").trim();});});
+      if(newCols<t.cols)
+        removedHasData=removedHasData||t.rows.some(function(row){
+          return row.slice(newCols).some(function(cell){return String(cell||"").trim();});});
+      function apply(){
+        fresh();
+        var cur=normalizeStepTable(s.table);if(!cur)return;
+        var rows=[];
+        for(var r=0;r<newRows;r++){
+          var line=[];
+          for(var c=0;c<newCols;c++)line.push(cur.rows[r]&&cur.rows[r][c]?cur.rows[r][c]:"");
+          rows.push(line);
+        }
+        s.table={cols:newCols,rows:rows};
+        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+        persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+          nuevo:"Tabla ahora "+newCols+"×"+newRows,accion:"modificar"});
+        openStepMode="table";render();
+      }
+      if(removedHasData){
+        return appConfirm("La fila/columna que vas a quitar tiene datos. ¿Quitarla de todos modos?",
+          "Quitar con datos","Quitar",true).then(function(ok){if(ok)apply();return ok;});
+      }
+      apply();return Promise.resolve(true);
+    }
+    var addRowBtn=node.querySelector("[data-table-add-row]");
+    if(addRowBtn)addRowBtn.addEventListener("click",function(e){e.stopPropagation();resizeTable(1,0);});
+    var removeRowBtn=node.querySelector("[data-table-remove-row]");
+    if(removeRowBtn)removeRowBtn.addEventListener("click",function(e){e.stopPropagation();resizeTable(-1,0);});
+    var addColBtn=node.querySelector("[data-table-add-col]");
+    if(addColBtn)addColBtn.addEventListener("click",function(e){e.stopPropagation();resizeTable(0,1);});
+    var removeColBtn=node.querySelector("[data-table-remove-col]");
+    if(removeColBtn)removeColBtn.addEventListener("click",function(e){e.stopPropagation();resizeTable(0,-1);});
+    var deleteTableBtn=node.querySelector("[data-table-delete]");
+    if(deleteTableBtn)deleteTableBtn.addEventListener("click",async function(e){
+      e.stopPropagation();
+      if(!can("deleteTable")){denyAction();return;}
+      if(!await appConfirm("¿Borrar la tabla de este paso? Se quitará para todo el equipo.",
+        "Borrar tabla","Borrar tabla",true))return;
+      grab();fresh();s.table=null;
+      logActivity("tabla","Tabla borrada en "+(s.title||"Paso sin nombre"),p);
+      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+        nuevo:"Tabla borrada",accion:"borrar",_activityLogged:true});
+      openStepMode="detail";render();toast("Tabla borrada.");
+    });
+    var tableDoneBtn=node.querySelector("[data-table-done]");
+    if(tableDoneBtn)tableDoneBtn.addEventListener("click",function(e){
+      e.stopPropagation();fresh();persist();openStepMode="detail";render();
     });
     var detailComplete=node.querySelector("[data-detail-complete]");
     if(detailComplete)detailComplete.addEventListener("click",function(e){
