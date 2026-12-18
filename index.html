@@ -7,6 +7,7 @@
 <meta name="description" content="Proyectos de Baja Care Supplies: etapas, pasos y avance del equipo.">
 <meta name="theme-color" content="#0a2342">
 <link rel="manifest" href="/manifest.json">
+<link rel="preload" as="image" href="/fachada-ensenada.jpg">
 <link rel="icon" type="image/jpeg" sizes="64x64" href="/favicon-64.jpg">
 <link rel="icon" type="image/jpeg" sizes="32x32" href="/favicon-64.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
@@ -539,6 +540,69 @@ input,textarea,select{font-size:16px}
 .head .brand b{font-size:14.5px}
 }
 
+/* ===== v31: auditoría visual/celular ===== */
+.thumb,.monogram{background:linear-gradient(135deg,#dbe4ee,#eef1f4)}
+img.thumb{color:transparent}
+.head button:focus-visible,.head a:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.sync-row{align-items:center;gap:8px;flex-wrap:wrap}
+.sync-retry{min-height:36px}
+.sync-banner{border:1px solid #e5cf8a;background:#fff8e1;color:#6b5200;border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.45}
+.sync-banner b{color:#574200}
+.archived-banner{border:1px solid #e5cf8a;background:#fff8e1;color:#574200;border-radius:6px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;line-height:1.45}
+.archived-banner span{flex:1;min-width:min(260px,100%)}
+.app-dialog{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+.gear-menu{max-height:min(70dvh,440px);overscroll-behavior:contain;z-index:70}
+.gear-menu button{min-height:44px;display:flex;align-items:center;line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+.gear-submenu{max-height:min(40dvh,260px)}
+.stage-tab .tab-state{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.step-meta-mobile{overflow-wrap:anywhere}
+.step-name,.project-text h3,.stage-head h3,.doc-main,.comment-text,.activity-text,.user-email{overflow-wrap:anywhere}
+.photos-section,.step-item{scroll-margin-top:96px}
+.step-check{width:44px;height:44px;min-width:44px}
+.steps-head,.step-row{grid-template-columns:44px minmax(200px,1.3fr) minmax(170px,1.05fr) 196px 44px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:44px 44px minmax(190px,1.25fr) minmax(160px,1fr) 188px 44px}
+.drag-handle{width:44px;height:44px;min-width:44px}
+.gear-btn{min-width:44px;height:44px}
+.step-table input{height:44px}
+.activity-filter{min-width:0}
+.activity-filter select{min-width:min(260px,100%);max-width:100%}
+.users-help{padding:12px 18px;border-top:1px solid var(--line);background:#fafbfc}
+.step-editor textarea.f-value{width:100%;min-height:68px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none;resize:vertical;line-height:1.45}
+.step-editor textarea.f-value:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.detail-actions{margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.detail-actions .btn-main,.detail-actions .btn-soft{min-height:44px}
+@media(max-width:1020px){
+.steps-head,.step-row{grid-template-columns:44px minmax(150px,1.2fr) minmax(120px,1fr) 172px 44px}
+.steps-head.reorderable,.step-row.reorderable{grid-template-columns:44px 44px minmax(140px,1.15fr) minmax(110px,1fr) 164px 44px}
+}
+@media(min-width:821px) and (max-width:1020px){
+button,.btn-main,.btn-soft,.btn-link,.btn-back,.btn-users,.btn-out,.btn-reorder,.btn-mini,.btn-open-file,.btn-delete-photo{min-height:44px}
+input,textarea,select{font-size:16px;min-height:44px}
+.step-editor input,.doc-form input,.photo-body input,.user-row .f-user-name,.user-row select,.users-form input,.users-form select,.activity-filter select{height:44px}
+}
+@media(pointer:coarse){
+button,.btn-main,.btn-soft,.btn-link,.btn-back,.btn-users,.btn-out,.btn-reorder,.btn-mini,.btn-open-file,.btn-delete-photo{min-height:44px}
+input,textarea,select{font-size:16px}
+[data-paste-capture]{display:none!important}
+}
+@media(max-width:820px){
+[data-paste-capture]{display:none!important}
+.project-head-top{grid-template-columns:96px minmax(0,1fr) 44px}
+.project-head-top .gear-wrap{justify-self:end}
+.gear-menu{min-width:min(240px,calc(100vw - 28px));max-width:calc(100vw - 28px)}
+.step-row{grid-template-columns:44px minmax(0,1fr) 44px}
+.step-row.reorderable{grid-template-columns:44px 44px minmax(0,1fr) 44px}
+.step-meta-mobile{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.detail-actions .btn-soft,.detail-actions .btn-main{flex:1 1 132px}
+.app-dialog{max-height:calc(100dvh - 28px)}
+.photos-section{scroll-margin-top:150px}
+.activity-filter{flex:1 1 100%}
+.activity-filter select{flex:1;min-width:min(220px,100%)}
+.users-help{padding:12px 14px}
+.head .brand b{overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
@@ -559,7 +623,7 @@ input,textarea,select{font-size:16px}
           <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
         </div>
         <h1>Iniciar sesión</h1>
-        <p class="desc">Acceso restringido al equipo autorizado.</p>
+        <p class="desc">Acceso restringido al equipo autorizado. Usa el correo de Google que el Administrador agregó en Usuarios; si entras con otro correo, no verás los proyectos.</p>
         <button id="btnGoogle" class="btn-google" type="button">
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
           <span id="btnGoogleText">Continuar con Google</span>
@@ -582,7 +646,8 @@ input,textarea,select{font-size:16px}
     </div>
     <h1>Sin acceso</h1>
     <p class="desc" id="deniedText">Tu cuenta no está autorizada para ver los proyectos de Baja Care Supplies.</p>
-    <button id="btnSignOutDenied" class="btn-google" type="button">Salir y usar otra cuenta</button>
+    <button id="btnRetryAccess" class="btn-google" type="button">Volver a comprobar mi acceso</button>
+    <button id="btnSignOutDenied" class="btn-google" type="button" style="margin-top:10px">Salir y usar otra cuenta</button>
   </div>
 </section>
 
@@ -599,7 +664,8 @@ input,textarea,select{font-size:16px}
     </div>
   </header>
   <main>
-    <div class="sync-row"><span id="syncPill" class="sync">Conectando…</span></div>
+    <div class="sync-row"><span id="syncPill" class="sync" role="status">Cargando proyectos del equipo…</span><button id="btnSyncRetry" class="btn-soft sync-retry hidden" type="button">Reintentar sincronizar</button></div>
+    <div id="syncBanner" class="sync-banner hidden" role="status"></div>
     <div id="view"></div>
   </main>
 </div>
@@ -619,6 +685,7 @@ input,textarea,select{font-size:16px}
       <input id="appDialogInput" type="text" autocomplete="off">
     </div>
     <div class="app-dialog-actions">
+      <button type="button" class="btn-soft hidden" id="appDialogExtra"></button>
       <button type="button" class="btn-soft" id="appDialogCancel">Cancelar</button>
       <button type="button" class="btn-main" id="appDialogConfirm">Guardar</button>
     </div>
@@ -674,6 +741,26 @@ var ALLOWED_EMAILS = [
    un correo agregado aquí puede entrar con Google y su rol controla
    qué puede hacer; quitarle el acceso bloquea su entrada. */
 var SEED_ADMIN_EMAIL="cervantes.gaeel@gmail.com";
+var MAX_USERS=50;
+function validEmailStrict(email){
+  email=String(email||"").trim().toLowerCase();
+  if(!email||email.length>254||email.indexOf("..")>=0)return false;
+  var parts=email.split("@");
+  if(parts.length!==2||!parts[0]||parts[0].length>64)return false;
+  if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(parts[0]))return false;
+  if(parts[0].charAt(0)==="."||parts[0].slice(-1)===".")return false;
+  var labels=parts[1].split(".");
+  if(labels.length<2)return false;
+  for(var i=0;i<labels.length;i++){
+    if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(labels[i]))return false;
+  }
+  return /^[a-z]{2,}$/.test(labels[labels.length-1]);
+}
+function cssEscapeValue(v){
+  v=String(v==null?"":v);
+  if(window.CSS&&CSS.escape)return CSS.escape(v);
+  return v.replace(/["\\\]]/g,"\\$&");
+}
 var ROLE_LABELS={admin:"Administrador",supervisor:"Supervisor",colaborador:"Colaborador"};
 function seedUsersRoles(){
   var map={};
@@ -689,11 +776,20 @@ function normalizeUsersRoles(raw){
     var email=String(key||"").trim().toLowerCase();
     var entry=raw[key]||{};
     var role=typeof entry==="string"?entry:entry.role;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>254||!ROLE_LABELS[role])return;
+    if(!validEmailStrict(email)||!ROLE_LABELS[role])return;
     map[email]={role:role,name:typeof entry.name==="string"?entry.name.trim().slice(0,80):""};
     count++;
   });
   if(!count)return null;
+  if(count>MAX_USERS){
+    /* Tope de usuarios: se conserva la cuenta principal, luego
+       Administradores y el resto en orden alfabético. */
+    var keep={},emails=Object.keys(map).sort(function(a,b){
+      var rank=function(e){return e===SEED_ADMIN_EMAIL?0:(map[e].role==="admin"?1:2);};
+      return rank(a)-rank(b)||(a<b?-1:1);});
+    emails.slice(0,MAX_USERS).forEach(function(e){keep[e]=map[e];});
+    map=keep;
+  }
   /* Respaldo para no dejar fuera a Gael si el campo viene dañado. */
   if(!map[SEED_ADMIN_EMAIL]||map[SEED_ADMIN_EMAIL].role!=="admin"){
     map[SEED_ADMIN_EMAIL]={role:"admin",name:(map[SEED_ADMIN_EMAIL]&&map[SEED_ADMIN_EMAIL].name)||""};
@@ -723,7 +819,7 @@ var usersRoles=loadLocalUsersRoles()||seedUsersRoles();
 var usersRolesFromRemote=false;
 var currentRole=null;
 function saveLocalUsersRoles(){
-  try{localStorage.setItem(USERS_LS_KEY,JSON.stringify(usersRoles));}catch(e){}
+  try{localStorage.setItem(USERS_LS_KEY,JSON.stringify(pruneUndefined(usersRoles)));}catch(e){}
 }
 function roleForEmail(email){
   email=String(email||"").trim().toLowerCase();
@@ -739,7 +835,18 @@ function hasAccess(email){
      si el Administrador ya quitó a alguien, la lista viva manda. */
   return !usersRolesFromRemote&&ALLOWED_EMAILS.indexOf(email)>=0;
 }
+var firstSnapshotDone=false,localCopyMode=false,accessRevoked=false;
+function editingBlockedReason(){
+  if(accessRevoked)return "revoked";
+  if(currentUser&&!firstSnapshotDone&&!localCopyMode)return "loading";
+  if(view&&view.name==="project"&&view.projectId){
+    var proj=(state&&state.projects||[]).filter(function(x){return x.id===view.projectId;})[0];
+    if(proj&&proj.archived&&["exportProject","archiveProject"].indexOf(arguments[0])<0)return "archived";
+  }
+  return "";
+}
 function can(action){
+  if(editingBlockedReason(action))return false;
   if(currentRole==="admin")return true;
   if(currentRole==="supervisor"){
     return ["createProject","editProject","addStage","addStep","editStepTitle",
@@ -753,6 +860,10 @@ function can(action){
   return false;
 }
 function denyAction(){
+  var reason=editingBlockedReason("edit");
+  if(reason==="loading"){toast("Cargando proyectos del equipo… espera a que sincronice para editar.");return;}
+  if(reason==="archived"){toast("Este proyecto está archivado y es de solo lectura. Restáuralo para editarlo.");return;}
+  if(reason==="revoked"){toast("Tu acceso fue retirado. Pide al Administrador que te vuelva a agregar.");return;}
   toast("Tu rol ("+(ROLE_LABELS[currentRole]||"sin rol")+") no permite esa acción.");
 }
 
@@ -764,7 +875,7 @@ function step(id,title,field,type,value,done,doneBy,doneAt,owner){
           done:!!done,doneBy:doneBy||"",doneAt:doneAt||""};
 }
 function seedState(){
-  return {version:2,updatedAt:"2026-12-17T00:00:00.000Z",projects:[{
+  return {version:2,updatedAt:"",projects:[{
     id:"ensenada",
     name:"Gabinete de tomografía en Ensenada",
     desc:"Tomografía, mastografía y rayos X. Se traslada el tomógrafo que ya existe en otro hospital. Aún sin local.",
@@ -967,8 +1078,45 @@ if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch
 var currentUser=null, db=null, paramRef=null;
 var view={name:"home",projectId:null};
 var saveTimer=null, pendingPersistLog=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
-/* Ancestro común para fusión 3 vías: último estado remoto conocido. */
-var baseState=null, baseUsersRoles=null, firstSnapshotDone=false;
+/* Ancestro común para fusión 3 vías: último estado remoto conocido.
+   Se persiste en este equipo para que, al reabrir, el primer snapshot
+   se fusione 3 vías contra el ancestro real y nunca se decida por el
+   reloj del cliente (updatedAt local no manda). */
+var BASE_LS_KEY="bcs_base_state_v1",BASE_USERS_LS_KEY="bcs_base_users_roles_v1";
+var DIRTY_LS_KEY="bcs_state_dirty_v1",OWNER_LS_KEY="bcs_cache_owner_v1";
+function loadPersistedBaseState(){
+  try{var s=JSON.parse(localStorage.getItem(BASE_LS_KEY)||"null");
+    return (s&&Array.isArray(s.projects))?ensureStateShape(s):null;}catch(e){return null;}
+}
+function loadPersistedBaseUsers(){
+  try{return canonicalUsersRoles(JSON.parse(localStorage.getItem(BASE_USERS_LS_KEY)||"null"));}
+  catch(e){return null;}
+}
+var baseState=loadPersistedBaseState(), baseUsersRoles=loadPersistedBaseUsers();
+var initialLocalState=cloneJSON(state), initialLocalUsersRoles=cloneJSON(usersRoles);
+var snapshotSeq=0, baseSeq=0, deferredRemoteSeq=0;
+var sessionToken=0, deniedUser=null, accessRetryTimer=null, loadingTimer=null;
+var pendingStateWrite=false, pendingUsersWrite=false;
+var pendingWriteLogs=[], pendingUsersLogs=[];
+var lastSyncError="";
+function saveBaseState(){try{
+  if(baseState)localStorage.setItem(BASE_LS_KEY,JSON.stringify(pruneUndefined(cloneJSON(baseState))));
+  else localStorage.removeItem(BASE_LS_KEY);}catch(e){}}
+function saveBaseUsersRoles(){try{
+  if(baseUsersRoles)localStorage.setItem(BASE_USERS_LS_KEY,JSON.stringify(baseUsersRoles));
+  else localStorage.removeItem(BASE_USERS_LS_KEY);}catch(e){}}
+function setStateDirty(dirty){try{
+  if(dirty)localStorage.setItem(DIRTY_LS_KEY,"1");else localStorage.removeItem(DIRTY_LS_KEY);}catch(e){}}
+function stateDirtyPersisted(){try{return localStorage.getItem(DIRTY_LS_KEY)==="1";}catch(e){return false;}}
+function pruneUndefined(v){
+  if(Array.isArray(v))return v.map(pruneUndefined);
+  if(v&&typeof v==="object"){
+    var out={};
+    Object.keys(v).forEach(function(k){if(v[k]!==undefined)out[k]=pruneUndefined(v[k]);});
+    return out;
+  }
+  return v;
+}
 /* Estado de interfaz que sobrevive a cada render: etapas abiertas,
    vista actual y renders de roles diferidos mientras se edita. Sin
    esto, abrir el editor o autoguardar colapsaba la etapa y mandaba
@@ -979,7 +1127,7 @@ function loadLocal(){
   try{var raw=localStorage.getItem(LS_KEY);if(!raw)return null;var s=JSON.parse(raw);
     return (s&&Array.isArray(s.projects))?s:null;}catch(e){return null;}
 }
-function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(pruneUndefined(state)));}catch(e){}}
 function uid(p){return p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -988,7 +1136,7 @@ function toast(msg,actionLabel,actionFn){var t=document.getElementById("toast");
   if(actionLabel&&actionFn){var b=document.createElement("button");b.type="button";b.textContent=actionLabel;
     b.addEventListener("click",function(){clearTimeout(t._h);t.classList.add("hidden");actionFn();});t.appendChild(b);}
   t.classList.remove("hidden");
-  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},actionFn?7000:3600);}
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},actionFn?15000:4200);}
 
 /* ===== Diálogo propio (sin prompt/confirm/alert del navegador) =====
    Modal sobrio de la app: título claro, campo con texto seleccionado,
@@ -1013,7 +1161,10 @@ function showNextAppDialog(){
   var input=document.getElementById("appDialogInput");
   var cancel=document.getElementById("appDialogCancel");
   var confirmBtn=document.getElementById("appDialogConfirm");
+  var extraBtn=document.getElementById("appDialogExtra");
   appDialogState={item:item,returnFocus:document.activeElement,opts:opts};
+  if(extraBtn){extraBtn.textContent=opts.extraLabel||"";
+    extraBtn.classList.toggle("hidden",!opts.extraLabel);}
   title.textContent=opts.title||"Confirmar";
   msg.textContent=opts.message||"";
   msg.classList.toggle("hidden",!opts.message);
@@ -1032,6 +1183,7 @@ function showNextAppDialog(){
   document.body.classList.add("dialog-open");
   setTimeout(function(){
     if(opts.input){input.focus();input.select();}
+    else if(opts.danger&&!opts.alertOnly)cancel.focus();
     else confirmBtn.focus();
   },0);
 }
@@ -1045,13 +1197,14 @@ function closeAppDialog(result){
   }
   state.item.resolve(result);
   if(appDialogQueue.length)showNextAppDialog();
+  else if(typeof scheduleDeferredFlush==="function")scheduleDeferredFlush();
 }
 function appPrompt(title,value,label){
   return appDialog({title:title,input:true,value:value||"",label:label||title,confirmLabel:"Guardar"});
 }
-function appConfirm(message,title,confirmLabel,danger){
+function appConfirm(message,title,confirmLabel,danger,cancelLabel){
   return appDialog({title:title||"Confirmar",message:message,
-    confirmLabel:confirmLabel||"Aceptar",danger:!!danger});
+    confirmLabel:confirmLabel||"Aceptar",danger:!!danger,cancelLabel:cancelLabel});
 }
 function appAlert(message,title){
   return appDialog({title:title||"Aviso",message:message,confirmLabel:"Entendido",alertOnly:true});
@@ -1062,6 +1215,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var input=document.getElementById("appDialogInput");
   var cancel=document.getElementById("appDialogCancel");
   var confirmBtn=document.getElementById("appDialogConfirm");
+  var extraBtn=document.getElementById("appDialogExtra");
   function accept(){
     if(!appDialogState)return;
     if(appDialogState.opts.input)closeAppDialog(input.value);
@@ -1073,13 +1227,15 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   confirmBtn.addEventListener("click",accept);
   cancel.addEventListener("click",dismiss);
+  if(extraBtn)extraBtn.addEventListener("click",function(){
+    if(appDialogState)closeAppDialog("extra");});
   overlay.addEventListener("click",function(e){if(e.target===overlay)dismiss();});
   overlay.addEventListener("keydown",function(e){
     if(!appDialogState)return;
     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return;}
     if(e.key==="Enter"&&e.target===input){e.preventDefault();accept();return;}
     if(e.key==="Tab"){
-      var focusables=[input,cancel,confirmBtn].filter(function(n){
+      var focusables=[input,extraBtn,cancel,confirmBtn].filter(function(n){
         return n&&!n.classList.contains("hidden")&&n.offsetParent!==null;});
       if(!focusables.length)return;
       var first=focusables[0],last=focusables[focusables.length-1];
@@ -1156,8 +1312,13 @@ function fmtBytes(bytes){
   return (bytes/(1024*1024)).toFixed(1)+" MB";
 }
 function safeFileName(name,fallback){
-  var clean=String(name||fallback||"archivo").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").trim().slice(0,120);
-  return clean||fallback||"archivo";
+  var clean=String(name||fallback||"archivo").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").trim();
+  if(!clean)clean=String(fallback||"archivo");
+  var ext=attachmentExt(clean);
+  var suffix=ext?"."+ext:"";
+  var base=ext?clean.slice(0,clean.length-suffix.length):clean;
+  base=base.replace(/\.+$/,"").trim()||"archivo";
+  return base.slice(0,Math.max(1,50-suffix.length))+suffix;
 }
 function attachmentLabel(item){
   var ext=attachmentExt(item&&(item.name||item.title)||"");
@@ -1191,8 +1352,16 @@ function parseTableNumber(v){
   if(!t)return null;
   if(t.slice(-1)==="%")t=t.slice(0,-1);
   if(/^\(/.test(t)&&/\)$/.test(t))t="-"+t.slice(1,-1);
-  if(t.indexOf(",")>=0&&t.indexOf(".")<0)t=t.replace(",",".");
-  else t=t.replace(/,/g,"");
+  if(t.indexOf(",")>=0&&t.indexOf(".")>=0){
+    /* es-MX: 1,234.56 (coma miles, punto decimal). También se acepta
+       1.234,56 si el último separador es la coma. */
+    if(t.lastIndexOf(",")>t.lastIndexOf("."))t=t.replace(/\./g,"").replace(",",".");
+    else t=t.replace(/,/g,"");
+  }else if(t.indexOf(",")>=0){
+    /* 1,234 / 12,345,678 = miles es-MX; 12,5 = decimal con coma. */
+    if(/^-?\d{1,3}(,\d{3})+$/.test(t))t=t.replace(/,/g,"");
+    else t=t.replace(",",".");
+  }
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return null;
   var n=Number(t);return isFinite(n)?n:null;
 }
@@ -1233,14 +1402,18 @@ function ensureStateShape(obj){
   obj.projects.forEach(function(project){
     project.id=safeId(project.id,"proyecto");
     project.name=str(project.name,160).trim()||"Proyecto sin nombre";
+    project.reference=project.reference===true;
+    if(typeof project.estructuraIAVersion!=="number"||!isFinite(project.estructuraIAVersion))
+      delete project.estructuraIAVersion;
     project.desc=str(project.desc,600);
     project.archived=project.archived===true;
-    project.archivedAt=validDateValue(project.archivedAt);
+    project.archivedAt=project.archived?validDateValue(project.archivedAt):"";
+    project.archivedBy=project.archived?str(project.archivedBy,254).trim().toLowerCase():"";
     project.cover=isDataImage(project.cover)?project.cover:"";
     if(!Array.isArray(project.photos))project.photos=[];
     project.photos=project.photos.filter(function(ph){
       return ph&&typeof ph==="object"&&(isDataImage(ph.src)||validAttachmentData(ph));
-    }).slice(0,12);
+    }).slice(-12);
     project.photos.forEach(function(ph){
       ph.id=safeId(ph.id,"foto");ph.caption=str(ph.caption,120);
       ph.addedBy=str(ph.addedBy,160);ph.addedByEmail=str(ph.addedByEmail,254).trim().toLowerCase();
@@ -1287,7 +1460,7 @@ function ensureStateShape(obj){
           if(typeof d.url!=="string")return false;
           try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
           catch(e){return false;}
-        }).slice(0,50);
+        }).slice(-50);
         step.docs.forEach(function(d){
           d.id=safeId(d.id,"doc");d.title=str(d.title,120);
           d.author=str(d.author,160);d.authorEmail=str(d.authorEmail,254).trim().toLowerCase();
@@ -1404,7 +1577,7 @@ function mergeScalar(base,local,remote,conflicts,label){
     shown(local)+"» y se reemplazó «"+shown(remote)+"».");
   return cloneJSON(local);
 }
-function mergeOrder(base,local,remote,valid){
+function mergeOrder(base,local,remote,valid,conflicts,label){
   function clean(list){var seen={},out=[];(list||[]).forEach(function(id){
     if(valid[id]&&!seen[id]){seen[id]=true;out.push(id);}});return out;}
   base=clean(base);local=clean(local);remote=clean(remote);
@@ -1412,6 +1585,13 @@ function mergeOrder(base,local,remote,valid){
   if(deepEqualJSON(local,base))result=remote.slice();
   else if(deepEqualJSON(remote,base)||deepEqualJSON(local,remote))result=local.slice();
   else{
+    if(conflicts){
+      var commonBase=base.filter(function(id){return local.indexOf(id)>=0&&remote.indexOf(id)>=0;});
+      var rel=function(list){return list.filter(function(id){return commonBase.indexOf(id)>=0;});};
+      if(!deepEqualJSON(rel(local),rel(base))&&!deepEqualJSON(rel(remote),rel(base))
+          &&!deepEqualJSON(rel(local),rel(remote)))
+        conflicts.push((label||"Orden")+": dos socios reordenaron a la vez; se conservó el orden de quien guardó al final y se reubicó lo nuevo del otro.");
+    }
     result=local.slice();
     remote.forEach(function(id,idx){
       if(result.indexOf(id)>=0)return;
@@ -1451,8 +1631,9 @@ function mergeEntityFields(base,local,remote,exclude,conflicts,label){
   [base,local,remote].forEach(function(o){if(o)Object.keys(o).forEach(function(k){
     if(!exclude[k])keys[k]=true;});});
   Object.keys(keys).forEach(function(k){
-    out[k]=mergeScalar(base?base[k]:undefined,local?local[k]:undefined,
+    var v=mergeScalar(base?base[k]:undefined,local?local[k]:undefined,
       remote?remote[k]:undefined,conflicts,label+" · "+k);
+    if(v!==undefined)out[k]=v;
   });
   return out;
 }
@@ -1461,21 +1642,34 @@ function mergeEntityFields(base,local,remote,exclude,conflicts,label){
    remote = estado actual en Firestore. */
 function mergeStates3(base,local,remote){
   var conflicts=[];
-  base=base||{projects:[],activity:[]};local=local||{projects:[],activity:[]};
-  remote=remote||{projects:[],activity:[]};
+  base=pruneUndefined(cloneJSON(base||{projects:[],activity:[]}));
+  local=pruneUndefined(cloneJSON(local||{projects:[],activity:[]}));
+  remote=pruneUndefined(cloneJSON(remote||{projects:[],activity:[]}));
   var B=indexStateForMerge(base),L=indexStateForMerge(local),R=indexStateForMerge(remote);
   /* Proyectos/etapas/pasos borrados de un lado y editados del otro:
      se conserva entero el lado editado y se avisa. */
   var keepWhole={projects:{},stages:{},steps:{}};
+  function ownFields(kind,obj){
+    var copy=cloneJSON(obj||{});
+    if(kind==="projects"){delete copy.stages;delete copy.photos;}
+    if(kind==="stages"){delete copy.steps;}
+    if(kind==="steps"){delete copy.comments;delete copy.docs;}
+    return copy;
+  }
   function deleteVsEdit(bMap,lMap,rMap,kind,labelOf){
     var ids={};[bMap,lMap,rMap].forEach(function(m){Object.keys(m).forEach(function(id){ids[id]=true;});});
     Object.keys(ids).forEach(function(id){
       var b=bMap[id],l=lMap[id],r=rMap[id];
       if(!b||(l&&r)||(!l&&!r))return;
       var kept=l||r;
-      if(!deepEqualJSON(kept.data||kept,b.data||b)){
+      /* Solo los campos PROPIOS resucitan: editar/agregar un hijo
+         (comentario, documento, paso, etapa, foto) no revive al
+         padre borrado por otro socio. */
+      if(!deepEqualJSON(ownFields(kind,kept.data||kept),ownFields(kind,b.data||b))){
         keepWhole[kind][id]=l?"local":"remote";
         conflicts.push(labelOf(kept.data||kept)+": un socio lo borró mientras otro lo editaba; se conservó lo editado.");
+      }else if(!deepEqualJSON(kept.data||kept,b.data||b)){
+        conflicts.push(labelOf(kept.data||kept)+": un socio lo borró mientras otro editaba su contenido; se mantuvo el borrado.");
       }
     });
   }
@@ -1519,8 +1713,8 @@ function mergeStates3(base,local,remote){
     if(b&&!l&&!r)return;
     if(b&&(!l||!r)){
       var kept=l||r;
-      if(deepEqualJSON(kept.data,b.data)&&kept.stageId===b.stageId)return;
-      steps[id]={data:cloneJSON(kept.data),stageId:kept.stageId};return;
+      if(keepWhole.steps[id]){steps[id]={data:cloneJSON(kept.data),stageId:kept.stageId};}
+      return;
     }
     var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,
       {comments:true,docs:true,table:true},conflicts,"Paso «"+(((l||r).data.title)||"")+"»");
@@ -1540,8 +1734,8 @@ function mergeStates3(base,local,remote){
     if(b&&!l&&!r)return;
     if(b&&(!l||!r)){
       var kept=l||r;
-      if(deepEqualJSON(kept.data,b.data)&&kept.projectId===b.projectId)return;
-      stages[id]={data:cloneJSON(kept.data),projectId:kept.projectId};return;
+      if(keepWhole.stages[id]){stages[id]={data:cloneJSON(kept.data),projectId:kept.projectId};}
+      return;
     }
     var data=mergeEntityFields(b&&b.data,l&&l.data,r&&r.data,{steps:true},conflicts,
       "Etapa «"+(((l||r).data.name)||"")+"»");
@@ -1559,8 +1753,8 @@ function mergeStates3(base,local,remote){
     if(b&&!l&&!r)return;
     if(b&&(!l||!r)){
       var kept=l||r;
-      if(deepEqualJSON(kept,b))return;
-      projects[id]=cloneJSON(kept);return;
+      if(keepWhole.projects[id])projects[id]=cloneJSON(kept);
+      return;
     }
     var data=mergeEntityFields(b,l,r,{stages:true,photos:true},conflicts,
       "Proyecto «"+(((l||r).name)||"")+"»");
@@ -1610,14 +1804,14 @@ function mergeStates3(base,local,remote){
     var v={};Object.keys(map).forEach(function(id){if(!predicate||predicate(map[id]))v[id]=true;});return v;
   }
   var outProjects=[];
-  mergeOrder(B.projectOrder,L.projectOrder,R.projectOrder,validSet(projects)).forEach(function(pid){
+  mergeOrder(B.projectOrder,L.projectOrder,R.projectOrder,validSet(projects),conflicts,"Orden de proyectos").forEach(function(pid){
     var project=projects[pid];
     var stageValid=validSet(stages,function(s){return s.projectId===pid;});
-    project.stages=mergeOrder(B.stageOrder[pid],L.stageOrder[pid],R.stageOrder[pid],stageValid)
+    project.stages=mergeOrder(B.stageOrder[pid],L.stageOrder[pid],R.stageOrder[pid],stageValid,conflicts,"Orden de etapas de «"+(project.name||"")+"»")
       .map(function(sid){
         var stage=stages[sid].data;
         var stepValid=validSet(steps,function(s){return s.stageId===sid;});
-        stage.steps=mergeOrder(B.stepOrder[sid],L.stepOrder[sid],R.stepOrder[sid],stepValid)
+        stage.steps=mergeOrder(B.stepOrder[sid],L.stepOrder[sid],R.stepOrder[sid],stepValid,conflicts,"Orden de pasos de «"+(stage.name||"")+"»")
           .map(function(stepId){
             var step=steps[stepId].data;
             var cValid=validSet(comments,function(c){return c.stepId===stepId;});
@@ -1635,6 +1829,47 @@ function mergeStates3(base,local,remote){
       .map(function(phid){return photos[phid].data;});
     outProjects.push(project);
   });
+  /* Topes tras fusionar: nunca pérdida silenciosa; si sobra, se
+     conservan los más recientes y queda aviso en Actividad. */
+  outProjects.forEach(function(project){
+    if(project.photos.length>12){
+      conflicts.push("Proyecto «"+project.name+"»: al fusionar quedaron "+project.photos.length
+        +" fotos/archivos de referencia y el máximo es 12; se conservaron los 12 más recientes.");
+      project.photos=project.photos.slice(-12);
+    }
+    project.stages.forEach(function(stage){
+      stage.steps.forEach(function(step){
+        if(step.comments.length>200){
+          conflicts.push("Paso «"+(step.title||"")+"»: al fusionar quedaron "+step.comments.length
+            +" comentarios y el máximo es 200; se conservaron los 200 más recientes.");
+          step.comments=step.comments.slice(-200);
+        }
+        if(step.docs.length>50){
+          conflicts.push("Paso «"+(step.title||"")+"»: al fusionar quedaron "+step.docs.length
+            +" documentos y el máximo es 50; se conservaron los 50 más recientes.");
+          step.docs=step.docs.slice(-50);
+        }
+      });
+    });
+  });
+  /* Nombres duplicados creados por la fusión: aviso, no renombrar solo. */
+  (function(){
+    function dupCheck(items,label,baseItems){
+      var seen={},baseSeen={};
+      (baseItems||[]).forEach(function(x){var k=normalizeName(x.name);baseSeen[k]=(baseSeen[k]||0)+1;});
+      items.forEach(function(x){
+        var k=normalizeName(x.name);if(!k)return;
+        seen[k]=(seen[k]||0)+1;
+        if(seen[k]===2&&(baseSeen[k]||0)<2)
+          conflicts.push(label+": quedaron dos con el nombre «"+x.name+"» tras editar a la vez; renombra uno para distinguirlos.");
+      });
+    }
+    dupCheck(outProjects,"Proyectos",base.projects);
+    outProjects.forEach(function(project){
+      var bp=(base.projects||[]).filter(function(x){return x.id===project.id;})[0];
+      dupCheck(project.stages,"Etapas de «"+project.name+"»",bp?bp.stages:[]);
+    });
+  })();
   /* Actividad: unión por ID, nunca se pierde ni se duplica. */
   var actById={};
   [B.activity,L.activity,R.activity].forEach(function(m){
@@ -1643,9 +1878,22 @@ function mergeStates3(base,local,remote){
   var activity=Object.keys(actById).map(function(id){return actById[id];});
   activity.sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""));});
   activity=activity.slice(0,200);
-  var updatedAt=[local.updatedAt||"",remote.updatedAt||""].sort().pop()||"";
-  return {state:{version:Math.max(local.version||2,remote.version||2),updatedAt:updatedAt,
-    activitySeeded:true,projects:outProjects,activity:activity},conflicts:conflicts};
+  /* updatedAt es solo una marca para mostrar; nunca decide la fusión
+     ni se compara entre relojes de clientes. */
+  var updatedAt=remote.updatedAt||local.updatedAt||"";
+  return {state:pruneUndefined({version:Math.max(local.version||2,remote.version||2),updatedAt:updatedAt,
+    activitySeeded:true,projects:outProjects,activity:activity}),conflicts:conflicts};
+}
+function addConflictActivity(conflicts){
+  if(!conflicts||!conflicts.length||typeof state==="undefined"||!state)return false;
+  if(!Array.isArray(state.activity))state.activity=[];
+  var ids={};state.activity.forEach(function(a){ids[a.id]=true;});
+  var added=false;
+  conflictActivityEntries(conflicts,currentUser?currentUser.email:"").forEach(function(e){
+    if(!ids[e.id]){state.activity.unshift(e);ids[e.id]=true;added=true;}
+  });
+  if(added)state.activity=state.activity.slice(0,200);
+  return added;
 }
 function conflictActivityEntries(conflicts,actorEmail){
   return (conflicts||[]).map(function(text){
@@ -1709,9 +1957,14 @@ function mergeUsersRoles3(base,local,remote){
     if(b&&!l&&!r)return;
     if(b&&(!l||!r)){
       var kept=l||r;
-      if(deepEqualJSON(kept,b))return;
-      conflicts.push("Usuario "+email+": se quitó el acceso mientras se editaba; se conservó el acceso editado.");
-      out[email]=cloneJSON(kept);return;
+      /* Quitar el acceso gana contra editar nombre o rol a la vez:
+         una edición no reactiva a quien ya fue retirado. */
+      if(email!==SEED_ADMIN_EMAIL){
+        if(!deepEqualJSON(kept,b))
+          conflicts.push("Usuario "+email+": se quitó el acceso mientras se editaba su nombre o rol; se mantuvo sin acceso.");
+        return;
+      }
+      out[email]={role:"admin",name:(kept&&kept.name)||""};return;
     }
     out[email]={
       role:mergeScalar(b&&b.role,l&&l.role,r&&r.role,conflicts,"Rol de "+email),
@@ -1721,7 +1974,13 @@ function mergeUsersRoles3(base,local,remote){
   if(!out[SEED_ADMIN_EMAIL]||out[SEED_ADMIN_EMAIL].role!=="admin"){
     out[SEED_ADMIN_EMAIL]={role:"admin",name:(out[SEED_ADMIN_EMAIL]&&out[SEED_ADMIN_EMAIL].name)||""};
   }
-  return {roles:out,conflicts:conflicts};
+  var emailsOut=Object.keys(out);
+  if(emailsOut.length>MAX_USERS){
+    conflicts.push("Usuarios: al fusionar quedaron "+emailsOut.length
+      +" y el máximo es "+MAX_USERS+"; se conservaron la cuenta principal, los Administradores y el resto en orden alfabético.");
+    out=canonicalUsersRoles(out)||out;
+  }
+  return {roles:pruneUndefined(out),conflicts:conflicts};
 }
 /* ===== Fin fusión 3 vías ===== */
 
@@ -1804,50 +2063,109 @@ function setSync(mode,msg){
   syncMode=mode;var pill=document.getElementById("syncPill");if(!pill)return;
   pill.className="sync"+(mode==="ok"?" ok":mode==="local"?" local":"");
   pill.textContent=msg;
+  updateSyncBanner();
+}
+function updateSyncBanner(){
+  var banner=document.getElementById("syncBanner");if(!banner)return;
+  var html="";
+  if(accessRevoked)html="";
+  else if(currentUser&&!firstSnapshotDone&&!localCopyMode)
+    html="<b>Cargando proyectos del equipo…</b> Estás viendo la copia de este equipo; la edición se activa en cuanto sincronice.";
+  else if(currentUser&&!firstSnapshotDone&&localCopyMode)
+    html="<b>Copia de este equipo.</b> Todavía no se pudo sincronizar con el equipo: puedes editar y tus cambios se fusionarán al volver la conexión, sin pisar el trabajo de otros.";
+  else if(lastWriteFailed||usersWriteFailed)
+    html="<b>Guardado en este equipo, pendiente de sincronizar.</b> "+esc(lastSyncError||"Se reintentará solo al volver la conexión.");
+  banner.innerHTML=html;
+  banner.classList.toggle("hidden",!html);
 }
 
 /* Sincronización: el estado multiproyectos vive como campo
    `multiproyectos` dentro del documento ya existente
-   parametros/principales (el mismo que la app anterior ya leía y
-   escribía con las reglas actuales), y cada paso completado se
-   anota además en la colección `cambios`. Si Firestore rechaza la
-   escritura, la app sigue con guardado local y lo dice en pantalla. */
+   parametros/principales, y cada cambio principal se anota además en
+   la colección `cambios`. Reglas v31:
+   - Nada se escribe antes del primer snapshot: los cambios quedan
+     pendientes y se fusionan 3 vías contra el ancestro persistido.
+   - La cola captura estado y base AL EJECUTAR (no al encolar) y
+     coalesce guardados repetidos: un borrado encolado no resucita.
+   - El indicador dice Sincronizando desde el cambio y solo dice
+     Sincronizado cuando no queda nada pendiente. */
 var writeQueue=Promise.resolve(),writesInFlight=0,lastWriteFailed=false;
 var usersWriteFailed=false,usersRetryTimer=null,pendingUsersLog=null,stateRetryTimer=null;
+var stateWriteQueued=null,usersWriteQueued=null;
+function friendlySyncError(err){
+  var code=err&&err.code||"";
+  if(code==="permission-denied")return "Firestore rechazó el guardado por permisos: tu correo ya no está autorizado o tu rol no puede escribir.";
+  if(code==="unavailable"||code==="failed-precondition")return "Sin conexión con la nube por ahora; se reintentará solo.";
+  if(code==="aborted")return "Otro socio guardó al mismo tiempo y la fusión se reintentará.";
+  if(code==="deadline-exceeded")return "La nube tardó demasiado en responder; se reintentará.";
+  if(code==="resource-exhausted")return "Se alcanzó un límite de Firestore; avisa al Administrador.";
+  if(code==="invalid-argument")return "El documento compartido quedó demasiado grande o con un dato inválido; elimina fotos/adjuntos pesados.";
+  if(code==="unauthenticated")return "La sesión venció; sal y vuelve a entrar.";
+  return "No se pudo sincronizar"+(code?" ("+code+")":"")+"; se reintentará.";
+}
 function refreshSyncPill(){
-  if(lastWriteFailed){
-    setSync("local","Guardado en este equipo · proyectos pendientes de sincronizar. Se reintentará al volver la conexión.");
-  }else if(usersWriteFailed){
-    /* El estado principal sí sincronizó: no asustar con error de
-       usuarios como si todo hubiera fallado. */
-    setSync("local","Proyectos sincronizados · cambio de usuarios pendiente; se reintentará solo.");
-  }else if(writesInFlight>0){
-    setSync("pendiente","Guardando…");
+  var retry=document.getElementById("btnSyncRetry");
+  var failed=lastWriteFailed||usersWriteFailed;
+  if(retry)retry.classList.toggle("hidden",!failed||accessRevoked);
+  if(accessRevoked){
+    setSync("local","Sin acceso a los proyectos");
+  }else if(currentUser&&!firstSnapshotDone&&!localCopyMode){
+    setSync("pendiente","Cargando proyectos del equipo…");
+  }else if(currentUser&&!firstSnapshotDone&&localCopyMode){
+    setSync("local","Copia de este equipo · esperando sincronizar");
+  }else if(failed){
+    setSync("local","Guardado en este equipo · pendiente de sincronizar. "+(lastSyncError||""));
+  }else if(saveTimer||pendingStateWrite||pendingUsersWrite||writesInFlight>0){
+    setSync("pendiente","Sincronizando con el equipo…");
+  }else if(!currentUser){
+    setSync("pendiente","Conectando…");
   }else{
     setSync("ok","Sincronizado con el equipo");
   }
 }
 function queueWrite(fn){
-  writesInFlight++;
+  writesInFlight++;refreshSyncPill();
   var run=writeQueue.then(fn,fn);
   writeQueue=run.then(function(){writesInFlight--;refreshSyncPill();},function(){writesInFlight--;refreshSyncPill();});
   return run;
 }
 function notifyConflicts(conflicts){
-  if(conflicts&&conflicts.length)
-    toast("Otro socio editó lo mismo a la vez. Se conservó tu versión; el detalle quedó en Actividad.");
+  if(conflicts&&conflicts.length){
+    addConflictActivity(conflicts);
+    toast("Otro socio editó lo mismo a la vez. Se conservó lo indicado en Actividad; revisa el detalle ahí.");
+  }
+}
+function addCambiosLogs(logs,token){
+  if(!db||token!==sessionToken)return;
+  (logs||[]).forEach(function(logEntry){
+    if(!logEntry||!logEntry.campo)return;
+    db.collection("cambios").add({
+      email:currentUser?currentUser.email:"",
+      fecha:firebase.firestore.FieldValue.serverTimestamp(),
+      campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
+      valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
+    }).catch(function(){});
+  });
 }
 function writeStateNow(logEntry){
-  if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return Promise.resolve(false);}
-  var localSnapshot=cloneJSON(state);
-  var baseSnapshot=baseState?cloneJSON(baseState):null;
-  setSync("pendiente","Guardando…");
-  return queueWrite(function(){
-    var written=null,conflicts=[];
+  if(logEntry&&pendingWriteLogs.indexOf(logEntry)<0)pendingWriteLogs.push(logEntry);
+  pendingStateWrite=true;refreshSyncPill();
+  if(!paramRef||!firstSnapshotDone||accessRevoked)return Promise.resolve(false);
+  if(stateWriteQueued)return stateWriteQueued;
+  var token=sessionToken;
+  var promise=queueWrite(function(){
+    stateWriteQueued=null;
+    if(token!==sessionToken||!paramRef)return false;
+    /* Captura al ejecutar: incluye borrados/ediciones hechos
+       mientras este guardado esperaba en la cola. */
+    var localSnapshot=pruneUndefined(cloneJSON(state));
+    var baseSnapshot=baseState?cloneJSON(baseState):cloneJSON(initialLocalState);
+    var logs=pendingWriteLogs.slice();
+    var conflicts=[];
     function doWrite(remoteRaw){
       var remote=(remoteRaw&&Array.isArray(remoteRaw.projects))?ensureStateShape(cloneJSON(remoteRaw)):null;
       var merged;
-      if(remote&&baseSnapshot){
+      if(remote){
         var res=mergeStates3(baseSnapshot,localSnapshot,remote);
         merged=res.state;conflicts=res.conflicts;
         if(conflicts.length){
@@ -1856,28 +2174,24 @@ function writeStateNow(logEntry){
           entries.forEach(function(e){if(!ids[e.id])merged.activity.unshift(e);});
           merged.activity=merged.activity.slice(0,200);
         }
+        if(typeof byteLengthOf==="function"&&byteLengthOf({multiproyectos:merged,usuariosRoles:usersRoles})>MAX_STATE_BYTES)
+          conflicts.push("El documento compartido superó el límite de seguridad de unos 880 KB; elimina fotos o adjuntos pesados para que siga sincronizando.");
       }else merged=cloneJSON(localSnapshot);
-      merged=ensureStateShape(merged);
+      merged=pruneUndefined(ensureStateShape(merged));
       if(remote&&stateContentEqual(merged,remote))merged.updatedAt=remote.updatedAt||merged.updatedAt||"";
       else merged.updatedAt=new Date().toISOString();
-      written=merged;
       return merged;
     }
     var writePromise;
     if(db&&db.runTransaction){
-      /* Transacción: leer remoto, fusionar 3 vías y escribir, atómico.
-         Si otro socio guarda en medio, Firestore reintenta la
-         transacción con el remoto nuevo y la fusión se rehace. */
       writePromise=db.runTransaction(function(tx){
         return tx.get(paramRef).then(function(snap){
           var data=snap.exists?(snap.data()||{}):{};
           var merged=doWrite(data.multiproyectos);
-          /* Sin cambio de contenido contra la nube no se escribe:
-             el eco de este guardado no debe generar otro. */
           if(snap.exists&&stateContentEqual(merged,data.multiproyectos))return merged;
-          var payload={multiproyectos:merged,
+          var payload=pruneUndefined({multiproyectos:merged,
             multiproyectosActualizadoPor:currentUser?currentUser.email:"",
-            multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+            multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()});
           if(snap.exists)tx.update(paramRef,payload);else tx.set(paramRef,payload);
           return merged;
         });
@@ -1887,115 +2201,125 @@ function writeStateNow(logEntry){
         var merged=doWrite(snap.exists?(snap.data()||{}).multiproyectos:null);
         if(snap.exists&&stateContentEqual(merged,(snap.data()||{}).multiproyectos))
           return Promise.resolve(merged);
-        return paramRef.update({multiproyectos:merged,
+        return paramRef.update(pruneUndefined({multiproyectos:merged,
           multiproyectosActualizadoPor:currentUser?currentUser.email:"",
-          multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()})
+          multiproyectosActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()}))
           .then(function(){return merged;});
       });
     }
     return writePromise.then(function(merged){
-      lastWriteFailed=false;
+      if(token!==sessionToken)return false;
+      lastWriteFailed=false;lastSyncError="";pendingStateWrite=false;
       if(stateRetryTimer){clearTimeout(stateRetryTimer);stateRetryTimer=null;}
-      baseState=cloneJSON(merged);lastRemoteStamp=merged.updatedAt;
-      /* Si el usuario siguió editando durante el guardado, esos
-         cambios nuevos se fusionan sobre lo escrito, no se pierden. */
+      pendingWriteLogs=pendingWriteLogs.filter(function(l){return logs.indexOf(l)<0;});
+      baseState=cloneJSON(merged);baseSeq=snapshotSeq;saveBaseState();
+      lastRemoteStamp=merged.updatedAt||"";
+      if(deferredRemote&&deferredRemoteSeq<=baseSeq){deferredRemote=null;deferredRemoteSeq=0;}
+      setStateDirty(false);
       if(!stateContentEqual(state,localSnapshot)){
         var res2=mergeStates3(localSnapshot,state,merged);
-        state=ensureStateShape(res2.state);saveLocal();
+        state=ensureStateShape(res2.state);saveLocal();setStateDirty(true);
+        if(res2.conflicts.length)notifyConflicts(res2.conflicts);
         if(!isEditingDraft())render();
         persist();
       }else if(!stateContentEqual(state,merged)){
         state=ensureStateShape(cloneJSON(merged));saveLocal();
         if(!isEditingDraft())render();else deferredRemote=null;
       }
-      notifyConflicts(conflicts);
-      if(writesInFlight<=1)refreshSyncPill();
-      if(logEntry&&db){
-        db.collection("cambios").add({
-          email:currentUser?currentUser.email:"",
-          fecha:firebase.firestore.FieldValue.serverTimestamp(),
-          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
-          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
-        }).catch(function(){});
+      if(conflicts.length){
+        var added=addConflictActivity(conflicts);
+        notifyConflicts(conflicts);
+        if(added&&!stateContentEqual(state,merged))persist();
       }
+      addCambiosLogs(logs,token);
+      refreshSyncPill();
       return true;
     }).catch(function(err){
-      lastWriteFailed=true;
+      if(token!==sessionToken)return false;
+      lastWriteFailed=true;pendingStateWrite=true;setStateDirty(true);
+      lastSyncError=friendlySyncError(err);
       console.error("[BCS] Firestore rechazó guardar multiproyectos:",err&&err.code);
+      if(err&&err.code==="permission-denied"){handleAccessRevoked();return false;}
       refreshSyncPill();
-      /* Reintento solo: sin esto, un fallo por conexión dejaba el
-         indicador en pendiente para siempre si no llegaba el
-         evento online. */
       var retryable=["failed-precondition","unavailable","aborted","deadline-exceeded","internal"]
         .indexOf(err&&err.code)>=0;
       if(retryable&&!stateRetryTimer){
         stateRetryTimer=setTimeout(function(){
           stateRetryTimer=null;
-          if(lastWriteFailed&&paramRef)writeStateNow(null);
+          if(token===sessionToken&&lastWriteFailed&&paramRef&&firstSnapshotDone)writeStateNow(null);
         },15000);
       }
       return false;
     });
   });
+  stateWriteQueued=promise;
+  return promise;
 }
 function flushPersist(){
-  var p;
-  if(saveTimer){
-    clearTimeout(saveTimer);saveTimer=null;
-    var logEntry=pendingPersistLog;pendingPersistLog=null;
-    p=writeStateNow(logEntry);
-  }else if(lastWriteFailed&&paramRef){
-    p=writeStateNow(null);
-  }else p=Promise.resolve(true);
-  return p.then(function(){
-    if(usersWriteFailed&&paramRef)return persistUsersRoles(pendingUsersLog);
-    return true;
-  }).then(function(){return writeQueue;})
-    .then(function(){return !lastWriteFailed&&!usersWriteFailed;});
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  var jobs=[];
+  if(pendingStateWrite||lastWriteFailed||pendingWriteLogs.length)jobs.push(writeStateNow(null));
+  if(pendingUsersWrite||usersWriteFailed||pendingUsersLogs.length)jobs.push(persistUsersRoles(null));
+  return Promise.all(jobs).then(function(){return writeQueue;})
+    .then(function(){
+      if((pendingStateWrite||pendingUsersWrite)&&firstSnapshotDone&&paramRef&&!accessRevoked
+          &&!lastWriteFailed&&!usersWriteFailed){
+        return flushPersist();
+      }
+      return !lastWriteFailed&&!usersWriteFailed&&!pendingStateWrite&&!pendingUsersWrite;
+    });
 }
 window.addEventListener("online",function(){
-  if(!paramRef)return;
-  if(lastWriteFailed)persist();
-  if(usersWriteFailed)persistUsersRoles(pendingUsersLog);
+  if(accessRevoked){attemptAccessRecovery(false);return;}
+  if(!paramRef||!firstSnapshotDone)return;
+  if(lastWriteFailed||pendingStateWrite)writeStateNow(null);
+  if(usersWriteFailed||pendingUsersWrite)persistUsersRoles(null);
+});
+window.addEventListener("pagehide",function(){flushPersist();});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")flushPersist();
 });
 function persist(logEntry){
   ensureStateShape(state);
-  if(logEntry)activityFromLog(logEntry);
-  /* Abrir/cerrar un detalle sin cambios, o el eco del snapshot, no
-     guarda nada ni mueve el indicador de sincronizado. */
-  if(!logEntry&&baseState&&!lastWriteFailed&&stateContentEqual(state,baseState)){
-    saveLocal();refreshSyncPill();return;
+  if(logEntry){activityFromLog(logEntry);
+    if(pendingWriteLogs.indexOf(logEntry)<0)pendingWriteLogs.push(logEntry);
+    pendingPersistLog=logEntry;}
+  if(!logEntry&&baseState&&firstSnapshotDone&&!lastWriteFailed&&!pendingStateWrite
+      &&stateContentEqual(state,baseState)){
+    saveLocal();setStateDirty(false);refreshSyncPill();return;
   }
   state.updatedAt=new Date().toISOString();
-  saveLocal();
-  if(!paramRef){setSync("local","Guardado en este equipo · sin sincronizar todavía");return;}
-  if(logEntry)pendingPersistLog=logEntry;
+  saveLocal();setStateDirty(true);pendingStateWrite=true;
+  refreshSyncPill();
+  if(!paramRef||!firstSnapshotDone||accessRevoked)return;
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(function(){
-    saveTimer=null;
-    var entry=pendingPersistLog;pendingPersistLog=null;
-    writeStateNow(entry);
-  },700);
+  saveTimer=setTimeout(function(){saveTimer=null;writeStateNow(null);},700);
 }
-function persistUsersRoles(logEntry){
+function persistUsersRoles(logEntry,force){
   usersRoles=canonicalUsersRoles(usersRoles)||usersRoles;
   saveLocalUsersRoles();
-  if(!paramRef)return Promise.resolve(false);
-  var localRoles=cloneJSON(usersRoles);
-  var baseRoles=baseUsersRoles?canonicalUsersRoles(baseUsersRoles):null;
-  /* Sin cambios reales de usuarios no se escribe nada: cerrar un
-     detalle o recibir el eco del snapshot no debe guardar usuarios. */
-  if(baseRoles&&equalUsersRoles(localRoles,baseRoles)&&!logEntry){
-    if(usersWriteFailed){usersWriteFailed=false;pendingUsersLog=null;refreshSyncPill();}
-    return Promise.resolve(true);
+  if(logEntry){if(pendingUsersLogs.indexOf(logEntry)<0)pendingUsersLogs.push(logEntry);
+    pendingUsersLog=logEntry;}
+  if(!force&&!logEntry&&baseUsersRoles&&firstSnapshotDone&&!usersWriteFailed
+      &&!pendingUsersWrite&&equalUsersRoles(usersRoles,baseUsersRoles)){
+    refreshSyncPill();return Promise.resolve(true);
   }
-  if(logEntry)pendingUsersLog=logEntry;
-  return queueWrite(function(){
+  pendingUsersWrite=true;refreshSyncPill();
+  if(!paramRef||!firstSnapshotDone||accessRevoked)return Promise.resolve(false);
+  if(usersWriteQueued)return usersWriteQueued;
+  var token=sessionToken;
+  var promise=queueWrite(function(){
+    usersWriteQueued=null;
+    if(token!==sessionToken||!paramRef)return false;
+    var localRoles=cloneJSON(usersRoles);
+    var baseRoles=baseUsersRoles?canonicalUsersRoles(baseUsersRoles)
+      :canonicalUsersRoles(initialLocalUsersRoles);
+    var logs=pendingUsersLogs.slice();
     var conflicts=[];
     function doWrite(remoteRaw){
       var remote=canonicalUsersRoles(remoteRaw);
-      if(remote&&baseRoles){
-        var res=mergeUsersRoles3(baseRoles,localRoles,remote);
+      if(remote){
+        var res=mergeUsersRoles3(baseRoles||remote,localRoles,remote);
         conflicts=res.conflicts;
         return canonicalUsersRoles(res.roles)||res.roles;
       }
@@ -2007,13 +2331,11 @@ function persistUsersRoles(logEntry){
         return tx.get(paramRef).then(function(snap){
           var data=snap.exists?(snap.data()||{}):{};
           var merged=doWrite(data.usuariosRoles);
-          /* Si la fusión da lo mismo que ya está en la nube, la
-             transacción termina sin escribir. */
           if(snap.exists&&equalUsersRoles(merged,data.usuariosRoles))
             return {merged:merged,wrote:false};
-          var payload={usuariosRoles:merged,
+          var payload=pruneUndefined({usuariosRoles:merged,
             usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
-            usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+            usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()});
           if(snap.exists)tx.update(paramRef,payload);else tx.set(paramRef,payload);
           return {merged:merged,wrote:true};
         });
@@ -2024,92 +2346,185 @@ function persistUsersRoles(logEntry){
         var merged=doWrite(data.usuariosRoles);
         if(snap.exists&&equalUsersRoles(merged,data.usuariosRoles))
           return {merged:merged,wrote:false};
-        var payload={usuariosRoles:merged,
+        var payload=pruneUndefined({usuariosRoles:merged,
           usuariosRolesActualizadoPor:currentUser?currentUser.email:"",
-          usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()};
+          usuariosRolesActualizadoEn:firebase.firestore.FieldValue.serverTimestamp()});
         var op=snap.exists?paramRef.update(payload):paramRef.set(payload,{merge:true});
         return op.then(function(){return {merged:merged,wrote:true};});
       });
     }
     return writePromise.then(function(result){
+      if(token!==sessionToken)return false;
       var merged=result.merged;
-      usersWriteFailed=false;pendingUsersLog=null;
+      usersWriteFailed=false;pendingUsersWrite=false;pendingUsersLog=null;
       if(usersRetryTimer){clearTimeout(usersRetryTimer);usersRetryTimer=null;}
-      baseUsersRoles=cloneJSON(merged);
+      pendingUsersLogs=pendingUsersLogs.filter(function(l){return logs.indexOf(l)<0;});
+      baseUsersRoles=cloneJSON(merged);saveBaseUsersRoles();
       if(!equalUsersRoles(usersRoles,localRoles)){
         usersRoles=canonicalUsersRoles(mergeUsersRoles3(localRoles,usersRoles,merged).roles)||usersRoles;
         saveLocalUsersRoles();
-        if(!equalUsersRoles(usersRoles,merged))persistUsersRoles();
+        if(!equalUsersRoles(usersRoles,merged))persistUsersRoles(null);
       }else if(!equalUsersRoles(usersRoles,merged)){
         usersRoles=cloneJSON(merged);saveLocalUsersRoles();
+        if(currentUser&&!hasAccess(currentUser.email)){handleAccessRevoked();return true;}
         if(!isEditingDraft())render();
       }
       notifyConflicts(conflicts);
+      addCambiosLogs(logs,token);
       refreshSyncPill();
-      if(logEntry&&db){
-        db.collection("cambios").add({
-          email:currentUser?currentUser.email:"",
-          fecha:firebase.firestore.FieldValue.serverTimestamp(),
-          campo:logEntry.campo,valorAnterior:logEntry.anterior||"",
-          valorNuevo:logEntry.nuevo||"",accion:logEntry.accion||"modificar"
-        }).catch(function(){});
-      }
       return true;
     }).catch(function(err){
-      /* failed-precondition en transacción Firestore = cliente
-         offline (las transacciones no se encolan como un update).
-         Se reintenta solo al volver la conexión o en 15 s. */
-      usersWriteFailed=true;
+      if(token!==sessionToken)return false;
+      usersWriteFailed=true;pendingUsersWrite=true;
+      lastSyncError=friendlySyncError(err);
       console.error("[BCS] Firestore rechazó guardar usuariosRoles:",err&&err.code);
+      if(err&&err.code==="permission-denied"){handleAccessRevoked();return false;}
       refreshSyncPill();
       var retryable=["failed-precondition","unavailable","aborted","deadline-exceeded","internal"]
         .indexOf(err&&err.code)>=0;
       if(retryable&&!usersRetryTimer){
         usersRetryTimer=setTimeout(function(){
           usersRetryTimer=null;
-          if(usersWriteFailed&&paramRef)persistUsersRoles(pendingUsersLog);
+          if(token===sessionToken&&usersWriteFailed&&paramRef&&firstSnapshotDone)
+            persistUsersRoles(null);
         },15000);
       }
       return false;
     });
   });
+  usersWriteQueued=promise;
+  return promise;
+}
+function clearLocalCaches(){
+  try{localStorage.removeItem(LS_KEY);localStorage.removeItem(USERS_LS_KEY);
+    localStorage.removeItem(BASE_LS_KEY);localStorage.removeItem(BASE_USERS_LS_KEY);
+    localStorage.removeItem(DIRTY_LS_KEY);localStorage.removeItem(OWNER_LS_KEY);}catch(e){}
+}
+function cancelSessionTimers(){
+  [saveTimer,stateRetryTimer,usersRetryTimer,loadingTimer,accessRetryTimer].forEach(function(timer){
+    if(timer)clearTimeout(timer);});
+  saveTimer=stateRetryTimer=usersRetryTimer=loadingTimer=accessRetryTimer=null;
+  var toastEl=document.getElementById("toast");
+  if(toastEl&&toastEl._h){clearTimeout(toastEl._h);toastEl.classList.add("hidden");}
+  document.querySelectorAll(".step-item").forEach(function(node){
+    if(node._draftTimer)clearTimeout(node._draftTimer);
+    if(node._tableTimer)clearTimeout(node._tableTimer);
+  });
+}
+function handleAccessRevoked(){
+  if(accessRevoked&&!syncUnsubscribe)return;
+  deniedUser=currentUser||deniedUser;
+  accessRevoked=true;sessionToken++;
+  cancelSessionTimers();
+  if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
+  paramRef=null;deferredRemote=null;deferredRemoteSeq=0;
+  pendingStateWrite=false;pendingUsersWrite=false;pendingWriteLogs=[];pendingUsersLogs=[];
+  lastWriteFailed=false;usersWriteFailed=false;firstSnapshotDone=false;localCopyMode=false;
+  clearLocalCaches();
+  state=ensureStateShape(seedState());
+  usersRoles={};usersRoles[SEED_ADMIN_EMAIL]={role:"admin",name:""};
+  usersRolesFromRemote=true;baseState=null;baseUsersRoles=null;
+  initialLocalState=cloneJSON(state);initialLocalUsersRoles=cloneJSON(usersRoles);
+  currentRole=null;openStepId=null;reorderStageId=null;
+  var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
+  closeGearMenus();closePhotoViewer();
+  var email=deniedUser?deniedUser.email:"";
+  document.getElementById("deniedText").textContent=
+    "Tu cuenta "+email+" ya no tiene acceso a los proyectos de Baja Care Supplies. "
+    +"Pide al Administrador que agregue exactamente ese correo en Usuarios. "
+    +"Si te vuelven a agregar, toca «Volver a comprobar mi acceso».";
+  showScreen("deniedScreen");refreshSyncPill();
+  scheduleAccessRetry();
+}
+function scheduleAccessRetry(){
+  if(accessRetryTimer)clearTimeout(accessRetryTimer);
+  accessRetryTimer=setTimeout(function(){
+    accessRetryTimer=null;
+    if(accessRevoked)attemptAccessRecovery(false);
+  },30000);
+}
+function attemptAccessRecovery(manual){
+  var user=deniedUser||currentUser;
+  if(!user||!db){if(manual)toast("Todavía no se pudo comprobar el acceso.");return Promise.resolve(false);}
+  return db.doc("parametros/principales").get().then(function(snap){
+    var data=snap.exists?(snap.data()||{}):{};
+    var remote=canonicalUsersRoles(data.usuariosRoles);
+    var email=String(user.email||"").trim().toLowerCase();
+    if(email===SEED_ADMIN_EMAIL||(remote&&remote[email])){
+      if(remote){usersRoles=remote;baseUsersRoles=cloneJSON(remote);
+        usersRolesFromRemote=true;saveLocalUsersRoles();saveBaseUsersRoles();}
+      accessRevoked=false;deniedUser=null;
+      enterAppSession(user);
+      toast("Acceso restablecido. Sincronizando proyectos…");
+      return true;
+    }
+    if(manual)toast("Ese correo todavía no está agregado en Usuarios.");
+    scheduleAccessRetry();return false;
+  }).catch(function(err){
+    if(manual)toast(err&&err.code==="permission-denied"
+      ?"Ese correo todavía no tiene acceso. Pide al Administrador que lo agregue en Usuarios."
+      :"No se pudo comprobar el acceso. Revisa tu conexión e inténtalo de nuevo.");
+    scheduleAccessRetry();return false;
+  });
+}
+function enterAppSession(user){
+  sessionToken++;accessRevoked=false;deniedUser=null;
+  if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
+  if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+  if(accessRetryTimer){clearTimeout(accessRetryTimer);accessRetryTimer=null;}
+  var email=String(user.email||"").trim().toLowerCase();
+  var owner="";try{owner=localStorage.getItem(OWNER_LS_KEY)||"";}catch(e){}
+  if(owner&&owner!==email){
+    /* Equipo compartido: la copia local era de otra persona. */
+    clearLocalCaches();
+    state=ensureStateShape(seedState());usersRoles=seedUsersRoles();usersRolesFromRemote=false;
+    baseState=null;baseUsersRoles=null;pendingWriteLogs=[];pendingUsersLogs=[];
+    pendingStateWrite=false;pendingUsersWrite=false;lastWriteFailed=false;usersWriteFailed=false;
+  }
+  try{localStorage.setItem(OWNER_LS_KEY,email);}catch(e){}
+  initialLocalState=cloneJSON(state);initialLocalUsersRoles=cloneJSON(usersRoles);
+  currentUser=user;
+  currentRole=roleForEmail(user.email)||"colaborador";
+  firstSnapshotDone=false;localCopyMode=false;snapshotSeq=0;baseSeq=0;
+  deferredRemote=null;deferredRemoteSeq=0;rolesSeedWriteTried=false;
+  var target=viewFromHash();
+  if(target.name==="project"&&!findProject(target.projectId))pendingHashProject=target.projectId;
+  else view=target;
+  updateUserHeader();
+  showScreen("appScreen");render();refreshSyncPill();startSync();
 }
 function applyRemoteUsersRoles(raw){
   var remote=canonicalUsersRoles(raw);
   if(!remote)return false;
   var before=JSON.stringify(canonicalUsersRoles(usersRoles));
-  if(baseUsersRoles&&!equalUsersRoles(remote,baseUsersRoles)
+  var conflicts=[];
+  if(!firstSnapshotDone){
+    var ancestor=baseUsersRoles?canonicalUsersRoles(baseUsersRoles)
+      :canonicalUsersRoles(initialLocalUsersRoles);
+    var firstMerge=mergeUsersRoles3(ancestor||remote,canonicalUsersRoles(usersRoles)||usersRoles,remote);
+    usersRoles=canonicalUsersRoles(firstMerge.roles)||firstMerge.roles;
+    conflicts=firstMerge.conflicts;
+  }else if(baseUsersRoles&&!equalUsersRoles(remote,baseUsersRoles)
       &&!equalUsersRoles(usersRoles,baseUsersRoles)){
-    /* Cambios locales de usuarios sin guardar + cambio remoto de
-       otro Administrador: fusionar, no pisar. Si lo local no cambió
-       (eco del snapshot con otro orden de llaves), se adopta lo
-       remoto sin escribir nada. */
     var mergedRoles=mergeUsersRoles3(canonicalUsersRoles(baseUsersRoles),
       canonicalUsersRoles(usersRoles),remote);
     usersRoles=canonicalUsersRoles(mergedRoles.roles)||mergedRoles.roles;
-    notifyConflicts(mergedRoles.conflicts);
-    if(!equalUsersRoles(usersRoles,remote)&&currentRole==="admin")persistUsersRoles();
+    conflicts=mergedRoles.conflicts;
   }else if(equalUsersRoles(usersRoles,baseUsersRoles)||!baseUsersRoles){
     usersRoles=remote;
   }
-  baseUsersRoles=cloneJSON(remote);
+  baseUsersRoles=cloneJSON(remote);saveBaseUsersRoles();
   usersRolesFromRemote=true;saveLocalUsersRoles();
+  if(conflicts.length)notifyConflicts(conflicts);
   var changed=before!==JSON.stringify(canonicalUsersRoles(usersRoles));
-  if(currentUser){
+  if(currentUser&&!accessRevoked){
     var email=String(currentUser.email||"").trim().toLowerCase();
-    if(!hasAccess(email)){
-      /* El Administrador quitó este acceso: salir a pantalla sin acceso. */
-      document.getElementById("deniedText").textContent=
-        "Tu cuenta "+currentUser.email+" ya no tiene acceso a los proyectos de Baja Care Supplies. Pide al Administrador que te vuelva a agregar.";
-      currentRole=null;showScreen("deniedScreen");
-      return changed;
-    }
+    if(!hasAccess(email)){handleAccessRevoked();return changed;}
     var newRole=roleForEmail(email);
     if(newRole!==currentRole){currentRole=newRole;changed=true;}
     updateUserHeader();
-    if(!document.getElementById("deniedScreen").classList.contains("hidden")){
-      showScreen("appScreen");changed=true;
-    }
+    if(firstSnapshotDone&&!equalUsersRoles(usersRoles,remote)&&currentRole==="admin")
+      persistUsersRoles(null);
   }
   return changed;
 }
@@ -2122,62 +2537,79 @@ function updateUserHeader(){
   if(urole)urole.textContent=ROLE_LABELS[currentRole]||"";
   if(ubtn)ubtn.classList.toggle("hidden",currentRole!=="admin");
 }
+function scheduleDeferredFlush(){
+  setTimeout(function(){
+    if(!deferredRemote||appDialogState||isEditingDraft()||accessRevoked)return;
+    var before=cloneJSON(state);
+    if(mergeDeferredRemote({})){
+      if(!stateContentEqual(state,before))persist();
+      render();
+    }
+  },0);
+}
 function startSync(){
   if(!db||syncUnsubscribe)return;
+  var token=sessionToken;
   paramRef=db.doc("parametros/principales");
+  if(loadingTimer)clearTimeout(loadingTimer);
+  loadingTimer=setTimeout(function(){
+    loadingTimer=null;
+    if(token!==sessionToken||firstSnapshotDone||accessRevoked||!currentUser)return;
+    localCopyMode=true;refreshSyncPill();render();
+    toast("Todavía no sincroniza con el equipo. Puedes editar la copia de este equipo; se fusionará al volver la conexión.");
+  },15000);
   syncUnsubscribe=paramRef.onSnapshot(function(snap){
-    if(!snap.exists){persist();if(currentRole==="admin")persistUsersRoles();return;}
+    if(token!==sessionToken||accessRevoked)return;
+    var seq=++snapshotSeq;
+    if(!snap.exists){
+      firstSnapshotDone=true;localCopyMode=false;
+      if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+      pendingStateWrite=true;persist();
+      if(currentRole==="admin")persistUsersRoles(null,true);
+      refreshSyncPill();render();return;
+    }
     var data=snap.data()||{};
     var rolesChanged=applyRemoteUsersRoles(data.usuariosRoles);
+    if(accessRevoked)return;
     var remoteMigrationChanged=data.multiproyectos?migrateProyectoIA(data.multiproyectos):false;
-    if(!data.usuariosRoles&&currentRole==="admin"&&!rolesSeedWriteTried){
-      /* Primera vez: el Administrador siembra la lista de usuarios. */
-      rolesSeedWriteTried=true;persistUsersRoles();
-    }
+    var seedRolesNeeded=!data.usuariosRoles&&currentRole==="admin"&&!rolesSeedWriteTried;
+    if(seedRolesNeeded)rolesSeedWriteTried=true;
     var remote=data.multiproyectos;
     var editingNow=isEditingDraft();
     var didRender=false;
     if(remote&&Array.isArray(remote.projects)){
-      remote=ensureStateShape(cloneJSON(remote));
-      var isFirst=!firstSnapshotDone;firstSnapshotDone=true;
-      if(baseState&&stateContentEqual(remote,baseState)){
+      remote=pruneUndefined(ensureStateShape(cloneJSON(remote)));
+      var isFirst=!firstSnapshotDone;
+      firstSnapshotDone=true;localCopyMode=false;
+      if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+      if(!isFirst&&baseState&&stateContentEqual(remote,baseState)){
         /* Eco de nuestro propio guardado o sin cambios remotos. */
-      }else if(isFirst&&!baseState){
-        /* Primer snapshot: si lo local es más nuevo (cambios sin
-           sincronizar de una sesión anterior), se fusiona sobre lo
-           remoto; si no, manda la nube. */
-        baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
-        if(state.updatedAt&&remote.updatedAt&&state.updatedAt>remote.updatedAt&&!editingNow
-            &&!stateContentEqual(state,remote)){
-          var firstMerge=mergeStates3(remote,state,remote);
-          state=ensureStateShape(firstMerge.state);saveLocal();render();didRender=true;
-          persist();
-        }else if(!editingNow){
-          state=ensureStateShape(cloneJSON(remote));saveLocal();render();didRender=true;
-          if(remoteMigrationChanged)persist();
-        }else deferredRemote=remote;
+        baseSeq=seq;
       }else if(editingNow){
-        /* Editando: no re-renderizar; al cerrar se fusiona 3 vías
-           conservando borrador y cambio remoto. */
-        deferredRemote=remote;
+        /* Editando o con un diálogo abierto: se difiere y se fusiona
+           al cerrar, sin re-renderizar debajo del usuario. */
+        deferredRemote=remote;deferredRemoteSeq=seq;
       }else{
-        var res=mergeStates3(baseState||remote,state,remote);
-        baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
+        var ancestor=isFirst?(baseState||initialLocalState):(baseState||remote);
+        var res=mergeStates3(ancestor,state,remote);
         var mergedState=ensureStateShape(res.state);
-        var localHadChanges=!stateContentEqual(mergedState,remote);
+        baseState=cloneJSON(remote);baseSeq=seq;saveBaseState();
+        lastRemoteStamp=remote.updatedAt||"";
         state=mergedState;saveLocal();render();didRender=true;
-        notifyConflicts(res.conflicts);
-        if(localHadChanges||remoteMigrationChanged)persist();
+        if(res.conflicts.length)notifyConflicts(res.conflicts);
+        if(!stateContentEqual(state,remote)||remoteMigrationChanged||migrationDirty){
+          migrationDirty=false;persist();
+        }else{
+          pendingStateWrite=false;setStateDirty(false);
+        }
       }
-      if(migrationDirty&&!remoteMigrationChanged
-          &&!(remote.projects||[]).some(function(p){return normalizeName(p.name)==="proyecto de ia"&&p.estructuraIAVersion>=1;})){
-        migrationDirty=false;persist();
-      }
-      if(!writesInFlight)refreshSyncPill();
+      refreshSyncPill();
     }else{
-      firstSnapshotDone=true;
-      persist();
+      firstSnapshotDone=true;localCopyMode=false;
+      if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+      pendingStateWrite=true;persist();
     }
+    if(seedRolesNeeded)persistUsersRoles(null,true);
     if(pendingHashProject&&findProject(pendingHashProject)
         &&!document.getElementById("appScreen").classList.contains("hidden")){
       view={name:"project",projectId:pendingHashProject};pendingHashProject=null;render();didRender=true;
@@ -2186,13 +2618,54 @@ function startSync(){
       if(isEditingDraft())deferredRolesRender=true;
       else render();
     }
+    refreshSyncPill();
   },function(err){
+    if(token!==sessionToken)return;
     console.error("[BCS] Firestore no permitió leer:",err&&err.code);
-    setSync("local","Guardado en este equipo · sin acceso a la nube ("+(err&&err.code||"error")+")");
+    syncUnsubscribe=null;
+    if(err&&err.code==="permission-denied"){handleAccessRevoked();return;}
+    lastSyncError=friendlySyncError(err);
+    if(!firstSnapshotDone)localCopyMode=true;
+    setSync("local","Guardado en este equipo · "+lastSyncError);
+    render();
   });
 }
+var syncRetryBtn=document.getElementById("btnSyncRetry");
+if(syncRetryBtn)syncRetryBtn.addEventListener("click",function(){
+  if(accessRevoked){attemptAccessRecovery(true);return;}
+  if(!syncUnsubscribe&&currentUser&&db){firstSnapshotDone=false;startSync();}
+  flushPersist().then(function(ok){
+    toast(ok?"Sincronizado con el equipo.":"Todavía no se pudo sincronizar. "+(lastSyncError||"Revisa tu conexión."));
+    refreshSyncPill();
+  });
+});
+var retryAccessBtn=document.getElementById("btnRetryAccess");
+if(retryAccessBtn)retryAccessBtn.addEventListener("click",function(){attemptAccessRecovery(true);});
 
 /* ===== Avance ===== */
+function stepStateText(s){
+  if(s.done)return "✓ Completado"+(s.doneAt?" el "+fmtDate(s.doneAt):"");
+  if(!s.dueDate)return "Pendiente · sin fecha";
+  if(s.dueDate<todayLocal())return "Pendiente · venció el "+fmtDate(s.dueDate);
+  if(s.dueDate===todayLocal())return "Pendiente · vence hoy";
+  return "Pendiente · vence el "+fmtDate(s.dueDate);
+}
+function contentCounts(steps){
+  var c={comments:0,docs:0,tables:0};
+  (steps||[]).forEach(function(s){
+    c.comments+=(s.comments||[]).length;c.docs+=(s.docs||[]).length;
+    if(s.table)c.tables++;
+  });
+  return c;
+}
+function contentCountsText(c,photos){
+  var parts=[];
+  if(c.comments)parts.push(c.comments+(c.comments===1?" comentario":" comentarios"));
+  if(c.docs)parts.push(c.docs+(c.docs===1?" documento/adjunto":" documentos/adjuntos"));
+  if(c.tables)parts.push(c.tables+(c.tables===1?" tabla":" tablas"));
+  if(photos)parts.push(photos+(photos===1?" foto/archivo de referencia":" fotos/archivos de referencia"));
+  return parts.length?(" También se borrarán "+parts.join(", ")+"."):"";
+}
 function counts(project){
   var total=0,done=0;
   project.stages.forEach(function(st){st.steps.forEach(function(s){total++;if(s.done)done++;});});
@@ -2228,13 +2701,14 @@ function hashForView(){
 function viewFromHash(){
   var h=String(location.hash||"");
   var m=h.match(/^#\/proyecto\/(.+)$/);
-  if(m)return {name:"project",projectId:decodeURIComponent(m[1])};
+  if(m){try{return {name:"project",projectId:decodeURIComponent(m[1])};}
+    catch(e){return {name:"home",projectId:null};}}
   if(h==="#/usuarios")return {name:"users",projectId:null};
   if(h==="#/actividad")return {name:"activity",projectId:null};
   return {name:"home",projectId:null};
 }
-function syncHash(sameView){
-  if(applyingHash)return;
+function syncHash(sameView,force){
+  if(applyingHash&&!force)return;
   var target=hashForView();
   if(location.hash===target){hashInitialized=true;return;}
   try{
@@ -2243,23 +2717,29 @@ function syncHash(sameView){
   }catch(e){location.hash=target;}
   hashInitialized=true;
 }
-window.addEventListener("hashchange",function(){
+window.addEventListener("hashchange",async function(){
   var target=viewFromHash();
   if(target.name==="project"&&!findProject(target.projectId)){
     pendingHashProject=target.projectId;return;
   }
   if(viewKey()===target.name+":"+(target.projectId||""))return;
+  if(typeof confirmUnsentCommentInView==="function"
+      &&!await confirmUnsentCommentInView()){
+    syncHash(true,true);return;
+  }
   flushDeferredBeforeNavigation();
   view=target;openStepId=null;reorderStageId=null;
   applyingHash=true;render();applyingHash=false;
 });
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
+  if(appDialogState||appDialogQueue.length)return true;
   if(openStepId&&openStepMode!=="detail")return true;
   var ae=document.activeElement;
   return !!(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")
     ||ae.classList.contains("f-owner")||ae.classList.contains("f-due")||ae.classList.contains("f-caption")||ae.classList.contains("f-user-name")
     ||ae.classList.contains("f-comment")||ae.classList.contains("f-doc-title")||ae.classList.contains("f-doc-url")
+    ||ae.classList.contains("f-table-cell")
     ||ae.id==="npName"||ae.id==="npDesc"||ae.id==="npStages"
     ||ae.id==="newUserEmail"||ae.id==="newUserName"||ae.id==="newUserRole"));
 }
@@ -2283,11 +2763,20 @@ function copyStepFields(step){
 function mergeDeferredRemote(opts){
   opts=opts||{};
   if(!deferredRemote)return false;
-  var remote=deferredRemote;deferredRemote=null;
-  var res=mergeStates3(baseState||remote,state,remote);
-  baseState=cloneJSON(remote);lastRemoteStamp=remote.updatedAt||"";
+  /* Snapshot diferido viejo: si la base ya avanzó más allá de él
+     (otro snapshot o un guardado), se invalida; la base nunca
+     retrocede a una versión anterior. */
+  if(deferredRemoteSeq&&deferredRemoteSeq<=baseSeq){
+    deferredRemote=null;deferredRemoteSeq=0;return false;
+  }
+  var remote=deferredRemote,seq=deferredRemoteSeq;
+  deferredRemote=null;deferredRemoteSeq=0;
+  var ancestor=baseState||initialLocalState||remote;
+  var res=mergeStates3(ancestor,state,remote);
+  baseState=cloneJSON(remote);baseSeq=Math.max(baseSeq,seq);saveBaseState();
+  lastRemoteStamp=remote.updatedAt||"";
   state=ensureStateShape(res.state);
-  notifyConflicts(res.conflicts);
+  if(res.conflicts.length)notifyConflicts(res.conflicts);
   if(opts.deletedStepId){
     var del=findStepInState(opts.deletedStepId);
     if(del)del.stage.steps=del.stage.steps.filter(function(x){return x.id!==opts.deletedStepId;});
@@ -2295,15 +2784,18 @@ function mergeDeferredRemote(opts){
   if(opts.preserveStep){
     var loc=findStepInState(opts.preserveStep.id);
     if(loc){
-      ["title","value","owner","dueDate","done","doneBy","doneByEmail","doneAt","table"].forEach(function(k){
-        loc.step[k]=opts.preserveStep[k];
+      /* Solo campos tocados (dirty) o de la acción en curso: un campo
+         no tocado conserva el valor remoto recién fusionado. */
+      var fields=opts.preserveFields||["title","value","owner","dueDate","done","doneBy","doneByEmail","doneAt","table"];
+      fields.forEach(function(k){
+        if(opts.preserveStep[k]!==undefined)loc.step[k]=cloneJSON(opts.preserveStep[k]);
       });
       ["comments","docs"].forEach(function(k){
         var excluded={};
         ((k==="comments"?opts.deletedCommentIds:opts.deletedDocIds)||[]).forEach(function(id){excluded[id]=true;});
         loc.step[k]=(loc.step[k]||[]).filter(function(x){return !excluded[x.id];});
       });
-    }else if(opts.preserveStageId){
+    }else if(opts.preserveStageId&&opts.preserveIsNew){
       var st=null;
       (state.projects||[]).forEach(function(pr){(pr.stages||[]).forEach(function(x){
         if(x.id===opts.preserveStageId)st=x;});});
@@ -2346,12 +2838,36 @@ function mergeDeferredRemote(opts){
   saveLocal();
   return true;
 }
+function collectEditorDirty(stepId){
+  var node=document.querySelector('[data-step="'+cssEscapeValue(stepId)+'"]');
+  var loc=findStepInState(stepId);
+  if(!node||!loc)return {fields:[],values:{}};
+  var map={title:".f-title",value:".f-value",owner:".f-owner",dueDate:".f-due"};
+  var fields=[],values={};
+  Object.keys(map).forEach(function(k){
+    var inp=node.querySelector(map[k]);
+    if(!inp)return;
+    var v=k==="title"?inp.value.trim():inp.value;
+    if(k==="dueDate")v=validDateValue(v);
+    if(String(loc.step[k]||"")!==String(v||"")){fields.push(k);values[k]=v;}
+  });
+  return {fields:fields,values:values};
+}
 function flushDeferredBeforeNavigation(){
   if(!deferredRemote)return;
-  var loc=openStepId?findStepInState(openStepId):null;
   var beforeFlush=cloneJSON(state);
-  if(mergeDeferredRemote(loc?{preserveStep:copyStepFields(loc.step),preserveStageId:loc.stage.id}:{})
-      &&!stateContentEqual(state,beforeFlush))persist();
+  var opts={};
+  if(openStepId){
+    var dirty=collectEditorDirty(openStepId);
+    if(dirty.fields.length){
+      var loc=findStepInState(openStepId);
+      var preserve=copyStepFields(loc?loc.step:{id:openStepId});
+      dirty.fields.forEach(function(k){preserve[k]=dirty.values[k];});
+      opts={preserveStep:preserve,preserveFields:dirty.fields,
+        preserveStageId:loc?loc.stage.id:null};
+    }
+  }
+  if(mergeDeferredRemote(opts)&&!stateContentEqual(state,beforeFlush))persist();
 }
 function rememberOpenStages(el){
   el.querySelectorAll("details[data-stage-key]").forEach(function(d){
@@ -2384,19 +2900,19 @@ function captureFocus(el){
   var stepNode=ae.closest?ae.closest("[data-step]"):null;
   var draftClass=["f-title","f-value","f-owner","f-due","f-comment","f-doc-title","f-doc-url"].filter(function(c){return ae.classList&&ae.classList.contains(c);})[0];
   if(stepNode&&ae.classList&&ae.classList.contains("f-table-cell"))
-    cap.selector='[data-step="'+stepNode.getAttribute("data-step")+'"] [data-table-row="'+ae.getAttribute("data-table-row")+'"][data-table-col="'+ae.getAttribute("data-table-col")+'"]';
+    cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] [data-table-row="'+cssEscapeValue(ae.getAttribute("data-table-row"))+'"][data-table-col="'+cssEscapeValue(ae.getAttribute("data-table-col"))+'"]';
   else if(stepNode&&ae.hasAttribute&&ae.hasAttribute("data-table-custom-cols"))
-    cap.selector='[data-step="'+stepNode.getAttribute("data-step")+'"] [data-table-custom-cols]';
+    cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] [data-table-custom-cols]';
   else if(stepNode&&ae.hasAttribute&&ae.hasAttribute("data-table-custom-rows"))
-    cap.selector='[data-step="'+stepNode.getAttribute("data-step")+'"] [data-table-custom-rows]';
-  else if(stepNode&&draftClass)cap.selector='[data-step="'+stepNode.getAttribute("data-step")+'"] .'+draftClass;
+    cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] [data-table-custom-rows]';
+  else if(stepNode&&draftClass)cap.selector='[data-step="'+cssEscapeValue(stepNode.getAttribute("data-step"))+'"] .'+draftClass;
   else if(ae.classList&&ae.classList.contains("f-caption"))
-    cap.selector='[data-photo-caption="'+ae.getAttribute("data-photo-caption")+'"]';
+    cap.selector='[data-photo-caption="'+cssEscapeValue(ae.getAttribute("data-photo-caption"))+'"]';
   else if(ae.classList&&ae.classList.contains("f-user-name"))
-    cap.selector='[data-name-for="'+ae.getAttribute("data-name-for")+'"]';
+    cap.selector='[data-name-for="'+cssEscapeValue(ae.getAttribute("data-name-for"))+'"]';
   else if(ae.getAttribute&&ae.getAttribute("data-role-for"))
-    cap.selector='[data-role-for="'+ae.getAttribute("data-role-for")+'"]';
-  else if(ae.id)cap.selector="#"+ae.id;
+    cap.selector='[data-role-for="'+cssEscapeValue(ae.getAttribute("data-role-for"))+'"]';
+  else if(ae.id)cap.selector="#"+cssEscapeValue(ae.id);
   return cap.selector?cap:null;
 }
 function restoreFocus(el,cap){
@@ -2424,7 +2940,7 @@ function render(opts){
   var draftsCap=preserve?captureDrafts(el):null;
   var anchorId=openStepId,anchorTop=null;
   if(preserve&&anchorId){
-    var anchorNode=el.querySelector('[data-step="'+anchorId+'"]');
+    var anchorNode=el.querySelector('[data-step="'+cssEscapeValue(anchorId)+'"]');
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
   if(!sameView){openStepId=null;reorderStageId=null;}
@@ -2439,7 +2955,7 @@ function render(opts){
   if(preserve){
     var targetY=scrollY;
     if(anchorId&&anchorTop!==null){
-      var newAnchor=el.querySelector('[data-step="'+anchorId+'"]');
+      var newAnchor=el.querySelector('[data-step="'+cssEscapeValue(anchorId)+'"]');
       if(newAnchor)targetY=scrollY+(newAnchor.getBoundingClientRect().top-anchorTop);
     }
     window.scrollTo(0,Math.max(0,targetY));
@@ -2454,34 +2970,49 @@ function render(opts){
 function adminCount(){
   return Object.keys(usersRoles).filter(function(e){return usersRoles[e].role==="admin";}).length;
 }
+function inviteMessage(email,role){
+  return "Hola, ya tienes acceso a Proyectos de Baja Care Supplies como "
+    +(ROLE_LABELS[role]||role)+". Entra con tu correo de Google "+email
+    +" en https://tablero-baja-care-supplies.vercel.app/ y toca Continuar con Google.";
+}
+function copyInvite(email,role){
+  var text=inviteMessage(email,role);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast("Invitación copiada para "+email+". Pégala en WhatsApp o correo.");
+    }).catch(function(){appAlert(text,"Mensaje de invitación");});
+  }else appAlert(text,"Mensaje de invitación");
+}
 function renderUsers(el){
   var emails=Object.keys(usersRoles).sort(function(a,b){
     if(a===SEED_ADMIN_EMAIL)return -1;if(b===SEED_ADMIN_EMAIL)return 1;return a<b?-1:1;});
   var myEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBackUsers">← Proyectos</button></div>'
     +'<div class="page-head"><div><h2 class="view-title">Usuarios</h2>'
-    +'<p class="view-sub">Quién entra a la app y con qué rol. Los cambios sincronizan con el equipo.</p></div></div>'
+    +'<p class="view-sub">Quién entra a la app y con qué rol ('+emails.length+' de '+MAX_USERS+' usuarios). Los cambios sincronizan con el equipo.</p></div></div>'
     +'<div class="users-card"><div class="users-head"><span>Usuario</span><span>Rol</span><span>Acceso</span></div>';
   emails.forEach(function(email){
-    var entry=usersRoles[email],isMe=email===myEmail;
+    var entry=usersRoles[email],isMe=email===myEmail,isSeed=email===SEED_ADMIN_EMAIL;
     html+='<div class="user-row"><div>'
       +'<input class="f-user-name" type="text" maxlength="80" placeholder="Nombre (toca para editar)" autocomplete="off"'
       +' data-name-for="'+esc(email)+'" aria-label="Nombre de '+esc(email)+'" value="'+esc(entry.name||"")+'">'
       +'<span class="user-email">'+esc(email)+(isMe?' · tú':'')
       +(email===SEED_ADMIN_EMAIL?' · cuenta principal':'')+'</span>'
       +'<span class="user-save-note" data-name-note-for="'+esc(email)+'" aria-live="polite"></span></div>'
-      +'<select data-role-for="'+esc(email)+'" aria-label="Rol de '+esc(email)+'"'+(isMe?' disabled title="No puedes quitarte tu propio rol de Administrador"':'')+'>'
+      +'<select data-role-for="'+esc(email)+'" aria-label="Rol de '+esc(email)+'"'+(isSeed?' disabled title="La cuenta principal siempre es Administrador"':isMe?' disabled title="No puedes quitarte tu propio rol de Administrador"':'')+'>'
       +Object.keys(ROLE_LABELS).map(function(r){
           return '<option value="'+r+'"'+(entry.role===r?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
       +'</select>'
-      +(isMe?'<span class="users-note">Administrador principal</span>'
-             :'<button type="button" class="btn-soft" data-remove-user="'+esc(email)+'" style="color:#9c1128;justify-self:start;min-height:44px">Quitar acceso</button>')
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+      +(isSeed?'<span class="users-note">Cuenta principal protegida</span>'
+        :isMe?'<span class="users-note">Tu cuenta</span>'
+        :'<button type="button" class="btn-soft" data-remove-user="'+esc(email)+'" style="color:#9c1128;min-height:44px">Quitar acceso</button>')
+      +'<button type="button" class="btn-link" data-copy-invite="'+esc(email)+'">Copiar invitación</button></div>'
       +'</div>';
   });
-  html+='</div>'
-    +'<p class="users-note" style="margin:-4px 0 16px"><b>Para editar un nombre, toca su cuadro y escribe:</b> se guarda solo. El correo no se edita porque es la llave de acceso: para cambiarlo, quita el acceso y agrega el correo nuevo.</p>'
+  html+='<p class="users-note users-help"><b>Para editar un nombre, toca su cuadro y escribe</b> (máx. 80 caracteres): se guarda solo. El correo no se edita porque es la llave de acceso: para cambiarlo, quita el acceso y agrega el correo nuevo. La cuenta principal siempre queda como Administrador.</p></div>'
     +'<div class="form-card"><h3 style="margin:0 0 4px;font-size:16px">Agregar usuario</h3>'
-    +'<p class="users-note" style="margin-bottom:14px">Escribe el correo de Google con el que la persona va a entrar y elige su rol.</p>'
+    +'<p class="users-note" style="margin-bottom:14px">Escribe el correo de Google exacto con el que la persona va a entrar y elige su rol. Máximo '+MAX_USERS+' usuarios.</p>'
     +'<div class="users-form">'
     +'<label>Correo<input id="newUserEmail" type="email" placeholder="nombre@empresa.com" autocomplete="off"></label>'
     +'<label>Nombre (opcional)<input id="newUserName" type="text" placeholder="Ej. Ana López"></label>'
@@ -2489,21 +3020,25 @@ function renderUsers(el){
     +Object.keys(ROLE_LABELS).map(function(r){
         return '<option value="'+r+'"'+(r==="colaborador"?' selected':'')+'>'+ROLE_LABELS[r]+'</option>';}).join("")
     +'</select></label>'
-    +'<button type="button" class="btn-main" id="btnAddUser" style="height:40px">Agregar</button>'
+    +'<button type="button" class="btn-main" id="btnAddUser" style="min-height:44px">Agregar</button>'
     +'</div></div>'
     +'<div class="form-card"><p class="users-note"><b>Roles:</b> '
     +'<b>Administrador</b> hace todo, incluido controlar usuarios. '
-    +'<b>Supervisor</b> crea y edita proyectos, etapas y pasos, completa, desmarca, borra pasos y maneja fotos; no controla usuarios. '
-    +'<b>Colaborador</b> ve los proyectos, llena información, responsable y fecha, completa pasos, comenta, adjunta documentos, edita tablas y agrega fotos de referencia; no borra pasos ni tablas, no desmarca, no cambia portada y no crea proyectos ni etapas.</p>'
+    +'<b>Supervisor</b> crea proyectos, etapas y pasos; renombra y reordena; completa y desmarca; borra pasos, tablas, comentarios y documentos; maneja portada y fotos; archiva y restaura. No controla usuarios ni borra proyectos. '
+    +'<b>Colaborador</b> ve y exporta proyectos, llena información, responsable y fecha, completa pasos (no desmarca), comenta, adjunta documentos, crea y edita tablas (no las borra), agrega fotos de referencia y edita descripciones, y puede borrar sus propios comentarios, documentos y fotos. No crea proyectos, etapas ni pasos; no renombra pasos; no reordena; no borra pasos; no cambia portada; no archiva.</p>'
+    +'<p class="users-note" style="margin-top:10px"><b>Nota:</b> los roles se aplican en la pantalla de la app; las reglas de Firestore controlan el acceso al documento compartido, no cada botón por separado.</p>'
     +'<p class="users-note" style="margin-top:10px"><b>Acceso:</b> un correo agregado aquí puede entrar con Google y su rol controla qué puede hacer. Si le quitas el acceso, ya no podrá entrar.</p></div>';
   el.innerHTML=html;
-  document.getElementById("btnBackUsers").addEventListener("click",function(){flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
+  document.getElementById("btnBackUsers").addEventListener("click",async function(){
+    if(!await confirmUnsentCommentInView())return;
+    flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
   el.querySelectorAll("[data-name-for]").forEach(function(inp){
     var email=inp.getAttribute("data-name-for");
-    var note=el.querySelector('[data-name-note-for="'+email+'"]');
+    var note=el.querySelector('[data-name-note-for="'+cssEscapeValue(email)+'"]');
     var timer=null,focusName=usersRoles[email]?usersRoles[email].name:"",loggedName=focusName,savedName=focusName;
     function applyName(){
       if(!usersRoles[email])return "";
+      if(editingBlockedReason("edit"))return usersRoles[email].name;
       usersRoles[email].name=inp.value.trim();
       saveLocalUsersRoles();
       if(email===myEmail)updateUserHeader();
@@ -2516,7 +3051,7 @@ function renderUsers(el){
         if(note&&note.textContent){note.textContent="✓ Guardado";note.classList.add("saved");}
         return;
       }
-      if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+      if(note){note.textContent="Sincronizando…";note.classList.remove("saved");}
       var logEntry=null;
       if(logChange&&name!==loggedName){
         logEntry={campo:"Nombre de "+email,anterior:loggedName||"(sin nombre)",nuevo:name||"(sin nombre)",accion:"modificar"};
@@ -2527,7 +3062,7 @@ function renderUsers(el){
       savedName=name;
       persistUsersRoles(logEntry).then(function(synced){
         if(note){
-          note.textContent=synced?"✓ Guardado":"Guardado en este equipo";
+          note.textContent=synced?"✓ Sincronizado":"Guardado en este equipo · pendiente";
           note.classList.toggle("saved",!!synced);
         }
       });
@@ -2535,7 +3070,7 @@ function renderUsers(el){
     inp.addEventListener("focus",function(){focusName=usersRoles[email]?usersRoles[email].name:"";loggedName=focusName;savedName=focusName;});
     inp.addEventListener("input",function(){
       applyName();
-      if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+      if(note){note.textContent="Sincronizando…";note.classList.remove("saved");}
       clearTimeout(timer);timer=setTimeout(function(){flushName(false);},650);
     });
     inp.addEventListener("change",function(){flushName(true);});
@@ -2543,12 +3078,19 @@ function renderUsers(el){
   });
   el.querySelectorAll("[data-role-for]").forEach(function(sel){
     sel.addEventListener("change",async function(){
-      var email=sel.getAttribute("data-role-for"),newRole=sel.value,oldRole=usersRoles[email].role;
+      var email=sel.getAttribute("data-role-for"),newRole=sel.value;
+      if(editingBlockedReason("edit")){denyAction();render();return;}
+      if(email===SEED_ADMIN_EMAIL){toast("La cuenta principal siempre es Administrador.");render();return;}
+      if(!usersRoles[email]){toast("Ese usuario ya no está en la lista.");render();return;}
+      var oldRole=usersRoles[email].role;
       if(email===myEmail){toast("No puedes quitarte tu propio rol de Administrador.");render();return;}
       if(oldRole==="admin"&&newRole!=="admin"&&adminCount()<=1){
         toast("Debe quedar al menos un Administrador.");render();return;}
       if(newRole==="admin"&&oldRole!=="admin"&&!await appConfirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?","Dar rol de Administrador","Continuar")){render();return;}
       if(newRole!==oldRole&&!await appConfirm("¿Cambiar el rol de "+email+" de "+ROLE_LABELS[oldRole]+" a "+ROLE_LABELS[newRole]+"? El cambio aplica de inmediato.","Cambiar rol","Cambiar rol")){render();return;}
+      flushDeferredBeforeNavigation();
+      if(!usersRoles[email]){toast("Ese usuario ya no está en la lista; no se cambió nada.");render();return;}
+      if(usersRoles[email].role!==oldRole){toast("Otro Administrador ya cambió ese rol; revisa la lista actualizada.");render();return;}
       usersRoles[email].role=newRole;
       persistUsersRoles({campo:"Rol de "+email,anterior:ROLE_LABELS[oldRole],nuevo:ROLE_LABELS[newRole],accion:"modificar"});
       logActivity("usuario","Rol de "+email+": "+ROLE_LABELS[newRole],null);persist();
@@ -2558,15 +3100,27 @@ function renderUsers(el){
   el.querySelectorAll("[data-remove-user]").forEach(function(b){
     b.addEventListener("click",async function(){
       var email=b.getAttribute("data-remove-user");
+      if(editingBlockedReason("edit")){denyAction();return;}
+      if(email===SEED_ADMIN_EMAIL){toast("La cuenta principal no se puede quitar.");return;}
       if(email===myEmail){toast("No puedes quitarte tu propio acceso.");return;}
+      if(!usersRoles[email]){toast("Ese usuario ya no está en la lista.");render();return;}
       if(usersRoles[email].role==="admin"&&adminCount()<=1){
         toast("Debe quedar al menos un Administrador.");return;}
       if(!await appConfirm("¿Quitar el acceso de "+email+"? Ya no podrá entrar a la app.","Quitar acceso","Quitar acceso",true))return;
+      flushDeferredBeforeNavigation();
+      if(!usersRoles[email]){toast("Ese acceso ya fue quitado.");render();return;}
       var oldRole=usersRoles[email].role;
       delete usersRoles[email];
       persistUsersRoles({campo:"Acceso de "+email,anterior:ROLE_LABELS[oldRole],nuevo:"Sin acceso",accion:"borrar"});
       logActivity("usuario","Acceso quitado: "+email,null);persist();
       render();toast("Acceso quitado: "+email);
+    });
+  });
+  el.querySelectorAll("[data-copy-invite]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var email=b.getAttribute("data-copy-invite");
+      var entry=usersRoles[email];
+      if(entry)copyInvite(email,entry.role);
     });
   });
   ["newUserEmail","newUserName"].forEach(function(id){
@@ -2578,13 +3132,19 @@ function renderUsers(el){
     var email=document.getElementById("newUserEmail").value.trim().toLowerCase();
     var name=document.getElementById("newUserName").value.trim().slice(0,80);
     var role=document.getElementById("newUserRole").value;
-    if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast("Escribe un correo válido.");return;}
+    if(editingBlockedReason("edit")){denyAction();return;}
+    if(!validEmailStrict(email)){toast("Escribe un correo válido y completo, ej. nombre@empresa.com.");return;}
     if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Edita su nombre o rol directo en la lista.");return;}
+    if(Object.keys(usersRoles).length>=MAX_USERS){toast("Ya hay "+MAX_USERS+" usuarios, el máximo. Quita un acceso para agregar otro.");return;}
     if(role==="admin"&&!await appConfirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?","Dar rol de Administrador","Continuar"))return;
+    flushDeferredBeforeNavigation();
+    if(usersRoles[email]){toast("Ese correo ya fue agregado por otro Administrador.");render();return;}
+    if(Object.keys(usersRoles).length>=MAX_USERS){toast("Ya se alcanzó el máximo de "+MAX_USERS+" usuarios.");render();return;}
     usersRoles[email]={role:role,name:name};
     persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
     logActivity("usuario","Usuario agregado: "+email+" ("+ROLE_LABELS[role]+")",null);persist();
-    render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Ya puede entrar con Google.");
+    render();toast("Usuario agregado: "+email+" ("+ROLE_LABELS[role]+"). Ya puede entrar con Google.",
+      "Copiar invitación",function(){copyInvite(email,role);});
   });
 }
 
@@ -2626,7 +3186,17 @@ function projectThumb(p){
 var MAX_REFERENCE_PHOTOS=12;
 var MAX_STATE_BYTES=880*1024;
 function dataUrlBytes(src){return Math.round(String(src||"").length*3/4);}
-function estimatedStateBytes(){try{return JSON.stringify(state).length;}catch(e){return 0;}}
+function byteLengthOf(value){
+  try{
+    var text=JSON.stringify(pruneUndefined(value));
+    if(window.TextEncoder)return new TextEncoder().encode(text).length;
+    return unescape(encodeURIComponent(text)).length;
+  }catch(e){return 0;}
+}
+function estimatedStateBytes(){
+  /* Bytes reales UTF-8 de todo el documento compartido. */
+  return byteLengthOf({multiproyectos:state,usuariosRoles:usersRoles});
+}
 function loadImageBitmap(file){
   if(window.createImageBitmap){
     return createImageBitmap(file,{imageOrientation:"from-image"}).catch(function(){return createImageBitmap(file);});
@@ -2678,9 +3248,7 @@ function stateAvailableBytes(){
   return Math.max(0,MAX_STATE_BYTES-estimatedStateBytes());
 }
 function attachmentFitsState(item){
-  var extra=0;
-  try{extra=JSON.stringify(item).length+1;}catch(e){return false;}
-  return estimatedStateBytes()+extra<=MAX_STATE_BYTES;
+  return estimatedStateBytes()+byteLengthOf(item)+1<=MAX_STATE_BYTES;
 }
 function attachmentTooBigMessage(itemBytes){
   return "Este archivo ocuparía unos "+fmtBytes(itemBytes)+" ya guardado y solo quedan unos "
@@ -2821,7 +3389,7 @@ function renderActivity(el){
   });
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBackActivity">← Proyectos</button></div>'
     +'<div class="page-head"><div><h2 class="view-title">Actividad reciente</h2>'
-    +'<p class="view-sub">Qué cambió en los proyectos, lo más reciente primero.</p></div>'
+    +'<p class="view-sub">Cambios principales registrados en los proyectos (completar, comentar, adjuntar, crear, borrar, reordenar y conflictos), lo más reciente primero.</p></div>'
     +'<div class="activity-filter"><label for="activityProject" style="font-size:13.5px;color:var(--muted);font-weight:600">Proyecto</label>'
     +'<select id="activityProject"><option value="">Todos</option>'
     +state.projects.map(function(p){
@@ -2842,7 +3410,8 @@ function renderActivity(el){
   });
   html+='</div>';
   el.innerHTML=html;
-  document.getElementById("btnBackActivity").addEventListener("click",function(){
+  document.getElementById("btnBackActivity").addEventListener("click",async function(){
+    if(!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
   document.getElementById("activityProject").addEventListener("change",function(){
     activityProjectFilter=this.value;render();});
@@ -2865,7 +3434,7 @@ function stepTableHtml(step,editing){
   var html='<div class="step-table-wrap"><table class="step-table" style="width:max(100%,'+(t.cols*104)+'px)"><thead><tr>';
   for(var c=0;c<t.cols;c++){
     html+=editing
-      ?'<th><input class="f-table-cell" data-table-row="0" data-table-col="'+c+'" maxlength="'+TABLE_CELL_MAX+'" value="'+esc(t.rows[0][c])+'" placeholder="Encabezado" aria-label="Encabezado columna '+(c+1)+'"></th>'
+      ?'<th><input class="f-table-cell" data-table-row="0" data-table-col="'+c+'" maxlength="'+TABLE_CELL_MAX+'" value="'+esc(t.rows[0][c])+'" placeholder="Encabezado ' +(c+1)+ '" aria-label="Encabezado columna '+(c+1)+'"></th>'
       :'<th class="'+(parseTableNumber(t.rows[1]&&t.rows[1][c])!==null?'num':'')+'">'+esc(t.rows[0][c]||"—")+'</th>';
   }
   html+='</tr></thead><tbody>';
@@ -2916,8 +3485,11 @@ function exportProjectCsv(p){
   a.download=slug+"-"+todayLocal()+".csv";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
-  toast("Excel descargado. Ábrelo con Excel; viene en formato CSV con acentos.");
+  toast("Archivo Excel (CSV) descargado: "+a.download+". Ábrelo con Excel; conserva los acentos.");
 }
+window.addEventListener("afterprint",function(){
+  var area=document.getElementById("printArea");if(area)area.innerHTML="";
+});
 function printProject(p){
   ensureStateShape(state);
   var c=counts(p);
@@ -2961,7 +3533,7 @@ function renderHome(el){
   activeProjects.forEach(function(p){var c=counts(p);totalSteps+=c.total;doneSteps+=c.done;pctSum+=c.pct;});
   var avg=totalSteps?Math.round(doneSteps*100/totalSteps):0;
   var html='<div class="page-head"><div><h2 class="view-title">Proyectos</h2>'
-    +'<p class="view-sub num">'+activeProjects.length+(activeProjects.length===1?' proyecto':' proyectos')
+    +'<p class="view-sub num">'+(!firstSnapshotDone?'Cargando proyectos del equipo… · ':'')+activeProjects.length+(activeProjects.length===1?' proyecto':' proyectos')
     +' · '+doneSteps+' de '+totalSteps+' pasos completados · avance total '+avg+'%</p></div>'
     +(can("createProject")?'<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button>':'')+'</div>'
     +'<div id="newProjectHost"></div>'
@@ -3008,7 +3580,7 @@ function renderHome(el){
       if(!can("archiveProject")){denyAction();return;}
       var proj=findProject(b.getAttribute("data-restore-project"));
       if(!proj)return;
-      proj.archived=false;delete proj.archivedAt;delete proj.archivedBy;
+      proj.archived=false;proj.archivedAt="";proj.archivedBy="";
       logActivity("archivar","Proyecto restaurado: "+proj.name,proj);
       persist({campo:"Proyecto restaurado: "+proj.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
       render();toast("Proyecto restaurado: "+proj.name);
@@ -3024,11 +3596,11 @@ function showNewProjectForm(){
   host.innerHTML='<div class="form-card" style="margin-top:14px">'
     +'<h3 style="margin:0 0 4px;font-size:17px">Nuevo proyecto</h3>'
     +'<p class="hint" style="margin:0 0 8px">Ponle nombre y etapas; los pasos los llenas dentro del proyecto.</p>'
-    +'<label for="npName">Nombre del proyecto</label><input id="npName" maxlength="160" placeholder="Ej. Gabinete de rayos X en Mexicali">'
-    +'<label for="npDesc">Descripción corta</label><input id="npDesc" maxlength="600" placeholder="Qué es y dónde">'
+    +'<label for="npName">Nombre del proyecto</label><input id="npName" maxlength="160" placeholder="Ej. Gabinete de rayos X en Mexicali (máx. 160)">'
+    +'<label for="npDesc">Descripción corta</label><input id="npDesc" maxlength="600" placeholder="Qué es y dónde (máx. 600)">'
     +'<label for="npStages">Etapas (una por renglón)</label>'
     +'<textarea id="npStages" rows="4">1. Definición\n2. Preparación\n3. Ejecución\n4. Cierre</textarea>'
-    +'<p class="hint">Cada etapa nace con un primer paso que puedes editar. Dentro del proyecto puedes agregar más etapas y pasos.</p>'
+    +'<p class="hint">Cada etapa nace con un primer paso que puedes editar. Máximo 50 etapas; dentro del proyecto puedes agregar más etapas y pasos.</p>'
     +'<div class="form-actions"><button type="button" class="btn-main" id="npCreate">Crear proyecto</button>'
     +'<button type="button" class="btn-soft" id="npCancel">Cancelar</button></div></div>';
   var npNameEl=document.getElementById("npName");
@@ -3041,6 +3613,8 @@ function showNewProjectForm(){
   });
   document.getElementById("npCancel").addEventListener("click",render);
   document.getElementById("npCreate").addEventListener("click",function(){
+    if(!can("createProject")){denyAction();return;}
+    flushDeferredBeforeNavigation();
     var name=document.getElementById("npName").value.trim().slice(0,160);
     if(!name){toast("Escribe el nombre del proyecto.");return;}
     if(state.projects.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
@@ -3096,6 +3670,11 @@ function bindGearMenus(root){
     document.addEventListener("keydown",function(e){
       if(e.key==="Escape")closeGearMenus();
     });
+    window.addEventListener("scroll",function(e){
+      if(e.target&&e.target.closest&&e.target.closest(".gear-menu"))return;
+      closeGearMenus();
+    },true);
+    window.addEventListener("resize",function(){closeGearMenus();});
   }
 }
 function gearMenu(label,items,visibleLabel){
@@ -3118,15 +3697,42 @@ function toggleReorderMode(stageId){
   else toast("Orden guardado.");
 }
 
+function unsentCommentBox(){
+  var boxes=document.querySelectorAll(".f-comment");
+  for(var i=0;i<boxes.length;i++)if(boxes[i].value.trim())return boxes[i];
+  return null;
+}
+async function confirmUnsentCommentInView(){
+  var box=unsentCommentBox();
+  if(!box)return true;
+  var result=await appDialog({
+    title:"Comentario sin enviar",
+    message:"Escribiste un comentario y todavía no lo publicaste:\n\n“"+box.value.trim().slice(0,240)+"”",
+    confirmLabel:"Publicar comentario",cancelLabel:"Descartar",
+    extraLabel:"Seguir editando"});
+  if(result==="extra"||result===null)return false;
+  if(result===true){
+    var node=box.closest("[data-step]");
+    var btn=node?node.querySelector("[data-add-comment]"):null;
+    if(btn)btn.click();else box.value="";
+    return true;
+  }
+  box.value="";
+  return true;
+}
 function renderProject(el,p){
   var c=counts(p);
   var canReorder=can("reorderStep");
   var last=lastActivity(p);
   var html='<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
+    +(p.archived?'<div class="archived-banner"><span><b>Proyecto archivado'+(p.archivedAt?" el "+esc(fmtDate(p.archivedAt)):"")
+      +'.</b> Es de solo lectura: puedes verlo y exportarlo, pero no editarlo hasta restaurarlo.</span>'
+      +(can("archiveProject")?'<button type="button" class="btn-main" id="btnRestoreArchived">Restaurar proyecto</button>':"")
+      +'</div>':"")
     +'<section class="project-head"><div class="project-head-top"><div class="cover-wrap">'+projectThumb(p)
     +'<input type="file" id="coverPhotoInput" accept="image/*" class="hidden"></div>'
     +'<div class="project-head-text" style="min-width:0"><h2>'+esc(p.name)+'</h2><p class="desc">'+esc(p.desc||"Sin descripción.")+'</p>'
-    +(p.archived?'<p class="desc"><b>Proyecto archivado</b>'+(p.archivedAt?' el '+esc(fmtDate(p.archivedAt)):'')+'. No cuenta en la lista principal.</p>':'')+'</div>'
+    +'</div>'
     +gearMenu("Opciones del proyecto",
         (can("renameProject")?'<button type="button" data-project-action="rename-project">Renombrar proyecto</button>':'')
         +(can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
@@ -3135,8 +3741,8 @@ function renderProject(el,p){
         +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':'')
         +(canReorder?'<button type="button" data-project-action="reorder">'+(reorderStageId?'Listo (salir de reordenar)':'Reordenar pasos de la etapa actual')+'</button>':'')
         +(can("exportProject")?'<div class="gear-sep"></div>'
-          +'<button type="button" data-project-action="export-csv">Exportar a Excel</button>'
-          +'<button type="button" data-project-action="export-pdf">Exportar / imprimir PDF</button>':'')
+          +'<button type="button" data-project-action="export-csv">Exportar Excel (CSV)</button>'
+          +'<button type="button" data-project-action="export-pdf">Exportar PDF (imprimir)</button>':'')
         +(can("archiveProject")?'<div class="gear-sep"></div>'
           +'<button type="button" data-project-action="'+(p.archived?'restore-project':'archive-project')+'">'
           +(p.archived?'Restaurar proyecto':'Archivar proyecto')+'</button>':'')
@@ -3209,9 +3815,11 @@ function renderProject(el,p){
         ? s.field
         : "Qué se acordó, qué quedó definido o el dato que deja este paso.";
       var dueClass=(!s.done&&s.dueDate)?(s.dueDate<todayLocal()?" due-overdue":s.dueDate===todayLocal()?" due-today":""):"";
-      var stateLine1=s.done?"✓ Completado"
-        :("Pendiente - "+(s.dueDate?fmtDate(s.dueDate):"sin fecha"));
-      var stateOwner=personShortName(s.owner,"")||(s.done?personShortName(s.doneBy,s.doneByEmail):"")||"Sin responsable";
+      var stateLine1=stepStateText(s);
+      var stateOwner=personShortName(s.owner,"")||"Sin responsable";
+      var completedBy=s.done?(personShortName(s.doneBy,s.doneByEmail)||"Equipo"):"";
+      var stateLine2=s.done?("Completado por "+completedBy)
+        :("Responsable: "+stateOwner);
       var lastComment=(s.comments||[]).length?s.comments[s.comments.length-1]:null;
       var metaMobile=[stateLine1,stateOwner,s.value||""].filter(Boolean).join(" · ");
       html+='<li class="step-item'+(s.done?" done":"")+'" data-stage="'+esc(st.id)+'" data-step="'+esc(s.id)+'">'
@@ -3228,11 +3836,11 @@ function renderProject(el,p){
               .filter(Boolean).join(' · ')+'</div>':'')
         +(lastComment?'<div class="step-last-comment">Último comentario: '+esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
           +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")+'</span></div>':'')
-        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'+esc(stateLine1)+'</span> · '+esc(stateOwner)
+        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'+esc(stateLine1)+'</span> · '+esc(stateLine2)
         +(s.value?' · '+esc(s.value):'')+'</div></div>'
         +'<div class="step-cell">'+esc(s.value||"Sin información todavía")+'</div>'
         +'<div class="step-state'+(s.done?" done":"")+'"><span class="state-line1'+dueClass+'">'+esc(stateLine1)+'</span>'
-        +'<span class="state-line2">'+esc(stateOwner)+(s.done&&s.doneAt?" · "+esc(fmtDate(s.doneAt)):"")+'</span></div>'
+        +'<span class="state-line2">'+esc(stateLine2)+'</span></div>'
         +gearMenu("Opciones del paso",
             '<button type="button" data-step-action="edit">'+(can("editStepTitle")?'Editar paso':'Editar información')+'</button>'
             +(s.done
@@ -3280,10 +3888,20 @@ function renderProject(el,p){
             +(canDeleteDetailComment?'<button type="button" class="btn-mini" data-delete-comment="'+esc(cm.id)+'">Borrar</button>':'')+'</div>';
         }).join("");
         html+='<div class="step-detail">'
+          +'<div class="detail-actions">'
+          +(can("editStepInfo")?'<button type="button" class="btn-main" data-step-mode="edit">Editar información</button>':'')
+          +(can("comment")?'<button type="button" class="btn-soft" data-step-mode="comment">Comentar</button>':'')
+          +(can("addDoc")?'<button type="button" class="btn-soft" data-step-mode="attach">Adjuntar documento</button>':'')
+          +(!s.table&&can("editTable")?'<button type="button" class="btn-soft" data-table-add>Agregar tabla</button>':'')
+          +(!s.done&&can("completeStep")?'<button type="button" class="btn-soft" data-detail-complete>✓ Completar</button>':'')
+          +(s.done&&can("undoStep")?'<button type="button" class="btn-soft" data-detail-undo>Desmarcar</button>':'')
+          +'<span class="spacer"></span><button type="button" class="btn-link" data-step-close>Cerrar</button>'
+          +'</div>'
           +'<dl class="detail-grid">'
           +'<div><dt>Información / resultado</dt><dd class="'+(s.value?"":"empty")+'">'+esc(s.value||"Sin información todavía")+'</dd></div>'
           +'<div><dt>Estado</dt><dd><span class="'+dueClass.trim()+'">'+esc(stateLine1)+'</span></dd></div>'
           +'<div><dt>Responsable</dt><dd class="'+(s.owner?"":"empty")+'">'+esc(stateOwner)+'</dd></div>'
+          +'<div><dt>Completado por</dt><dd class="'+(s.done?"":"empty")+'">'+esc(s.done?(completedBy+(s.doneAt?" · "+fmtDate(s.doneAt):"")):"Todavía no")+'</dd></div>'
           +'<div><dt>Fecha compromiso</dt><dd class="'+(s.dueDate?"":"empty")+'">'+esc(s.dueDate?fmtDate(s.dueDate):"Sin fecha")+'</dd></div>'
           +'</dl>'
           +(s.table
@@ -3293,9 +3911,9 @@ function renderProject(el,p){
               +(openStepMode==="table"&&can("editTable")
                 ?'<div class="table-tools"><span class="draft-note" data-table-note aria-live="polite">Se guarda solo al escribir.</span>'
                  +'<button type="button" class="btn-soft" data-table-add-row>+ Fila</button>'
-                 +'<button type="button" class="btn-soft" data-table-remove-row>− Fila</button>'
+                 +'<button type="button" class="btn-soft" data-table-remove-row'+(normalizeStepTable(s.table).rows.length<=TABLE_MIN_ROWS?' disabled title="La tabla debe conservar al menos '+TABLE_MIN_ROWS+' filas"':'')+'>− Fila</button>'
                  +'<button type="button" class="btn-soft" data-table-add-col>+ Columna</button>'
-                 +'<button type="button" class="btn-soft" data-table-remove-col>− Columna</button>'
+                 +'<button type="button" class="btn-soft" data-table-remove-col'+(normalizeStepTable(s.table).cols<=TABLE_MIN_COLS?' disabled title="La tabla debe conservar al menos '+TABLE_MIN_COLS+' columnas"':'')+'>− Columna</button>'
                  +'<span class="spacer"></span>'
                  +(can("deleteTable")?'<button type="button" class="btn-mini" data-table-delete>Borrar tabla</button>':'')
                  +'<button type="button" class="btn-main" data-table-done>Listo</button></div>'
@@ -3319,42 +3937,37 @@ function renderProject(el,p){
           +'<div class="step-subsection"><h4>Comentarios'+((s.comments||[]).length?' ('+s.comments.length+')':'')+'</h4>'
           +(detailComments||'<p class="empty-note">Sin comentarios todavía.</p>')
           +(openStepMode==="comment"&&can("comment")
-            ?'<div class="add-inline"><textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
+            ?'<div class="add-inline"><textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo, máx. 500 caracteres (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
              +'<button type="button" class="btn-soft" data-add-comment>Comentar</button></div>':'')
           +'</div>'
           +'<div class="step-subsection"><h4>Documentos y adjuntos'+((s.docs||[]).length?' ('+s.docs.length+')':'')+'</h4>'
           +(detailDocs||'<p class="empty-note">Sin documentos ni adjuntos todavía.</p>')
           +(openStepMode==="attach"&&can("addDoc")
-            ?'<div class="doc-form"><input class="f-doc-title" type="text" maxlength="120" placeholder="Título, ej. Cotización tomógrafo" aria-label="Título del documento">'
-             +'<input class="f-doc-url" type="url" placeholder="Link https://… (opcional si adjuntas archivo)" aria-label="Link del documento">'
+            ?'<div class="doc-form"><input class="f-doc-title" type="text" maxlength="120" placeholder="Título (máx. 120), ej. Cotización tomógrafo" aria-label="Título del documento">'
+             +'<input class="f-doc-url" type="url" placeholder="Link https://… máx. 2,000 caracteres (opcional si adjuntas archivo)" aria-label="Link del documento">'
              +'<button type="button" class="btn-soft" data-add-doc>Agregar link</button></div>'
              +'<div class="attach-actions"><input type="file" class="hidden" data-attach-input multiple accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
              +'<button type="button" class="btn-soft" data-attach-file>Adjuntar archivo</button>'
              +'<button type="button" class="btn-soft" data-paste-capture>Pegar captura (Ctrl+V)</button>'
              +'<span class="attach-hint">Foto, PDF o Excel. Imagen máx. 180 KB ya comprimida; PDF/Excel máx. 250 KB.</span></div>':'')
           +'</div>'
-          +'<div class="detail-actions">'
-          +(can("editStepInfo")?'<button type="button" class="btn-main" data-step-mode="edit">Editar información</button>':'')
-          +(can("comment")?'<button type="button" class="btn-soft" data-step-mode="comment">Comentar</button>':'')
-          +(can("addDoc")?'<button type="button" class="btn-soft" data-step-mode="attach">Adjuntar documento</button>':'')
-          +(!s.table&&can("editTable")?'<button type="button" class="btn-soft" data-table-add>Agregar tabla</button>':'')
-          +(!s.done&&can("completeStep")?'<button type="button" class="btn-soft" data-detail-complete>✓ Completar</button>':'')
-          +(s.done&&can("undoStep")?'<button type="button" class="btn-soft" data-detail-undo>Desmarcar</button>':'')
-          +'<span class="spacer"></span><button type="button" class="btn-link" data-step-close>Cerrar</button>'
-          +'</div></div>';
+          +'</div>';
       }else if(openStepId===s.id){
         html+='<div class="step-editor">'
           +'<div class="editor-head"><span class="draft-note" aria-live="polite">Se guarda solo al escribir.</span>'
           +'<button type="button" class="btn-link" data-step-close>Cerrar</button></div>'
           +'<label class="field"><span>Nombre del paso</span>'
-          +'<input class="f-title" type="text" maxlength="240" placeholder="Escribe el nombre de este paso, ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"'+(can("editStepTitle")?'':' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')+'></label>'
+          +'<input class="f-title" type="text" maxlength="240" placeholder="Nombre del paso (máx. 240), ej. Definir el alcance" value="'+esc(s.title||"")+'" aria-label="Nombre del paso"'+(can("editStepTitle")?'':' disabled title="Solo Supervisor o Administrador cambia el nombre del paso"')+'></label>'
           +(isGenericTitle?'<div class="field-help" style="margin-top:5px">Este es un paso de ejemplo: cambia el nombre por el paso real de esta etapa.</div>':'')
           +'<div class="owner-row"><label class="field"><span>Información / resultado de este paso</span>'
-          +'<div class="field-help">'+esc(infoHelp)+'</div>'
-          +'<input class="f-value" type="'+(s.type==="date"?"date":"text")+'" maxlength="2000" placeholder="Escribe aquí el resultado" value="'+esc(s.value||"")+'"></label>'
+          +'<div class="field-help">'+esc(infoHelp)+' Máx. 2,000 caracteres.</div>'
+          +(s.type==="date"
+            ?'<input class="f-value" type="date" value="'+esc(validDateValue(s.value))+'">'
+            :'<textarea class="f-value" rows="3" maxlength="2000" placeholder="Escribe aquí el resultado">'+esc(s.value||"")+'</textarea>')
+          +'</label>'
           +'<label class="field"><span>Responsable</span>'
           +'<div class="field-help">Quién lo hace o lo confirma.</div>'
-          +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label>'
+          +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio (máx. 160)" value="'+esc(s.owner||"")+'"></label>'
           +'<label class="field"><span>Fecha compromiso</span>'
           +'<div class="field-help">Para cuándo debe quedar.</div>'
           +'<input class="f-due" type="date" value="'+esc(s.dueDate||"")+'" aria-label="Fecha compromiso"></label></div>'
@@ -3387,8 +4000,8 @@ function renderProject(el,p){
                 +'</div></div>';}).join("")
             :'<p class="empty-note">Sin documentos. Adjunta una foto, PDF o Excel, pega una captura o agrega un link de Drive.</p>')
           +(can("addDoc")?'<div class="doc-form">'
-            +'<input class="f-doc-title" type="text" maxlength="120" placeholder="Título, ej. Cotización tomógrafo" aria-label="Título del documento">'
-            +'<input class="f-doc-url" type="url" placeholder="Link https://… (opcional si adjuntas archivo)" aria-label="Link del documento">'
+            +'<input class="f-doc-title" type="text" maxlength="120" placeholder="Título (máx. 120), ej. Cotización tomógrafo" aria-label="Título del documento">'
+            +'<input class="f-doc-url" type="url" placeholder="Link https://… máx. 2,000 caracteres (opcional si adjuntas archivo)" aria-label="Link del documento">'
             +'<button type="button" class="btn-soft" data-add-doc>Agregar link</button></div>'
             +'<div class="attach-actions">'
             +'<input type="file" class="hidden" data-attach-input multiple accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
@@ -3408,7 +4021,7 @@ function renderProject(el,p){
                 +'</div>';}).join("")
             :'<p class="empty-note">Sin comentarios todavía.</p>')
           +(can("comment")?'<div class="add-inline">'
-            +'<textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
+            +'<textarea class="f-comment" rows="2" maxlength="500" placeholder="Escribe un comentario corto para el equipo, máx. 500 caracteres (Enter para comentar)" aria-label="Nuevo comentario"></textarea>'
             +'<button type="button" class="btn-soft" data-add-comment>Comentar</button></div>':'')
           +'</div>'
           +'<div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
@@ -3445,7 +4058,7 @@ function renderProject(el,p){
           +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>';
       }
       return '<figure class="photo-card" style="margin:0">'+top
-        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción"'+(can("editCaption")?'':' disabled')+'>'
+        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción opcional (máx. 120)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción"'+(can("editCaption")?'':' disabled')+'>'
         +'<div class="photo-meta">'+esc((ph.addedBy||ph.addedByEmail)?("Agregado por "+personShortName(ph.addedBy,ph.addedByEmail)):"Referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
         +(canDeleteRef?'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar '+(ph.kind==="file"?'archivo':'foto')+'</button>':'')+'</figcaption></figure>';
     }).join("")+'</div>';
@@ -3463,7 +4076,17 @@ function renderProject(el,p){
       +'</ul></div></details>';
   }
   el.innerHTML=html;
-  document.getElementById("btnBack").addEventListener("click",function(){flushDeferredBeforeNavigation();openStepId=null;view={name:"home",projectId:null};render();});
+  document.getElementById("btnBack").addEventListener("click",async function(){
+    if(!await confirmUnsentCommentInView())return;
+    flushDeferredBeforeNavigation();openStepId=null;view={name:"home",projectId:null};render();});
+  var btnRestoreArchived=document.getElementById("btnRestoreArchived");
+  if(btnRestoreArchived)btnRestoreArchived.addEventListener("click",function(){
+    var proj=findProject(p.id);if(!proj)return;
+    proj.archived=false;proj.archivedAt="";proj.archivedBy="";
+    logActivity("archivar","Proyecto restaurado: "+proj.name,proj);
+    persist({campo:"Proyecto restaurado: "+proj.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
+    render();toast("Proyecto restaurado: "+proj.name+". Ya se puede editar.");
+  });
   var gotoPhotos=document.getElementById("btnGotoPhotos");
   if(gotoPhotos)gotoPhotos.addEventListener("click",function(){
     var sec=document.getElementById("photosSection");
@@ -3476,12 +4099,22 @@ function renderProject(el,p){
     b.addEventListener("click",async function(e){
       e.preventDefault();e.stopPropagation();closeGearMenus();
       if(!can("editStage")){denyAction();return;}
-      var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-stage-id");})[0];
+      var stageId=b.getAttribute("data-stage-id"),projectId=p.id;
+      var st=p.stages.filter(function(x){return x.id===stageId;})[0];
       if(!st)return;
-      var idx=p.stages.indexOf(st),action=b.getAttribute("data-stage-action");
+      var action=b.getAttribute("data-stage-action");
+      function resolveStage(){
+        flushDeferredBeforeNavigation();
+        var proj=findProject(projectId);if(!proj)return null;
+        p=proj;
+        st=proj.stages.filter(function(x){return x.id===stageId;})[0]||null;
+        return st;
+      }
       if(action==="rename"){
-        var name=await appPrompt("Renombrar etapa",st.name,"Nombre de la etapa");
-        if(!name||!name.trim()||name.trim()===st.name)return;
+        var name=await appPrompt("Renombrar etapa",st.name,"Nombre de la etapa (máx. 160)");
+        if(!name||!name.trim())return;
+        if(!resolveStage()){toast("Esa etapa ya no existe; no se renombró nada.");render();return;}
+        if(name.trim()===st.name)return;
         name=name.trim().slice(0,160);
         if(p.stages.some(function(x){return x.id!==st.id&&normalizeName(x.name)===normalizeName(name);})){
           toast("Ya hay otra etapa con ese nombre en este proyecto.");return;}
@@ -3490,6 +4123,8 @@ function renderProject(el,p){
         persist({campo:p.name+" · Etapa",anterior:oldName,nuevo:st.name,accion:"modificar",_activityLogged:true});
         render();toast("Etapa renombrada: "+st.name);
       }else if(action==="move-up"||action==="move-down"){
+        if(!resolveStage()){toast("Esa etapa ya no existe.");render();return;}
+        var idx=p.stages.indexOf(st);
         var target=idx+(action==="move-up"?-1:1);
         if(target<0||target>=p.stages.length)return;
         p.stages.splice(idx,1);p.stages.splice(target,0,st);
@@ -3500,7 +4135,10 @@ function renderProject(el,p){
       }else if(action==="delete"){
         if(p.stages.length<=1){toast("El proyecto debe conservar al menos una etapa.");return;}
         var warn=st.steps.length?(" Tiene "+st.steps.length+" paso(s) y también se borrarán."):"";
+        warn+=contentCountsText(contentCounts(st.steps),0);
         if(!await appConfirm("¿Borrar la etapa “"+st.name+"”?"+warn+" Esta acción no se puede deshacer.","Borrar etapa","Borrar etapa",true))return;
+        if(!resolveStage()){toast("Esa etapa ya fue borrada.");render();return;}
+        if(p.stages.length<=1){toast("El proyecto debe conservar al menos una etapa.");render();return;}
         p.stages=p.stages.filter(function(x){return x.id!==st.id;});
         if(openStepId&&!findStepInState(openStepId))openStepId=null;
         logActivity("etapa","Etapa borrada: "+st.name,p);
@@ -3527,7 +4165,13 @@ function renderProject(el,p){
     var file=coverInput.files&&coverInput.files[0];coverInput.value="";
     if(!file)return;
     toast("Comprimiendo foto…");
+    var coverProjectId=p.id;
     compressImageFile(file,1200,0.72,180*1024).then(async function(result){
+      flushDeferredBeforeNavigation();
+      var live=findProject(coverProjectId);
+      if(!live){toast("Ese proyecto ya no existe; la foto no se guardó.");render();return;}
+      p=live;
+      if(!can("coverPhoto")){denyAction();render();return;}
       var previous=p.cover||"";p.cover=result.src;
       if(stateWouldOverflow()){p.cover=previous;render();await appAlert(photoLimitMessage(),"No cabe la foto");return;}
       persist({campo:"Foto de portada de "+p.name,nuevo:"Foto actualizada ("+Math.round(result.bytes/1024)+" KB)",accion:"modificar"});
@@ -3538,10 +4182,19 @@ function renderProject(el,p){
     b.addEventListener("click",async function(){
       closeGearMenus();
       var action=b.getAttribute("data-project-action");
+      var projectId=p.id;
+      function resolveProject(){
+        flushDeferredBeforeNavigation();
+        var live=findProject(projectId);
+        if(live)p=live;
+        return live||null;
+      }
       if(action==="rename-project"){
         if(!can("renameProject")){denyAction();return;}
-        var newName=await appPrompt("Renombrar proyecto",p.name,"Nombre del proyecto");
-        if(!newName||!newName.trim()||newName.trim()===p.name)return;
+        var newName=await appPrompt("Renombrar proyecto",p.name,"Nombre del proyecto (máx. 160)");
+        if(!newName||!newName.trim())return;
+        if(!resolveProject()){toast("Ese proyecto ya no existe; no se renombró nada.");render();return;}
+        if(newName.trim()===p.name)return;
         newName=newName.trim().slice(0,160);
         var dup=state.projects.some(function(x){return x.id!==p.id&&normalizeName(x.name)===normalizeName(newName);});
         if(dup){toast("Ya existe un proyecto con ese nombre.");return;}
@@ -3553,7 +4206,11 @@ function renderProject(el,p){
       else if(action==="delete-project"){
         if(currentRole!=="admin"){denyAction();return;}
         var pc=counts(p);
-        if(!await appConfirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s). Esta acción no se puede deshacer.","Borrar proyecto","Borrar proyecto",true))return;
+        var allSteps=[];p.stages.forEach(function(st){allSteps=allSteps.concat(st.steps);});
+        var extra=contentCountsText(contentCounts(allSteps),projectPhotos(p).length);
+        if(!await appConfirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s)."+extra+" Esta acción no se puede deshacer.","Borrar proyecto","Borrar proyecto",true))return;
+        if(!resolveProject()){toast("Ese proyecto ya fue borrado.");view={name:"home",projectId:null};render();return;}
+        pc=counts(p);
         var deletedName=p.name,deletedId=p.id;
         state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
         logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
@@ -3565,6 +4222,7 @@ function renderProject(el,p){
       else if(action==="remove-cover"){
         if(!can("coverPhoto")){denyAction();return;}
         if(!await appConfirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto.","Quitar foto de portada","Quitar foto"))return;
+        if(!resolveProject()){toast("Ese proyecto ya no existe.");render();return;}
         p.cover="";
         persist({campo:"Foto de portada de "+p.name,anterior:"Foto personalizada",nuevo:"Sin foto personalizada",accion:"modificar"});
         render();toast("Foto de portada eliminada.");
@@ -3576,21 +4234,32 @@ function renderProject(el,p){
           ||(p.stages.filter(function(x){return x.steps.length>1;})[0]||{}).id;
         if(cur)toggleReorderMode(cur);else toast("No hay una etapa con más de un paso para reordenar.");
       }
-      else if(action==="export-csv"){if(!can("exportProject")){denyAction();return;}exportProjectCsv(p);}
-      else if(action==="export-pdf"){if(!can("exportProject")){denyAction();return;}printProject(p);}
+      else if(action==="export-csv"){if(!can("exportProject")){denyAction();return;}
+        if(resolveProject())exportProjectCsv(p);}
+      else if(action==="export-pdf"){if(!can("exportProject")){denyAction();return;}
+        if(resolveProject())printProject(p);}
       else if(action==="archive-project"){
         if(!can("archiveProject")){denyAction();return;}
-        if(!await appConfirm("¿Archivar el proyecto “"+p.name+"”? Saldrá de la lista principal y podrás restaurarlo desde Proyectos archivados.","Archivar proyecto","Archivar"))return;
+        if(!await appConfirm("¿Archivar el proyecto “"+p.name+"”? Saldrá de la lista principal, quedará de solo lectura y podrás restaurarlo desde Proyectos archivados.","Archivar proyecto","Archivar"))return;
+        if(!resolveProject()){toast("Ese proyecto ya no existe.");render();return;}
+        if(p.archived){toast("Ese proyecto ya está archivado.");render();return;}
         p.archived=true;p.archivedAt=todayLocal();
         p.archivedBy=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
         logActivity("archivar","Proyecto archivado: "+p.name,p);
         persist({campo:"Proyecto archivado: "+p.name,nuevo:"Archivado",accion:"modificar",_activityLogged:true});
         openStepId=null;reorderStageId=null;view={name:"home",projectId:null};render();
-        toast("Proyecto archivado: "+p.name);
+        toast("Proyecto archivado: "+p.name,"Deshacer",function(){
+          var live=findProject(projectId);if(!live||!live.archived)return;
+          live.archived=false;live.archivedAt="";live.archivedBy="";
+          logActivity("archivar","Proyecto restaurado: "+live.name,live);
+          persist({campo:"Proyecto restaurado: "+live.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
+          render();toast("Proyecto restaurado: "+live.name);
+        });
       }
       else if(action==="restore-project"){
         if(!can("archiveProject")){denyAction();return;}
-        p.archived=false;delete p.archivedAt;delete p.archivedBy;
+        if(!resolveProject()){toast("Ese proyecto ya no existe.");render();return;}
+        p.archived=false;p.archivedAt="";p.archivedBy="";
         logActivity("archivar","Proyecto restaurado: "+p.name,p);
         persist({campo:"Proyecto restaurado: "+p.name,nuevo:"Activo",accion:"modificar",_activityLogged:true});
         render();toast("Proyecto restaurado: "+p.name);
@@ -3617,7 +4286,10 @@ function renderProject(el,p){
     var added=0,failed=[];
     function next(i){
       if(i>=files.length){
-        if(added){
+        var liveEnd=findProject(p.id);if(liveEnd)p=liveEnd;
+        if(added&&liveEnd){
+          mergeDeferredRemote({});
+          liveEnd=findProject(p.id);if(liveEnd)p=liveEnd;
           logActivity("documento",added+" foto(s) o archivo(s) de referencia agregado(s) en "+p.name,p);
           persist({campo:"Fotos y archivos de referencia de "+p.name,nuevo:added+" agregado(s)",accion:"crear",_activityLogged:true});
         }
@@ -3630,6 +4302,13 @@ function renderProject(el,p){
         return;
       }
       processAttachmentFile(files[i],MAX_REFERENCE_IMAGE_BYTES).then(function(result){
+        var live=findProject(p.id);
+        if(!live){failed.push((files[i].name||"Archivo")+": el proyecto ya no existe.");next(files.length);return;}
+        p=live;
+        if(projectPhotos(p).length>=MAX_REFERENCE_PHOTOS){
+          failed.push((files[i].name||"Archivo")+": el proyecto ya llegó a "+MAX_REFERENCE_PHOTOS+" referencias.");
+          next(files.length);return;
+        }
         var item={id:uid("foto"),kind:result.kind,caption:"",
           addedBy:currentUser?(currentUser.displayName||currentUser.email):"",
           addedByEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
@@ -3637,7 +4316,7 @@ function renderProject(el,p){
         if(result.kind==="image"){item.src=result.src;}
         else{item.data=result.data;item.mime=result.mime;item.name=result.name;item.size=result.bytes;}
         if(!attachmentFitsState(item)){
-          failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(JSON.stringify(item).length));
+          failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(byteLengthOf(item)));
           next(files.length);return;
         }
         p.photos.push(item);added++;next(i+1);
@@ -3659,22 +4338,35 @@ function renderProject(el,p){
   });
   el.querySelectorAll("[data-photo-caption]").forEach(function(inp){
     var timer=null;
+    var captionDirty=false;
+    inp.addEventListener("input",function(){captionDirty=true;});
     function saveCaption(){
-      if(!can("editCaption"))return;
+      if(!can("editCaption")||!captionDirty)return;
+      var live=findProject(p.id);if(!live)return;p=live;
       var ph=(p.photos||[]).filter(function(x){return x.id===inp.getAttribute("data-photo-caption");})[0];
-      if(ph){ph.caption=inp.value.trim();saveLocal();persist();}
+      if(ph&&ph.caption!==inp.value.trim().slice(0,120)){
+        ph.caption=inp.value.trim().slice(0,120);saveLocal();persist();
+      }
+      captionDirty=false;
     }
     inp.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(saveCaption,650);});
     inp.addEventListener("change",saveCaption);
   });
   el.querySelectorAll("[data-delete-photo]").forEach(function(b){
     b.addEventListener("click",async function(){
+      if(editingBlockedReason("edit")){denyAction();return;}
       var item=(p.photos||[]).filter(function(x){return x.id===b.getAttribute("data-delete-photo");})[0];
       var mine=currentUser&&item&&item.addedByEmail===String(currentUser.email||"").trim().toLowerCase();
       if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
       var isFile=item&&item.kind==="file";
       if(!await appConfirm("¿Eliminar "+(isFile?"este archivo":"esta foto")+" de referencia? Se quitará de la app para todo el equipo.",
         "Eliminar referencia","Eliminar",true))return;
+      flushDeferredBeforeNavigation();
+      var live=findProject(p.id);
+      if(!live){toast("Ese proyecto ya no existe.");render();return;}
+      p=live;
+      if(!(p.photos||[]).some(function(x){return x.id===b.getAttribute("data-delete-photo");})){
+        toast("Esa referencia ya fue eliminada.");render();return;}
       p.photos=(p.photos||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-photo");});
       persist({campo:"Fotos y archivos de referencia de "+p.name,anterior:isFile?"Archivo de referencia":"Foto de referencia",nuevo:"Eliminado",accion:"modificar"});
       render();toast(isFile?"Archivo eliminado.":"Foto eliminada.");
@@ -3694,13 +4386,22 @@ function renderProject(el,p){
   var btnAddStage=document.getElementById("btnAddStage");
   if(btnAddStage)btnAddStage.addEventListener("click",async function(){
     if(!can("addStage")){denyAction();return;}
-    var name=await appPrompt("Agregar etapa","Etapa nueva","Nombre de la nueva etapa");
+    if(p.stages.length>=50){toast("Este proyecto ya tiene 50 etapas, el máximo.");return;}
+    var addStageProjectId=p.id;
+    var name=await appPrompt("Agregar etapa","Etapa nueva","Nombre de la nueva etapa (máx. 160)");
     if(!name||!name.trim())return;
+    flushDeferredBeforeNavigation();
+    var liveProject=findProject(addStageProjectId);
+    if(!liveProject){toast("Ese proyecto ya no existe; la etapa no se creó.");render();return;}
+    p=liveProject;
+    if(p.stages.length>=50){toast("Este proyecto ya tiene 50 etapas, el máximo.");render();return;}
     name=name.trim().slice(0,160);
     if(p.stages.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
       toast("Ya hay una etapa con ese nombre en este proyecto.");return;}
     var newStage={id:uid("etapa"),name:name.trim(),steps:[step(uid("paso"),"","Información / resultado de este paso")]};
     if(!mergeDeferredRemote({addStage:newStage,addStageProjectId:p.id}))p.stages.push(newStage);
+    if(!findProject(p.id)||!findProject(p.id).stages.some(function(x){return x.id===newStage.id;})){
+      toast("No se pudo agregar la etapa porque el proyecto cambió. Inténtalo de nuevo.");render();return;}
     openStageIds[stageKey(p.id,newStage.id)]=true;
     persist({campo:"Etapa nueva en "+p.name,nuevo:name.trim(),accion:"crear"});render();
     var newStageNode=document.getElementById("stage-"+newStage.id);
@@ -3709,12 +4410,15 @@ function renderProject(el,p){
   el.querySelectorAll("[data-add-step]").forEach(function(b){
     b.addEventListener("click",function(){
       if(!can("addStep")){denyAction();return;}
+      flushDeferredBeforeNavigation();
+      var live=findProject(p.id);if(live)p=live;
       var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-add-step");})[0];
+      if(!st){toast("Esa etapa ya no existe.");render();return;}
       var ns=step(uid("paso"),"","Información / resultado de este paso");
       if(!mergeDeferredRemote({addStep:ns,addStepStageId:st.id}))st.steps.push(ns);
       openStageIds[stageKey(p.id,st.id)]=true;openStepId=ns.id;openStepMode="edit";
       persist({campo:"Paso nuevo en "+p.name,nuevo:"(sin nombre todavía)",accion:"crear"});render();
-      var node=el.querySelector('[data-step="'+ns.id+'"] .f-title');
+      var node=el.querySelector('[data-step="'+cssEscapeValue(ns.id)+'"] .f-title');
       if(node){node.scrollIntoView({behavior:"smooth",block:"nearest"});
         try{node.focus({preventScroll:true});}catch(e){node.focus();}}
     });
@@ -3733,53 +4437,85 @@ function renderProject(el,p){
       if(loc){s=loc.step;st=loc.stage;p=loc.project;}
       return loc;
     }
-    function grab(){fresh();if(t){if(can("editStepTitle"))s.title=t.value.trim();s.value=v.value;s.owner=o.value;
-      if(due)s.dueDate=validDateValue(due.value);}}
+    /* Dirty tracking por campo: solo lo que esta persona tocó se
+       escribe sobre el estado vivo; un campo no tocado conserva el
+       valor que otro socio haya guardado mientras tanto. */
+    var dirtyFields={},initialFields={title:s.title||"",value:s.value||"",
+      owner:s.owner||"",dueDate:s.dueDate||""};
+    function fieldOf(inp){
+      if(inp===t)return "title";if(inp===v)return "value";
+      if(inp===o)return "owner";if(inp===due)return "dueDate";return "";
+    }
+    function grab(){
+      var loc=fresh();if(!loc||!t)return loc;
+      if(dirtyFields.title&&can("editStepTitle"))s.title=t.value.trim().slice(0,240);
+      if(dirtyFields.value)s.value=String(v.value||"").slice(0,2000);
+      if(dirtyFields.owner)s.owner=String(o.value||"").slice(0,160);
+      if(dirtyFields.dueDate&&due)s.dueDate=validDateValue(due.value);
+      return loc;
+    }
+    function preserveOpts(extraFields,extra,stageId){
+      var fields=Object.keys(dirtyFields);
+      (extraFields||[]).forEach(function(k){if(fields.indexOf(k)<0)fields.push(k);});
+      var opts={preserveStep:copyStepFields(s),preserveFields:fields,
+        preserveStageId:stageId||st.id};
+      if(extra)Object.keys(extra).forEach(function(k){opts[k]=extra[k];});
+      return opts;
+    }
     function autosave(){
-      grab();saveLocal();
-      if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+      if(!grab()){if(note)note.textContent="Este paso ya no existe en el proyecto.";return;}
+      saveLocal();
+      if(note){note.textContent="Sincronizando…";note.classList.remove("saved");}
       clearTimeout(node._draftTimer);
       node._draftTimer=setTimeout(function(){
         grab();persist();
-        if(note){note.textContent="✓ Guardado automáticamente";note.classList.add("saved");}
+        if(note){note.textContent="✓ Guardado automático";note.classList.add("saved");}
       },650);
     }
     if(t)[t,v,o,due].filter(Boolean).forEach(function(inp){
-      inp.addEventListener("input",autosave);
-      inp.addEventListener("change",function(){grab();persist();});
-      inp.addEventListener("blur",function(){
-        /* El snapshot diferido se fusiona al cerrar el editor; aquí
-           no se descarta ni se re-renderiza, para no mover a Gael. */
-        grab();persist();
+      inp.addEventListener("input",function(){
+        var f=fieldOf(inp);if(f)dirtyFields[f]=true;
+        autosave();
       });
+      function commitField(){
+        var f=fieldOf(inp);
+        if(!grab())return;
+        if(f&&dirtyFields[f]&&String(s[f]||"")!==String(initialFields[f]||"")){
+          var labels={title:"Nombre del paso",value:"Información del paso",
+            owner:"Responsable",dueDate:"Fecha compromiso"};
+          logActivity("modificar",labels[f]+" actualizado en "+(s.title||"Paso sin nombre"),p);
+          persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+            anterior:String(initialFields[f]||"(vacío)").slice(0,120),
+            nuevo:String(s[f]||"(vacío)").slice(0,120),accion:"modificar",_activityLogged:true});
+          initialFields[f]=s[f]||"";
+        }else persist();
+      }
+      inp.addEventListener("change",commitField);
+      inp.addEventListener("blur",commitField);
       inp.addEventListener("click",function(e){e.stopPropagation();});
     });
-    function closeEditor(){
+    async function closeEditor(){
+      if(!await confirmUnsentCommentInView())return;
       var beforeClose=cloneJSON(state);
-      if(typeof submitComment==="function")submitComment(true);
       grab();
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      mergeDeferredRemote(preserveOpts());
       /* Cerrar sin tocar nada no guarda: solo si el contenido cambió
          (comentario enviado, campo editado o fusión remota real). */
       if(!stateContentEqual(state,beforeClose))persist();
       openStepId=null;render();
     }
-    function openEditor(focusTitle){
+    async function openEditor(focusTitle){
       if(openStepId===s.id&&!focusTitle){closeEditor();return;}
+      if(openStepId&&openStepId!==s.id&&!await confirmUnsentCommentInView())return;
+      if(!fresh()){toast("Este paso ya no existe en el proyecto.");render();return;}
+      if(p.archived&&focusTitle){denyAction();focusTitle=false;}
       openStepMode=focusTitle?"edit":"detail";
-      /* Comentario escrito en otro paso sin dar Comentar: se envía
-         antes de cambiar de editor, no se pierde. */
-      el.querySelectorAll("[data-step]").forEach(function(other){
-        if(other.getAttribute("data-step")===s.id)return;
-        var ob=other.querySelector(".f-comment"),obtn=other.querySelector("[data-add-comment]");
-        if(ob&&obtn&&ob.value.trim())obtn.click();
-      });
       reorderStageId=null;
       openStepId=s.id;
       openStageIds[stageKey(p.id,st.id)]=true;
       render();
       if(focusTitle){
-        var node2=el.querySelector('[data-step="'+s.id+'"] .f-title');
+        var node2=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-title');
         if(node2&&!node2.disabled){
           try{node2.focus({preventScroll:true});}catch(e){node2.focus();}
         }
@@ -3792,18 +4528,19 @@ function renderProject(el,p){
         if(!can("editStepTitle")){toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");return;}
         toast("Primero escribe el nombre del paso.");openStepId=s.id;openStepMode="edit";
         openStageIds[stageKey(p.id,st.id)]=true;render();
-        var n2=el.querySelector('[data-step="'+s.id+'"] .f-title');
+        var n2=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-title');
         if(n2){try{n2.focus({preventScroll:true});}catch(e){n2.focus();}}return;}
       s.done=true;s.doneBy=currentUser?(currentUser.displayName||currentUser.email):"";
       s.doneByEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
       s.doneAt=todayLocal();
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      mergeDeferredRemote(preserveOpts(["done","doneBy","doneByEmail","doneAt"]));
       persist({campo:p.name+" · "+st.name+" · "+s.title,nuevo:s.value||"Completado",accion:"completar"});
       render();
       toast("✓ Paso completado: "+s.title,"Deshacer",function(){
         var loc=findStepInState(s.id);if(!loc||!loc.step.done)return;
         loc.step.done=false;loc.step.doneBy="";loc.step.doneByEmail="";loc.step.doneAt="";
-        persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
+        logActivity("desmarcar","Paso regresado a pendiente: "+loc.step.title,loc.project);
+        persist({campo:loc.project.name+" · "+loc.stage.name+" · "+loc.step.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar",_activityLogged:true});
         render();toast("Paso regresado a pendiente.");
       });
     }
@@ -3814,8 +4551,8 @@ function renderProject(el,p){
     function applyStepOrder(newSteps){
       grab();
       st.steps=newSteps;
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,
-        stepOrder:{stageId:st.id,stepIds:newSteps.map(function(x){return x.id;})}});
+      mergeDeferredRemote(preserveOpts([],{stepOrder:{stageId:st.id,
+        stepIds:newSteps.map(function(x){return x.id;})}}));
       openStageIds[stageKey(p.id,st.id)]=true;
       persist({campo:p.name+" · "+st.name,nuevo:"Orden de pasos actualizado",accion:"reordenar"});
       render();
@@ -3831,13 +4568,13 @@ function renderProject(el,p){
     }
     function moveStepToStage(destId){
       if(!can("reorderStep")){denyAction();return;}
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
       var dest=p.stages.filter(function(x){return x.id===destId;})[0];
       if(!dest||dest.id===st.id)return;
       grab();
       st.steps=st.steps.filter(function(x){return x.id!==s.id;});
       dest.steps.push(s);
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:dest.id,
-        moveStep:{stepId:s.id,toStageId:dest.id}});
+      mergeDeferredRemote(preserveOpts([],{moveStep:{stepId:s.id,toStageId:dest.id}},dest.id));
       openStageIds[stageKey(p.id,st.id)]=true;
       openStageIds[stageKey(p.id,dest.id)]=true;
       persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),
@@ -3853,8 +4590,12 @@ function renderProject(el,p){
       var text=box?box.value.trim():"";
       if(!text){if(!fromClose){toast("Escribe el comentario primero.");if(box)box.focus();}return false;}
       if(!can("comment")){if(!fromClose)denyAction();return false;}
-      grab();
+      if(!grab()){toast("Este paso ya no existe; el comentario no se publicó.");return false;}
       if(!Array.isArray(s.comments))s.comments=[];
+      if(s.comments.length>=200){
+        toast("Este paso ya tiene 200 comentarios, el máximo. Borra alguno para agregar otro.");
+        return false;
+      }
       s.comments.push({id:uid("comentario"),text:text.slice(0,500),
         author:currentUser?(currentUser.displayName||currentUser.email):"",
         authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
@@ -3863,13 +4604,13 @@ function renderProject(el,p){
          texto y parecía que el comentario no se había guardado. */
       if(box)box.value="";
       logActivity("comentario","Comentario en "+(s.title||"Paso sin nombre")+": "+text.slice(0,120),p);
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      mergeDeferredRemote(preserveOpts());
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Comentario: "+text.slice(0,120),accion:"comentar",_activityLogged:true});
       if(!fromClose){
         if(openStepMode==="comment")openStepMode="detail";
         render();toast("Comentario agregado.");
-        var box2=el.querySelector('[data-step="'+s.id+'"] .f-comment');
+        var box2=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-comment');
         if(box2)try{box2.focus({preventScroll:true});}catch(err){box2.focus();}
       }
       return true;
@@ -3884,14 +4625,17 @@ function renderProject(el,p){
     node.querySelectorAll("[data-delete-comment]").forEach(function(b){
       b.addEventListener("click",async function(e){
         e.stopPropagation();
+        if(editingBlockedReason("edit")){denyAction();return;}
         var cm=(s.comments||[]).filter(function(x){return x.id===b.getAttribute("data-delete-comment");})[0];
         var mine=currentUser&&cm&&cm.authorEmail===String(currentUser.email||"").trim().toLowerCase();
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
         if(!await appConfirm("¿Borrar este comentario?","Borrar comentario","Borrar",true))return;
-        grab();
+        if(!grab()){toast("Este paso ya no existe.");render();return;}
+        if(!(s.comments||[]).some(function(x){return x.id===b.getAttribute("data-delete-comment");})){
+          toast("Ese comentario ya fue borrado.");render();return;}
         var deletedCommentId=b.getAttribute("data-delete-comment");
         s.comments=(s.comments||[]).filter(function(x){return x.id!==deletedCommentId;});
-        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,deletedCommentIds:[deletedCommentId]});
+        mergeDeferredRemote(preserveOpts([],{deletedCommentIds:[deletedCommentId]}));
         persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),nuevo:"Comentario borrado",accion:"borrar"});
         render();toast("Comentario borrado.");
       });
@@ -3900,7 +4644,8 @@ function renderProject(el,p){
     if(addDocBtn)addDocBtn.addEventListener("click",function(e){
       e.stopPropagation();
       if(!can("addDoc")){denyAction();return;}
-      grab();
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      if((s.docs||[]).length>=50){toast("Este paso ya tiene 50 documentos, el máximo. Elimina uno para agregar otro.");return;}
       var titleBox=node.querySelector(".f-doc-title"),urlBox=node.querySelector(".f-doc-url");
       var url=urlBox?urlBox.value.trim():"";
       if(url&&!/^[a-z][a-z0-9+.-]*:/i.test(url)&&/^[^\s]+\.[^\s]+$/.test(url))url="https://"+url;
@@ -3921,7 +4666,7 @@ function renderProject(el,p){
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Documento: "+(title||parsed.href),accion:"crear",_activityLogged:true});
       openStepMode="detail";render();toast("Documento agregado.");
-      var title2=el.querySelector('[data-step="'+s.id+'"] .f-doc-title');
+      var title2=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-doc-title');
       if(title2)title2.focus({preventScroll:true});
     });
     node.querySelectorAll(".f-doc-title,.f-doc-url").forEach(function(inp){
@@ -3934,13 +4679,20 @@ function renderProject(el,p){
       if(!can("addDoc")){denyAction();return;}
       files=Array.prototype.slice.call(files||[]);
       if(!files.length)return;
-      grab();
+      if(!grab()){toast("Este paso ya no existe; no se adjuntó nada.");render();return;}
+      var docSlots=50-(s.docs||[]).length;
+      if(docSlots<=0){toast("Este paso ya tiene 50 documentos, el máximo. Elimina uno para adjuntar otro.");return;}
+      if(files.length>docSlots){
+        toast("Solo caben "+docSlots+" documento(s) más en este paso (máximo 50).");
+        files=files.slice(0,docSlots);
+      }
       var titleBox=node.querySelector(".f-doc-title");
       var customTitle=titleBox?titleBox.value.trim():"";
       var added=0,failed=[];
       function next(i){
         if(i>=files.length){
-          if(added){
+          if(added&&fresh()){
+            mergeDeferredRemote(preserveOpts());
             logActivity("documento",added+" adjunto(s) agregado(s) en "+(s.title||"Paso sin nombre"),p);
             persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
               nuevo:added+" adjunto(s) agregado(s)",accion:"crear",_activityLogged:true});
@@ -3953,7 +4705,13 @@ function renderProject(el,p){
         }
         processAttachmentFile(files[i],MAX_STEP_IMAGE_BYTES).then(function(result){
           var loc=findStepInState(s.id);
-          var target=loc?loc.step:s;
+          if(!loc){failed.push((files[i].name||"Archivo")+": el paso ya no existe.");next(i+1);return;}
+          s=loc.step;st=loc.stage;p=loc.project;
+          var target=s;
+          if((target.docs||[]).length>=50){
+            failed.push((files[i].name||"Archivo")+": el paso ya llegó a 50 documentos.");
+            next(files.length);return;
+          }
           if(!Array.isArray(target.docs))target.docs=[];
           var isCapture=sourceLabel==="captura";
           var item={id:uid("doc"),kind:result.kind,
@@ -3966,7 +4724,7 @@ function renderProject(el,p){
           if(result.kind==="image")item.src=result.src;
           else{item.data=result.data;item.mime=result.mime;}
           if(!attachmentFitsState(item)){
-            failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(JSON.stringify(item).length));
+            failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(byteLengthOf(item)));
             next(files.length);return;
           }
           target.docs.push(item);added++;next(i+1);
@@ -4059,6 +4817,7 @@ function renderProject(el,p){
     node.querySelectorAll("[data-delete-doc]").forEach(function(b){
       b.addEventListener("click",async function(e){
         e.stopPropagation();
+        if(editingBlockedReason("edit")){denyAction();return;}
         var doc=(s.docs||[]).filter(function(x){return x.id===b.getAttribute("data-delete-doc");})[0];
         var mine=currentUser&&doc&&doc.authorEmail===String(currentUser.email||"").trim().toLowerCase();
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
@@ -4066,10 +4825,12 @@ function renderProject(el,p){
           ?"¿Eliminar este adjunto del paso? Se quitará de la app para todo el equipo."
           :"¿Eliminar este documento del paso? El archivo original no se borra, solo el link.",
           "Eliminar documento","Eliminar",true))return;
-        grab();
+        if(!grab()){toast("Este paso ya no existe.");render();return;}
+        if(!(s.docs||[]).some(function(x){return x.id===b.getAttribute("data-delete-doc");})){
+          toast("Ese documento ya fue eliminado.");render();return;}
         var deletedDocId=b.getAttribute("data-delete-doc");
         s.docs=(s.docs||[]).filter(function(x){return x.id!==deletedDocId;});
-        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id,deletedDocIds:[deletedDocId]});
+        mergeDeferredRemote(preserveOpts([],{deletedDocIds:[deletedDocId]}));
         persist({campo:p.name+" · "+(s.title||"Paso sin nombre"),nuevo:"Documento eliminado",accion:"borrar"});
         render();toast("Documento eliminado.");
       });
@@ -4086,16 +4847,31 @@ function renderProject(el,p){
         ||e.target.closest("[data-drag-handle]"))return;
       grab();openEditor(false);
     });
+    async function confirmUndoStep(){
+      if(!can("undoStep")){
+        toast(currentRole==="colaborador"
+          ?"Este paso está completado. Como Colaborador no puedes desmarcarlo; pide a un Supervisor o Administrador que lo desmarque."
+          :"Este paso está completado. Un Supervisor o Administrador puede desmarcarlo.");
+        return;
+      }
+      if(!fresh()){toast("Este paso ya no existe.");render();return;}
+      if(!s.done){toast("Este paso ya está pendiente.");render();return;}
+      if(!await appConfirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente.",
+        "Desmarcar paso","Desmarcar"))return;
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      if(!s.done){toast("Otro socio ya lo desmarcó.");render();return;}
+      s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
+      mergeDeferredRemote(preserveOpts(["done","doneBy","doneByEmail","doneAt"]));
+      logActivity("desmarcar","Paso regresado a pendiente: "+(s.title||"Paso sin nombre"),p);
+      persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",
+        nuevo:"Pendiente",accion:"desmarcar",_activityLogged:true});
+      render();toast("Paso regresado a pendiente.");
+    }
     var undoCheck=node.querySelector("[data-step-undo]");
-    if(undoCheck)undoCheck.addEventListener("click",async function(e){
+    if(undoCheck)undoCheck.addEventListener("click",function(e){
       e.stopPropagation();
       if(reorderStageId===st.id)return;
-      if(!can("undoStep")){toast("Este paso está completado. Un Supervisor o Administrador puede desmarcarlo desde la ruedita ⚙.");return;}
-      if(!await appConfirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente.","Desmarcar paso","Desmarcar"))return;
-      grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
-      persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
-      render();toast("Paso regresado a pendiente.");
+      confirmUndoStep();
     });
     var check=node.querySelector("[data-step-complete]");
     if(check)check.addEventListener("click",function(e){
@@ -4106,19 +4882,22 @@ function renderProject(el,p){
     node.querySelectorAll("[data-step-close]").forEach(function(cb){
       cb.addEventListener("click",function(){closeEditor();});});
     node.querySelectorAll("[data-step-mode]").forEach(function(mb){
-      mb.addEventListener("click",function(e){
+      mb.addEventListener("click",async function(e){
         e.stopPropagation();
         var mode=mb.getAttribute("data-step-mode");
-        if(openStepMode==="comment"&&mode!=="comment")submitComment(true);
+        if(openStepMode==="comment"&&mode!=="comment"
+            &&!await confirmUnsentCommentInView())return;
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
         grab();openStepMode=mode;render();
-        var freshNode=el.querySelector('[data-step="'+s.id+'"]');
+        var freshNode=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"]');
         if(!freshNode)return;
         if(mode==="comment"){
           var cb2=freshNode.querySelector(".f-comment");
           if(cb2)try{cb2.focus({preventScroll:true});}catch(err){cb2.focus();}
         }else if(mode==="attach"){
-          var ab=freshNode.querySelector("[data-attach-file]");
-          if(ab)ab.click();
+          /* No abrir el selector solo: primero se ve el formulario. */
+          var titleInput=freshNode.querySelector(".f-doc-title");
+          if(titleInput)try{titleInput.focus({preventScroll:true});}catch(err){titleInput.focus();}
         }else if(mode==="edit"){
           var eb=freshNode.querySelector(can("editStepTitle")?".f-title":".f-value");
           if(eb)try{eb.focus({preventScroll:true});}catch(err){eb.focus();}
@@ -4147,17 +4926,17 @@ function renderProject(el,p){
       if(s.table){toast("Este paso ya tiene tabla.");return;}
       s.table=newStepTable(cols,rows);
       logActivity("tabla","Tabla "+s.table.cols+"×"+s.table.rows.length+" agregada en "+(s.title||"Paso sin nombre"),p);
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      mergeDeferredRemote(preserveOpts(["table"]));
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Tabla "+s.table.cols+"×"+s.table.rows.length+" agregada",accion:"crear",_activityLogged:true});
       openStepMode="table";render();toast("Tabla agregada. Escribe encabezados y números; se guarda solo.");
-      var first=el.querySelector('[data-step="'+s.id+'"] .f-table-cell');
+      var first=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-table-cell');
       if(first)try{first.focus({preventScroll:true});}catch(err){first.focus();}
     }
     var addTableBtn=node.querySelector("[data-table-add]");
     if(addTableBtn)addTableBtn.addEventListener("click",function(e){
       e.stopPropagation();grab();openStepMode="table-size";render();
-      var freshNode=el.querySelector('[data-step="'+s.id+'"]');
+      var freshNode=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"]');
       if(freshNode){
         var colsBox=freshNode.querySelector("[data-table-custom-cols]");
         if(colsBox){
@@ -4191,7 +4970,7 @@ function renderProject(el,p){
     var editTableBtn=node.querySelector("[data-table-edit]");
     if(editTableBtn)editTableBtn.addEventListener("click",function(e){
       e.stopPropagation();grab();openStepMode="table";render();
-      var first=el.querySelector('[data-step="'+s.id+'"] .f-table-cell');
+      var first=el.querySelector('[data-step="'+cssEscapeValue(s.id)+'"] .f-table-cell');
       if(first)try{first.focus({preventScroll:true});}catch(err){first.focus();}
     });
     function updateTableTotalsDom(){
@@ -4213,19 +4992,23 @@ function renderProject(el,p){
         if(s.table.rows[r])s.table.rows[r][c]=inp.value.slice(0,TABLE_CELL_MAX);
         updateTableTotalsDom();saveLocal();
         var note=node.querySelector("[data-table-note]");
-        if(note){note.textContent="Guardando…";note.classList.remove("saved");}
+        if(note){note.textContent="Sincronizando…";note.classList.remove("saved");}
         clearTimeout(node._tableTimer);
         node._tableTimer=setTimeout(function(){
           persist();
-          if(note){note.textContent="✓ Guardado automáticamente";note.classList.add("saved");}
+          if(note){note.textContent="✓ Guardado automático";note.classList.add("saved");}
         },650);
       });
       inp.addEventListener("change",function(){fresh();persist();});
     });
     function resizeTable(deltaRows,deltaCols){
       if(!can("editTable")){denyAction();return;}
-      fresh();if(!s.table)return;
+      if(!fresh()||!s.table){toast("La tabla ya no existe.");render();return;}
       var t=normalizeStepTable(s.table);
+      if((deltaRows<0&&t.rows.length<=TABLE_MIN_ROWS)||(deltaCols<0&&t.cols<=TABLE_MIN_COLS)){
+        toast("La tabla debe conservar al menos "+TABLE_MIN_ROWS+" filas y "+TABLE_MIN_COLS+" columnas; no se quitó nada.");
+        return Promise.resolve(false);
+      }
       var newRows=Math.max(TABLE_MIN_ROWS,Math.min(TABLE_MAX_ROWS,t.rows.length+deltaRows));
       var newCols=Math.max(TABLE_MIN_COLS,Math.min(TABLE_MAX_COLS,t.cols+deltaCols));
       if(newRows===t.rows.length&&newCols===t.cols){
@@ -4239,8 +5022,9 @@ function renderProject(el,p){
         removedHasData=removedHasData||t.rows.some(function(row){
           return row.slice(newCols).some(function(cell){return String(cell||"").trim();});});
       function apply(){
-        fresh();
-        var cur=normalizeStepTable(s.table);if(!cur)return;
+        if(!fresh()){toast("Este paso ya no existe.");render();return;}
+        var cur=normalizeStepTable(s.table);
+        if(!cur){toast("La tabla ya fue borrada.");render();return;}
         var rows=[];
         for(var r=0;r<newRows;r++){
           var line=[];
@@ -4248,7 +5032,7 @@ function renderProject(el,p){
           rows.push(line);
         }
         s.table={cols:newCols,rows:rows};
-        mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+        mergeDeferredRemote(preserveOpts(["table"]));
         persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
           nuevo:"Tabla ahora "+newCols+"×"+newRows,accion:"modificar"});
         openStepMode="table";render();
@@ -4273,9 +5057,11 @@ function renderProject(el,p){
       if(!can("deleteTable")){denyAction();return;}
       if(!await appConfirm("¿Borrar la tabla de este paso? Se quitará para todo el equipo.",
         "Borrar tabla","Borrar tabla",true))return;
-      grab();fresh();s.table=null;
+      if(!grab()){toast("Este paso ya no existe.");render();return;}
+      if(!s.table){toast("La tabla ya fue borrada.");render();return;}
+      s.table=null;
       logActivity("tabla","Tabla borrada en "+(s.title||"Paso sin nombre"),p);
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
+      mergeDeferredRemote(preserveOpts(["table"]));
       persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
         nuevo:"Tabla borrada",accion:"borrar",_activityLogged:true});
       openStepMode="detail";render();toast("Tabla borrada.");
@@ -4288,14 +5074,8 @@ function renderProject(el,p){
     if(detailComplete)detailComplete.addEventListener("click",function(e){
       e.stopPropagation();completeStep();});
     var detailUndo=node.querySelector("[data-detail-undo]");
-    if(detailUndo)detailUndo.addEventListener("click",async function(e){
-      e.stopPropagation();
-      if(!can("undoStep")){denyAction();return;}
-      if(!await appConfirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente.","Desmarcar paso","Desmarcar"))return;
-      grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
-      mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
-      persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
-      render();toast("Paso regresado a pendiente.");
+    if(detailUndo)detailUndo.addEventListener("click",function(e){
+      e.stopPropagation();confirmUndoStep();
     });
     node.querySelectorAll("[data-step-action]").forEach(function(b){
       b.addEventListener("click",async function(e){
@@ -4315,19 +5095,15 @@ function renderProject(el,p){
         else if(action==="move-up")moveStepBy(-1);
         else if(action==="move-down")moveStepBy(1);
         else if(action==="complete")completeStep();
-        else if(action==="undo"){
-          if(!can("undoStep")){denyAction();return;}
-          grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
-          mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
-          persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
-          render();
-        }
+        else if(action==="undo"){confirmUndoStep();}
         else if(action==="delete"){
           if(!can("deleteStep")){denyAction();return;}
-          grab();
+          if(!grab()){toast("Este paso ya no existe.");render();return;}
           var label=s.title?('“'+s.title+'”'):"este paso sin nombre";
           var warn=s.done?" Está completado y dejará de contar en el avance.":"";
+          warn+=contentCountsText(contentCounts([s]),0);
           if(!await appConfirm("¿Borrar el paso "+label+"?"+warn+" Esta acción no se puede deshacer.","Borrar paso","Borrar paso",true))return;
+          if(!grab()){toast("Ese paso ya fue borrado.");render();return;}
           if(!mergeDeferredRemote({deletedStepId:s.id}))
             st.steps=st.steps.filter(function(x){return x.id!==s.id;});
           if(openStepId===s.id)openStepId=null;
@@ -4489,7 +5265,14 @@ function friendlyAuthError(err){
   if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return "Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.";
   if(code==="auth/network-request-failed")return "Falló la red al hablar con Google/Firebase. Revisa tu conexión e inténtalo de nuevo.";
   if(code==="auth/internal-error")return "Firebase devolvió un error interno. Puede ser la restricción de la clave web (referrers) o la configuración del proyecto; el código de abajo es la pista exacta.";
-  return "No se pudo completar el inicio de sesión.";
+  if(code==="auth/user-disabled")return "Esta cuenta de Google está desactivada. Usa otra cuenta autorizada o pide al Administrador que revise tu acceso.";
+  if(code==="auth/too-many-requests")return "Hubo demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.";
+  if(code==="auth/account-exists-with-different-credential")return "Ese correo ya existe con otro método de acceso. Entra con el método de siempre o pide ayuda al Administrador.";
+  if(code==="auth/invalid-credential"||code==="auth/user-not-found"||code==="auth/wrong-password")
+    return "Google no aceptó esas credenciales. Revisa que sea el correo autorizado e inténtalo de nuevo.";
+  if(code==="auth/unauthorized-continue-uri"||code==="auth/invalid-continue-uri")
+    return "La dirección de regreso del acceso no está autorizada en Firebase. Avisa al Administrador.";
+  return "No se pudo completar el inicio de sesión. Revisa tu conexión, confirma que sea el correo autorizado e inténtalo de nuevo.";
 }
 function isStandalone(){
   return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
@@ -4567,27 +5350,49 @@ function init(){
   document.getElementById("btnGoogleAlt").addEventListener("click",function(){
     signIn(primaryMethod==="popup"?"redirect":"popup");
   });
-  function out(){clearAttempt();
+  async function out(){
+    clearAttempt();
+    if(!accessRevoked&&typeof confirmUnsentCommentInView==="function"
+        &&!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();
-    var finish=function(){
-      if(syncUnsubscribe){syncUnsubscribe();syncUnsubscribe=null;}
-      currentUser=null;currentRole=null;view={name:"home",projectId:null};
-      openStepId=null;reorderStageId=null;deferredRemote=null;lastRemoteStamp="";baseState=null;baseUsersRoles=null;firstSnapshotDone=false;
-      /* En un equipo compartido no debe quedar el cache de proyectos
-         ni de usuarios para la siguiente persona que entre. */
-      try{localStorage.removeItem(LS_KEY);localStorage.removeItem(USERS_LS_KEY);}catch(e){}
-      state=ensureStateShape(seedState());usersRoles=seedUsersRoles();usersRolesFromRemote=false;
-      auth.signOut().then(function(){showScreen("loginScreen");loginStatus("");})
-        .catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
-    };
-    flushPersist().then(finish,finish);
+    var synced=accessRevoked?true:await flushPersist().catch(function(){return false;});
+    if(!synced&&!accessRevoked){
+      var leaveAnyway=await appConfirm(
+        "No se pudo sincronizar todo con el equipo ("+(lastSyncError||"revisa tu conexión")
+        +"). Si sales ahora, los cambios pendientes se borrarán de este equipo y podrían perderse.",
+        "Cambios sin sincronizar","Salir de todos modos",true,"Quedarme");
+      if(!leaveAnyway)return;
+    }
+    sessionToken++;
+    cancelSessionTimers();
+    if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
+    paramRef=null;
+    currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
+    view={name:"home",projectId:null};
+    openStepId=null;reorderStageId=null;deferredRemote=null;deferredRemoteSeq=0;
+    lastRemoteStamp="";baseState=null;baseUsersRoles=null;firstSnapshotDone=false;localCopyMode=false;
+    pendingStateWrite=false;pendingUsersWrite=false;pendingWriteLogs=[];pendingUsersLogs=[];
+    lastWriteFailed=false;usersWriteFailed=false;lastSyncError="";
+    /* En un equipo compartido no debe quedar la copia de proyectos,
+       usuarios ni ancestros para la siguiente persona que entre. */
+    clearLocalCaches();
+    state=ensureStateShape(seedState());usersRoles=seedUsersRoles();usersRolesFromRemote=false;
+    initialLocalState=cloneJSON(state);initialLocalUsersRoles=cloneJSON(usersRoles);
+    var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
+    closeGearMenus();closePhotoViewer();
+    while(appDialogQueue.length){var queued=appDialogQueue.shift();queued.resolve(null);}
+    if(appDialogState)closeAppDialog(null);
+    showScreen("loginScreen");loginStatus("");
+    auth.signOut().catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
   }
   document.getElementById("btnSignOut").addEventListener("click",out);
-  document.getElementById("btnActivity").addEventListener("click",function(){
+  document.getElementById("btnActivity").addEventListener("click",async function(){
+    if(!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();openStepId=null;view={name:"activity",projectId:null};render();
   });
-  document.getElementById("btnUsers").addEventListener("click",function(){
+  document.getElementById("btnUsers").addEventListener("click",async function(){
     if(currentRole!=="admin"){denyAction();return;}
+    if(!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();openStepId=null;view={name:"users",projectId:null};render();
   });
   document.getElementById("btnSignOutDenied").addEventListener("click",out);
@@ -4640,23 +5445,38 @@ function init(){
     })
     .then(function(){
       function enterApp(user){
-        currentUser=user;
-        currentRole=roleForEmail(user.email)||"colaborador";
-        var target=viewFromHash();
-        if(target.name==="project"&&!findProject(target.projectId))pendingHashProject=target.projectId;
-        else view=target;
-        updateUserHeader();
-        showScreen("appScreen");render();startSync();
+        if(currentUser&&String(currentUser.email||"").toLowerCase()
+            ===String(user.email||"").toLowerCase()&&syncUnsubscribe&&!accessRevoked)return;
+        enterAppSession(user);
       }
       function denyAccess(user,extra){
-        currentUser=null;currentRole=null;
+        deniedUser=user;currentUser=null;currentRole=null;accessRevoked=true;
+        sessionToken++;cancelSessionTimers();
+        if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
+        paramRef=null;firstSnapshotDone=false;localCopyMode=false;
+        clearLocalCaches();
+        state=ensureStateShape(seedState());
+        usersRoles={};usersRoles[SEED_ADMIN_EMAIL]={role:"admin",name:""};
+        usersRolesFromRemote=true;baseState=null;baseUsersRoles=null;
+        var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
         document.getElementById("deniedText").textContent=
-          "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies."+(extra?" "+extra:"");
-        showScreen("deniedScreen");
+          "Tu cuenta "+user.email+" no está autorizada para ver los proyectos de Baja Care Supplies. "
+          +(extra?extra+" ":"")
+          +"Si el Administrador ya te agregó, toca «Volver a comprobar mi acceso».";
+        showScreen("deniedScreen");scheduleAccessRetry();
       }
       auth.onAuthStateChanged(function(user){
-        if(!user){currentUser=null;currentRole=null;showScreen("loginScreen");loginBusy(false);
-          loginStatus("");
+        if(!user){
+          if(currentUser||deniedUser){
+            sessionToken++;cancelSessionTimers();
+            if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
+            paramRef=null;clearLocalCaches();
+            state=ensureStateShape(seedState());usersRoles=seedUsersRoles();
+            baseState=null;baseUsersRoles=null;firstSnapshotDone=false;localCopyMode=false;
+            var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
+          }
+          currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
+          showScreen("loginScreen");loginBusy(false);loginStatus("");
           return;}
         clearAttempt();
         var email=String(user.email||"").trim().toLowerCase();
