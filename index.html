@@ -192,9 +192,9 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .step-item.drop-before{box-shadow:inset 0 3px 0 var(--navy)}
 .step-item.drop-after{box-shadow:inset 0 -3px 0 var(--navy)}
 /* Barra discreta de la etapa con el interruptor del modo Reordenar */
-.stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px 2px}
-.stage-toolbar .reorder-hint{color:var(--muted);font-size:13px}
-.btn-reorder{border:1px solid var(--line-strong);background:#fff;color:var(--navy);border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:600;flex:0 0 auto}
+.stage-head .btn-reorder{flex:0 0 auto}
+.reorder-hint{color:var(--muted);font-size:13px;padding:8px 4px 0}
+.btn-reorder{border:1px solid var(--line-strong);background:#fff;color:var(--navy);border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600;flex:0 0 auto;min-height:36px}
 .btn-reorder:hover{background:#f2f4f6}
 .btn-reorder.active{background:var(--navy);border-color:var(--navy);color:#fff}
 .reorder-mode .step-row{cursor:default}
@@ -266,6 +266,30 @@ body.dragging-step{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .photo-viewer-nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .ref{font-size:14.5px;line-height:1.6;color:#33404d}
 .ref ul{margin:6px 0;padding-left:20px}
+/* Diálogo propio de la app (reemplaza prompt/confirm/alert nativos) */
+.app-dialog-overlay{position:fixed;inset:0;z-index:80;background:rgba(10,20,32,.48);display:flex;align-items:center;justify-content:center;padding:18px}
+.app-dialog{background:#fff;border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 14px 36px rgba(10,35,66,.22);width:100%;max-width:440px;padding:20px}
+.app-dialog h2{margin:0;font-size:17px;font-weight:650;line-height:1.3}
+.app-dialog p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.app-dialog label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 5px}
+.app-dialog input{width:100%;height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;outline:none}
+.app-dialog input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.app-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.app-dialog-actions button{min-height:44px;padding:8px 16px}
+.btn-danger{background:#9c1128;color:#fff;border:1px solid #9c1128;border-radius:4px;font-size:13.5px;font-weight:600}
+.btn-danger:hover{background:#7d0e21}
+body.dialog-open{overflow:hidden}
+/* Adjuntos reales (foto/PDF/Excel) en pasos y referencia */
+.attach-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.attach-hint{color:var(--faint);font-size:12.5px}
+.doc-thumb{width:54px;height:54px;object-fit:cover;border-radius:4px;border:1px solid var(--line);flex:0 0 54px;cursor:zoom-in;background:#f2f4f6}
+.file-badge{width:54px;height:54px;border-radius:4px;border:1px solid var(--line-strong);background:#f2f4f6;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 54px;text-align:center}
+.doc-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.btn-open-file{background:none;border:0;color:var(--navy);font-size:13px;font-weight:600;padding:6px 8px;min-height:40px}
+.btn-open-file:hover{text-decoration:underline;text-underline-offset:3px}
+.file-card-open{display:flex;width:100%;height:132px;padding:0;border:0;background:#f2f4f6;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--navy)}
+.file-card-open .file-badge{width:58px;height:58px;font-size:13px}
+.file-card-open span{font-size:12.5px;font-weight:600;color:var(--muted);padding:0 10px;overflow-wrap:anywhere;text-align:center}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:6px;padding:13px 16px;font-size:14.5px;font-weight:600;z-index:60;display:flex;align-items:center;gap:14px}
 .toast span{flex:1}
 .toast button{background:none;border:0;color:#fff;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;flex:0 0 auto}
@@ -431,7 +455,8 @@ main{padding:16px 14px 48px}
 .step-editor input{height:44px}
 .editor-foot .btn-link{min-height:44px;padding:6px 10px}
 .gear-btn{width:40px;height:40px}
-.btn-reorder{min-height:44px;padding:8px 14px}
+.btn-reorder{min-height:40px;padding:6px 10px}
+.stage-count{display:none}
 .gear-menu{min-width:min(220px,calc(100vw - 32px))}
 .gear-menu button{min-height:44px;padding:10px}
 .btn-main,.btn-soft,.btn-back,.btn-link{min-height:44px}
@@ -459,6 +484,13 @@ input,textarea,select{font-size:16px}
 .activity-filter select{min-height:44px;flex:1}
 .archived-row{grid-template-columns:minmax(0,1fr)}
 .archived-actions{justify-content:flex-start}
+}
+@media(max-width:820px){
+.app-dialog-overlay{padding:14px;align-items:flex-end}
+.app-dialog{padding:18px}
+.app-dialog-actions button{flex:1 1 120px}
+.file-card-open{height:112px}
+.doc-thumb,.file-badge{width:48px;height:48px;flex-basis:48px}
 }
 @media(max-width:430px){
 .stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -537,6 +569,20 @@ input,textarea,select{font-size:16px}
   <div class="photo-viewer-nav"><button type="button" id="btnPrevPhoto">← Anterior</button><button type="button" id="btnNextPhoto">Siguiente →</button></div>
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="appDialogOverlay" class="app-dialog-overlay hidden">
+  <div class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <h2 id="appDialogTitle"></h2>
+    <p id="appDialogMessage"></p>
+    <div id="appDialogFieldWrap" class="hidden">
+      <label id="appDialogLabel" for="appDialogInput"></label>
+      <input id="appDialogInput" type="text" autocomplete="off">
+    </div>
+    <div class="app-dialog-actions">
+      <button type="button" class="btn-soft" id="appDialogCancel">Cancelar</button>
+      <button type="button" class="btn-main" id="appDialogConfirm">Guardar</button>
+    </div>
+  </div>
+</div>
 <div id="printArea" class="print-area" aria-hidden="true"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -870,6 +916,106 @@ function toast(msg,actionLabel,actionFn){var t=document.getElementById("toast");
     b.addEventListener("click",function(){clearTimeout(t._h);t.classList.add("hidden");actionFn();});t.appendChild(b);}
   t.classList.remove("hidden");
   clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},actionFn?7000:3600);}
+
+/* ===== Diálogo propio (sin prompt/confirm/alert del navegador) =====
+   Modal sobrio de la app: título claro, campo con texto seleccionado,
+   Enter guarda, Esc cancela, foco atrapado y regresa al cerrar. */
+var appDialogState=null,appDialogQueue=[];
+function appDialog(opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    appDialogQueue.push({opts:opts,resolve:resolve});
+    if(!appDialogState)showNextAppDialog();
+  });
+}
+function showNextAppDialog(){
+  var item=appDialogQueue.shift();
+  if(!item){appDialogState=null;return;}
+  var opts=item.opts;
+  var overlay=document.getElementById("appDialogOverlay");
+  var title=document.getElementById("appDialogTitle");
+  var msg=document.getElementById("appDialogMessage");
+  var wrap=document.getElementById("appDialogFieldWrap");
+  var label=document.getElementById("appDialogLabel");
+  var input=document.getElementById("appDialogInput");
+  var cancel=document.getElementById("appDialogCancel");
+  var confirmBtn=document.getElementById("appDialogConfirm");
+  appDialogState={item:item,returnFocus:document.activeElement,opts:opts};
+  title.textContent=opts.title||"Confirmar";
+  msg.textContent=opts.message||"";
+  msg.classList.toggle("hidden",!opts.message);
+  wrap.classList.toggle("hidden",!opts.input);
+  if(opts.input){
+    label.textContent=opts.label||opts.title||"Nombre";
+    input.value=opts.value||"";
+    input.placeholder=opts.placeholder||"";
+    input.maxLength=opts.maxLength||160;
+  }
+  cancel.textContent=opts.cancelLabel||"Cancelar";
+  cancel.classList.toggle("hidden",!!opts.alertOnly);
+  confirmBtn.textContent=opts.confirmLabel||(opts.input?"Guardar":"Aceptar");
+  confirmBtn.className=opts.danger?"btn-danger":"btn-main";
+  overlay.classList.remove("hidden");
+  document.body.classList.add("dialog-open");
+  setTimeout(function(){
+    if(opts.input){input.focus();input.select();}
+    else confirmBtn.focus();
+  },0);
+}
+function closeAppDialog(result){
+  if(!appDialogState)return;
+  var state=appDialogState;appDialogState=null;
+  document.getElementById("appDialogOverlay").classList.add("hidden");
+  document.body.classList.remove("dialog-open");
+  if(state.returnFocus&&document.contains(state.returnFocus)){
+    try{state.returnFocus.focus({preventScroll:true});}catch(e){}
+  }
+  state.item.resolve(result);
+  if(appDialogQueue.length)showNextAppDialog();
+}
+function appPrompt(title,value,label){
+  return appDialog({title:title,input:true,value:value||"",label:label||title,confirmLabel:"Guardar"});
+}
+function appConfirm(message,title,confirmLabel,danger){
+  return appDialog({title:title||"Confirmar",message:message,
+    confirmLabel:confirmLabel||"Aceptar",danger:!!danger});
+}
+function appAlert(message,title){
+  return appDialog({title:title||"Aviso",message:message,confirmLabel:"Entendido",alertOnly:true});
+}
+document.addEventListener("DOMContentLoaded",function(){
+  var overlay=document.getElementById("appDialogOverlay");
+  if(!overlay)return;
+  var input=document.getElementById("appDialogInput");
+  var cancel=document.getElementById("appDialogCancel");
+  var confirmBtn=document.getElementById("appDialogConfirm");
+  function accept(){
+    if(!appDialogState)return;
+    if(appDialogState.opts.input)closeAppDialog(input.value);
+    else closeAppDialog(true);
+  }
+  function dismiss(){
+    if(!appDialogState)return;
+    closeAppDialog(appDialogState.opts.input?null:false);
+  }
+  confirmBtn.addEventListener("click",accept);
+  cancel.addEventListener("click",dismiss);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)dismiss();});
+  overlay.addEventListener("keydown",function(e){
+    if(!appDialogState)return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return;}
+    if(e.key==="Enter"&&e.target===input){e.preventDefault();accept();return;}
+    if(e.key==="Tab"){
+      var focusables=[input,cancel,confirmBtn].filter(function(n){
+        return n&&!n.classList.contains("hidden")&&n.offsetParent!==null;});
+      if(!focusables.length)return;
+      var first=focusables[0],last=focusables[focusables.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
+});
+
 function validDateValue(iso){
   if(typeof iso!=="string"||!iso)return "";
   if(/^\d{4}-\d{2}-\d{2}$/.test(iso)){
@@ -897,6 +1043,53 @@ function isDataImage(src){
   var comma=src.indexOf(",");
   return comma>0&&/^[A-Za-z0-9+/=\r\n]+$/.test(src.slice(Math.max(comma+1,src.length-64)));
 }
+
+/* ===== Adjuntos reales: foto, PDF o Excel dentro del estado =====
+   Firestore limita el documento compartido a 1 MiB. Por eso cada
+   archivo tiene tope propio y además se valida que el estado total
+   estimado no pase el límite de seguridad antes de guardar. */
+var MAX_ATTACHMENT_FILE_BYTES=250*1024;
+var MAX_STEP_IMAGE_BYTES=180*1024;
+var MAX_REFERENCE_IMAGE_BYTES=140*1024;
+var ATTACHMENT_TYPES={
+  pdf:{mime:"application/pdf",label:"PDF"},
+  xlsx:{mime:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",label:"Excel"},
+  xls:{mime:"application/vnd.ms-excel",label:"Excel"},
+  csv:{mime:"text/csv",label:"CSV"}
+};
+function attachmentExt(name){
+  var m=String(name||"").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m?m[1]:"";
+}
+function isDataFile(src,mime){
+  if(typeof src!=="string"||src.length<32||src.length>600000)return false;
+  var head="data:"+mime+";base64,";
+  if(src.slice(0,head.length)!==head)return false;
+  return /^[A-Za-z0-9+/=\r\n]+$/.test(src.slice(head.length));
+}
+function validAttachmentData(item){
+  if(!item||typeof item!=="object")return false;
+  var ext=attachmentExt(item.name||item.title||"");
+  var spec=ATTACHMENT_TYPES[ext];
+  if(!spec||item.mime!==spec.mime)return false;
+  if(!isDataFile(item.data,item.mime))return false;
+  var bytes=Math.round((item.data.length-("data:"+item.mime+";base64,").length)*3/4);
+  return bytes>0&&bytes<=MAX_ATTACHMENT_FILE_BYTES+1024;
+}
+function fmtBytes(bytes){
+  bytes=Number(bytes)||0;
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1024*1024)return Math.round(bytes/1024)+" KB";
+  return (bytes/(1024*1024)).toFixed(1)+" MB";
+}
+function safeFileName(name,fallback){
+  var clean=String(name||fallback||"archivo").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").trim().slice(0,120);
+  return clean||fallback||"archivo";
+}
+function attachmentLabel(item){
+  var ext=attachmentExt(item&&(item.name||item.title)||"");
+  return ATTACHMENT_TYPES[ext]?ATTACHMENT_TYPES[ext].label:ext.toUpperCase();
+}
 function ensureStateShape(obj){
   if(!obj||typeof obj!=="object")obj={projects:[]};
   if(!Array.isArray(obj.projects))obj.projects=[];
@@ -918,12 +1111,19 @@ function ensureStateShape(obj){
     project.cover=isDataImage(project.cover)?project.cover:"";
     if(!Array.isArray(project.photos))project.photos=[];
     project.photos=project.photos.filter(function(ph){
-      return ph&&typeof ph==="object"&&isDataImage(ph.src);
+      return ph&&typeof ph==="object"&&(isDataImage(ph.src)||validAttachmentData(ph));
     }).slice(0,12);
     project.photos.forEach(function(ph){
       ph.id=safeId(ph.id,"foto");ph.caption=str(ph.caption,120);
       ph.addedBy=str(ph.addedBy,160);ph.addedByEmail=str(ph.addedByEmail,254).trim().toLowerCase();
       ph.addedAt=validDateValue(ph.addedAt);
+      if(validAttachmentData(ph)){
+        ph.kind="file";ph.name=safeFileName(ph.name||ph.caption,"archivo");
+        ph.size=Math.min(Number(ph.size)||0,MAX_ATTACHMENT_FILE_BYTES+1024);
+        delete ph.src;
+      }else{
+        ph.kind="image";delete ph.data;delete ph.mime;delete ph.name;delete ph.size;
+      }
     });
     if(!Array.isArray(project.stages))project.stages=[];
     project.stages=project.stages.filter(function(stage){return stage&&typeof stage==="object";});
@@ -952,14 +1152,29 @@ function ensureStateShape(obj){
         });
         if(!Array.isArray(step.docs))step.docs=[];
         step.docs=step.docs.filter(function(d){
-          if(!d||typeof d!=="object"||typeof d.url!=="string")return false;
+          if(!d||typeof d!=="object")return false;
+          if(isDataImage(d.src)||validAttachmentData(d))return true;
+          if(typeof d.url!=="string")return false;
           try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
           catch(e){return false;}
         }).slice(0,50);
         step.docs.forEach(function(d){
-          d.id=safeId(d.id,"doc");d.title=str(d.title,120);d.url=d.url.slice(0,2000);
+          d.id=safeId(d.id,"doc");d.title=str(d.title,120);
           d.author=str(d.author,160);d.authorEmail=str(d.authorEmail,254).trim().toLowerCase();
           d.at=validDateValue(d.at);
+          if(isDataImage(d.src)){
+            d.kind="image";d.name=safeFileName(d.name||d.title,"captura.jpg");
+            d.size=Math.min(Number(d.size)||0,MAX_STEP_IMAGE_BYTES+1024);
+            delete d.url;delete d.data;delete d.mime;
+          }else if(validAttachmentData(d)){
+            d.kind="file";d.name=safeFileName(d.name||d.title,"archivo");
+            d.title=d.title||d.name;
+            d.size=Math.min(Number(d.size)||0,MAX_ATTACHMENT_FILE_BYTES+1024);
+            delete d.url;delete d.src;
+          }else{
+            d.kind="link";d.url=String(d.url||"").slice(0,2000);
+            delete d.src;delete d.data;delete d.mime;delete d.name;delete d.size;
+          }
         });
       });
     });
@@ -1032,9 +1247,13 @@ function mergeScalar(base,local,remote,conflicts,label){
   if(deepEqualJSON(local,base))return cloneJSON(remote);
   if(deepEqualJSON(remote,base))return cloneJSON(local);
   if(deepEqualJSON(local,remote))return cloneJSON(local);
+  function shown(v){
+    var t=String(v==null?"":v);
+    if(t.length>120||t.indexOf("data:")===0)return "(archivo o texto largo)";
+    return t.slice(0,80);
+  }
   conflicts.push(label+": dos socios cambiaron lo mismo; se conservó «"+
-    String(local==null?"":local).slice(0,80)+"» y se reemplazó «"+
-    String(remote==null?"":remote).slice(0,80)+"».");
+    shown(local)+"» y se reemplazó «"+shown(remote)+"».");
   return cloneJSON(local);
 }
 function mergeOrder(base,local,remote,valid){
@@ -2035,13 +2254,13 @@ function renderUsers(el){
     inp.addEventListener("blur",function(){flushName(true);if(deferredRolesRender){deferredRolesRender=false;render();}});
   });
   el.querySelectorAll("[data-role-for]").forEach(function(sel){
-    sel.addEventListener("change",function(){
+    sel.addEventListener("change",async function(){
       var email=sel.getAttribute("data-role-for"),newRole=sel.value,oldRole=usersRoles[email].role;
       if(email===myEmail){toast("No puedes quitarte tu propio rol de Administrador.");render();return;}
       if(oldRole==="admin"&&newRole!=="admin"&&adminCount()<=1){
         toast("Debe quedar al menos un Administrador.");render();return;}
-      if(newRole==="admin"&&oldRole!=="admin"&&!confirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?")){render();return;}
-      if(newRole!==oldRole&&!confirm("¿Cambiar el rol de "+email+" de "+ROLE_LABELS[oldRole]+" a "+ROLE_LABELS[newRole]+"? El cambio aplica de inmediato.")){render();return;}
+      if(newRole==="admin"&&oldRole!=="admin"&&!await appConfirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?","Dar rol de Administrador","Continuar")){render();return;}
+      if(newRole!==oldRole&&!await appConfirm("¿Cambiar el rol de "+email+" de "+ROLE_LABELS[oldRole]+" a "+ROLE_LABELS[newRole]+"? El cambio aplica de inmediato.","Cambiar rol","Cambiar rol")){render();return;}
       usersRoles[email].role=newRole;
       persistUsersRoles({campo:"Rol de "+email,anterior:ROLE_LABELS[oldRole],nuevo:ROLE_LABELS[newRole],accion:"modificar"});
       logActivity("usuario","Rol de "+email+": "+ROLE_LABELS[newRole],null);persist();
@@ -2049,12 +2268,12 @@ function renderUsers(el){
     });
   });
   el.querySelectorAll("[data-remove-user]").forEach(function(b){
-    b.addEventListener("click",function(){
+    b.addEventListener("click",async function(){
       var email=b.getAttribute("data-remove-user");
       if(email===myEmail){toast("No puedes quitarte tu propio acceso.");return;}
       if(usersRoles[email].role==="admin"&&adminCount()<=1){
         toast("Debe quedar al menos un Administrador.");return;}
-      if(!confirm("¿Quitar el acceso de "+email+"? Ya no podrá entrar a la app."))return;
+      if(!await appConfirm("¿Quitar el acceso de "+email+"? Ya no podrá entrar a la app.","Quitar acceso","Quitar acceso",true))return;
       var oldRole=usersRoles[email].role;
       delete usersRoles[email];
       persistUsersRoles({campo:"Acceso de "+email,anterior:ROLE_LABELS[oldRole],nuevo:"Sin acceso",accion:"borrar"});
@@ -2067,13 +2286,13 @@ function renderUsers(el){
       if(e.key==="Enter"){e.preventDefault();document.getElementById("btnAddUser").click();}
     });
   });
-  document.getElementById("btnAddUser").addEventListener("click",function(){
+  document.getElementById("btnAddUser").addEventListener("click",async function(){
     var email=document.getElementById("newUserEmail").value.trim().toLowerCase();
     var name=document.getElementById("newUserName").value.trim().slice(0,80);
     var role=document.getElementById("newUserRole").value;
     if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast("Escribe un correo válido.");return;}
     if(usersRoles[email]){toast("Ese correo ya tiene acceso ("+ROLE_LABELS[usersRoles[email].role]+"). Edita su nombre o rol directo en la lista.");return;}
-    if(role==="admin"&&!confirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?"))return;
+    if(role==="admin"&&!await appConfirm(email+" quedará como Administrador: podrá controlar usuarios y borrar proyectos. ¿Continuar?","Dar rol de Administrador","Continuar"))return;
     usersRoles[email]={role:role,name:name};
     persistUsersRoles({campo:"Acceso de "+email,nuevo:ROLE_LABELS[role],accion:"crear"});
     logActivity("usuario","Usuario agregado: "+email+" ("+ROLE_LABELS[role]+")",null);persist();
@@ -2101,7 +2320,9 @@ function projectInitials(name){
   return (words[0][0]+words[1][0]).toUpperCase();
 }
 function validPhotoSrc(src){return isDataImage(src);}
-function projectPhotos(p){return Array.isArray(p.photos)?p.photos.filter(function(ph){return ph&&validPhotoSrc(ph.src);}):[];}
+function projectPhotos(p){return Array.isArray(p.photos)?p.photos.filter(function(ph){
+  return ph&&(validPhotoSrc(ph.src)||validAttachmentData(ph));}):[];}
+function projectImages(p){return projectPhotos(p).filter(function(ph){return validPhotoSrc(ph.src);});}
 function projectThumb(p){
   if(validPhotoSrc(p.cover))return '<img class="thumb" src="'+esc(p.cover)+'" alt="Foto de portada de '+esc(p.name)+'">';
   if(p.id==="ensenada")return '<img class="thumb" src="/fachada-ensenada.jpg" alt="Fachada de referencia del gabinete de Ensenada">';
@@ -2130,6 +2351,8 @@ function loadImageBitmap(file){
   });
 }
 function compressImageFile(file,maxDim,quality,targetBytes){
+  if(file&&(/svg/i.test(file.type||"")||/\.svg$/i.test(file.name||"")))
+    return Promise.reject(new Error("No se permiten archivos SVG por seguridad. Elige JPG o PNG."));
   if(!file||!/^image\//.test(file.type||""))return Promise.reject(new Error("El archivo no es una imagen. Elige una foto JPG o PNG."));
   if(/heic|heif/i.test(file.type||"")||/\.(heic|heif)$/i.test(file.name||""))
     return Promise.reject(new Error("Esta foto está en formato HEIC de iPhone y el navegador no siempre puede abrirla. Compártela como JPG o elige otra foto."));
@@ -2140,7 +2363,7 @@ function compressImageFile(file,maxDim,quality,targetBytes){
     var scale=Math.min(1,maxDim/Math.max(w0,h0));
     var qualities=[quality,0.62,0.52,0.42].filter(function(q,i,a){return q<=quality&&a.indexOf(q)===i;});
     var result=null;
-    for(var attempt=0;attempt<10;attempt++){
+    for(var attempt=0;attempt<14;attempt++){
       var w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
       var canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
       var ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
@@ -2150,7 +2373,7 @@ function compressImageFile(file,maxDim,quality,targetBytes){
         result={src:src,bytes:dataUrlBytes(src),width:w,height:h};
         if(result.bytes<=targetBytes)break;
       }
-      if(result.bytes<=targetBytes||Math.max(w,h)<=640)break;
+      if(result.bytes<=targetBytes||Math.max(w,h)<=480)break;
       scale*=0.82;
     }
     if(img.close)img.close();
@@ -2161,7 +2384,109 @@ function stateWouldOverflow(){
   return estimatedStateBytes()>MAX_STATE_BYTES;
 }
 function photoLimitMessage(){
-  return "Ya no cabe otra foto en el documento compartido (límite de seguridad de unos 880 KB para todos los proyectos). Elimina alguna foto de referencia o usa una foto más ligera.";
+  return "Ya no cabe otro archivo en el documento compartido (límite de seguridad de unos 880 KB para todos los proyectos). Elimina alguna foto o adjunto, usa un archivo más ligero o pega el link de Drive.";
+}
+function stateAvailableBytes(){
+  return Math.max(0,MAX_STATE_BYTES-estimatedStateBytes());
+}
+function attachmentFitsState(item){
+  var extra=0;
+  try{extra=JSON.stringify(item).length+1;}catch(e){return false;}
+  return estimatedStateBytes()+extra<=MAX_STATE_BYTES;
+}
+function attachmentTooBigMessage(itemBytes){
+  return "Este archivo ocuparía unos "+fmtBytes(itemBytes)+" ya guardado y solo quedan unos "
+    +fmtBytes(stateAvailableBytes())+" libres en el documento compartido (límite total de seguridad: 880 KB para todos los proyectos). "
+    +"Elimina fotos o adjuntos que ya no necesites, usa un archivo más ligero o pega el link de Drive en Documentos.";
+}
+function readFileAsDataUrl(file){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(){resolve(String(reader.result||""));};
+    reader.onerror=function(){reject(new Error("No se pudo leer el archivo."));};
+    reader.readAsDataURL(file);
+  });
+}
+function fileHeaderBytes(file,count){
+  var slice=file&&file.slice?file.slice(0,count):null;
+  if(!slice||!slice.arrayBuffer)return Promise.resolve([]);
+  return slice.arrayBuffer().then(function(buf){
+    return Array.prototype.slice.call(new Uint8Array(buf));
+  }).catch(function(){return [];});
+}
+function validateAttachmentFile(file){
+  var ext=attachmentExt(file&&file.name||"");
+  var spec=ATTACHMENT_TYPES[ext];
+  if(!spec)return Promise.reject(new Error("Tipo de archivo no permitido. Elige una foto JPG/PNG, un PDF o un Excel (.xlsx, .xls, .csv)."));
+  if(file.size>MAX_ATTACHMENT_FILE_BYTES)
+    return Promise.reject(new Error("El archivo pesa "+fmtBytes(file.size)+" y el máximo por PDF/Excel es 250 KB. Compártelo por link de Drive o elige una versión más ligera."));
+  var mime=String(file.type||"").toLowerCase();
+  var mimeOk=!mime||mime===spec.mime||mime==="application/octet-stream"
+    ||(ext==="csv"&&(mime==="application/vnd.ms-excel"||mime.indexOf("text/")===0));
+  if(!mimeOk)return Promise.reject(new Error("El archivo no parece un "+spec.label+" válido."));
+  return fileHeaderBytes(file,8).then(function(h){
+    function starts(bytes){return bytes.every(function(b,i){return h[i]===b;});}
+    if(ext==="pdf"&&h.length&&!starts([0x25,0x50,0x44,0x46]))
+      throw new Error("El archivo no parece un PDF válido.");
+    if(ext==="xlsx"&&h.length&&!starts([0x50,0x4b]))
+      throw new Error("El archivo no parece un Excel .xlsx válido.");
+    if(ext==="xls"&&h.length&&!starts([0xd0,0xcf,0x11,0xe0]))
+      throw new Error("El archivo no parece un Excel .xls válido.");
+    if(ext==="csv"&&h.indexOf(0)>=0)
+      throw new Error("El archivo no parece un CSV de texto válido.");
+    return spec;
+  });
+}
+/* Convierte un archivo elegido en adjunto listo para guardar.
+   Imagen -> comprimida (src). PDF/Excel -> data URL con tope 250 KB. */
+function processAttachmentFile(file,imageTargetBytes){
+  var type=String(file&&file.type||"").toLowerCase();
+  var ext=attachmentExt(file&&file.name||"");
+  if(ext==="svg"||type==="image/svg+xml")
+    return Promise.reject(new Error("No se permiten archivos SVG por seguridad. Elige JPG o PNG."));
+  if(type.indexOf("image/")===0||["jpg","jpeg","png","webp","gif","bmp"].indexOf(ext)>=0){
+    return compressImageFile(file,1400,0.72,imageTargetBytes).then(function(result){
+      if(result.bytes>imageTargetBytes)
+        throw new Error("La imagen ya comprimida pesa "+fmtBytes(result.bytes)+" y el máximo es "
+          +fmtBytes(imageTargetBytes)+". Elige una imagen más ligera o pega el link de Drive.");
+      return {kind:"image",src:result.src,bytes:result.bytes,
+        name:safeFileName(file.name,"imagen.jpg").replace(/\.[^.]+$/,"")+".jpg"};
+    });
+  }
+  return validateAttachmentFile(file).then(function(spec){
+    return readFileAsDataUrl(file).then(function(dataUrl){
+      var comma=dataUrl.indexOf(",");
+      var data="data:"+spec.mime+";base64,"+(comma>=0?dataUrl.slice(comma+1):"");
+      if(!isDataFile(data,spec.mime))throw new Error("No se pudo preparar el archivo para guardarlo.");
+      return {kind:"file",data:data,mime:spec.mime,bytes:file.size,
+        name:safeFileName(file.name,"archivo."+ext)};
+    });
+  });
+}
+function downloadAttachment(item){
+  var data=item.data||item.src||"";
+  var comma=data.indexOf(",");
+  if(comma<0)return;
+  var mime=(data.slice(5,comma).split(";")[0])||item.mime||"application/octet-stream";
+  var bin=atob(data.slice(comma+1));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var blob=new Blob([bytes],{type:mime});
+  var url=URL.createObjectURL(blob);
+  var ext=attachmentExt(item.name||"");
+  if(mime==="application/pdf"){
+    var win=window.open(url,"_blank","noopener");
+    if(!win){
+      var a=document.createElement("a");a.href=url;
+      a.download=safeFileName(item.name,"documento.pdf");
+      document.body.appendChild(a);a.click();a.remove();
+    }
+  }else{
+    var a2=document.createElement("a");a2.href=url;
+    a2.download=safeFileName(item.name,"archivo"+(ext?"."+ext:""));
+    document.body.appendChild(a2);a2.click();a2.remove();
+  }
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
 }
 var viewerPhotos=[],viewerIndex=0,viewerReturnFocus=null;
 function showViewerPhoto(){
@@ -2254,7 +2579,11 @@ function exportProjectCsv(p){
       rows.push([p.name,st.name,s.title||"Paso sin nombre",s.done?"Completado":"Pendiente",
         s.value||"",s.owner||"",s.done?personShortName(s.doneBy,s.doneByEmail):"",
         s.doneAt||"",String((s.comments||[]).length),
-        (s.docs||[]).map(function(d){return (d.title?d.title+": ":"")+d.url;}).join(" | ")]);
+        (s.docs||[]).map(function(d){
+          if(d.kind==="file"||d.kind==="image")
+            return (d.name||d.title||"Adjunto")+" ("+attachmentLabel(d)+(d.size?", "+fmtBytes(d.size):"")+")";
+          return (d.title?d.title+": ":"")+d.url;
+        }).join(" | ")]);
     });
   });
   var csv="\ufeff"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
@@ -2283,7 +2612,11 @@ function printProject(p){
         +'<td>'+esc(s.value||"—")+'</td><td>'+esc(s.owner||"—")+'</td>'
         +'<td>'+esc(s.done?personShortName(s.doneBy,s.doneByEmail)+(s.doneAt?" · "+fmtDate(s.doneAt):""):"—")+'</td></tr>';
       (s.docs||[]).forEach(function(d){
-        html+='<tr><td colspan="5">Documento: '+esc(d.title||d.url)+' — '+esc(d.url)+'</td></tr>';
+        if(d.kind==="file"||d.kind==="image")
+          html+='<tr><td colspan="5">Adjunto: '+esc(d.name||d.title||"Archivo")
+            +' ('+esc(attachmentLabel(d))+(d.size?', '+esc(fmtBytes(d.size)):'')+')</td></tr>';
+        else
+          html+='<tr><td colspan="5">Documento: '+esc(d.title||d.url)+' — '+esc(d.url)+'</td></tr>';
       });
     });
     html+='</tbody></table>';
@@ -2471,7 +2804,7 @@ function renderProject(el,p){
         (can("renameProject")?'<button type="button" data-project-action="rename-project">Renombrar proyecto</button>':'')
         +(can("coverPhoto")?'<button type="button" data-project-action="cover">'+(validPhotoSrc(p.cover)?'Cambiar foto de portada':'Agregar foto de portada')+'</button>':'')
         +(can("coverPhoto")&&validPhotoSrc(p.cover)?'<button type="button" data-project-action="remove-cover">Quitar foto de portada</button>':'')
-        +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar fotos de referencia</button>':'')
+        +(can("addPhotos")?'<button type="button" data-project-action="add-photos">Agregar foto o archivo de referencia</button>':'')
         +(can("addStage")?'<button type="button" data-project-action="add-stage">Agregar etapa</button>':'')
         +(canReorder?'<button type="button" data-project-action="reorder">'+(reorderStageId?'Listo (salir de reordenar)':'Reordenar pasos de la etapa actual')+'</button>':'')
         +(can("exportProject")?'<div class="gear-sep"></div>'
@@ -2487,7 +2820,7 @@ function renderProject(el,p){
     +'<div><span>Pasos</span><b class="num">'+c.done+' de '+c.total+' completados</b></div>'
     +'<div><span>Etapas</span><b class="num">'+p.stages.length+'</b></div>'
     +'<div><span>Última actividad</span><b>'+(last?esc(fmtDate(last)):'—')+'</b></div>'
-    +'</div><div style="margin-top:12px"><button type="button" class="btn-soft" id="btnGotoPhotos">Fotos de referencia ('+projectPhotos(p).length+') ↓</button></div>'
+    +'</div><div style="margin-top:12px"><button type="button" class="btn-soft" id="btnGotoPhotos">Fotos y archivos de referencia ('+projectPhotos(p).length+') ↓</button></div>'
     +'<div class="head-progress"><div class="bar"><i style="width:'+c.pct+'%"></i></div>'
     +'<div class="pct num">'+c.pct+'%</div></div></section>'
     +'<h3 class="stage-tabs-title">Etapas <span>— toca una para abrirla</span></h3>'
@@ -2527,6 +2860,10 @@ function renderProject(el,p){
       +'<summary><div class="stage-head"><div class="stage-num">'+(stageDone?"✓":(si+1))+'</div>'
       +'<h3>'+esc(st.name)+'<small>'+esc(stageLabel)+'</small></h3>'
       +'<div class="stage-count num">'+sc.done+"/"+sc.total+' pasos</div>'
+      +(canReorder&&st.steps.length>1
+        ?'<button type="button" class="btn-reorder'+(showHandles?" active":"")+'" data-reorder-toggle="'+esc(st.id)+'" aria-pressed="'+(showHandles?"true":"false")+'" title="'+(showHandles?"Salir de reordenar":"Reordenar pasos de esta etapa")+'">'
+          +(showHandles?'Listo':'Reordenar')+'</button>'
+        :'')
       +(can("editStage")?gearMenu("Opciones de la etapa",
           '<button type="button" data-stage-action="rename" data-stage-id="'+esc(st.id)+'">Renombrar etapa</button>'
           +'<button type="button" data-stage-action="move-up" data-stage-id="'+esc(st.id)+'"'+(si===0?' disabled':'')+'>↑ Subir etapa</button>'
@@ -2536,12 +2873,7 @@ function renderProject(el,p){
       +'<span class="chevron">⌄</span></div>'
       +'<div class="bar"><i style="width:'+sc.pct+'%"></i></div></summary>'
       +'<div class="stage-body'+(showHandles?" reorder-mode":"")+'">'
-      +(canReorder&&st.steps.length>1
-        ?'<div class="stage-toolbar"><span class="reorder-hint">'
-          +(showHandles?'Arrastra cada paso desde ⋮⋮ para cambiar su orden.':'')
-          +'</span><button type="button" class="btn-reorder'+(showHandles?" active":"")+'" data-reorder-toggle="'+esc(st.id)+'" aria-pressed="'+(showHandles?"true":"false")+'">'
-          +(showHandles?'Listo':'Reordenar pasos')+'</button></div>'
-        :'')
+      +(showHandles?'<div class="reorder-hint">Arrastra cada paso desde ⋮⋮ y toca <b>Listo</b> arriba para salir.</div>':'')
       +'<div class="steps-head'+(showHandles?" reorderable":"")+'">'+(showHandles?'<span></span>':'')+'<span></span><span>Paso</span><span>Información / resultado</span><span>Responsable</span><span>Estado</span><span></span></div>'
       +'<ol class="steps-list">';
     st.steps.forEach(function(s,idx){
@@ -2598,21 +2930,43 @@ function renderProject(el,p){
           +'<label class="field"><span>Responsable</span>'
           +'<div class="field-help">Quién lo hace o lo confirma.</div>'
           +'<input class="f-owner" type="text" maxlength="160" placeholder="Ej. Gael, Todos o un socio" value="'+esc(s.owner||"")+'"></label></div>'
-          +'<div class="step-subsection"><h4>Documentos</h4>'
+          +'<div class="step-subsection"><h4>Documentos y adjuntos</h4>'
           +((s.docs||[]).length?(s.docs||[]).map(function(d){
               var mine=currentUser&&d.authorEmail===String(currentUser.email||"").trim().toLowerCase();
               var canDeleteDoc=currentRole==="admin"||currentRole==="supervisor"||mine;
-              return '<div class="doc-item"><div class="doc-main">'
-                +'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.title||d.url)+'</a>'
-                +'<div class="doc-meta">'+esc(d.url)+((d.author||d.authorEmail)?' · '+esc(personShortName(d.author,d.authorEmail)):'')
-                +(d.at?' · '+esc(fmtDate(d.at)):'')+'</div></div>'
+              var meta=((d.author||d.authorEmail)?esc(personShortName(d.author,d.authorEmail)):'')
+                +(d.at?' · '+esc(fmtDate(d.at)):'');
+              var main,actions='';
+              if(d.kind==="image"){
+                main='<div class="doc-main"><b>'+esc(d.title||d.name||"Imagen adjunta")+'</b>'
+                  +'<div class="doc-meta">Imagen'+(d.size?' · '+esc(fmtBytes(d.size)):'')+(meta?' · '+meta:'')+'</div></div>';
+                actions='<img class="doc-thumb" src="'+esc(d.src)+'" alt="'+esc(d.title||d.name||"Imagen adjunta")+'" data-doc-image="'+esc(d.id)+'" title="Ver imagen grande">';
+              }else if(d.kind==="file"){
+                main='<div class="doc-main"><b>'+esc(d.title||d.name||"Archivo adjunto")+'</b>'
+                  +'<div class="doc-meta">'+esc(attachmentLabel(d))+' · '+esc(d.name||"")
+                  +(d.size?' · '+esc(fmtBytes(d.size)):'')+(meta?' · '+meta:'')+'</div></div>';
+                actions='<div class="file-badge" aria-hidden="true">'+esc(attachmentLabel(d))+'</div>';
+              }else{
+                main='<div class="doc-main">'
+                  +'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.title||d.url)+'</a>'
+                  +'<div class="doc-meta">'+esc(d.url)+(meta?' · '+meta:'')+'</div></div>';
+              }
+              return '<div class="doc-item">'+actions+main
+                +'<div class="doc-actions">'
+                +((d.kind==="file")?'<button type="button" class="btn-open-file" data-open-doc="'+esc(d.id)+'">'
+                    +(attachmentExt(d.name)==="pdf"?'Abrir':'Descargar')+'</button>':'')
                 +(canDeleteDoc?'<button type="button" class="btn-mini" data-delete-doc="'+esc(d.id)+'">Eliminar</button>':'')
-                +'</div>';}).join("")
-            :'<p class="empty-note">Sin documentos. Pega el link de Drive, cotización, permiso o contrato.</p>')
+                +'</div></div>';}).join("")
+            :'<p class="empty-note">Sin documentos. Adjunta una foto, PDF o Excel, pega una captura o agrega un link de Drive.</p>')
           +(can("addDoc")?'<div class="doc-form">'
             +'<input class="f-doc-title" type="text" maxlength="120" placeholder="Título, ej. Cotización tomógrafo" aria-label="Título del documento">'
-            +'<input class="f-doc-url" type="url" placeholder="https://…" aria-label="Link del documento">'
-            +'<button type="button" class="btn-soft" data-add-doc>Agregar documento</button></div>':'')
+            +'<input class="f-doc-url" type="url" placeholder="Link https://… (opcional si adjuntas archivo)" aria-label="Link del documento">'
+            +'<button type="button" class="btn-soft" data-add-doc>Agregar link</button></div>'
+            +'<div class="attach-actions">'
+            +'<input type="file" class="hidden" data-attach-input multiple accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
+            +'<button type="button" class="btn-soft" data-attach-file>Adjuntar archivo</button>'
+            +'<button type="button" class="btn-soft" data-paste-capture>Pegar captura (Ctrl+V)</button>'
+            +'<span class="attach-hint">Foto, PDF o Excel. Imagen máx. 180 KB ya comprimida; PDF/Excel máx. 250 KB.</span></div>':'')
           +'</div>'
           +'<div class="step-subsection"><h4>Comentarios</h4>'
           +((s.comments||[]).length?(s.comments||[]).map(function(cm){
@@ -2641,19 +2995,31 @@ function renderProject(el,p){
   });
   if(can("addStage"))html+='<button type="button" class="btn-soft" id="btnAddStage">+ Agregar etapa</button>';
   var refs=projectPhotos(p);
-  html+='<section class="photos-section" id="photosSection"><div class="photos-head"><div><h3>Fotos de referencia</h3>'
-    +'<p class="num">'+refs.length+' de '+MAX_REFERENCE_PHOTOS+' fotos · se comprimen automáticamente para sincronizar con el equipo</p></div>'
-    +(can("addPhotos")?'<button type="button" class="btn-soft" id="btnAddPhotos">+ Agregar fotos</button>':'')+'</div>'
-    +'<input type="file" id="referencePhotosInput" accept="image/*" multiple class="hidden">';
+  html+='<section class="photos-section" id="photosSection"><div class="photos-head"><div><h3>Fotos y archivos de referencia</h3>'
+    +'<p class="num">'+refs.length+' de '+MAX_REFERENCE_PHOTOS+' · foto, PDF o Excel; las imágenes se comprimen para sincronizar con el equipo</p></div>'
+    +(can("addPhotos")?'<button type="button" class="btn-soft" id="btnAddPhotos">+ Agregar foto o archivo</button>':'')+'</div>'
+    +'<input type="file" id="referencePhotosInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv" multiple class="hidden">';
   if(!refs.length){
-    html+='<div class="photos-empty">Todavía no hay fotos de referencia. Agrega fotos del local, equipo, planos o documentos que el equipo deba ver.</div>';
+    html+='<div class="photos-empty">Todavía no hay fotos ni archivos de referencia. Agrega fotos del local, equipo, planos, un PDF o un Excel que el equipo deba ver.</div>';
   }else{
-    html+='<div class="photo-grid">'+refs.map(function(ph,pi){
-      return '<figure class="photo-card" style="margin:0"><button type="button" class="photo-open" data-photo-index="'+pi+'" aria-label="Ver foto grande">'
-        +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>'
-        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción de la foto"'+(can("editCaption")?'':' disabled')+'>'
-        +'<div class="photo-meta">'+esc((ph.addedBy||ph.addedByEmail)?("Agregada por "+personShortName(ph.addedBy,ph.addedByEmail)):"Foto de referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
-        +(can("deletePhoto")?'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar foto</button>':'')+'</figcaption></figure>';
+    var imageRefs=projectImages(p);
+    html+='<div class="photo-grid">'+refs.map(function(ph){
+      var mine=currentUser&&ph.addedByEmail===String(currentUser.email||"").trim().toLowerCase();
+      var canDeleteRef=currentRole==="admin"||currentRole==="supervisor"||mine;
+      var top;
+      if(ph.kind==="file"){
+        top='<button type="button" class="file-card-open" data-open-ref-file="'+esc(ph.id||"")+'" aria-label="'+esc((attachmentExt(ph.name)==="pdf"?"Abrir ":"Descargar ")+(ph.name||"archivo"))+'">'
+          +'<span class="file-badge">'+esc(attachmentLabel(ph))+'</span>'
+          +'<span>'+esc(ph.name||"Archivo")+(ph.size?' · '+esc(fmtBytes(ph.size)):'')
+          +' · '+(attachmentExt(ph.name)==="pdf"?'Tocar para abrir':'Tocar para descargar')+'</span></button>';
+      }else{
+        top='<button type="button" class="photo-open" data-photo-index="'+imageRefs.indexOf(ph)+'" aria-label="Ver foto grande">'
+          +'<img src="'+esc(ph.src)+'" alt="'+esc(ph.caption||"Foto de referencia")+'"></button>';
+      }
+      return '<figure class="photo-card" style="margin:0">'+top
+        +'<figcaption class="photo-body"><input class="f-caption" type="text" maxlength="120" placeholder="Descripción (opcional)" value="'+esc(ph.caption||"")+'" data-photo-caption="'+esc(ph.id||"")+'" aria-label="Descripción"'+(can("editCaption")?'':' disabled')+'>'
+        +'<div class="photo-meta">'+esc((ph.addedBy||ph.addedByEmail)?("Agregado por "+personShortName(ph.addedBy,ph.addedByEmail)):"Referencia")+(ph.addedAt?" · "+esc(fmtDate(ph.addedAt)):"")+'</div>'
+        +(canDeleteRef?'<button type="button" class="btn-delete-photo" data-delete-photo="'+esc(ph.id||"")+'">Eliminar '+(ph.kind==="file"?'archivo':'foto')+'</button>':'')+'</figcaption></figure>';
     }).join("")+'</div>';
   }
   html+='</section>';
@@ -2676,17 +3042,17 @@ function renderProject(el,p){
     if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});});
   bindGearMenus(el);
   el.querySelectorAll("[data-reorder-toggle]").forEach(function(b){
-    b.addEventListener("click",function(e){e.stopPropagation();toggleReorderMode(b.getAttribute("data-reorder-toggle"));});
+    b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggleReorderMode(b.getAttribute("data-reorder-toggle"));});
   });
   el.querySelectorAll("[data-stage-action]").forEach(function(b){
-    b.addEventListener("click",function(e){
+    b.addEventListener("click",async function(e){
       e.preventDefault();e.stopPropagation();closeGearMenus();
       if(!can("editStage")){denyAction();return;}
       var st=p.stages.filter(function(x){return x.id===b.getAttribute("data-stage-id");})[0];
       if(!st)return;
       var idx=p.stages.indexOf(st),action=b.getAttribute("data-stage-action");
       if(action==="rename"){
-        var name=prompt("Nombre de la etapa:",st.name);
+        var name=await appPrompt("Renombrar etapa",st.name,"Nombre de la etapa");
         if(!name||!name.trim()||name.trim()===st.name)return;
         name=name.trim().slice(0,160);
         if(p.stages.some(function(x){return x.id!==st.id&&normalizeName(x.name)===normalizeName(name);})){
@@ -2706,7 +3072,7 @@ function renderProject(el,p){
       }else if(action==="delete"){
         if(p.stages.length<=1){toast("El proyecto debe conservar al menos una etapa.");return;}
         var warn=st.steps.length?(" Tiene "+st.steps.length+" paso(s) y también se borrarán."):"";
-        if(!confirm("¿Borrar la etapa “"+st.name+"”?"+warn+" Esta acción no se puede deshacer."))return;
+        if(!await appConfirm("¿Borrar la etapa “"+st.name+"”?"+warn+" Esta acción no se puede deshacer.","Borrar etapa","Borrar etapa",true))return;
         p.stages=p.stages.filter(function(x){return x.id!==st.id;});
         if(openStepId&&!findStepInState(openStepId))openStepId=null;
         logActivity("etapa","Etapa borrada: "+st.name,p);
@@ -2733,20 +3099,20 @@ function renderProject(el,p){
     var file=coverInput.files&&coverInput.files[0];coverInput.value="";
     if(!file)return;
     toast("Comprimiendo foto…");
-    compressImageFile(file,1200,0.72,180*1024).then(function(result){
+    compressImageFile(file,1200,0.72,180*1024).then(async function(result){
       var previous=p.cover||"";p.cover=result.src;
-      if(stateWouldOverflow()){p.cover=previous;alert(photoLimitMessage());render();return;}
+      if(stateWouldOverflow()){p.cover=previous;render();await appAlert(photoLimitMessage(),"No cabe la foto");return;}
       persist({campo:"Foto de portada de "+p.name,nuevo:"Foto actualizada ("+Math.round(result.bytes/1024)+" KB)",accion:"modificar"});
       render();toast("Foto de portada actualizada.");
-    }).catch(function(err){alert(err&&err.message?err.message:"No se pudo agregar la foto.");render();});
+    }).catch(async function(err){render();await appAlert(err&&err.message?err.message:"No se pudo agregar la foto.","No se pudo agregar");});
   });
   el.querySelectorAll("[data-project-action]").forEach(function(b){
-    b.addEventListener("click",function(){
+    b.addEventListener("click",async function(){
       closeGearMenus();
       var action=b.getAttribute("data-project-action");
       if(action==="rename-project"){
         if(!can("renameProject")){denyAction();return;}
-        var newName=prompt("Nombre del proyecto:",p.name);
+        var newName=await appPrompt("Renombrar proyecto",p.name,"Nombre del proyecto");
         if(!newName||!newName.trim()||newName.trim()===p.name)return;
         newName=newName.trim().slice(0,160);
         var dup=state.projects.some(function(x){return x.id!==p.id&&normalizeName(x.name)===normalizeName(newName);});
@@ -2759,7 +3125,7 @@ function renderProject(el,p){
       else if(action==="delete-project"){
         if(currentRole!=="admin"){denyAction();return;}
         var pc=counts(p);
-        if(!confirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s). Esta acción no se puede deshacer."))return;
+        if(!await appConfirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s). Esta acción no se puede deshacer.","Borrar proyecto","Borrar proyecto",true))return;
         var deletedName=p.name,deletedId=p.id;
         state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
         logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
@@ -2770,7 +3136,7 @@ function renderProject(el,p){
       else if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
       else if(action==="remove-cover"){
         if(!can("coverPhoto")){denyAction();return;}
-        if(!confirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto."))return;
+        if(!await appConfirm("¿Quitar la foto de portada? Volverá la imagen por defecto del proyecto.","Quitar foto de portada","Quitar foto"))return;
         p.cover="";
         persist({campo:"Foto de portada de "+p.name,anterior:"Foto personalizada",nuevo:"Sin foto personalizada",accion:"modificar"});
         render();toast("Foto de portada eliminada.");
@@ -2786,7 +3152,7 @@ function renderProject(el,p){
       else if(action==="export-pdf"){if(!can("exportProject")){denyAction();return;}printProject(p);}
       else if(action==="archive-project"){
         if(!can("archiveProject")){denyAction();return;}
-        if(!confirm("¿Archivar el proyecto “"+p.name+"”? Saldrá de la lista principal y podrás restaurarlo desde Proyectos archivados."))return;
+        if(!await appConfirm("¿Archivar el proyecto “"+p.name+"”? Saldrá de la lista principal y podrás restaurarlo desde Proyectos archivados.","Archivar proyecto","Archivar"))return;
         p.archived=true;p.archivedAt=todayLocal();
         p.archivedBy=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
         logActivity("archivar","Proyecto archivado: "+p.name,p);
@@ -2805,9 +3171,10 @@ function renderProject(el,p){
   });
   var refsInput=document.getElementById("referencePhotosInput");
   var btnAddPhotos=document.getElementById("btnAddPhotos");
-  if(btnAddPhotos)btnAddPhotos.addEventListener("click",function(){
+  if(btnAddPhotos)btnAddPhotos.addEventListener("click",async function(){
     if(!can("addPhotos")){denyAction();return;}
-    if(projectPhotos(p).length>=MAX_REFERENCE_PHOTOS){alert("Este proyecto ya tiene el máximo de "+MAX_REFERENCE_PHOTOS+" fotos de referencia. Elimina una para agregar otra.");return;}
+    if(projectPhotos(p).length>=MAX_REFERENCE_PHOTOS){
+      await appAlert("Este proyecto ya tiene el máximo de "+MAX_REFERENCE_PHOTOS+" fotos o archivos de referencia. Elimina uno para agregar otro.","Máximo alcanzado");return;}
     refsInput.click();
   });
   refsInput.addEventListener("change",function(){
@@ -2818,30 +3185,49 @@ function renderProject(el,p){
     var slots=MAX_REFERENCE_PHOTOS-projectPhotos(p).length;
     var skipped=Math.max(0,files.length-slots);
     files=files.slice(0,slots);
-    var btn=document.getElementById("btnAddPhotos");if(btn){btn.disabled=true;btn.textContent="Comprimiendo fotos…";}
+    var btn=document.getElementById("btnAddPhotos");if(btn){btn.disabled=true;btn.textContent="Agregando…";}
     var added=0,failed=[];
     function next(i){
       if(i>=files.length){
-        if(added)persist({campo:"Fotos de referencia de "+p.name,nuevo:added+" foto(s) agregada(s)",accion:"crear"});
+        if(added){
+          logActivity("documento",added+" foto(s) o archivo(s) de referencia agregado(s) en "+p.name,p);
+          persist({campo:"Fotos y archivos de referencia de "+p.name,nuevo:added+" agregado(s)",accion:"crear",_activityLogged:true});
+        }
         render();
-        if(added)toast(added===1?"Foto de referencia agregada.":added+" fotos de referencia agregadas.");
-        if(skipped)alert("Solo cabían "+slots+" foto(s) más: el máximo es "+MAX_REFERENCE_PHOTOS+" por proyecto.");
-        if(failed.length)alert(failed.join("\n"));
+        if(added)toast(added===1?"Referencia agregada.":added+" referencias agregadas.");
+        (async function(){
+          if(skipped)await appAlert("Solo cabían "+slots+" más: el máximo es "+MAX_REFERENCE_PHOTOS+" por proyecto.","Máximo alcanzado");
+          if(failed.length)await appAlert(failed.join("\n"),"No se pudo agregar");
+        })();
         return;
       }
-      compressImageFile(files[i],1400,0.72,140*1024).then(function(result){
-        var photo={id:uid("foto"),src:result.src,caption:"",
-          addedBy:currentUser?(currentUser.displayName||currentUser.email):"",addedByEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+      processAttachmentFile(files[i],MAX_REFERENCE_IMAGE_BYTES).then(function(result){
+        var item={id:uid("foto"),kind:result.kind,caption:"",
+          addedBy:currentUser?(currentUser.displayName||currentUser.email):"",
+          addedByEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
           addedAt:todayLocal()};
-        p.photos.push(photo);
-        if(stateWouldOverflow()){p.photos.pop();failed.push(photoLimitMessage());next(files.length);return;}
-        added++;next(i+1);
-      }).catch(function(err){failed.push((files[i].name||"Foto")+": "+(err&&err.message?err.message:"no se pudo agregar."));next(i+1);});
+        if(result.kind==="image"){item.src=result.src;}
+        else{item.data=result.data;item.mime=result.mime;item.name=result.name;item.size=result.bytes;}
+        if(!attachmentFitsState(item)){
+          failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(JSON.stringify(item).length));
+          next(files.length);return;
+        }
+        p.photos.push(item);added++;next(i+1);
+      }).catch(function(err){
+        failed.push((files[i].name||"Archivo")+": "+(err&&err.message?err.message:"no se pudo agregar."));
+        next(i+1);
+      });
     }
     next(0);
   });
   el.querySelectorAll("[data-photo-index]").forEach(function(b){
-    b.addEventListener("click",function(){openPhotoViewer(projectPhotos(p),Number(b.getAttribute("data-photo-index")));});
+    b.addEventListener("click",function(){openPhotoViewer(projectImages(p),Number(b.getAttribute("data-photo-index")));});
+  });
+  el.querySelectorAll("[data-open-ref-file]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var item=(p.photos||[]).filter(function(x){return x.id===b.getAttribute("data-open-ref-file");})[0];
+      if(item)downloadAttachment(item);
+    });
   });
   el.querySelectorAll("[data-photo-caption]").forEach(function(inp){
     var timer=null;
@@ -2854,12 +3240,16 @@ function renderProject(el,p){
     inp.addEventListener("change",saveCaption);
   });
   el.querySelectorAll("[data-delete-photo]").forEach(function(b){
-    b.addEventListener("click",function(){
-      if(!can("deletePhoto")){denyAction();return;}
-      if(!confirm("¿Eliminar esta foto de referencia?"))return;
+    b.addEventListener("click",async function(){
+      var item=(p.photos||[]).filter(function(x){return x.id===b.getAttribute("data-delete-photo");})[0];
+      var mine=currentUser&&item&&item.addedByEmail===String(currentUser.email||"").trim().toLowerCase();
+      if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
+      var isFile=item&&item.kind==="file";
+      if(!await appConfirm("¿Eliminar "+(isFile?"este archivo":"esta foto")+" de referencia? Se quitará de la app para todo el equipo.",
+        "Eliminar referencia","Eliminar",true))return;
       p.photos=(p.photos||[]).filter(function(x){return x.id!==b.getAttribute("data-delete-photo");});
-      persist({campo:"Fotos de referencia de "+p.name,anterior:"Foto de referencia",nuevo:"Foto eliminada",accion:"modificar"});
-      render();toast("Foto eliminada.");
+      persist({campo:"Fotos y archivos de referencia de "+p.name,anterior:isFile?"Archivo de referencia":"Foto de referencia",nuevo:"Eliminado",accion:"modificar"});
+      render();toast(isFile?"Archivo eliminado.":"Foto eliminada.");
     });
   });
   el.querySelectorAll("[data-goto]").forEach(function(b){
@@ -2874,9 +3264,9 @@ function renderProject(el,p){
     });
   });
   var btnAddStage=document.getElementById("btnAddStage");
-  if(btnAddStage)btnAddStage.addEventListener("click",function(){
+  if(btnAddStage)btnAddStage.addEventListener("click",async function(){
     if(!can("addStage")){denyAction();return;}
-    var name=prompt("Nombre de la nueva etapa:","Etapa nueva");
+    var name=await appPrompt("Agregar etapa","Etapa nueva","Nombre de la nueva etapa");
     if(!name||!name.trim())return;
     name=name.trim().slice(0,160);
     if(p.stages.some(function(x){return normalizeName(x.name)===normalizeName(name);})){
@@ -3030,12 +3420,12 @@ function renderProject(el,p){
       if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(addCommentBtn)addCommentBtn.click();}
     });
     node.querySelectorAll("[data-delete-comment]").forEach(function(b){
-      b.addEventListener("click",function(e){
+      b.addEventListener("click",async function(e){
         e.stopPropagation();
         var cm=(s.comments||[]).filter(function(x){return x.id===b.getAttribute("data-delete-comment");})[0];
         var mine=currentUser&&cm&&cm.authorEmail===String(currentUser.email||"").trim().toLowerCase();
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
-        if(!confirm("¿Borrar este comentario?"))return;
+        if(!await appConfirm("¿Borrar este comentario?","Borrar comentario","Borrar",true))return;
         grab();
         var deletedCommentId=b.getAttribute("data-delete-comment");
         s.comments=(s.comments||[]).filter(function(x){return x.id!==deletedCommentId;});
@@ -3077,13 +3467,142 @@ function renderProject(el,p){
         if(e.key==="Enter"){e.preventDefault();if(addDocBtn)addDocBtn.click();}
       });
     });
-    node.querySelectorAll("[data-delete-doc]").forEach(function(b){
+    /* Adjuntar archivo real o captura pegada al paso. */
+    function addStepFiles(files,sourceLabel){
+      if(!can("addDoc")){denyAction();return;}
+      files=Array.prototype.slice.call(files||[]);
+      if(!files.length)return;
+      grab();
+      var titleBox=node.querySelector(".f-doc-title");
+      var customTitle=titleBox?titleBox.value.trim():"";
+      var added=0,failed=[];
+      function next(i){
+        if(i>=files.length){
+          if(added){
+            logActivity("documento",added+" adjunto(s) agregado(s) en "+(s.title||"Paso sin nombre"),p);
+            persist({campo:p.name+" · "+st.name+" · "+(s.title||"Paso sin nombre"),
+              nuevo:added+" adjunto(s) agregado(s)",accion:"crear",_activityLogged:true});
+          }
+          render();
+          if(added)toast(added===1?"Adjunto agregado al paso.":added+" adjuntos agregados al paso.");
+          if(failed.length)appAlert(failed.join("\n"),"No se pudo adjuntar");
+          return;
+        }
+        processAttachmentFile(files[i],MAX_STEP_IMAGE_BYTES).then(function(result){
+          var loc=findStepInState(s.id);
+          var target=loc?loc.step:s;
+          if(!Array.isArray(target.docs))target.docs=[];
+          var isCapture=sourceLabel==="captura";
+          var item={id:uid("doc"),kind:result.kind,
+            title:(files.length===1&&customTitle)?customTitle.slice(0,120)
+              :(isCapture?"Captura de pantalla":result.name),
+            name:result.name,size:result.bytes,
+            author:currentUser?(currentUser.displayName||currentUser.email):"",
+            authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+            at:todayLocal()};
+          if(result.kind==="image")item.src=result.src;
+          else{item.data=result.data;item.mime=result.mime;}
+          if(!attachmentFitsState(item)){
+            failed.push((files[i].name||"Archivo")+": "+attachmentTooBigMessage(JSON.stringify(item).length));
+            next(files.length);return;
+          }
+          target.docs.push(item);added++;next(i+1);
+        }).catch(function(err){
+          failed.push((files[i].name||"Archivo")+": "+(err&&err.message?err.message:"no se pudo adjuntar."));
+          next(i+1);
+        });
+      }
+      next(0);
+    }
+    var attachBtn=node.querySelector("[data-attach-file]");
+    var attachInput=node.querySelector("[data-attach-input]");
+    if(attachBtn&&attachInput){
+      attachBtn.addEventListener("click",function(e){e.stopPropagation();attachInput.click();});
+      attachInput.addEventListener("click",function(e){e.stopPropagation();});
+      attachInput.addEventListener("change",function(){
+        var files=Array.prototype.slice.call(attachInput.files||[]);
+        attachInput.value="";
+        addStepFiles(files,"archivo");
+      });
+    }
+    var pasteBtn=node.querySelector("[data-paste-capture]");
+    if(pasteBtn)pasteBtn.addEventListener("click",async function(e){
+      e.stopPropagation();
+      if(navigator.clipboard&&navigator.clipboard.read){
+        try{
+          var items=await navigator.clipboard.read();
+          for(var i=0;i<items.length;i++){
+            var types=items[i].types||[];
+            for(var j=0;j<types.length;j++){
+              if(types[j].indexOf("image/")===0){
+                var blob=await items[i].getType(types[j]);
+                var ext=types[j].split("/")[1]||"png";
+                var file;
+                try{file=new File([blob],"captura-"+todayLocal()+"."+ext,{type:types[j]});}
+                catch(err){blob.name="captura-"+todayLocal()+"."+ext;file=blob;}
+                addStepFiles([file],"captura");return;
+              }
+            }
+          }
+          toast("No hay una imagen copiada. Copia la captura y pégala con Ctrl+V en el editor.");
+        }catch(err){
+          toast("El navegador no dejó leer el portapapeles. Pega la captura con Ctrl+V en el editor.");
+        }
+      }else{
+        toast("Pega la captura con Ctrl+V en cualquier parte del editor del paso.");
+      }
+      var editor=node.querySelector(".step-editor");
+      if(editor){editor.setAttribute("tabindex","-1");editor.focus({preventScroll:true});}
+    });
+    var editorNode=node.querySelector(".step-editor");
+    if(editorNode)editorNode.addEventListener("paste",function(e){
+      if(!can("addDoc"))return;
+      var cd=e.clipboardData;
+      if(!cd)return;
+      var files=[];
+      if(cd.files&&cd.files.length)files=Array.prototype.slice.call(cd.files);
+      else if(cd.items){
+        Array.prototype.slice.call(cd.items).forEach(function(item){
+          if(item.kind==="file"&&item.type&&item.type.indexOf("image/")===0){
+            var f=item.getAsFile();
+            if(f){
+              if(!f.name||f.name==="image.png"){
+                try{f=new File([f],"captura-"+todayLocal()+".png",{type:f.type||"image/png"});}catch(err){}
+              }
+              files.push(f);
+            }
+          }
+        });
+      }
+      files=files.filter(function(f){return f&&String(f.type||"").indexOf("image/")===0;});
+      if(!files.length)return;
+      e.preventDefault();e.stopPropagation();
+      addStepFiles(files,"captura");
+    });
+    node.querySelectorAll("[data-open-doc]").forEach(function(b){
       b.addEventListener("click",function(e){
+        e.stopPropagation();
+        var doc=(s.docs||[]).filter(function(x){return x.id===b.getAttribute("data-open-doc");})[0];
+        if(doc)downloadAttachment(doc);
+      });
+    });
+    node.querySelectorAll("[data-doc-image]").forEach(function(img){
+      img.addEventListener("click",function(e){
+        e.stopPropagation();
+        var doc=(s.docs||[]).filter(function(x){return x.id===img.getAttribute("data-doc-image");})[0];
+        if(doc)openPhotoViewer([{src:doc.src,caption:doc.title||doc.name||"Imagen adjunta"}],0);
+      });
+    });
+    node.querySelectorAll("[data-delete-doc]").forEach(function(b){
+      b.addEventListener("click",async function(e){
         e.stopPropagation();
         var doc=(s.docs||[]).filter(function(x){return x.id===b.getAttribute("data-delete-doc");})[0];
         var mine=currentUser&&doc&&doc.authorEmail===String(currentUser.email||"").trim().toLowerCase();
         if(!(currentRole==="admin"||currentRole==="supervisor"||mine)){denyAction();return;}
-        if(!confirm("¿Eliminar este documento del paso? El archivo original no se borra, solo el link."))return;
+        if(!await appConfirm(doc&&(doc.kind==="file"||doc.kind==="image")
+          ?"¿Eliminar este adjunto del paso? Se quitará de la app para todo el equipo."
+          :"¿Eliminar este documento del paso? El archivo original no se borra, solo el link.",
+          "Eliminar documento","Eliminar",true))return;
         grab();
         var deletedDocId=b.getAttribute("data-delete-doc");
         s.docs=(s.docs||[]).filter(function(x){return x.id!==deletedDocId;});
@@ -3105,11 +3624,11 @@ function renderProject(el,p){
       grab();openEditor(false);
     });
     var undoCheck=node.querySelector("[data-step-undo]");
-    if(undoCheck)undoCheck.addEventListener("click",function(e){
+    if(undoCheck)undoCheck.addEventListener("click",async function(e){
       e.stopPropagation();
       if(reorderStageId===st.id)return;
       if(!can("undoStep")){toast("Este paso está completado. Un Supervisor o Administrador puede desmarcarlo desde la ruedita ⚙.");return;}
-      if(!confirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente."))return;
+      if(!await appConfirm("¿Desmarcar “"+(s.title||"este paso")+"”? Volverá a Pendiente.","Desmarcar paso","Desmarcar"))return;
       grab();s.done=false;s.doneBy="";s.doneByEmail="";s.doneAt="";
       mergeDeferredRemote({preserveStep:copyStepFields(s),preserveStageId:st.id});
       persist({campo:p.name+" · "+st.name+" · "+s.title,anterior:"Completado",nuevo:"Pendiente",accion:"desmarcar"});
@@ -3124,7 +3643,7 @@ function renderProject(el,p){
     node.querySelectorAll("[data-step-close]").forEach(function(cb){
       cb.addEventListener("click",function(){closeEditor();});});
     node.querySelectorAll("[data-step-action]").forEach(function(b){
-      b.addEventListener("click",function(e){
+      b.addEventListener("click",async function(e){
         e.stopPropagation();
         var action=b.getAttribute("data-step-action");
         if(action==="move-stage-menu"){
@@ -3153,7 +3672,7 @@ function renderProject(el,p){
           grab();
           var label=s.title?('“'+s.title+'”'):"este paso sin nombre";
           var warn=s.done?" Está completado y dejará de contar en el avance.":"";
-          if(!confirm("¿Borrar el paso "+label+"?"+warn+" Esta acción no se puede deshacer."))return;
+          if(!await appConfirm("¿Borrar el paso "+label+"?"+warn+" Esta acción no se puede deshacer.","Borrar paso","Borrar paso",true))return;
           if(!mergeDeferredRemote({deletedStepId:s.id}))
             st.steps=st.steps.filter(function(x){return x.id!==s.id;});
           if(openStepId===s.id)openStepId=null;
