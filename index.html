@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Proyectos · Baja Care Supplies</title>
-<meta name="description" content="Proyectos de Baja Care Supplies: etapas, pasos y avance del equipo.">
+<title>Baja Care Supplies</title>
+<meta name="description" content="Sistema interno de Baja Care Supplies.">
 <meta name="theme-color" content="#0a2342">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" as="image" href="/fachada-ensenada.jpg">
@@ -603,6 +603,44 @@ input,textarea,select{font-size:16px}
 .head .brand b{overflow-wrap:anywhere}
 }
 
+/* ===== v33: portal de servicios ===== */
+.head .brand-btn{background:none;border:0;color:#fff;display:flex;align-items:baseline;gap:10px;padding:6px 2px;min-height:44px;text-align:left}
+.main-nav{display:flex;align-items:center;gap:2px}
+.main-nav button{background:none;color:#dbe6f2;border:1px solid transparent;border-radius:4px;padding:6px 11px;font-size:13.5px;font-weight:600;min-height:44px}
+.main-nav button:hover{background:#12325c;color:#fff}
+.main-nav button.active{background:#fff;color:var(--navy);border-color:#fff}
+.breadcrumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.breadcrumb button{background:none;border:0;color:var(--navy);font-weight:600;padding:8px 2px;min-height:44px;font-size:13.5px}
+.breadcrumb button:hover{text-decoration:underline;text-underline-offset:3px}
+.breadcrumb .crumb-sep{color:var(--faint)}
+.breadcrumb .crumb-current{color:var(--ink);font-weight:600;padding:8px 2px;overflow-wrap:anywhere}
+.portal-section-title{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.service-list{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.service-row{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 210px 24px;gap:16px;align-items:center;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:16px 18px;min-height:76px;color:var(--ink)}
+.service-row:last-child{border-bottom:0}
+.service-row:hover{background:#f6f8fa}
+.service-mark{width:52px;height:52px;border-radius:6px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.03em}
+.service-mark.system{background:#eef1f4;color:var(--navy);border:1px solid var(--line-strong)}
+.service-text{min-width:0}
+.service-text h3{margin:0;font-size:17px;font-weight:650}
+.service-text p{margin:3px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.service-summary{text-align:right;min-width:0}
+.service-summary b{display:block;font-size:15px;font-weight:650}
+.service-summary span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.service-summary .bar{margin-top:8px}
+@media(max-width:820px){
+.head{gap:8px}
+.main-nav{order:5;flex:1 1 100%;display:flex;gap:6px}
+.main-nav button{flex:1 1 0;min-width:0}
+.main-nav button{border-color:#3d5c83;padding:6px 4px;font-size:13px;min-height:44px}
+.main-nav button.hidden{display:none}
+.user-chip{order:4}
+.service-row{grid-template-columns:48px minmax(0,1fr) 20px;gap:12px;padding:14px}
+.service-mark{width:48px;height:48px}
+.service-summary{grid-column:2/span 2;text-align:left}
+.service-summary .bar{max-width:280px}
+}
+
 </style>
 </head>
 <body>
@@ -620,7 +658,7 @@ input,textarea,select{font-size:16px}
       <div class="login-card">
         <div class="login-head">
           <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
-          <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
+          <div><b>Baja Care Supplies</b><span>Equipos Médicos de Baja California</span></div>
         </div>
         <h1>Iniciar sesión</h1>
         <p class="desc">Inicia sesión para continuar.</p>
@@ -642,7 +680,7 @@ input,textarea,select{font-size:16px}
   <div class="login-card">
     <div class="login-head">
       <img class="login-logo" src="/logo.jpg" alt="Logo de Baja Care Supplies">
-      <div><b>Baja Care Supplies</b><span>Proyectos</span></div>
+      <div><b>Baja Care Supplies</b><span>Equipos Médicos de Baja California</span></div>
     </div>
     <h1>Sin acceso</h1>
     <p class="desc" id="deniedText">No pudimos confirmar tu acceso. Vuelve a intentarlo o usa otra cuenta.</p>
@@ -656,15 +694,19 @@ input,textarea,select{font-size:16px}
   <header>
     <div class="head">
       <img src="/logo.jpg" alt="Logo de Baja Care Supplies">
-      <div class="brand"><b>Baja Care Supplies</b><span>Proyectos</span></div>
-      <button id="btnActivity" class="btn-users" type="button">Actividad</button>
-      <button id="btnUsers" class="btn-users hidden" type="button">Usuarios</button>
+      <div class="brand"><button type="button" class="brand-btn" id="btnBrand" aria-label="Ir a Inicio"><b>Baja Care Supplies</b></button></div>
+      <nav class="main-nav" aria-label="Secciones">
+        <button id="btnNavHome" type="button" data-nav="portal">Inicio</button>
+        <button id="btnNavProjects" type="button" data-nav="projects">Proyectos</button>
+        <button id="btnActivity" type="button" data-nav="activity">Actividad</button>
+        <button id="btnUsers" class="hidden" type="button" data-nav="users">Usuarios</button>
+      </nav>
       <div class="user-chip" id="userChip"><div class="avatar" id="userAvatar">BC</div><div class="user-text"><span id="userName">Equipo</span><small id="userRole"></small></div></div>
       <button id="btnSignOut" class="btn-out" type="button">Salir</button>
     </div>
   </header>
   <main>
-    <div class="sync-row"><span id="syncPill" class="sync" role="status">Cargando proyectos del equipo…</span><button id="btnSyncRetry" class="btn-soft sync-retry hidden" type="button">Reintentar sincronizar</button></div>
+    <div class="sync-row"><span id="syncPill" class="sync" role="status">Cargando…</span><button id="btnSyncRetry" class="btn-soft sync-retry hidden" type="button">Reintentar sincronizar</button></div>
     <div id="syncBanner" class="sync-banner hidden" role="status"></div>
     <div id="view"></div>
   </main>
@@ -1076,7 +1118,7 @@ try{state=ensureStateShape(loadLocal()||seedState());migrationDirty=migrateProye
 catch(e){console.error("[BCS] Estado local ilegible, se usa semilla:",e);state=ensureStateShape(seedState());}
 if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null;
-var view={name:"home",projectId:null};
+var view={name:"portal",projectId:null,stepId:null};
 var saveTimer=null, pendingPersistLog=null, lastRemoteStamp="", syncMode="conectando", deferredRemote=null, syncUnsubscribe=null, rolesSeedWriteTried=false;
 /* Ancestro común para fusión 3 vías: último estado remoto conocido.
    Se persiste en este equipo para que, al reabrir, el primer snapshot
@@ -2485,8 +2527,9 @@ function enterAppSession(user){
   firstSnapshotDone=false;localCopyMode=false;snapshotSeq=0;baseSeq=0;
   deferredRemote=null;deferredRemoteSeq=0;rolesSeedWriteTried=false;
   var target=viewFromHash();
-  if(target.name==="project"&&!findProject(target.projectId))pendingHashProject=target.projectId;
-  else view=target;
+  if(target.name==="project"&&!findProject(target.projectId)){
+    pendingHashProject=target.projectId;pendingHashStep=target.stepId||null;}
+  else{view=target;applyHashStep(target);}
   updateUserHeader();
   showScreen("appScreen");render();refreshSyncPill();startSync();
 }
@@ -2609,7 +2652,9 @@ function startSync(){
     if(seedRolesNeeded)persistUsersRoles(null,true);
     if(pendingHashProject&&findProject(pendingHashProject)
         &&!document.getElementById("appScreen").classList.contains("hidden")){
-      view={name:"project",projectId:pendingHashProject};pendingHashProject=null;render();didRender=true;
+      view={name:"project",projectId:pendingHashProject,stepId:pendingHashStep};
+      pendingHashProject=null;applyHashStep(view);pendingHashStep=null;
+      render();didRender=true;
     }
     if(rolesChanged&&currentUser&&hasAccess(currentUser.email)&&!didRender){
       if(isEditingDraft())deferredRolesRender=true;
@@ -2687,22 +2732,78 @@ function currentStage(project){
 function findProject(id){return state.projects.filter(function(p){return p.id===id;})[0];}
 
 /* ===== Vistas ===== */
-function viewKey(){return view.name+":"+(view.projectId||"");}
-var applyingHash=false,hashInitialized=false,pendingHashProject=null;
+function viewKey(){return view.name+":"+(view.projectId||"")+":"+(view.stepId||"");}
+var applyingHash=false,hashInitialized=false,pendingHashProject=null,pendingHashStep=null;
+/* Registro de servicios del portal. Para sumar un servicio futuro:
+   agregar una entrada con su vista y los roles que lo ven; el portal
+   y la navegación lo toman de aquí. Actividad y Usuarios no son
+   servicios: son secciones del sistema (ver SYSTEM_SECTIONS). */
+var SERVICES=[
+  {id:"proyectos",name:"Proyectos",mark:"PR",
+   desc:"Etapas, pasos y avance de cada proyecto.",
+   roles:["admin","supervisor","colaborador"],view:"projects"}
+];
+var SYSTEM_SECTIONS=[
+  {id:"actividad",name:"Actividad",mark:"AC",
+   desc:"Cambios recientes registrados en el sistema.",
+   roles:["admin","supervisor","colaborador"],view:"activity"},
+  {id:"usuarios",name:"Usuarios",mark:"US",
+   desc:"Quién entra y con qué rol.",
+   roles:["admin"],view:"users"}
+];
+function sectionAllowed(entry){
+  return !!entry&&entry.roles.indexOf(currentRole)>=0;
+}
 function hashForView(){
-  if(view.name==="project"&&view.projectId)return "#/proyecto/"+encodeURIComponent(view.projectId);
+  if(view.name==="project"&&view.projectId)
+    return "#/proyecto/"+encodeURIComponent(view.projectId)
+      +(view.stepId?"/paso/"+encodeURIComponent(view.stepId):"");
+  if(view.name==="projects")return "#/proyectos";
   if(view.name==="users")return "#/usuarios";
   if(view.name==="activity")return "#/actividad";
   return "#/";
 }
 function viewFromHash(){
   var h=String(location.hash||"");
-  var m=h.match(/^#\/proyecto\/(.+)$/);
-  if(m){try{return {name:"project",projectId:decodeURIComponent(m[1])};}
-    catch(e){return {name:"home",projectId:null};}}
-  if(h==="#/usuarios")return {name:"users",projectId:null};
-  if(h==="#/actividad")return {name:"activity",projectId:null};
-  return {name:"home",projectId:null};
+  var m=h.match(/^#\/proyecto\/([^\/]+)(?:\/paso\/([^\/]+))?$/);
+  if(m){try{return {name:"project",projectId:decodeURIComponent(m[1]),
+      stepId:m[2]?decodeURIComponent(m[2]):null};}
+    catch(e){return {name:"portal",projectId:null,stepId:null};}}
+  if(h==="#/proyectos")return {name:"projects",projectId:null,stepId:null};
+  if(h==="#/usuarios")return {name:"users",projectId:null,stepId:null};
+  if(h==="#/actividad")return {name:"activity",projectId:null,stepId:null};
+  return {name:"portal",projectId:null,stepId:null};
+}
+function breadcrumbHtml(trail){
+  /* trail: [{label,view}..., {label}] el último es la página actual */
+  return '<nav class="breadcrumb" aria-label="Ruta">'
+    +trail.map(function(item,i){
+      var last=i===trail.length-1;
+      return (i?'<span class="crumb-sep" aria-hidden="true">›</span>':"")
+        +(last||!item.view
+          ?'<span class="crumb-current" aria-current="page">'+esc(item.label)+'</span>'
+          :'<button type="button" data-crumb="'+esc(item.view)+'">'+esc(item.label)+'</button>');
+    }).join("")+'</nav>';
+}
+function bindBreadcrumb(el){
+  el.querySelectorAll("[data-crumb]").forEach(function(b){
+    b.addEventListener("click",function(){goToView(b.getAttribute("data-crumb"));});
+  });
+}
+async function goToView(name){
+  if(name==="users"&&currentRole!=="admin"){denyAction();return;}
+  if(!await confirmUnsentCommentInView())return;
+  flushDeferredBeforeNavigation();
+  openStepId=null;reorderStageId=null;
+  view={name:name,projectId:null,stepId:null};render();
+}
+function updateNav(){
+  var active=view.name==="project"?"projects":view.name;
+  document.querySelectorAll(".main-nav [data-nav]").forEach(function(b){
+    var on=b.getAttribute("data-nav")===active;
+    b.classList.toggle("active",on);
+    if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
 }
 function syncHash(sameView,force){
   if(applyingHash&&!force)return;
@@ -2714,18 +2815,27 @@ function syncHash(sameView,force){
   }catch(e){location.hash=target;}
   hashInitialized=true;
 }
+function applyHashStep(target){
+  if(!target||target.name!=="project"||!target.stepId)return;
+  var loc=findStepInState(target.stepId);
+  if(loc&&loc.project.id===target.projectId){
+    openStageIds[stageKey(loc.project.id,loc.stage.id)]=true;
+    openStepId=target.stepId;openStepMode="detail";
+  }
+}
 window.addEventListener("hashchange",async function(){
   var target=viewFromHash();
   if(target.name==="project"&&!findProject(target.projectId)){
-    pendingHashProject=target.projectId;return;
+    pendingHashProject=target.projectId;pendingHashStep=target.stepId||null;return;
   }
-  if(viewKey()===target.name+":"+(target.projectId||""))return;
+  if(viewKey()===target.name+":"+(target.projectId||"")+":"+(target.stepId||""))return;
   if(typeof confirmUnsentCommentInView==="function"
       &&!await confirmUnsentCommentInView()){
     syncHash(true,true);return;
   }
   flushDeferredBeforeNavigation();
   view=target;openStepId=null;reorderStageId=null;
+  applyHashStep(target);
   applyingHash=true;render();applyingHash=false;
 });
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
@@ -2940,13 +3050,15 @@ function render(opts){
     var anchorNode=el.querySelector('[data-step="'+cssEscapeValue(anchorId)+'"]');
     if(anchorNode)anchorTop=anchorNode.getBoundingClientRect().top;
   }
-  if(!sameView){openStepId=null;reorderStageId=null;}
+  if(!sameView&&!(view.stepId&&openStepId===view.stepId)){openStepId=null;reorderStageId=null;}
   if(openStepId&&!findStepInState(openStepId))openStepId=null;
   deferredRolesRender=false;
   if(view.name==="users"&&currentRole==="admin"){renderUsers(el);}
   else if(view.name==="activity"){renderActivity(el);}
   else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
-  else{view.name="home";view.projectId=null;renderHome(el);}
+  else if(view.name==="projects"){renderHome(el);}
+  else{view.name="portal";view.projectId=null;view.stepId=null;renderPortal(el);}
+  updateNav();bindBreadcrumb(el);
   lastViewKey=viewKey();
   syncHash(sameView);
   if(preserve){
@@ -2968,7 +3080,7 @@ function adminCount(){
   return Object.keys(usersRoles).filter(function(e){return usersRoles[e].role==="admin";}).length;
 }
 function inviteMessage(email,role){
-  return "Hola, ya tienes acceso a Proyectos de Baja Care Supplies como "
+  return "Hola, ya tienes acceso a Baja Care Supplies como "
     +(ROLE_LABELS[role]||role)+". Entra con tu correo de Google "+email
     +" en https://tablero-baja-care-supplies.vercel.app/ y toca Continuar con Google.";
 }
@@ -2984,7 +3096,8 @@ function renderUsers(el){
   var emails=Object.keys(usersRoles).sort(function(a,b){
     if(a===SEED_ADMIN_EMAIL)return -1;if(b===SEED_ADMIN_EMAIL)return 1;return a<b?-1:1;});
   var myEmail=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
-  var html='<div class="back-row"><button type="button" class="btn-back" id="btnBackUsers">← Proyectos</button></div>'
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Usuarios"}])
+    +'<div class="back-row"><button type="button" class="btn-back" id="btnBackUsers">← Inicio</button></div>'
     +'<div class="page-head"><div><h2 class="view-title">Usuarios</h2>'
     +'<p class="view-sub">Quién entra a la app y con qué rol ('+emails.length+' de '+MAX_USERS+' usuarios). Los cambios sincronizan con el equipo.</p></div></div>'
     +'<div class="users-card"><div class="users-head"><span>Usuario</span><span>Rol</span><span>Acceso</span></div>';
@@ -3028,7 +3141,7 @@ function renderUsers(el){
   el.innerHTML=html;
   document.getElementById("btnBackUsers").addEventListener("click",async function(){
     if(!await confirmUnsentCommentInView())return;
-    flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
+    flushDeferredBeforeNavigation();view={name:"portal",projectId:null,stepId:null};render();});
   el.querySelectorAll("[data-name-for]").forEach(function(inp){
     var email=inp.getAttribute("data-name-for");
     var note=el.querySelector('[data-name-note-for="'+cssEscapeValue(email)+'"]');
@@ -3384,7 +3497,8 @@ function renderActivity(el){
   var items=state.activity.filter(function(a){
     return !activityProjectFilter||a.projectId===activityProjectFilter;
   });
-  var html='<div class="back-row"><button type="button" class="btn-back" id="btnBackActivity">← Proyectos</button></div>'
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Actividad"}])
+    +'<div class="back-row"><button type="button" class="btn-back" id="btnBackActivity">← Inicio</button></div>'
     +'<div class="page-head"><div><h2 class="view-title">Actividad reciente</h2>'
     +'<p class="view-sub">Cambios principales registrados en los proyectos (completar, comentar, adjuntar, crear, borrar, reordenar y conflictos), lo más reciente primero.</p></div>'
     +'<div class="activity-filter"><label for="activityProject" style="font-size:13.5px;color:var(--muted);font-weight:600">Proyecto</label>'
@@ -3409,13 +3523,13 @@ function renderActivity(el){
   el.innerHTML=html;
   document.getElementById("btnBackActivity").addEventListener("click",async function(){
     if(!await confirmUnsentCommentInView())return;
-    flushDeferredBeforeNavigation();view={name:"home",projectId:null};render();});
+    flushDeferredBeforeNavigation();view={name:"portal",projectId:null,stepId:null};render();});
   document.getElementById("activityProject").addEventListener("change",function(){
     activityProjectFilter=this.value;render();});
   el.querySelectorAll("[data-activity-open]").forEach(function(b){
     b.addEventListener("click",function(){
       flushDeferredBeforeNavigation();
-      view={name:"project",projectId:b.getAttribute("data-activity-open")};render();});
+      view={name:"project",projectId:b.getAttribute("data-activity-open"),stepId:null};render();});
   });
 }
 function csvCell(v){
@@ -3522,6 +3636,56 @@ function printProject(p){
   toast("En la ventana de impresión elige Guardar como PDF.");
   setTimeout(function(){window.print();},80);
 }
+function projectsSummary(){
+  var active=state.projects.filter(function(p){return !p.archived;});
+  var total=0,done=0;
+  active.forEach(function(p){var c=counts(p);total+=c.total;done+=c.done;});
+  return {active:active.length,total:total,done:done,
+    pct:total?Math.round(done*100/total):0};
+}
+function renderPortal(el){
+  ensureStateShape(state);
+  var first=currentUser?personShortName(currentDisplayName(),
+    String(currentUser.email||"")):"";
+  var html='<div class="page-head"><div><h2 class="view-title">Inicio</h2>'
+    +'<p class="view-sub">'+(first?'Hola, '+esc(first)+'. ':'')
+    +'Elige una sección para trabajar.</p></div></div>'
+    +'<h3 class="portal-section-title">Servicios</h3><div class="service-list">';
+  SERVICES.filter(sectionAllowed).forEach(function(svc){
+    var summary="";
+    if(svc.id==="proyectos"){
+      var ps=projectsSummary();
+      summary='<span class="service-summary"><b class="num">'
+        +(!firstSnapshotDone?'Cargando…':ps.active+(ps.active===1?' proyecto activo':' proyectos activos'))
+        +'</b><span class="num">'+ps.done+' de '+ps.total+' pasos · avance '+ps.pct+'%</span>'
+        +'<span class="bar" role="progressbar" aria-valuenow="'+ps.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance total de proyectos" style="display:block"><i style="width:'+ps.pct+'%"></i></span></span>';
+    }
+    html+='<button type="button" class="service-row" data-service-view="'+esc(svc.view)+'" aria-label="Entrar a '+esc(svc.name)+'">'
+      +'<span class="service-mark" aria-hidden="true">'+esc(svc.mark)+'</span>'
+      +'<span class="service-text"><h3>'+esc(svc.name)+'</h3><p>'+esc(svc.desc)+'</p></span>'
+      +summary+'<span class="row-chevron" aria-hidden="true">›</span></button>';
+  });
+  html+='</div><h3 class="portal-section-title">Sistema</h3><div class="service-list">';
+  SYSTEM_SECTIONS.filter(sectionAllowed).forEach(function(sec){
+    var detail="";
+    if(sec.id==="usuarios")
+      detail='<span class="service-summary"><b class="num">'
+        +Object.keys(usersRoles).length+' usuarios</b></span>';
+    else if(sec.id==="actividad"&&state.activity.length)
+      detail='<span class="service-summary"><span>Último cambio</span><b>'
+        +esc(fmtDate(state.activity[0].at))+'</b></span>';
+    html+='<button type="button" class="service-row" data-service-view="'+esc(sec.view)+'" aria-label="Entrar a '+esc(sec.name)+'">'
+      +'<span class="service-mark system" aria-hidden="true">'+esc(sec.mark)+'</span>'
+      +'<span class="service-text"><h3>'+esc(sec.name)+'</h3><p>'+esc(sec.desc)+'</p></span>'
+      +detail+'<span class="row-chevron" aria-hidden="true">›</span></button>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+  el.querySelectorAll("[data-service-view]").forEach(function(b){
+    b.addEventListener("click",function(){goToView(b.getAttribute("data-service-view"));});
+  });
+}
+
 function renderHome(el){
   ensureStateShape(state);
   var activeProjects=state.projects.filter(function(p){return !p.archived;});
@@ -3529,7 +3693,8 @@ function renderHome(el){
   var totalSteps=0,doneSteps=0,pctSum=0;
   activeProjects.forEach(function(p){var c=counts(p);totalSteps+=c.total;doneSteps+=c.done;pctSum+=c.pct;});
   var avg=totalSteps?Math.round(doneSteps*100/totalSteps):0;
-  var html='<div class="page-head"><div><h2 class="view-title">Proyectos</h2>'
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Proyectos"}])
+    +'<div class="page-head"><div><h2 class="view-title">Proyectos</h2>'
     +'<p class="view-sub num">'+(!firstSnapshotDone?'Cargando proyectos del equipo… · ':'')+activeProjects.length+(activeProjects.length===1?' proyecto':' proyectos')
     +' · '+doneSteps+' de '+totalSteps+' pasos completados · avance total '+avg+'%</p></div>'
     +(can("createProject")?'<button type="button" class="btn-main" id="btnNewProject">+ Nuevo proyecto</button>':'')+'</div>'
@@ -3567,10 +3732,10 @@ function renderHome(el){
   }
   el.innerHTML=html;
   el.querySelectorAll("[data-open]").forEach(function(b){
-    b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open")};render();});
+    b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open"),stepId:null};render();});
   });
   el.querySelectorAll("[data-open-archived]").forEach(function(b){
-    b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open-archived")};render();});
+    b.addEventListener("click",function(){view={name:"project",projectId:b.getAttribute("data-open-archived"),stepId:null};render();});
   });
   el.querySelectorAll("[data-restore-project]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -3623,7 +3788,7 @@ function showNewProjectForm(){
         step(uid("paso"),si===0?"Definir el alcance del proyecto":"","Información / resultado de este paso")]};})};
     state.projects.push(project);
     persist({campo:"Proyecto nuevo: "+name,nuevo:name,accion:"crear"});
-    view={name:"project",projectId:project.id};render();
+    view={name:"project",projectId:project.id,stepId:null};render();
     toast("Proyecto creado: "+name);
   });
 }
@@ -3721,7 +3886,8 @@ function renderProject(el,p){
   var c=counts(p);
   var canReorder=can("reorderStep");
   var last=lastActivity(p);
-  var html='<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Proyectos",view:"projects"},{label:p.name}])
+    +'<div class="back-row"><button type="button" class="btn-back" id="btnBack">← Proyectos</button></div>'
     +(p.archived?'<div class="archived-banner"><span><b>Proyecto archivado'+(p.archivedAt?" el "+esc(fmtDate(p.archivedAt)):"")
       +'.</b> Es de solo lectura: puedes verlo y exportarlo, pero no editarlo hasta restaurarlo.</span>'
       +(can("archiveProject")?'<button type="button" class="btn-main" id="btnRestoreArchived">Restaurar proyecto</button>':"")
@@ -4075,7 +4241,7 @@ function renderProject(el,p){
   el.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click",async function(){
     if(!await confirmUnsentCommentInView())return;
-    flushDeferredBeforeNavigation();openStepId=null;view={name:"home",projectId:null};render();});
+    flushDeferredBeforeNavigation();openStepId=null;view={name:"projects",projectId:null,stepId:null};render();});
   var btnRestoreArchived=document.getElementById("btnRestoreArchived");
   if(btnRestoreArchived)btnRestoreArchived.addEventListener("click",function(){
     var proj=findProject(p.id);if(!proj)return;
@@ -4206,13 +4372,13 @@ function renderProject(el,p){
         var allSteps=[];p.stages.forEach(function(st){allSteps=allSteps.concat(st.steps);});
         var extra=contentCountsText(contentCounts(allSteps),projectPhotos(p).length);
         if(!await appConfirm("¿Borrar el proyecto “"+p.name+"”? Tiene "+p.stages.length+" etapa(s) y "+pc.total+" paso(s)."+extra+" Esta acción no se puede deshacer.","Borrar proyecto","Borrar proyecto",true))return;
-        if(!resolveProject()){toast("Ese proyecto ya fue borrado.");view={name:"home",projectId:null};render();return;}
+        if(!resolveProject()){toast("Ese proyecto ya fue borrado.");view={name:"projects",projectId:null,stepId:null};render();return;}
         pc=counts(p);
         var deletedName=p.name,deletedId=p.id;
         state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
         logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
         persist({campo:"Proyecto borrado: "+deletedName,anterior:pc.total+" paso(s)",nuevo:"Proyecto borrado",accion:"borrar",_activityLogged:true});
-        openStepId=null;reorderStageId=null;view={name:"home",projectId:null};render();
+        openStepId=null;reorderStageId=null;view={name:"projects",projectId:null,stepId:null};render();
         toast("Proyecto borrado: "+deletedName);
       }
       else if(action==="cover"){if(!can("coverPhoto")){denyAction();return;}coverInput.click();}
@@ -4244,7 +4410,7 @@ function renderProject(el,p){
         p.archivedBy=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
         logActivity("archivar","Proyecto archivado: "+p.name,p);
         persist({campo:"Proyecto archivado: "+p.name,nuevo:"Archivado",accion:"modificar",_activityLogged:true});
-        openStepId=null;reorderStageId=null;view={name:"home",projectId:null};render();
+        openStepId=null;reorderStageId=null;view={name:"projects",projectId:null,stepId:null};render();
         toast("Proyecto archivado: "+p.name,"Deshacer",function(){
           var live=findProject(projectId);if(!live||!live.archived)return;
           live.archived=false;live.archivedAt="";live.archivedBy="";
@@ -5365,7 +5531,7 @@ function init(){
     if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
     paramRef=null;
     currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
-    view={name:"home",projectId:null};
+    view={name:"portal",projectId:null,stepId:null};
     openStepId=null;reorderStageId=null;deferredRemote=null;deferredRemoteSeq=0;
     lastRemoteStamp="";baseState=null;baseUsersRoles=null;firstSnapshotDone=false;localCopyMode=false;
     pendingStateWrite=false;pendingUsersWrite=false;pendingWriteLogs=[];pendingUsersLogs=[];
@@ -5383,15 +5549,10 @@ function init(){
     auth.signOut().catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
   }
   document.getElementById("btnSignOut").addEventListener("click",out);
-  document.getElementById("btnActivity").addEventListener("click",async function(){
-    if(!await confirmUnsentCommentInView())return;
-    flushDeferredBeforeNavigation();openStepId=null;view={name:"activity",projectId:null};render();
+  document.querySelectorAll(".main-nav [data-nav]").forEach(function(b){
+    b.addEventListener("click",function(){goToView(b.getAttribute("data-nav"));});
   });
-  document.getElementById("btnUsers").addEventListener("click",async function(){
-    if(currentRole!=="admin"){denyAction();return;}
-    if(!await confirmUnsentCommentInView())return;
-    flushDeferredBeforeNavigation();openStepId=null;view={name:"users",projectId:null};render();
-  });
+  document.getElementById("btnBrand").addEventListener("click",function(){goToView("portal");});
   document.getElementById("btnSignOutDenied").addEventListener("click",out);
   document.getElementById("btnClosePhoto").addEventListener("click",closePhotoViewer);
   document.getElementById("btnPrevPhoto").addEventListener("click",function(){
