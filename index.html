@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Baja Care Supplies</title>
-<meta name="description" content="Sistema interno de Baja Care Supplies.">
+<title>AGAPEX</title>
+<meta name="description" content="AGAPEX — Hub corporativo de Baja Care Supplies.">
 <meta name="theme-color" content="#0a2342">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" as="image" href="/fachada-ensenada.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-64.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -832,6 +833,19 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .program-actions button{min-height:44px;flex:1 1 auto}
 .program-dialog{padding:18px}
 }
+
+/* v41: marca AGAPEX, Baja Care Supplies como empresa discreta */
+.head .head-logo{border-radius:9px;filter:none}
+.head .brand-btn{align-items:baseline}
+.head .brand span{font-size:12.5px;color:#a9bcd2;white-space:nowrap}
+.login-brand{display:flex;align-items:center;gap:9px;margin:0 0 22px;color:var(--navy);font-size:14px;font-weight:700;letter-spacing:.14em}
+.login-brand img{width:30px;height:30px;border-radius:7px;display:block}
+.login-logo{border-radius:12px}
+.privacy-top img{border-radius:9px;filter:none}
+.privacy-company{font-size:12.5px;color:#a9bcd2;white-space:nowrap}
+.portal-footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.portal-footer span{color:var(--faint);font-size:12.5px}
+@media(max-width:640px){.privacy-company{display:none}.head .brand span{display:none}}
 </style>
 </head>
 <body>
@@ -847,6 +861,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
     </div>
     <div class="login-panel">
       <div class="login-card">
+        <p class="login-brand"><img src="/icon-192.png" alt="" aria-hidden="true"><span>AGAPEX</span></p>
         <h1>Bienvenido</h1>
         <p class="desc">Inicia sesión para continuar.</p>
         <button id="btnGoogle" class="btn-google" type="button">
@@ -866,8 +881,8 @@ button.portal-activity-item:hover{background:#f7f9fb}
 <section id="deniedScreen" class="screen hidden">
   <div class="login-card">
     <div class="login-head">
-      <img class="login-logo" src="/logo.png" alt="Logo de Baja Care Supplies">
-      <div><b>Baja Care Supplies</b><span>Equipos Médicos de Baja California</span></div>
+      <img class="login-logo" src="/icon-192.png" alt="Icono de AGAPEX">
+      <div><b>AGAPEX</b><span>Baja Care Supplies</span></div>
     </div>
     <h1>Sin acceso</h1>
     <p class="desc" id="deniedText">No pudimos confirmar tu acceso. Vuelve a intentarlo o usa otra cuenta.</p>
@@ -881,8 +896,8 @@ button.portal-activity-item:hover{background:#f7f9fb}
 <div id="appScreen" class="hidden">
   <header>
     <div class="head">
-      <img class="head-logo" src="/logo.png" alt="Logo de Baja Care Supplies">
-      <div class="brand"><button type="button" class="brand-btn" id="btnBrand" aria-label="Ir a Inicio"><b>Baja Care Supplies</b></button></div>
+      <img class="head-logo" src="/icon-192.png" alt="Icono de AGAPEX">
+      <div class="brand"><button type="button" class="brand-btn" id="btnBrand" aria-label="Ir a Inicio de AGAPEX"><b>AGAPEX</b><span>Baja Care Supplies</span></button></div>
       <nav class="main-nav" aria-label="Secciones">
         <button id="btnNavHome" type="button" data-nav="portal">Inicio</button>
         <button id="btnNavProjects" type="button" data-nav="projects">Proyectos</button>
@@ -913,14 +928,14 @@ button.portal-activity-item:hover{background:#f7f9fb}
 <!-- ======== POLÍTICA DE PRIVACIDAD (sin sesión) ======== -->
 <section id="privacyScreen" class="privacy-screen hidden" aria-labelledby="privacyTitle">
   <div class="privacy-top"><div class="privacy-top-inner">
-    <img src="/logo.png" alt="Logo de Baja Care Supplies"><b>Baja Care Supplies</b>
+    <img src="/icon-192.png" alt="Icono de AGAPEX"><b>AGAPEX</b><span class="privacy-company">Baja Care Supplies</span>
   </div></div>
   <div class="privacy-wrap">
     <button type="button" class="privacy-back" data-privacy-back>← Volver</button>
     <article class="privacy-card">
-      <h1 id="privacyTitle" tabindex="-1">Política de privacidad — Baja Care Supplies</h1>
+      <h1 id="privacyTitle" tabindex="-1">Política de privacidad — AGAPEX</h1>
       <p class="privacy-updated">Última actualización: 18 de diciembre de 2026</p>
-      <p>Baja Care Supplies («nosotros») opera esta plataforma interna de trabajo. Esta política explica qué datos tratamos, para qué los usamos y qué derechos tienes sobre ellos.</p>
+      <p>Baja Care Supplies («nosotros») opera AGAPEX, esta plataforma interna de trabajo. Esta política explica qué datos tratamos, para qué los usamos y qué derechos tienes sobre ellos.</p>
 
       <h2>1. Qué datos tratamos</h2>
       <ul>
@@ -976,7 +991,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
       <p>Podemos actualizar esta política cuando cambie la plataforma o la normativa aplicable. La versión vigente estará siempre disponible en esta misma página, con su fecha de última actualización.</p>
 
       <h2>9. Contacto</h2>
-      <p>Para dudas sobre esta política o sobre tus datos, contacta al Administrador de la plataforma de Baja Care Supplies.</p>
+      <p>Para dudas sobre esta política o sobre tus datos, contacta al Administrador de AGAPEX en Baja Care Supplies.</p>
     </article>
     <button type="button" class="privacy-back privacy-bottom-back" data-privacy-back>← Volver</button>
   </div>
@@ -991,7 +1006,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
   function sync(){
     var show=location.hash==="#/privacidad";
     screen.classList.toggle("hidden",!show);
-    document.title=show?"Política de privacidad — Baja Care Supplies":"Baja Care Supplies";
+    document.title=show?"Política de privacidad — AGAPEX":"AGAPEX";
     if(show&&!wasVisible){
       screen.scrollTop=0;
       var h=document.getElementById("privacyTitle");
@@ -3567,7 +3582,7 @@ function adminCount(){
   return Object.keys(usersRoles).filter(function(e){return usersRoles[e].role==="admin";}).length;
 }
 function inviteMessage(email,role){
-  return "Hola, ya tienes acceso a Baja Care Supplies como "
+  return "Hola, ya tienes acceso a AGAPEX (Baja Care Supplies) como "
     +(ROLE_LABELS[role]||role)+". Entra con tu correo de Google "+email
     +" en https://tablero-baja-care-supplies.vercel.app/ y toca Continuar con Google.";
 }
@@ -4457,7 +4472,7 @@ function renderPortal(el){
       +'</div></aside>';
   }
   html+='</div>'
-    +'<div class="portal-footer"><a href="#/privacidad">Política de privacidad</a></div></div>';
+    +'<div class="portal-footer"><span>Baja Care Supplies · Equipos Médicos de Baja California</span><a href="#/privacidad">Política de privacidad</a></div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-service-view]").forEach(function(b){
     b.addEventListener("click",function(){goToView(b.getAttribute("data-service-view"));});

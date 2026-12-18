@@ -1,1 +1,41 @@
-{"background_color": "#0a2342", "description": "Sistema interno de Baja Care Supplies.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "192x192", "src": "/icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "/icon-512.png", "type": "image/png"}, {"purpose": "maskable", "sizes": "512x512", "src": "/icon-maskable-512.png", "type": "image/png"}], "lang": "es", "name": "Baja Care Supplies", "orientation": "portrait", "scope": "/", "short_name": "Baja Care", "start_url": "/", "theme_color": "#0a2342"}
+{
+  "background_color": "#0a0a0c",
+  "categories": [
+    "productivity",
+    "business"
+  ],
+  "description": "Portal corporativo de acceso centralizado a sistemas internos de Baja Care Supplies.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "es",
+  "name": "AGAPEX — Hub corporativo",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "short_name": "AGAPEX",
+  "start_url": "/",
+  "theme_color": "#0a0a0c"
+}
