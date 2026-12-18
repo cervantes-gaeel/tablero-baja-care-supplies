@@ -833,6 +833,69 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .program-dialog{padding:18px}
 }
 
+/* ===== v43: Licitaciones ===== */
+.service-list .portal-service+.portal-service{border-top:1px solid var(--line)}
+.licitaciones-tools{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:10px;align-items:end;margin:0 0 14px}
+.licitaciones-tools label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:5px}
+.licitaciones-tools input,.licitaciones-tools select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;outline:none}
+.licitaciones-tools input:focus,.licitaciones-tools select:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.licitaciones-tools .btn-soft{min-height:44px}
+.licitacion-list{display:grid;gap:12px}
+.licitacion-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:6px;padding:16px 18px;min-width:0}
+.licitacion-card.urgent{border-left-color:#c8102e;background:#fffafa}
+.licitacion-card.soon{border-left-color:#d99a00;background:#fffdf4}
+.licitacion-card.closed{opacity:.78}
+.licitacion-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.licitacion-title{min-width:0}
+.licitacion-title h3{margin:0;font-size:17px;font-weight:680;line-height:1.3;color:var(--navy);overflow-wrap:anywhere}
+.licitacion-number{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:650;overflow-wrap:anywhere}
+.licitacion-object{margin:10px 0 0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.licitacion-state{flex:0 0 auto;border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;background:#eef1f4;color:var(--navy);white-space:nowrap}
+.licitacion-state.por-revisar{background:#fff3cd;border-color:#e5cf8a;color:#6d4c00}
+.licitacion-state.revisando-bases{background:#e8f0f8;border-color:#b9cee4;color:#123f6d}
+.licitacion-state.participar{background:#e5f4ec;border-color:#a9d6bc;color:#14532d}
+.licitacion-state.descartada{background:#f1f1f1;border-color:#d4d4d4;color:#555}
+.licitacion-state.presentada{background:#ece8f7;border-color:#c9bde8;color:#44337a}
+.licitacion-state.ganada{background:#dff3e5;border-color:#7fc79a;color:#0d5c2e}
+.licitacion-state.perdida{background:#fde8eb;border-color:#efb7c0;color:#8a1024}
+.licitacion-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.licitacion-date{border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:#fbfcfd;min-width:0}
+.licitacion-date span{display:block;color:var(--faint);font-size:11.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+.licitacion-date b{display:block;margin-top:3px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.licitacion-date small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-weight:650}
+.licitacion-date.overdue{border-color:#efb7c0;background:#fff5f6}.licitacion-date.overdue small{color:#9c1128}
+.licitacion-date.today{border-color:#e5cf8a;background:#fff8dd}.licitacion-date.today small{color:#7a5600}
+.licitacion-date.soon{border-color:#e5cf8a;background:#fffdf4}.licitacion-date.soon small{color:#7a5600}
+.licitacion-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--muted);font-size:13.5px}
+.licitacion-meta b{color:var(--ink)}
+.licitacion-notes{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.licitacion-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.licitacion-actions .btn-soft,.licitacion-actions .btn-main{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.licitacion-delete{color:#9c1128}
+.licitaciones-empty{background:#fff;border:1px dashed var(--line-strong);border-radius:6px;padding:26px 22px;text-align:center;color:var(--muted);line-height:1.55}
+.licitaciones-empty h3{margin:0 0 6px;color:var(--navy);font-size:17px}
+.licitaciones-empty p{margin:0 auto 14px;max-width:560px}
+.licitacion-dialog{max-width:680px}
+.licitacion-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.licitacion-form-grid .full{grid-column:1/-1}
+.licitacion-dialog select{width:100%;height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;outline:none}
+.licitacion-dialog select:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.licitacion-dialog textarea{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;line-height:1.45;outline:none;resize:vertical}
+.licitacion-dialog textarea:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
+.licitacion-dialog .field-hint{color:var(--faint);font-size:12.5px;line-height:1.45;margin:5px 0 0}
+.licitacion-dialog-error{border:1px solid #efc3cb;background:#fff5f6;color:#7d0e21;border-radius:6px;padding:10px 12px;margin-top:14px;font-size:14px;line-height:1.45}
+@media(max-width:820px){
+.main-nav{gap:4px}.main-nav button{padding:6px 2px;font-size:12.5px}
+.licitaciones-tools{grid-template-columns:minmax(0,1fr)}
+.licitaciones-tools .btn-soft{width:100%}
+.licitacion-card{padding:15px 14px}
+.licitacion-top{display:block}.licitacion-state{display:inline-block;margin-top:9px}
+.licitacion-dates{grid-template-columns:minmax(0,1fr)}
+.licitacion-actions button,.licitacion-actions a{flex:1 1 130px;justify-content:center}
+.licitacion-form-grid{grid-template-columns:minmax(0,1fr)}
+.licitacion-dialog{padding:18px}
+}
+
 </style>
 </head>
 <body>
@@ -887,6 +950,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
       <nav class="main-nav" aria-label="Secciones">
         <button id="btnNavHome" type="button" data-nav="portal">Inicio</button>
         <button id="btnNavProjects" type="button" data-nav="projects">Proyectos</button>
+        <button id="btnNavLicitaciones" type="button" data-nav="licitaciones">Licitaciones</button>
         <button id="btnActivity" class="nav-quiet" type="button" data-nav="activity">Actividad</button>
       </nav>
       <div class="user-menu-wrap" id="userMenuWrap">
@@ -927,7 +991,7 @@ button.portal-activity-item:hover{background:#f7f9fb}
       <ul>
         <li><strong>Datos de tu cuenta:</strong> nombre, correo electrónico y, en su caso, foto de perfil de la cuenta de Google con la que inicias sesión. No recibimos ni almacenamos tu contraseña.</li>
         <li><strong>Datos de acceso:</strong> el rol que te asigna el Administrador (Administrador, Supervisor o Colaborador).</li>
-        <li><strong>Contenido que subes o escribes:</strong> proyectos, etapas, pasos, información, comentarios, documentos, enlaces, fotos y archivos adjuntos que tú o tu equipo agreguen.</li>
+        <li><strong>Contenido que subes o escribes:</strong> proyectos, etapas, pasos, licitaciones, información, comentarios, documentos, enlaces, fotos y archivos adjuntos que tú o tu equipo agreguen.</li>
         <li><strong>Registro de actividad:</strong> quién hizo qué cambio y cuándo, dentro de la plataforma.</li>
         <li><strong>Datos técnicos básicos:</strong> información necesaria para que la sesión funcione y para guardar una copia local en tu navegador que permita trabajar sin conexión y sincronizar después.</li>
       </ul>
@@ -1059,6 +1123,65 @@ button.portal-activity-item:hover{background:#f7f9fb}
     <div class="app-dialog-actions">
       <button type="button" class="btn-soft" id="programDialogCancel">Cancelar</button>
       <button type="button" class="btn-main" id="programDialogSave">Guardar programa</button>
+    </div>
+  </div>
+</div>
+
+<div id="licitacionDialogOverlay" class="app-dialog-overlay hidden">
+  <div class="app-dialog licitacion-dialog" role="dialog" aria-modal="true" aria-labelledby="licitacionDialogTitle" aria-describedby="licitacionDialogHint">
+    <h2 id="licitacionDialogTitle">Nueva licitación</h2>
+    <p id="licitacionDialogHint">Se guarda en Licitaciones y se sincroniza con el equipo.</p>
+    <div class="licitacion-form-grid">
+      <div>
+        <label for="licitacionInstitucion">Institución</label>
+        <input id="licitacionInstitucion" type="text" maxlength="160" autocomplete="off" placeholder="Ej. IMSS, ISSSTE, ISSSTECALI">
+      </div>
+      <div>
+        <label for="licitacionNumero">Número</label>
+        <input id="licitacionNumero" type="text" maxlength="120" autocomplete="off" placeholder="Número de procedimiento">
+      </div>
+      <div class="full">
+        <label for="licitacionObjeto">Objeto</label>
+        <textarea id="licitacionObjeto" maxlength="600" rows="3" placeholder="Qué se licita"></textarea>
+      </div>
+      <div>
+        <label for="licitacionJunta">Junta de aclaraciones</label>
+        <input id="licitacionJunta" type="datetime-local">
+      </div>
+      <div>
+        <label for="licitacionApertura">Apertura</label>
+        <input id="licitacionApertura" type="datetime-local">
+      </div>
+      <div>
+        <label for="licitacionEstado">Estado</label>
+        <select id="licitacionEstado">
+          <option>Por revisar</option>
+          <option>Revisando bases</option>
+          <option>Participar</option>
+          <option>Descartada</option>
+          <option>Presentada</option>
+          <option>Ganada</option>
+          <option>Perdida</option>
+        </select>
+      </div>
+      <div>
+        <label for="licitacionResponsable">Responsable</label>
+        <input id="licitacionResponsable" type="text" maxlength="160" autocomplete="off" placeholder="Quién la sigue">
+      </div>
+      <div class="full">
+        <label for="licitacionEnlace">Enlace seguro (https)</label>
+        <input id="licitacionEnlace" type="url" maxlength="2000" autocomplete="off" inputmode="url" placeholder="https://…">
+        <p class="field-hint">Opcional. Solo enlaces https y sin usuario ni contraseña dentro del enlace.</p>
+      </div>
+      <div class="full">
+        <label for="licitacionNotas">Notas</label>
+        <textarea id="licitacionNotas" maxlength="2000" rows="4" placeholder="Requisitos, dudas, acuerdos o siguiente paso"></textarea>
+      </div>
+    </div>
+    <div id="licitacionDialogError" class="licitacion-dialog-error hidden" role="alert"></div>
+    <div class="app-dialog-actions">
+      <button type="button" class="btn-soft" id="licitacionDialogCancel">Cancelar</button>
+      <button type="button" class="btn-main" id="licitacionDialogSave">Guardar licitación</button>
     </div>
   </div>
 </div>
@@ -1223,7 +1346,7 @@ function can(action){
     return ["createProject","editProject","addStage","addStep","editStepTitle",
       "editStepInfo","completeStep","undoStep","deleteStep","reorderStep","coverPhoto",
       "addPhotos","deletePhoto","editCaption","comment","addDoc","deleteComment","deleteDoc",
-      "editStage","archiveProject","exportProject","renameProject","editTable","deleteTable"].indexOf(action)>=0;
+      "editStage","archiveProject","exportProject","renameProject","editTable","deleteTable","manageLicitaciones"].indexOf(action)>=0;
   }
   if(currentRole==="colaborador"){
     return ["editStepInfo","completeStep","addPhotos","editCaption","comment","addDoc","exportProject","editTable"].indexOf(action)>=0;
@@ -1246,7 +1369,7 @@ function step(id,title,field,type,value,done,doneBy,doneAt,owner){
           done:!!done,doneBy:doneBy||"",doneAt:doneAt||""};
 }
 function seedState(){
-  return {version:2,updatedAt:"",programasCatalogo:[],projects:[{
+  return {version:2,updatedAt:"",programasCatalogo:[],licitaciones:[],projects:[{
     id:"ensenada",
     name:"Gabinete de tomografía en Ensenada",
     desc:"Tomografía, mastografía y rayos X. Se traslada el tomógrafo que ya existe en otro hospital. Aún sin local.",
@@ -1836,6 +1959,78 @@ function mergeProgramCatalog(base,local,remote,conflicts){
   }
   return merged.slice(0,500);
 }
+
+/* ===== Licitaciones (servicio del portal) =====
+   Vive en state.licitaciones, en el mismo documento sincronizado.
+   La fusión es por ID y por campo, igual que Programas: agregar en
+   dos equipos no se pierde, editar campos distintos se combina y
+   borrar contra editar conserva lo editado con aviso. */
+var LICITACION_ESTADOS=["Por revisar","Revisando bases","Participar","Descartada",
+  "Presentada","Ganada","Perdida"];
+var LICITACION_ESTADOS_CERRADOS=["Descartada","Presentada","Ganada","Perdida"];
+var MAX_LICITACIONES=500;
+function validLicitacionDateTime(raw){
+  var value=typeof raw==="string"?raw.trim():"";
+  var m=value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if(!m)return "";
+  var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),h=Number(m[4]),mi=Number(m[5]);
+  if(h>23||mi>59)return "";
+  var dt=new Date(y,mo-1,d,h,mi);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d
+      ||dt.getHours()!==h||dt.getMinutes()!==mi)return "";
+  return value;
+}
+function normalizeLicitacionEstado(raw){
+  return LICITACION_ESTADOS.indexOf(raw)>=0?raw:"Por revisar";
+}
+function licitacionLabel(item){
+  if(!item)return "Licitación";
+  var parts=[];
+  if(item.numero)parts.push(item.numero);
+  if(item.institucion)parts.push(item.institucion);
+  if(!parts.length&&item.objeto)parts.push(item.objeto);
+  return parts.join(" · ")||"Licitación sin número";
+}
+function mergeLicitaciones(base,local,remote,conflicts){
+  conflicts=conflicts||[];
+  function index(list){
+    var map={},order=[];
+    (Array.isArray(list)?list:[]).forEach(function(item){
+      if(item&&item.id&&!map[item.id]){map[item.id]=item;order.push(item.id);}
+    });
+    return {map:map,order:order};
+  }
+  var B=index(base),L=index(local),R=index(remote),out={},ids={};
+  [B,L,R].forEach(function(ix){Object.keys(ix.map).forEach(function(id){ids[id]=true;});});
+  Object.keys(ids).forEach(function(id){
+    var b=B.map[id],l=L.map[id],r=R.map[id];
+    if(b&&!l&&!r)return;
+    if(b&&(!l||!r)){
+      var kept=l||r;
+      if(deepEqualJSON(kept,b))return;
+      conflicts.push("Licitación «"+licitacionLabel(kept)
+        +"»: alguien la borró mientras otro la editaba; se conservó lo editado.");
+      out[id]=cloneJSON(kept);return;
+    }
+    var data=mergeEntityFields(b,l,r,{},conflicts,
+      "Licitación «"+licitacionLabel(l||r)+"»");
+    data.id=id;
+    data.estado=normalizeLicitacionEstado(data.estado);
+    data.juntaAt=validLicitacionDateTime(data.juntaAt);
+    data.aperturaAt=validLicitacionDateTime(data.aperturaAt);
+    data.enlace=data.enlace?validateProgramUrl(data.enlace):"";
+    out[id]=data;
+  });
+  var valid={};Object.keys(out).forEach(function(id){valid[id]=true;});
+  var merged=mergeOrder(B.order,L.order,R.order,valid,conflicts,"Orden de Licitaciones")
+    .map(function(id){return out[id];});
+  if(merged.length>MAX_LICITACIONES){
+    conflicts.push("Licitaciones: al fusionar quedaron "+merged.length
+      +" y el máximo recomendado es "+MAX_LICITACIONES
+      +"; no se borró ninguna, elimina las que ya no necesites.");
+  }
+  return merged.slice(0,1000);
+}
 function ensureStateShape(obj){
   if(!obj||typeof obj!=="object")obj={projects:[]};
   if(!Array.isArray(obj.projects))obj.projects=[];
@@ -1944,6 +2139,28 @@ function ensureStateShape(obj){
     program.desc=str(program.desc,240).trim();
     program.url=validateProgramUrl(program.url);
     program.roles=normalizeProgramRoles(program.roles);
+  });
+
+  if(!Array.isArray(obj.licitaciones))obj.licitaciones=[];
+  obj.licitaciones=obj.licitaciones.filter(function(item){
+    return item&&typeof item==="object"
+      &&((typeof item.institucion==="string"&&item.institucion.trim())
+        ||(typeof item.numero==="string"&&item.numero.trim())
+        ||(typeof item.objeto==="string"&&item.objeto.trim()));
+  }).slice(0,1000);
+  obj.licitaciones.forEach(function(item){
+    item.id=safeId(item.id,"licitacion");
+    item.institucion=str(item.institucion,160).trim();
+    item.numero=str(item.numero,120).trim();
+    item.objeto=str(item.objeto,600).trim();
+    item.juntaAt=validLicitacionDateTime(item.juntaAt);
+    item.aperturaAt=validLicitacionDateTime(item.aperturaAt);
+    item.estado=normalizeLicitacionEstado(item.estado);
+    item.responsable=str(item.responsable,160).trim();
+    item.enlace=item.enlace?validateProgramUrl(item.enlace):"";
+    item.notas=str(item.notas,2000).trim();
+    item.createdAt=validDateValue(item.createdAt);
+    item.updatedAt=validDateValue(item.updatedAt);
   });
   if(!Array.isArray(obj.activity))obj.activity=[];
   obj.activity=obj.activity.filter(function(a){
@@ -2345,9 +2562,11 @@ function mergeStates3(base,local,remote){
      ni se compara entre relojes de clientes. */
   var programasCatalogo=mergeProgramCatalog(base.programasCatalogo,local.programasCatalogo,
     remote.programasCatalogo,conflicts);
+  var licitaciones=mergeLicitaciones(base.licitaciones,local.licitaciones,
+    remote.licitaciones,conflicts);
   var updatedAt=remote.updatedAt||local.updatedAt||"";
   return {state:pruneUndefined({version:Math.max(local.version||2,remote.version||2),updatedAt:updatedAt,
-    activitySeeded:true,programasCatalogo:programasCatalogo,projects:outProjects,activity:activity}),conflicts:conflicts};
+    activitySeeded:true,programasCatalogo:programasCatalogo,licitaciones:licitaciones,projects:outProjects,activity:activity}),conflicts:conflicts};
 }
 function addConflictActivity(conflicts){
   if(!conflicts||!conflicts.length||typeof state==="undefined"||!state)return false;
@@ -3227,7 +3446,10 @@ var applyingHash=false,hashInitialized=false,pendingHashProject=null,pendingHash
 var SERVICES=[
   {id:"proyectos",name:"Proyectos",mark:"PR",
    desc:"Etapas, pasos y avance de cada proyecto.",
-   roles:["admin","supervisor","colaborador"],view:"projects"}
+   roles:["admin","supervisor","colaborador"],view:"projects"},
+  {id:"licitaciones",name:"Licitaciones",mark:"LI",
+   desc:"Juntas, aperturas, estados y responsables.",
+   roles:["admin","supervisor","colaborador"],view:"licitaciones"}
 ];
 var SYSTEM_SECTIONS=[
   {id:"actividad",name:"Actividad",mark:"AC",
@@ -3245,6 +3467,7 @@ function hashForView(){
     return "#/proyecto/"+encodeURIComponent(view.projectId)
       +(view.stepId?"/paso/"+encodeURIComponent(view.stepId):"");
   if(view.name==="projects")return "#/proyectos";
+  if(view.name==="licitaciones")return "#/licitaciones";
   if(view.name==="users")return "#/usuarios";
   if(view.name==="activity")return "#/actividad";
   return "#/";
@@ -3256,6 +3479,7 @@ function viewFromHash(){
       stepId:m[2]?decodeURIComponent(m[2]):null};}
     catch(e){return {name:"portal",projectId:null,stepId:null};}}
   if(h==="#/proyectos")return {name:"projects",projectId:null,stepId:null};
+  if(h==="#/licitaciones")return {name:"licitaciones",projectId:null,stepId:null};
   if(h==="#/usuarios")return {name:"users",projectId:null,stepId:null};
   if(h==="#/actividad")return {name:"activity",projectId:null,stepId:null};
   return {name:"portal",projectId:null,stepId:null};
@@ -3328,7 +3552,7 @@ window.addEventListener("hashchange",async function(){
 });
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
-  if(appDialogState||appDialogQueue.length||programDialogState)return true;
+  if(appDialogState||appDialogQueue.length||programDialogState||licitacionDialogState)return true;
   if(openStepId&&openStepMode!=="detail")return true;
   var ae=document.activeElement;
   return !!(ae&&ae.classList&&(ae.classList.contains("f-title")||ae.classList.contains("f-value")
@@ -3545,6 +3769,7 @@ function render(opts){
   else if(view.name==="activity"){renderActivity(el);}
   else if(view.name==="project"&&findProject(view.projectId)){renderProject(el,findProject(view.projectId));}
   else if(view.name==="projects"){renderHome(el);}
+  else if(view.name==="licitaciones"){renderLicitaciones(el);}
   else{view.name="portal";view.projectId=null;view.stepId=null;renderPortal(el);}
   updateNav();bindBreadcrumb(el);
   lastViewKey=viewKey();
@@ -4369,9 +4594,374 @@ function bindProgramsSection(el){
     });
   });
 }
+
+/* ===== Licitaciones: lista, filtros y CRUD ===== */
+var licitacionDialogState=null;
+var licitacionesSearch="";
+var licitacionesEstadoFilter="";
+function canManageLicitaciones(){return can("manageLicitaciones");}
+function findLicitacion(id){
+  return (state.licitaciones||[]).filter(function(item){return item.id===id;})[0];
+}
+function licitacionIsClosed(item){
+  return LICITACION_ESTADOS_CERRADOS.indexOf(item&&item.estado)>=0;
+}
+function licitacionDateOnly(value){
+  value=validLicitacionDateTime(value);
+  return value?value.slice(0,10):"";
+}
+function licitacionDayDiff(value){
+  var date=licitacionDateOnly(value);
+  if(!date)return null;
+  var a=date.split("-"),b=todayLocal().split("-");
+  var da=Date.UTC(Number(a[0]),Number(a[1])-1,Number(a[2]));
+  var db=Date.UTC(Number(b[0]),Number(b[1])-1,Number(b[2]));
+  return Math.round((da-db)/86400000);
+}
+function fmtLicitacionDateTime(value){
+  value=validLicitacionDateTime(value);
+  if(!value)return "Sin fecha";
+  var parts=value.split("T"),d=parts[0].split("-"),t=parts[1].split(":");
+  var dt=new Date(Number(d[0]),Number(d[1])-1,Number(d[2]),Number(t[0]),Number(t[1]));
+  return dt.toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short",year:"numeric"})
+    +" · "+dt.toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"});
+}
+function licitacionUrgency(item,value){
+  if(!validLicitacionDateTime(value))return {kind:"",text:"Sin fecha registrada"};
+  if(licitacionIsClosed(item))return {kind:"",text:"Fecha registrada"};
+  var diff=licitacionDayDiff(value);
+  if(diff<0)return {kind:"overdue",text:diff===-1?"Venció ayer":"Venció hace "+Math.abs(diff)+" días"};
+  if(diff===0)return {kind:"today",text:"Es hoy"};
+  if(diff===1)return {kind:"soon",text:"Es mañana"};
+  if(diff<=7)return {kind:"soon",text:"En "+diff+" días"};
+  return {kind:"",text:"En "+diff+" días"};
+}
+function licitacionSortRank(item){
+  var closed=licitacionIsClosed(item);
+  var diff=licitacionDayDiff(item.aperturaAt);
+  if(!closed&&diff!==null&&diff>=0)return 0;
+  if(!closed&&diff===null)return 1;
+  if(!closed&&diff<0)return 2;
+  return 3;
+}
+function sortedLicitaciones(list){
+  return (Array.isArray(list)?list:[]).slice().sort(function(a,b){
+    var ra=licitacionSortRank(a),rb=licitacionSortRank(b);
+    if(ra!==rb)return ra-rb;
+    var aa=a.aperturaAt||"",bb=b.aperturaAt||"";
+    if(ra===0&&aa!==bb)return aa.localeCompare(bb);
+    if((ra===2||ra===3)&&aa!==bb){
+      if(!aa)return 1;
+      if(!bb)return -1;
+      return bb.localeCompare(aa);
+    }
+    var ja=a.juntaAt||"9999",jb=b.juntaAt||"9999";
+    if(ja!==jb)return ja.localeCompare(jb);
+    return licitacionLabel(a).localeCompare(licitacionLabel(b),"es");
+  });
+}
+function licitacionesSummary(){
+  ensureStateShape(state);
+  var all=state.licitaciones||[];
+  var porRevisar=all.filter(function(item){return item.estado==="Por revisar";}).length;
+  var upcoming=sortedLicitaciones(all).filter(function(item){
+    return licitacionSortRank(item)===0;
+  })[0]||null;
+  var overdue=all.filter(function(item){
+    return !licitacionIsClosed(item)&&licitacionDayDiff(item.aperturaAt)<0;
+  }).length;
+  return {total:all.length,porRevisar:porRevisar,next:upcoming,overdue:overdue};
+}
+function licitacionEstadoClass(estado){
+  return String(estado||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g,"-");
+}
+function licitacionSearchText(item){
+  return [item.institucion,item.numero,item.objeto,item.estado,item.responsable,item.notas]
+    .join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+function setLicitacionDialogError(message){
+  var box=document.getElementById("licitacionDialogError");
+  if(!box)return;
+  box.textContent=message||"";
+  box.classList.toggle("hidden",!message);
+}
+function openLicitacionDialog(id){
+  if(!canManageLicitaciones()){denyAction();return;}
+  ensureStateShape(state);
+  var item=id?findLicitacion(id):null;
+  if(id&&!item){toast("Esa licitación ya no está en la lista.");render();return;}
+  if(!item&&state.licitaciones.length>=MAX_LICITACIONES){
+    toast("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");return;
+  }
+  var overlay=document.getElementById("licitacionDialogOverlay");
+  if(!overlay)return;
+  licitacionDialogState={id:item?item.id:null,returnFocus:document.activeElement};
+  document.getElementById("licitacionDialogTitle").textContent=
+    item?"Editar licitación":"Nueva licitación";
+  document.getElementById("licitacionInstitucion").value=item?item.institucion:"";
+  document.getElementById("licitacionNumero").value=item?item.numero:"";
+  document.getElementById("licitacionObjeto").value=item?item.objeto:"";
+  document.getElementById("licitacionJunta").value=item?item.juntaAt:"";
+  document.getElementById("licitacionApertura").value=item?item.aperturaAt:"";
+  document.getElementById("licitacionEstado").value=item?item.estado:"Por revisar";
+  document.getElementById("licitacionResponsable").value=item?item.responsable:"";
+  document.getElementById("licitacionEnlace").value=item?item.enlace:"";
+  document.getElementById("licitacionNotas").value=item?item.notas:"";
+  setLicitacionDialogError("");
+  overlay.classList.remove("hidden");
+  document.body.classList.add("dialog-open");
+  setTimeout(function(){
+    var first=document.getElementById("licitacionInstitucion");
+    if(first){first.focus();first.select();}
+  },0);
+}
+function closeLicitacionDialog(){
+  if(!licitacionDialogState)return;
+  var returnFocus=licitacionDialogState.returnFocus;
+  licitacionDialogState=null;
+  var overlay=document.getElementById("licitacionDialogOverlay");
+  if(overlay)overlay.classList.add("hidden");
+  document.body.classList.remove("dialog-open");
+  if(returnFocus&&document.contains(returnFocus)){
+    try{returnFocus.focus({preventScroll:true});}catch(e){}
+  }
+  if(typeof scheduleDeferredFlush==="function")scheduleDeferredFlush();
+}
+function saveLicitacionDialog(){
+  if(!licitacionDialogState)return;
+  if(!canManageLicitaciones()){closeLicitacionDialog();denyAction();return;}
+  var institucion=document.getElementById("licitacionInstitucion").value.trim().slice(0,160);
+  var numero=document.getElementById("licitacionNumero").value.trim().slice(0,120);
+  var objeto=document.getElementById("licitacionObjeto").value.trim().slice(0,600);
+  var juntaRaw=document.getElementById("licitacionJunta").value;
+  var aperturaRaw=document.getElementById("licitacionApertura").value;
+  var juntaAt=validLicitacionDateTime(juntaRaw);
+  var aperturaAt=validLicitacionDateTime(aperturaRaw);
+  var estado=normalizeLicitacionEstado(document.getElementById("licitacionEstado").value);
+  var responsable=document.getElementById("licitacionResponsable").value.trim().slice(0,160);
+  var enlaceRaw=document.getElementById("licitacionEnlace").value.trim();
+  var enlace=enlaceRaw?validateProgramUrl(enlaceRaw):"";
+  var notas=document.getElementById("licitacionNotas").value.trim().slice(0,2000);
+  if(!institucion){
+    setLicitacionDialogError("Pon la institución de la licitación.");
+    document.getElementById("licitacionInstitucion").focus();return;
+  }
+  if(!numero&&!objeto){
+    setLicitacionDialogError("Pon al menos el número o el objeto para poder identificarla.");
+    document.getElementById("licitacionNumero").focus();return;
+  }
+  if(juntaRaw&&!juntaAt){
+    setLicitacionDialogError("La fecha y hora de la junta no es válida.");
+    document.getElementById("licitacionJunta").focus();return;
+  }
+  if(aperturaRaw&&!aperturaAt){
+    setLicitacionDialogError("La fecha y hora de apertura no es válida.");
+    document.getElementById("licitacionApertura").focus();return;
+  }
+  if(juntaAt&&aperturaAt&&juntaAt>aperturaAt){
+    setLicitacionDialogError("La junta quedó después de la apertura. Revisa las fechas.");
+    document.getElementById("licitacionJunta").focus();return;
+  }
+  if(enlaceRaw&&!enlace){
+    setLicitacionDialogError("El enlace debe empezar con https:// y no llevar usuario ni contraseña dentro.");
+    document.getElementById("licitacionEnlace").focus();return;
+  }
+  ensureStateShape(state);
+  var editingId=licitacionDialogState.id;
+  var item=editingId?findLicitacion(editingId):null;
+  if(editingId&&!item){
+    closeLicitacionDialog();
+    toast("Esa licitación ya no está en la lista; no se guardó el cambio.");
+    render();return;
+  }
+  var now=new Date().toISOString();
+  if(item){
+    item.institucion=institucion;item.numero=numero;item.objeto=objeto;
+    item.juntaAt=juntaAt;item.aperturaAt=aperturaAt;item.estado=estado;
+    item.responsable=responsable;item.enlace=enlace;item.notas=notas;
+    item.updatedAt=now;
+  }else{
+    if(state.licitaciones.length>=MAX_LICITACIONES){
+      setLicitacionDialogError("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");
+      return;
+    }
+    item={id:uid("licitacion"),institucion:institucion,numero:numero,objeto:objeto,
+      juntaAt:juntaAt,aperturaAt:aperturaAt,estado:estado,responsable:responsable,
+      enlace:enlace,notas:notas,createdAt:now,updatedAt:now};
+    state.licitaciones.push(item);
+  }
+  var action=editingId?"modificar":"crear";
+  var text=(editingId?"Licitación editada: ":"Licitación agregada: ")+licitacionLabel(item);
+  logActivity(action,text,null);
+  closeLicitacionDialog();
+  persist({campo:text,nuevo:estado,accion:action,_activityLogged:true});
+  render();
+  toast(editingId?"Licitación guardada: "+licitacionLabel(item)
+    :"Licitación agregada: "+licitacionLabel(item));
+}
+async function deleteLicitacion(id){
+  if(!canManageLicitaciones()){denyAction();return;}
+  var item=findLicitacion(id);
+  if(!item){toast("Esa licitación ya no está en la lista.");render();return;}
+  var ok=await appConfirm(
+    "Se borrará «"+licitacionLabel(item)+"» para todo el equipo. Esta acción no se puede deshacer.",
+    "Borrar licitación","Borrar licitación",true);
+  if(!ok)return;
+  if(!canManageLicitaciones()){denyAction();return;}
+  item=findLicitacion(id);
+  if(!item){toast("Esa licitación ya no está en la lista.");render();return;}
+  state.licitaciones=state.licitaciones.filter(function(x){return x.id!==id;});
+  var text="Licitación borrada: "+licitacionLabel(item);
+  logActivity("borrar",text,null);
+  persist({campo:text,anterior:licitacionLabel(item),nuevo:"",accion:"borrar",_activityLogged:true});
+  render();
+  toast("Licitación borrada: "+licitacionLabel(item));
+}
+document.addEventListener("DOMContentLoaded",function(){
+  var overlay=document.getElementById("licitacionDialogOverlay");
+  if(!overlay)return;
+  var cancel=document.getElementById("licitacionDialogCancel");
+  var save=document.getElementById("licitacionDialogSave");
+  if(cancel)cancel.addEventListener("click",closeLicitacionDialog);
+  if(save)save.addEventListener("click",saveLicitacionDialog);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)closeLicitacionDialog();});
+  overlay.addEventListener("input",function(){setLicitacionDialogError("");});
+  overlay.addEventListener("keydown",function(e){
+    if(!licitacionDialogState)return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeLicitacionDialog();return;}
+    if(e.key==="Tab"){
+      var focusables=Array.prototype.slice.call(
+        overlay.querySelectorAll("input,textarea,select,button")).filter(function(node){
+          return !node.disabled&&node.offsetParent!==null;});
+      if(!focusables.length)return;
+      var first=focusables[0],last=focusables[focusables.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
+});
+function licitacionDateHtml(label,item,value){
+  var urgency=licitacionUrgency(item,value);
+  return '<div class="licitacion-date '+esc(urgency.kind)+'"><span>'+esc(label)+'</span>'
+    +'<b>'+esc(fmtLicitacionDateTime(value))+'</b><small>'+esc(urgency.text)+'</small></div>';
+}
+function renderLicitaciones(el){
+  ensureStateShape(state);
+  var all=sortedLicitaciones(state.licitaciones||[]);
+  var summary=licitacionesSummary();
+  var query=licitacionesSearch.trim().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  var visible=all.filter(function(item){
+    if(licitacionesEstadoFilter&&item.estado!==licitacionesEstadoFilter)return false;
+    return !query||licitacionSearchText(item).indexOf(query)>=0;
+  });
+  var canManage=canManageLicitaciones();
+  var subtitle=(!firstSnapshotDone?"Cargando licitaciones del equipo… · ":"")
+    +summary.total+(summary.total===1?" licitación":" licitaciones")
+    +" · "+summary.porRevisar+" por revisar"
+    +(summary.next?" · Próxima apertura: "+fmtLicitacionDateTime(summary.next.aperturaAt)
+      :" · Sin apertura próxima")
+    +(summary.overdue?" · "+summary.overdue+(summary.overdue===1?" vencida":" vencidas"):"");
+  var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Licitaciones"}])
+    +'<div class="page-head"><div><h2 class="view-title">Licitaciones</h2>'
+    +'<p class="view-sub">'+esc(subtitle)+'</p></div>'
+    +(canManage?'<button type="button" class="btn-main" id="btnNewLicitacion">+ Nueva licitación</button>':'')
+    +'</div>'
+    +'<div class="licitaciones-tools">'
+    +'<div><label for="licitacionesSearch">Buscar</label>'
+    +'<input id="licitacionesSearch" type="search" autocomplete="off" placeholder="Institución, número, objeto o responsable" value="'+esc(licitacionesSearch)+'"></div>'
+    +'<div><label for="licitacionesEstado">Estado</label><select id="licitacionesEstado">'
+    +'<option value="">Todos los estados</option>'
+    +LICITACION_ESTADOS.map(function(estado){
+        return '<option value="'+esc(estado)+'"'
+          +(licitacionesEstadoFilter===estado?" selected":"")+'>'+esc(estado)+'</option>';
+      }).join("")
+    +'</select></div>'
+    +((licitacionesSearch||licitacionesEstadoFilter)
+      ?'<button type="button" class="btn-soft" id="btnClearLicitacionesFilters">Limpiar filtros</button>'
+      :'<span></span>')
+    +'</div>';
+  if(!all.length){
+    html+='<div class="licitaciones-empty"><h3>Todavía no hay licitaciones registradas</h3>'
+      +'<p>Cuando agregues la primera, aquí verás su junta, apertura, estado y responsable, ordenada por la próxima apertura.</p>'
+      +(canManage?'<button type="button" class="btn-main" data-add-licitacion>Agregar primera licitación</button>'
+        :'<p>Un Administrador o Supervisor puede agregar la primera.</p>')
+      +'</div>';
+  }else if(!visible.length){
+    html+='<div class="licitaciones-empty"><h3>Ninguna licitación coincide</h3>'
+      +'<p>Prueba con otra búsqueda o limpia los filtros.</p>'
+      +'<button type="button" class="btn-soft" data-clear-licitaciones-filters>Limpiar filtros</button></div>';
+  }else{
+    html+='<div class="licitacion-list">';
+    visible.forEach(function(item){
+      var aperturaUrgency=licitacionUrgency(item,item.aperturaAt);
+      var cardClass=licitacionIsClosed(item)?" closed"
+        :(aperturaUrgency.kind==="overdue"||aperturaUrgency.kind==="today"?" urgent"
+          :(aperturaUrgency.kind==="soon"?" soon":""));
+      html+='<article class="licitacion-card'+cardClass+'">'
+        +'<div class="licitacion-top"><div class="licitacion-title">'
+        +'<h3>'+esc(item.institucion||"Institución sin registrar")+'</h3>'
+        +(item.numero?'<p class="licitacion-number">'+esc(item.numero)+'</p>':'')
+        +'</div><span class="licitacion-state '+esc(licitacionEstadoClass(item.estado))+'">'
+        +esc(item.estado)+'</span></div>'
+        +(item.objeto?'<p class="licitacion-object">'+esc(item.objeto)+'</p>':'')
+        +'<div class="licitacion-dates">'
+        +licitacionDateHtml("Junta de aclaraciones",item,item.juntaAt)
+        +licitacionDateHtml("Apertura",item,item.aperturaAt)
+        +'</div>'
+        +'<div class="licitacion-meta"><span>Responsable: <b>'
+        +esc(item.responsable||"Sin asignar")+'</b></span></div>'
+        +(item.notas?'<p class="licitacion-notes">'+esc(item.notas)+'</p>':'');
+      if(item.enlace||canManage){
+        html+='<div class="licitacion-actions">';
+        if(item.enlace)
+          html+='<a class="btn-soft" href="'+esc(item.enlace)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a>';
+        if(canManage)
+          html+='<button type="button" class="btn-soft" data-edit-licitacion="'+esc(item.id)+'">Editar</button>'
+            +'<button type="button" class="btn-soft licitacion-delete" data-delete-licitacion="'+esc(item.id)+'">Borrar</button>';
+        html+='</div>';
+      }
+      html+='</article>';
+    });
+    html+='</div>';
+  }
+  el.innerHTML=html;
+  var btnNew=document.getElementById("btnNewLicitacion");
+  if(btnNew)btnNew.addEventListener("click",function(){openLicitacionDialog(null);});
+  el.querySelectorAll("[data-add-licitacion]").forEach(function(b){
+    b.addEventListener("click",function(){openLicitacionDialog(null);});
+  });
+  el.querySelectorAll("[data-edit-licitacion]").forEach(function(b){
+    b.addEventListener("click",function(){openLicitacionDialog(b.getAttribute("data-edit-licitacion"));});
+  });
+  el.querySelectorAll("[data-delete-licitacion]").forEach(function(b){
+    b.addEventListener("click",function(){deleteLicitacion(b.getAttribute("data-delete-licitacion"));});
+  });
+  function clearFilters(){
+    licitacionesSearch="";licitacionesEstadoFilter="";render();
+    var search=document.getElementById("licitacionesSearch");
+    if(search)search.focus({preventScroll:true});
+  }
+  var btnClear=document.getElementById("btnClearLicitacionesFilters");
+  if(btnClear)btnClear.addEventListener("click",clearFilters);
+  el.querySelectorAll("[data-clear-licitaciones-filters]").forEach(function(b){
+    b.addEventListener("click",clearFilters);
+  });
+  var search=document.getElementById("licitacionesSearch");
+  if(search)search.addEventListener("input",function(){
+    licitacionesSearch=this.value;render();
+  });
+  var estado=document.getElementById("licitacionesEstado");
+  if(estado)estado.addEventListener("change",function(){
+    licitacionesEstadoFilter=this.value;render();
+  });
+}
+
 function renderPortal(el){
   ensureStateShape(state);
   var ps=projectsSummary();
+  var ls=licitacionesSummary();
   var greet=portalGreetingName();
   var canProjects=SERVICES.filter(sectionAllowed).some(function(s){return s.id==="proyectos";});
   var dueTotal=ps.overdue+ps.dueToday;
@@ -4398,25 +4988,38 @@ function renderPortal(el){
       +'<small>'+esc(dueSub)+'</small></div></div>';
   }
   html+='<div class="portal-grid"><div class="portal-col">';
-  SERVICES.filter(sectionAllowed).forEach(function(svc){
-    var summary="";
+  var allowedServices=SERVICES.filter(sectionAllowed);
+  if(allowedServices.length)html+='<h3 class="portal-section-title">Servicios</h3><div class="service-list">';
+  allowedServices.forEach(function(svc){
+    var summary="",detail="";
     if(svc.id==="proyectos"){
       summary='<span class="service-summary"><b class="num">'+ps.pct+'%</b>'
         +'<span class="num">'+ps.done+' de '+ps.total+' pasos completados</span>'
         +'<span class="bar" role="progressbar" aria-valuenow="'+ps.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance total de proyectos" style="display:block"><i style="width:'+ps.pct+'%"></i></span></span>';
+      detail='<span class="service-detail num">'+ps.active+(ps.active===1?' proyecto activo':' proyectos activos')
+        +' · '+ps.done+' completados · '+ps.pending+' pendientes</span>';
+    }else if(svc.id==="licitaciones"){
+      summary='<span class="service-summary"><b class="num">'+ls.total
+        +(ls.total===1?' licitación':' licitaciones')+'</b>'
+        +'<span class="num">'+ls.porRevisar+' por revisar</span>'
+        +'<span>'+(ls.next?'Próxima apertura: '+esc(fmtLicitacionDateTime(ls.next.aperturaAt))
+          :'Sin apertura próxima')+'</span></span>';
+      detail='<span class="service-detail">'+(ls.next
+        ?'Siguiente: '+esc(licitacionLabel(ls.next))
+        :(ls.total?'Sin aperturas próximas registradas':'Todavía no hay licitaciones registradas'))
+        +(ls.overdue?' · '+ls.overdue+(ls.overdue===1?' vencida':' vencidas'):'')+'</span>';
     }
     var mark=svc.id==="proyectos"
       ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>'
-      :esc(svc.mark);
-    html+='<h3 class="portal-section-title">Servicios</h3><div class="service-list">'
-      +'<button type="button" class="service-row portal-service" data-service-view="'+esc(svc.view)+'" aria-label="Entrar a '+esc(svc.name)+'">'
+      :(svc.id==="licitaciones"
+        ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h5"/></svg>'
+        :esc(svc.mark));
+    html+='<button type="button" class="service-row portal-service" data-service-view="'+esc(svc.view)+'" aria-label="Entrar a '+esc(svc.name)+'">'
       +'<span class="service-mark" aria-hidden="true">'+mark+'</span>'
       +'<span class="service-text"><h3>'+esc(svc.name)+'</h3><p>'+esc(svc.desc)+'</p>'
-      +(svc.id==="proyectos"
-        ?'<span class="service-detail num">'+ps.active+(ps.active===1?' proyecto activo':' proyectos activos')
-          +' · '+ps.done+' completados · '+ps.pending+' pendientes</span>':'')
-      +'</span>'+summary+'<span class="row-chevron" aria-hidden="true">›</span></button></div>';
+      +detail+'</span>'+summary+'<span class="row-chevron" aria-hidden="true">›</span></button>';
   });
+  if(allowedServices.length)html+='</div>';
   html+=programsSectionHtml();
   if(canProjects){
     html+='<h3 class="portal-section-title">Tus proyectos</h3><div class="portal-project-list">';
