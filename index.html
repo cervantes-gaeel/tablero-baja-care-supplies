@@ -2684,6 +2684,43 @@ function scheduleAccessRetry(){
     if(accessRevoked)attemptAccessRecovery(false);
   },30000);
 }
+/* Destino al entrar (18 dic 2026): un inicio de sesión explícito
+   (popup o regreso de redirect) siempre aterriza en Inicio (#/),
+   aunque el hash guardado apunte a un proyecto. Recargar con la
+   sesión ya activa no es un inicio explícito: conserva la vista
+   del hash. El intento se marca al tocar Continuar con Google y
+   sobrevive el redirect en sessionStorage; se consume al entrar,
+   así una recarga posterior ya no lo arrastra. Si el acceso queda
+   denegado, la marca se conserva para que la recuperación también
+   aterrice en Inicio; si el acceso se retira a media sesión no hay
+   marca y la recuperación conserva la vista donde estaba. */
+var explicitLoginPending=false;
+function shouldStartAtPortal(explicitPending,attempt,now){
+  return !!explicitPending||!!(attempt&&attempt.at
+    &&now>=attempt.at&&now-attempt.at<10*60*1000);
+}
+function consumeExplicitLogin(){
+  var start=shouldStartAtPortal(explicitLoginPending,readAttempt(),Date.now());
+  explicitLoginPending=false;clearAttempt();
+  return start;
+}
+function resolveInitialView(startAtPortal,target,projectExists){
+  if(startAtPortal)return {view:{name:"portal",projectId:null,stepId:null},
+    pendingProject:null,pendingStep:null,route:"#/"};
+  if(target&&target.name==="project"&&!projectExists)
+    return {view:null,pendingProject:target.projectId,
+      pendingStep:target.stepId||null,route:null};
+  return {view:target,pendingProject:null,pendingStep:null,route:null};
+}
+function replaceHashRoute(route){
+  if(location.hash===route){hashInitialized=true;return;}
+  /* Desde #/privacidad hay que avisar con hashchange para que la
+     pantalla de privacidad se oculte; replaceState no dispara. */
+  if(location.hash==="#/privacidad"){location.hash=route;hashInitialized=true;return;}
+  try{history.replaceState(null,"",route);}
+  catch(e){location.hash=route;}
+  hashInitialized=true;
+}
 function attemptAccessRecovery(manual){
   var user=deniedUser||currentUser;
   if(!user||!db){if(manual)toast("Todavía no se pudo comprobar el acceso.");return Promise.resolve(false);}
@@ -2726,10 +2763,16 @@ function enterAppSession(user){
   currentRole=roleForEmail(user.email)||"colaborador";
   firstSnapshotDone=false;localCopyMode=false;snapshotSeq=0;baseSeq=0;
   deferredRemote=null;deferredRemoteSeq=0;rolesSeedWriteTried=false;
+  var startAtPortal=consumeExplicitLogin();
   var target=viewFromHash();
-  if(target.name==="project"&&!findProject(target.projectId)){
-    pendingHashProject=target.projectId;pendingHashStep=target.stepId||null;}
-  else{view=target;applyHashStep(target);}
+  var initial=resolveInitialView(startAtPortal,target,
+    target.name==="project"&&!!findProject(target.projectId));
+  pendingHashProject=initial.pendingProject;
+  pendingHashStep=initial.pendingStep;
+  if(initial.view){view=initial.view;
+    if(!startAtPortal)applyHashStep(initial.view);}
+  if(startAtPortal){openStepId=null;reorderStageId=null;
+    replaceHashRoute(initial.route);}
   updateUserHeader();
   showScreen("appScreen");render();refreshSyncPill();startSync();
 }
@@ -5659,6 +5702,7 @@ function isStandalone(){
 }
 var ATTEMPT_KEY="bcs_login_attempt";
 function markAttempt(method){
+  explicitLoginPending=true;
   try{sessionStorage.setItem(ATTEMPT_KEY,JSON.stringify({method:method,at:Date.now()}));}catch(e){}
 }
 function readAttempt(){
@@ -5712,7 +5756,7 @@ function init(){
           loginStatus("La ventana no se pudo abrir; probando el otro método…");
           return signIn("redirect");
         }
-        clearAttempt();
+        clearAttempt();explicitLoginPending=false;
         loginError(friendlyAuthError(err),err);
       });
   }
@@ -5730,7 +5774,7 @@ function init(){
     signIn(primaryMethod==="popup"?"redirect":"popup");
   });
   async function out(){
-    clearAttempt();
+    clearAttempt();explicitLoginPending=false;
     if(!accessRevoked&&typeof confirmUnsentCommentInView==="function"
         &&!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();
@@ -5761,6 +5805,8 @@ function init(){
     closeGearMenus();closePhotoViewer();
     while(appDialogQueue.length){var queued=appDialogQueue.shift();queued.resolve(null);}
     if(appDialogState)closeAppDialog(null);
+    pendingHashProject=null;pendingHashStep=null;
+    replaceHashRoute("#/");
     showScreen("loginScreen");loginStatus("");
     auth.signOut().catch(function(err){loginError(friendlyAuthError(err),err);showScreen("loginScreen");});
   }
@@ -5814,7 +5860,7 @@ function init(){
   withTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}),2500)
     .then(function(){return withTimeout(auth.getRedirectResult(),4000);})
     .then(function(result){
-      if(result&&result.user){clearAttempt();}
+      if(result&&result.user){explicitLoginPending=true;clearAttempt();}
       else{
         var attempt=readAttempt();
         if(attempt&&attempt.method==="redirect"&&Date.now()-attempt.at<10*60*1000
@@ -5822,20 +5868,19 @@ function init(){
           /* Volvió de Google sin sesión y sin error: el estado se
              perdió en el regreso entre dominios. Se dice en pantalla
              en vez de regresar en silencio al botón. */
-          clearAttempt();
           loginError("Volviste de Google, pero la sesión no se guardó al regresar. Toca “Continuar con Google” otra vez; si se repite, usa “¿No entra? Probar el otro método de acceso”.",
             {code:"auth/no-auth-event (regreso de redirect sin usuario)"});
         }
       }
     })
     .catch(function(err){
-      clearAttempt();
       if(err&&err.code!=="auth/no-auth-event")loginError(friendlyAuthError(err),err);
     })
     .then(function(){
       function enterApp(user){
         if(currentUser&&String(currentUser.email||"").toLowerCase()
-            ===String(user.email||"").toLowerCase()&&syncUnsubscribe&&!accessRevoked)return;
+            ===String(user.email||"").toLowerCase()&&syncUnsubscribe&&!accessRevoked){
+          consumeExplicitLogin();return;}
         enterAppSession(user);
       }
       function denyAccess(user,extra){
@@ -5856,7 +5901,8 @@ function init(){
       }
       auth.onAuthStateChanged(function(user){
         if(!user){
-          if(currentUser||deniedUser){
+          var hadSession=!!(currentUser||deniedUser);
+          if(hadSession){
             sessionToken++;cancelSessionTimers();
             if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
             paramRef=null;clearLocalCaches();
@@ -5865,9 +5911,19 @@ function init(){
             var printArea=document.getElementById("printArea");if(printArea)printArea.innerHTML="";
           }
           currentUser=null;deniedUser=null;currentRole=null;accessRevoked=false;
+          if(hadSession){
+            explicitLoginPending=false;clearAttempt();
+            pendingHashProject=null;pendingHashStep=null;
+            view={name:"portal",projectId:null,stepId:null};
+            openStepId=null;reorderStageId=null;
+            if(location.hash!=="#/privacidad")replaceHashRoute("#/");
+          }
           showScreen("loginScreen");loginBusy(false);loginStatus("");
           return;}
-        clearAttempt();
+        /* Marca fresca -> bandera en memoria: si el acceso se
+           deniega y se restablece minutos después, igual es Inicio. */
+        if(shouldStartAtPortal(explicitLoginPending,readAttempt(),Date.now()))
+          explicitLoginPending=true;
         var email=String(user.email||"").trim().toLowerCase();
         if(hasAccess(email)){enterApp(user);return;}
         /* Correo no conocido en este equipo: puede ser un usuario nuevo
