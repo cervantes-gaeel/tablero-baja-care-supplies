@@ -567,6 +567,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .step-table input{height:44px}
 .activity-filter{min-width:0}
 .activity-filter select{min-width:min(260px,100%);max-width:100%}
+.fase0-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}.fase0-table th,.fase0-table td{border-bottom:1px solid var(--line);padding:8px;text-align:left}.fase0-table th{background:#fafbfc}
 .users-help{padding:12px 18px;border-top:1px solid var(--line);background:#fafbfc}
 .step-editor textarea.f-value{width:100%;min-height:68px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none;resize:vertical;line-height:1.45}
 .step-editor textarea.f-value:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
@@ -948,7 +949,6 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitacion-head-link:hover{text-decoration:underline}
 .step-editor textarea.f-lic-value{width:100%;min-height:68px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);outline:none;resize:vertical;line-height:1.45}
 .step-editor textarea.f-lic-value:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,35,66,.15)}
-@media(pointer:coarse){[data-lic-paste-capture]{display:none!important}}
 @media(max-width:1100px){
 .licitacion-list-head,.licitacion-row{grid-template-columns:minmax(230px,1.25fr) minmax(150px,.7fr) minmax(210px,.95fr) 44px 18px;gap:12px;padding-left:14px;padding-right:14px}
 }
@@ -964,7 +964,6 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitacion-head .project-head-top{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;grid-template-areas:none;gap:12px}
 .licitacion-head-mark{grid-column:1;grid-row:1}
 .licitacion-head .gear-wrap{grid-column:3;grid-row:1}
-[data-lic-paste-capture]{display:none!important}
 .licitacion-head-mark{width:72px;height:56px;flex-basis:72px;font-size:18px}
 .licitacion-head .project-head-text{grid-column:1/-1}
 .licitacion-head .gear-wrap{justify-self:end}
@@ -1284,6 +1283,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/licitaciones-fase0.js"></script>
 <script>
 "use strict";
 /* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
@@ -2468,6 +2468,9 @@ function ensureStateShape(obj){
     step.docs=step.docs.filter(function(d){
       if(!d||typeof d!=="object")return false;
       if(isDataImage(d.src)||validAttachmentData(d))return true;
+      if(typeof d.contenidoRef==="string"
+          &&/^licitaciones\/[^/]+\/adjuntosContenido\/[^/]+$/.test(d.contenidoRef))return true;
+      if(typeof d.storagePath==="string"&&d.storagePath.indexOf("licitaciones/")===0)return true;
       if(typeof d.url!=="string")return false;
       try{var u=new URL(d.url);return (u.protocol==="http:"||u.protocol==="https:")&&!u.username&&!u.password;}
       catch(e){return false;}
@@ -2485,9 +2488,24 @@ function ensureStateShape(obj){
         d.title=d.title||d.name;
         d.size=Math.min(Number(d.size)||0,MAX_ATTACHMENT_FILE_BYTES+1024);
         delete d.url;delete d.src;
+      }else if((typeof d.contenidoRef==="string"
+            &&/^licitaciones\/[^/]+\/adjuntosContenido\/[^/]+$/.test(d.contenidoRef))
+          ||(typeof d.storagePath==="string"&&d.storagePath.indexOf("licitaciones/")===0)){
+        d.kind=d.kind==="image"?"image":"file";
+        d.name=safeFileName(d.name||d.title,"archivo");d.title=d.title||d.name;
+        d.mime=str(d.mime,120);d.size=Math.max(0,Number(d.size)||0);
+        d.proveedor=d.contenidoRef?"firestore":"storage";
+        if(d.contenidoRef){d.contenidoRef=d.contenidoRef.slice(0,500);
+          d.contenidoId=str(d.contenidoId,240)||d.id;}
+        else{delete d.contenidoRef;delete d.contenidoId;}
+        if(typeof d.storagePath==="string")d.storagePath=d.storagePath.slice(0,500);
+        else delete d.storagePath;
+        if(typeof d.url!=="string"||!/^https:\/\//.test(d.url))delete d.url;
+        delete d.src;delete d.data;
       }else{
-        d.kind="link";d.url=String(d.url||"").slice(0,2000);
+        d.kind="link";d.proveedor="liga";d.url=String(d.url||"").slice(0,2000);
         delete d.src;delete d.data;delete d.mime;delete d.name;delete d.size;
+        delete d.storagePath;delete d.contenidoRef;delete d.contenidoId;
       }
     });
   });
@@ -3275,6 +3293,7 @@ function writeStateNow(logEntry){
           conflicts.push("El documento compartido superó el límite de seguridad de unos 880 KB; elimina fotos o adjuntos pesados para que siga sincronizando.");
       }else merged=cloneJSON(localSnapshot);
       merged=pruneUndefined(ensureStateShape(merged));
+      if(licitacionesFuenteNueva&&remote)merged.licitaciones=cloneJSON(remote.licitaciones||[]);
       if(remote&&stateContentEqual(merged,remote))merged.updatedAt=remote.updatedAt||merged.updatedAt||"";
       else merged.updatedAt=new Date().toISOString();
       return merged;
@@ -3389,6 +3408,7 @@ function persist(logEntry){
   saveLocal();setStateDirty(true);pendingStateWrite=true;
   refreshSyncPill();
   if(!paramRef||!firstSnapshotDone||accessRevoked)return;
+  scheduleLicitacionesNuevaSync();
   clearTimeout(saveTimer);
   saveTimer=setTimeout(function(){saveTimer=null;writeStateNow(null);},700);
 }
@@ -3714,6 +3734,7 @@ function startSync(){
   if(!db||syncUnsubscribe)return;
   var token=sessionToken;
   paramRef=db.doc("parametros/principales");
+  checkLicitacionesSource(token);
   if(loadingTimer)clearTimeout(loadingTimer);
   loadingTimer=setTimeout(function(){
     loadingTimer=null;
@@ -3758,6 +3779,7 @@ function startSync(){
         var mergedState=ensureStateShape(res.state);
         baseState=cloneJSON(remote);baseSeq=seq;saveBaseState();
         lastRemoteStamp=remote.updatedAt||"";
+        if(licitacionesFuenteNueva)mergedState.licitaciones=cloneJSON(state.licitaciones||[]);
         state=mergedState;saveLocal();render();didRender=true;
         if(res.conflicts.length)notifyConflicts(res.conflicts);
         if(!stateContentEqual(state,remote)||remoteMigrationChanged||migrationDirty){
@@ -4250,6 +4272,237 @@ function render(opts){
   }
 }
 
+
+/* ===== Fase 0 Licitaciones: registros propios =====
+   No corre solo. Solo Administrador, desde Usuarios, crea respaldo,
+   migra y activa lectura nueva si los conteos coinciden. */
+var licitacionesFuenteNueva=false;
+var licitacionesConfig=null;
+var licitacionesKnownPaths={};
+var licitacionesSyncTimer=null,licitacionesSyncing=false;
+var fase0Backup=null,fase0Result=null,fase0Status="";
+function fase0Adapter(){
+  if(!db)throw new Error("Falta cargar Firestore.");
+  return {
+    getDoc:function(path){return db.doc(path).get().then(function(s){
+      return s.exists?(s.data()||{}):null;});},
+    setDoc:function(path,data,opts){
+      return db.doc(path).set(pruneUndefined(cloneJSON(data)),
+        {merge:!!(opts&&opts.merge)});},
+    deleteDoc:function(path){return db.doc(path).delete();},
+    listCollection:function(path){return db.collection(path).get()
+      .then(function(snap){return snap.docs.map(function(d){
+        return {id:d.id,data:d.data()||{}};});});},
+    downloadJson:function(name,json){
+      var blob=new Blob([json],{type:"application/json"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+      a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+      return Promise.resolve(true);}
+  };
+}
+var licContenidoCache={};
+async function openLicContenido(doc){
+  if(!doc)return;
+  var dataUrl=doc.data||doc.src||licContenidoCache[doc.contenidoRef]||"";
+  if(!dataUrl&&doc.contenidoRef){
+    if(!db)throw new Error("Firestore no está disponible.");
+    var snap=await db.doc(doc.contenidoRef).get();
+    if(!snap.exists)throw new Error("No se encontró el contenido guardado.");
+    dataUrl=(snap.data()||{}).dataUrl||"";
+    if(dataUrl)licContenidoCache[doc.contenidoRef]=dataUrl;
+  }
+  if(!dataUrl)throw new Error("Este adjunto no tiene contenido para abrir.");
+  if(doc.kind==="image")
+    openPhotoViewer([{src:dataUrl,caption:doc.title||doc.name||"Imagen adjunta"}],0);
+  else downloadAttachment({data:dataUrl,name:doc.name||doc.title||"archivo",
+    mime:doc.mime});
+}
+function fase0CountsTable(before,after){
+  var rows=[["Licitaciones","licitaciones"],["Etapas","etapas"],
+    ["Pasos","pasos"],["Palomitas","palomitas"],["Comentarios","comentarios"],
+    ["Adjuntos","adjuntos"],["Adjuntos archivo","adjuntosArchivo"],
+    ["Adjuntos liga","adjuntosLiga"],
+    ["Contenidos Firestore","adjuntosContenido"],
+    ["Responsables asignados","responsables"]];
+  return '<table class="fase0-table"><thead><tr><th>Conteo</th><th>Antes</th>'
+    +'<th>Después</th><th>Cuadra</th></tr></thead><tbody>'
+    +rows.map(function(r){var a=before?before[r[1]]:"—",b=after?after[r[1]]:"—";
+      return '<tr><td>'+r[0]+'</td><td>'+a+'</td><td>'+b+'</td><td>'
+        +(after?(a===b?"Sí":"No"):"—")+'</td></tr>';}).join("")
+    +'</tbody></table><p class="users-note">Responsables distintos: '
+    +esc(((after||before||{}).responsablesDistintos||[]).join(", ")||"ninguno")+'</p>';
+}
+function fase0ToolHtml(){
+  var breakdown=fase0Backup?fase0Backup.breakdown:null;
+  return '<div class="form-card" id="fase0Card"><h3 style="margin:0 0 4px;font-size:16px">'
+    +'Licitaciones: separación en plan gratuito (Fase 0)</h3>'
+    +'<p class="users-note">Sin Blaze ni Storage. Primero respaldo JSON descargable, luego migración a registros propios. Adjuntos nuevos solo por liga; embebidos previos pasan a registros de contenido separados. '
+    +'No se borra el documento anterior y Licitaciones viejas quedan bloqueadas hasta autorización manual. La lectura nueva solo se activa si los conteos coinciden. '
+    +'Proyectos y Programas siguen en el documento anterior.</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'
+    +'<button type="button" class="btn-main" id="btnFase0Backup">1. Crear respaldo completo</button>'
+    +'<button type="button" class="btn-soft" id="btnFase0Migrate"'
+    +(fase0Backup?'':' disabled')+'>2. Migrar licitaciones</button>'
+    +'<button type="button" class="btn-soft" id="btnFase0Activate"'
+    +(fase0Result&&fase0Result.coinciden?'':' disabled')
+    +'>3. Activar lectura nueva</button></div>'
+    +(fase0Status?'<p class="users-note" role="status">'+esc(fase0Status)+'</p>':'')
+    +(fase0Backup?'<p class="users-note">Respaldo: <b>'+esc(fase0Backup.id)+'</b><br>'
+      +'SHA-256: '+esc(fase0Backup.hash)+'<br>Tamaño JSON: '
+      +esc(fmtBytes(fase0Backup.bytes))+'</p>':'')
+    +(fase0Result?fase0CountsTable(fase0Result.before,fase0Result.after)
+      :fase0Backup?fase0CountsTable(fase0Backup.counts,null):'')
+    +(breakdown?'<p class="users-note"><b>Documento anterior:</b> total '
+      +esc(fmtBytes(breakdown.total))+' de '+esc(fmtBytes(breakdown.limiteSeguridad))
+      +' de seguridad; margen '+esc(fmtBytes(breakdown.margenSeguridad))
+      +'. Proyectos '+esc(fmtBytes(breakdown.proyectos))+', Programas '
+      +esc(fmtBytes(breakdown.programas))+', Licitaciones '
+      +esc(fmtBytes(breakdown.licitaciones))+', Actividad '
+      +esc(fmtBytes(breakdown.actividad))+', Usuarios '
+      +esc(fmtBytes(breakdown.usuariosRoles))+'. Sin licitaciones quedaría en '
+      +esc(fmtBytes(breakdown.sinLicitaciones))+' con margen '
+      +esc(fmtBytes(breakdown.margenSinLicitaciones))+'.</p>':'')
+    +'</div>';
+}
+function bindFase0Tool(el){
+  var b1=el.querySelector("#btnFase0Backup"),
+      b2=el.querySelector("#btnFase0Migrate"),
+      b3=el.querySelector("#btnFase0Activate");
+  if(!b1)return;
+  function busy(msg){fase0Status=msg;render();}
+  function fail(e){console.error("[Fase0]",e);
+    fase0Status="No se pudo completar: "+((e&&e.message)||e||"error")
+      +" Revisa reglas Firestore publicadas y conexión. No se activó nada.";
+    render();}
+  b1.addEventListener("click",async function(){
+    try{busy("Creando respaldo completo…");await flushPersist();
+      var snap=await db.doc("parametros/principales").get();
+      if(!snap.exists)throw new Error("No existe parametros/principales.");
+      fase0Backup=await LicitacionesFase0.createAndStoreBackup(
+        fase0Adapter(),snap.data()||{},
+        {actor:currentUser?currentUser.email:""});
+      fase0Result=null;
+      fase0Status="Respaldo JSON descargado a esta computadora y manifiesto guardado. Revisa conteos antes de migrar.";
+      render();
+    }catch(e){fail(e);}
+  });
+  b2.addEventListener("click",async function(){
+    try{busy("Migrando licitaciones sin borrar el documento anterior…");
+      var snap=await db.doc("parametros/principales").get();
+      var data=snap.data()||{};
+      fase0Result=await LicitacionesFase0.migrate(fase0Adapter(),
+        data.multiproyectos||{licitaciones:[]},
+        {backup:fase0Backup,actor:currentUser?currentUser.email:""});
+      fase0Status=fase0Result.coinciden
+        ?"Migración terminada y conteos coinciden. Todavía no se activa lectura nueva."
+        :"Migración terminada, pero los conteos NO coinciden. No actives lectura nueva.";
+      render();
+    }catch(e){fail(e);}
+  });
+  b3.addEventListener("click",async function(){
+    try{busy("Activando lectura nueva…");
+      licitacionesConfig=await LicitacionesFase0.activateNewSource(
+        fase0Adapter(),fase0Result,{actor:currentUser?currentUser.email:""});
+      licitacionesFuenteNueva=true;
+      await loadLicitacionesNueva();
+      fase0Status="Lectura nueva activa. Licitaciones del documento anterior quedan bloqueadas indefinidamente hasta autorización manual; Proyectos y Programas siguen escribiendo ahí.";
+      render();
+    }catch(e){fail(e);}
+  });
+}
+async function loadLicitacionesNueva(){
+  var adapter=fase0Adapter();
+  var records=await LicitacionesFase0.readRecords(adapter);
+  var list=LicitacionesFase0.reconstruct(records);
+  licitacionesKnownPaths={};
+  (records.licitaciones||[]).forEach(function(x){
+    if(x&&x.id)licitacionesKnownPaths["licitaciones/"+x.id]=true;});
+  [["etapas","etapas"],["pasos","pasos"],["comentarios","comentarios"],
+   ["adjuntos","adjuntos"],["adjuntosContenido","adjuntosContenido"]]
+   .forEach(function(pair){
+     (records[pair[0]]||[]).forEach(function(x){
+       if(x&&x.licitacionId&&x.id)
+         licitacionesKnownPaths["licitaciones/"+x.licitacionId+"/"+pair[1]+"/"+x.id]=true;
+     });});
+  /* Contenido embebido no se carga en estado: se lee al abrir. */
+  state.licitaciones=list;ensureStateShape(state);saveLocal();
+  return list;
+}
+async function checkLicitacionesSource(token){
+  try{
+    var cfg=await db.doc("configuracion/licitaciones").get();
+    if(token!==sessionToken||!cfg.exists)return;
+    licitacionesConfig=cfg.data()||{};
+    if(licitacionesConfig.fuenteDatos==="nueva"){
+      licitacionesFuenteNueva=true;
+      await loadLicitacionesNueva();
+      if(token===sessionToken)render();
+    }
+  }catch(e){
+    /* Antes de publicar reglas/crear estructura, el portal sigue
+       leyendo el documento anterior. */
+    console.error("[Fase0] fuente nueva no disponible",e&&e.code);
+  }
+}
+function scheduleLicitacionesNuevaSync(){
+  if(!licitacionesFuenteNueva||accessRevoked)return;
+  clearTimeout(licitacionesSyncTimer);
+  licitacionesSyncTimer=setTimeout(syncLicitacionesNueva,900);
+}
+async function syncLicitacionesNueva(){
+  if(!licitacionesFuenteNueva||licitacionesSyncing)return;
+  licitacionesSyncing=true;
+  try{
+    var adapter=fase0Adapter();
+    var plan=LicitacionesFase0.planMigration(
+      {licitaciones:cloneJSON(state.licitaciones||[]),activity:[]},
+      {actor:currentUser?currentUser.email:""});
+    var present={};
+    for(var j=0;j<plan.docs.length;j++){
+      var doc=plan.docs[j];
+      if(["configuracion","precios","historial"].indexOf(doc.kind)>=0)continue;
+      present[doc.path]=true;
+      /* Contenido inmutable: si ya existe no se reescribe. */
+      if(doc.kind==="adjuntoContenido"&&await adapter.getDoc(doc.path))continue;
+      await adapter.setDoc(doc.path,doc.data,{merge:true});
+    }
+    var oldPaths=Object.keys(licitacionesKnownPaths);
+    for(var n=0;n<oldPaths.length;n++){
+      if(present[oldPaths[n]])continue;
+      if(/\/adjuntosContenido\//.test(oldPaths[n]))
+        await adapter.deleteDoc(oldPaths[n]);
+      else await adapter.setDoc(oldPaths[n],{eliminado:true,
+          actualizadoEn:new Date().toISOString()},{merge:true});
+    }
+    licitacionesKnownPaths=present;
+    /* Seguridad: si una versión vieja metió dataURL en Licitaciones,
+       queda en registro de contenido y estado local pasa a metadata. */
+    var changed=false;
+    plan.docs.filter(function(d){return d.kind==="adjunto"&&d.data.contenidoRef;})
+      .forEach(function(d){
+        (state.licitaciones||[]).forEach(function(item){
+          (item.stages||[]).forEach(function(stage){
+            (stage.steps||[]).forEach(function(step){
+              (step.docs||[]).forEach(function(doc){
+                if(doc.id===d.data.idAnterior&&(doc.data||doc.src)){
+                  doc.proveedor="firestore";doc.contenidoRef=d.data.contenidoRef;
+                  doc.contenidoId=d.data.contenidoId;doc.storagePath=d.data.storagePath;
+                  doc.name=d.data.name;doc.mime=d.data.mime;doc.size=d.data.size;
+                  doc.kind=d.data.kind;delete doc.data;delete doc.src;changed=true;
+                }
+              });
+            });
+          });
+        });
+      });
+    if(changed){ensureStateShape(state);saveLocal();render();}
+  }catch(e){
+    console.error("[Fase0] no sincronizó licitaciones nuevas",e);
+    toast("Licitaciones no sincronizó en registros propios. Revisa conexión y permisos.");
+  }finally{licitacionesSyncing=false;}
+}
+
 /* ===== Usuarios (solo Administrador) ===== */
 function adminCount(){
   return Object.keys(usersRoles).filter(function(e){return usersRoles[e].role==="admin";}).length;
@@ -4307,13 +4560,14 @@ function renderUsers(el){
     +'</select></label>'
     +'<button type="button" class="btn-main" id="btnAddUser" style="min-height:44px">Agregar</button>'
     +'</div></div>'
+    +fase0ToolHtml()
     +'<div class="form-card"><p class="users-note"><b>Roles:</b> '
     +'<b>Administrador</b> hace todo, incluido controlar usuarios. '
     +'<b>Supervisor</b> crea proyectos, etapas y pasos; renombra y reordena; completa y desmarca; borra pasos, tablas, comentarios y documentos; maneja portada y fotos; archiva y restaura. No controla usuarios ni borra proyectos. '
     +'<b>Colaborador</b> ve y exporta proyectos, llena información, responsable y fecha, completa pasos (no desmarca), comenta, adjunta documentos, crea y edita tablas (no las borra), agrega fotos de referencia y edita descripciones, y puede borrar sus propios comentarios, documentos y fotos. No crea proyectos, etapas ni pasos; no renombra pasos; no reordena; no borra pasos; no cambia portada; no archiva.</p>'
     +'<p class="users-note" style="margin-top:10px"><b>Nota:</b> los roles se aplican en la pantalla de la app; las reglas de Firestore controlan el acceso al documento compartido, no cada botón por separado.</p>'
     +'<p class="users-note" style="margin-top:10px"><b>Acceso:</b> un correo agregado aquí puede entrar con Google y su rol controla qué puede hacer. Si le quitas el acceso, ya no podrá entrar.</p></div>';
-  el.innerHTML=html;
+  el.innerHTML=html;bindFase0Tool(el);
   document.getElementById("btnBackUsers").addEventListener("click",async function(){
     if(!await confirmUnsentCommentInView())return;
     flushDeferredBeforeNavigation();view={name:"portal",projectId:null,stepId:null};render();});
@@ -5626,14 +5880,18 @@ function licStepDocsHtml(step){
     var meta=((doc.author||doc.authorEmail)?esc(personShortName(doc.author,doc.authorEmail)):"")
       +(doc.at?" · "+esc(fmtDate(doc.at)):"");
     if(doc.kind==="image")
-      return '<div class="doc-item"><img class="doc-thumb" src="'+esc(doc.src)
-        +'" alt="'+esc(doc.title||doc.name||"Imagen adjunta")
-        +'" data-lic-doc-image="'+esc(doc.id)+'" title="Ver imagen grande">'
+      return '<div class="doc-item">'
+        +(doc.src?'<img class="doc-thumb" src="'+esc(doc.src)
+          +'" alt="'+esc(doc.title||doc.name||"Imagen adjunta")
+          +'" data-lic-doc-image="'+esc(doc.id)+'" title="Ver imagen grande">'
+          :'<div class="file-badge" aria-hidden="true">IMG</div>')
         +'<div class="doc-main"><b>'+esc(doc.title||doc.name||"Imagen adjunta")+'</b>'
         +'<div class="doc-meta">Imagen'+(doc.size?" · "+esc(fmtBytes(doc.size)):"")
-        +(meta?" · "+meta:"")+'</div></div>'
+        +(meta?" · "+meta:"")+'</div></div><div class="doc-actions">'
+        +(!doc.src?'<button type="button" class="btn-open-file" data-open-lic-doc="'
+          +esc(doc.id)+'">Ver</button>':"")
         +(canDelete?'<button type="button" class="btn-mini" data-delete-lic-doc="'
-          +esc(doc.id)+'">Eliminar</button>':"")+'</div>';
+          +esc(doc.id)+'">Eliminar</button>':"")+'</div></div>';
     if(doc.kind==="file")
       return '<div class="doc-item"><div class="file-badge" aria-hidden="true">'
         +esc(attachmentLabel(doc))+'</div><div class="doc-main"><b>'
@@ -5667,13 +5925,10 @@ function licStepCommentsHtml(step){
 function licStepAttachHtml(){
   return '<div class="doc-form">'
     +'<input class="f-lic-doc-title" type="text" maxlength="120" placeholder="Título (máx. 120), ej. Bases de la licitación" aria-label="Título del documento">'
-    +'<input class="f-lic-doc-url" type="url" placeholder="Link https://… máx. 2,000 caracteres (opcional si adjuntas archivo)" aria-label="Link del documento">'
-    +'<button type="button" class="btn-soft" data-add-lic-doc>Agregar link</button></div>'
-    +'<div class="attach-actions"><input type="file" class="hidden" data-lic-attach-input multiple '
-    +'accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf,.pdf,.xlsx,.xls,.csv">'
-    +'<button type="button" class="btn-soft" data-lic-attach-file>Adjuntar archivo</button>'
-    +'<button type="button" class="btn-soft" data-lic-paste-capture>Pegar captura (Ctrl+V)</button>'
-    +'<span class="attach-hint">Foto, PDF o Excel. Imagen máx. 180 KB ya comprimida; PDF/Excel máx. 250 KB.</span></div>';
+    +'<input class="f-lic-doc-url" type="url" placeholder="Liga de la carpeta de la empresa https://…" aria-label="Liga del documento">'
+    +'<button type="button" class="btn-soft" data-add-lic-doc>Agregar liga</button></div>'
+    +'<p class="attach-hint">En plan gratuito no se suben archivos al portal. '
+    +'Guarda el archivo en la carpeta de la empresa y pega aquí su liga.</p>';
 }
 function licStepDetailHtml(item,stage,step){
   var dueClass=(!step.done&&step.dueDate)
@@ -5741,7 +5996,7 @@ function licStepEditorHtml(item,stage,step){
     +'<input class="f-lic-due" type="date" value="'+esc(step.dueDate||"")
     +'" aria-label="Fecha compromiso"></label></div>'
     +'<div class="step-subsection"><h4>Documentos y adjuntos</h4>'
-    +(docs||'<p class="empty-note">Sin documentos. Adjunta bases, anexos, foto, PDF o Excel, pega una captura o agrega un link.</p>')
+    +(docs||'<p class="empty-note">Sin documentos. Guarda bases o anexos en la carpeta de la empresa y agrega aquí la liga.</p>')
     +(can("addDoc")?licStepAttachHtml():"")+'</div>'
     +'<div class="step-subsection"><h4>Comentarios</h4>'
     +(comments||'<p class="empty-note">Sin comentarios todavía.</p>')
@@ -6419,13 +6674,13 @@ function bindLicitacionDetail(el,item){
       try{parsed=new URL(url);}catch(err){parsed=null;}
       if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:")
           ||parsed.username||parsed.password||url.length>2000){
-        toast("Pega un link válido, ej. drive.google.com/… o https://…");
+        toast("Pega la liga de la carpeta de la empresa, ej. drive.google.com/…");
         if(urlBox)urlBox.focus();
         return;
       }
       if(!Array.isArray(stepObj.docs))stepObj.docs=[];
       var title=titleBox?titleBox.value.trim():"";
-      stepObj.docs.push({id:uid("doc"),kind:"link",
+      stepObj.docs.push({id:uid("doc"),kind:"link",proveedor:"liga",
         title:(title||parsed.hostname).slice(0,120),url:parsed.href,
         author:currentUser?(currentUser.displayName||currentUser.email):"",
         authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
@@ -6441,154 +6696,34 @@ function bindLicitacionDetail(el,item){
       });
       input.addEventListener("click",function(e){e.stopPropagation();});
     });
-    function addFiles(files,sourceLabel){
-      if(!can("addDoc")){denyAction();return;}
-      files=Array.prototype.slice.call(files||[]);
-      if(!files.length)return;
-      if(!grab()){toast("Este paso ya no existe; no se adjuntó nada.");render();return;}
-      var slots=50-(stepObj.docs||[]).length;
-      if(slots<=0){
-        toast("Este paso ya tiene 50 documentos, el máximo. Elimina uno para adjuntar otro.");
-        return;
-      }
-      if(files.length>slots){
-        toast("Solo caben "+slots+" documento(s) más en este paso (máximo 50).");
-        files=files.slice(0,slots);
-      }
-      var titleBox=node.querySelector(".f-lic-doc-title");
-      var customTitle=titleBox?titleBox.value.trim():"";
-      var added=0,failed=[];
-      function next(i){
-        if(i>=files.length){
-          if(added&&fresh()){
-            licitacionActivity("documento",added+" adjunto(s) agregado(s) en "
-              +licitacionLabel(item)+" · "+(stepObj.title||"Paso sin nombre"),item);
-            persistStep("",added+" adjunto(s) agregado(s)","crear");
-            openLicStepMode="detail";
-          }
-          render();
-          if(added)toast(added===1?"Adjunto agregado al paso."
-            :added+" adjuntos agregados al paso.");
-          if(failed.length)appAlert(failed.join("\n"),"No se pudo adjuntar");
-          return;
-        }
-        processAttachmentFile(files[i],MAX_STEP_IMAGE_BYTES).then(function(result){
-          if(!fresh()){
-            failed.push((files[i].name||"Archivo")+": el paso ya no existe.");
-            next(files.length);return;
-          }
-          if((stepObj.docs||[]).length>=50){
-            failed.push((files[i].name||"Archivo")+": el paso ya llegó a 50 documentos.");
-            next(files.length);return;
-          }
-          if(!Array.isArray(stepObj.docs))stepObj.docs=[];
-          var isCapture=sourceLabel==="captura";
-          var doc={id:uid("doc"),kind:result.kind,
-            title:(files.length===1&&customTitle)?customTitle.slice(0,120)
-              :(isCapture?"Captura de pantalla":result.name),
-            name:result.name,size:result.bytes,
-            author:currentUser?(currentUser.displayName||currentUser.email):"",
-            authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
-            at:todayLocal()};
-          if(result.kind==="image")doc.src=result.src;
-          else{doc.data=result.data;doc.mime=result.mime;}
-          if(!attachmentFitsState(doc)){
-            failed.push((files[i].name||"Archivo")+": "
-              +attachmentTooBigMessage(byteLengthOf(doc)));
-            next(files.length);return;
-          }
-          stepObj.docs.push(doc);added++;next(i+1);
-        }).catch(function(err){
-          failed.push((files[i].name||"Archivo")+": "
-            +(err&&err.message?err.message:"no se pudo adjuntar."));
-          next(i+1);
-        });
-      }
-      next(0);
-    }
-    var attachBtn=node.querySelector("[data-lic-attach-file]");
-    var attachInput=node.querySelector("[data-lic-attach-input]");
-    if(attachBtn&&attachInput){
-      attachBtn.addEventListener("click",function(e){
-        e.stopPropagation();attachInput.click();
-      });
-      attachInput.addEventListener("click",function(e){e.stopPropagation();});
-      attachInput.addEventListener("change",function(){
-        var files=Array.prototype.slice.call(attachInput.files||[]);
-        attachInput.value="";addFiles(files,"archivo");
-      });
-    }
-    var pasteBtn=node.querySelector("[data-lic-paste-capture]");
-    if(pasteBtn)pasteBtn.addEventListener("click",async function(e){
-      e.stopPropagation();
-      if(navigator.clipboard&&navigator.clipboard.read){
-        try{
-          var items=await navigator.clipboard.read();
-          for(var i=0;i<items.length;i++){
-            var types=items[i].types||[];
-            for(var j=0;j<types.length;j++){
-              if(types[j].indexOf("image/")===0){
-                var blob=await items[i].getType(types[j]);
-                var ext=types[j].split("/")[1]||"png";
-                var file;
-                try{file=new File([blob],"captura-"+todayLocal()+"."+ext,{type:types[j]});}
-                catch(err){blob.name="captura-"+todayLocal()+"."+ext;file=blob;}
-                addFiles([file],"captura");return;
-              }
-            }
-          }
-          toast("No hay una imagen copiada. Copia la captura y pégala con Ctrl+V en el editor.");
-        }catch(err){
-          toast("El navegador no dejó leer el portapapeles. Pega la captura con Ctrl+V en el editor.");
-        }
-      }else toast("Pega la captura con Ctrl+V en cualquier parte del editor del paso.");
-      var editor=node.querySelector(".step-editor,.step-detail");
-      if(editor){editor.setAttribute("tabindex","-1");editor.focus({preventScroll:true});}
-    });
     var editorNode=node.querySelector(".step-editor,.step-detail");
     if(editorNode)editorNode.addEventListener("paste",function(e){
-      if(!can("addDoc"))return;
       var clipboard=e.clipboardData;if(!clipboard)return;
-      var files=[];
-      if(clipboard.files&&clipboard.files.length)
-        files=Array.prototype.slice.call(clipboard.files);
-      else if(clipboard.items){
-        Array.prototype.slice.call(clipboard.items).forEach(function(clipItem){
-          if(clipItem.kind==="file"&&clipItem.type
-              &&clipItem.type.indexOf("image/")===0){
-            var file=clipItem.getAsFile();
-            if(file){
-              if(!file.name||file.name==="image.png"){
-                try{file=new File([file],"captura-"+todayLocal()+".png",
-                  {type:file.type||"image/png"});}catch(err){}
-              }
-              files.push(file);
-            }
-          }
-        });
-      }
-      files=files.filter(function(file){
-        return file&&String(file.type||"").indexOf("image/")===0;});
-      if(!files.length)return;
-      e.preventDefault();e.stopPropagation();addFiles(files,"captura");
+      var hasFile=(clipboard.files&&clipboard.files.length)
+        ||Array.prototype.slice.call(clipboard.items||[])
+          .some(function(item){return item.kind==="file";});
+      if(!hasFile)return;
+      e.preventDefault();e.stopPropagation();
+      toast("En Licitaciones no se suben archivos. Guarda el archivo en la carpeta de la empresa y pega su liga.");
     });
     node.querySelectorAll("[data-open-lic-doc]").forEach(function(btn){
-      btn.addEventListener("click",function(e){
-        e.stopPropagation();
-        if(!fresh())return;
+      btn.addEventListener("click",async function(e){
+        e.stopPropagation();if(!fresh())return;
         var doc=(stepObj.docs||[]).filter(function(x){
           return x.id===btn.getAttribute("data-open-lic-doc");})[0];
-        if(doc)downloadAttachment(doc);
+        if(!doc)return;
+        try{await openLicContenido(doc);}
+        catch(err){toast("No se pudo abrir el adjunto guardado. Revisa conexión y permisos.");}
       });
     });
     node.querySelectorAll("[data-lic-doc-image]").forEach(function(img){
-      img.addEventListener("click",function(e){
-        e.stopPropagation();
-        if(!fresh())return;
+      img.addEventListener("click",async function(e){
+        e.stopPropagation();if(!fresh())return;
         var doc=(stepObj.docs||[]).filter(function(x){
           return x.id===img.getAttribute("data-lic-doc-image");})[0];
-        if(doc)openPhotoViewer([{src:doc.src,
-          caption:doc.title||doc.name||"Imagen adjunta"}],0);
+        if(!doc)return;
+        try{await openLicContenido(doc);}
+        catch(err){toast("No se pudo abrir la imagen guardada.");}
       });
     });
     node.querySelectorAll("[data-delete-lic-doc]").forEach(function(btn){
