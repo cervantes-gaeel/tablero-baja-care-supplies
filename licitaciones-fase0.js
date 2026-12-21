@@ -148,14 +148,15 @@ function defaultConfig(){
 var TEXT_SAVE_DELAY_MS=2800;
 var MAX_BATCH_WRITES=450;
 function licitacionResumen(item){
-  var etapas=0,pasos=0,completados=0,etapaActual="";
+  var etapas=0,pasos=0,completados=0,etapaActual="",fechasPendientes=[];
   (item&&item.stages||[]).forEach(function(stage){
     etapas++;var total=(stage.steps||[]).length;
     var done=(stage.steps||[]).filter(function(x){return x.done;}).length;
     pasos+=total;completados+=done;
+    (stage.steps||[]).forEach(function(x){if(!x.done&&x.dueDate)fechasPendientes.push(x.dueDate);});
     if(!etapaActual&&(!total||done<total))etapaActual=stage.name||"";
   });
-  return {etapas:etapas,pasos:pasos,completados:completados,
+  return {etapas:etapas,pasos:pasos,completados:completados,fechasPendientes:fechasPendientes,
     etapaActual:etapaActual||(pasos?"Todas las etapas completadas":"Sin pasos todavía")};
 }
 function createDebouncedSaver(delayMs,save,timers){

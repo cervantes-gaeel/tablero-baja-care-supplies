@@ -238,7 +238,7 @@ function defaultConfig(){
 function proyectoResumen(project){
   var r={etapas:0,pasos:0,completados:0,palomitas:0,comentarios:0,
     adjuntos:0,adjuntosArchivo:0,adjuntosLiga:0,fotosReferencia:0,
-    etapaActual:"",porcentaje:0};
+    etapaActual:"",porcentaje:0,fechasPendientes:[]};
   var c={adjuntos:0,adjuntosArchivo:0,adjuntosLiga:0,adjuntosContenido:0};
   var cover=coverAttachment(project);
   if(cover)countAttachment(c,cover);
@@ -251,6 +251,7 @@ function proyectoResumen(project){
     r.pasos+=total;r.completados+=done;r.palomitas+=done;
     if(!r.etapaActual&&(!total||done<total))r.etapaActual=stage.name||"";
     (stage.steps||[]).forEach(function(step){
+      if(!step.done&&step.dueDate)r.fechasPendientes.push(step.dueDate);
       r.comentarios+=(step.comments||[]).length;
       (step.docs||[]).forEach(function(doc){countAttachment(c,doc);});
     });

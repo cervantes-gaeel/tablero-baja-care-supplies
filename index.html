@@ -53,7 +53,7 @@ input,textarea{font-family:inherit;font-size:15px}
 header{background:var(--navy);color:#fff;border-bottom:2px solid var(--red);position:sticky;top:0;z-index:20}
 .head{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 24px}
 .head .head-logo{width:40px;height:40px;flex:0 0 40px;display:block;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.head .brand{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+.head .brand{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
 .head .brand b{font-size:15.5px;font-weight:650;white-space:nowrap}
 .head .brand span{font-size:13px;color:#a9bcd2;white-space:nowrap}
 .user-chip{display:flex;align-items:center;gap:9px;max-width:280px}
@@ -603,7 +603,7 @@ input,textarea,select{font-size:16px}
 }
 
 /* ===== v33: portal de servicios ===== */
-.head .brand-btn{background:none;border:0;color:#fff;display:flex;align-items:baseline;gap:10px;padding:6px 2px;min-height:44px;text-align:left}
+.head .brand-btn{background:none;border:0;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 2px;min-height:44px;text-align:left;line-height:1.2}
 .main-nav{display:flex;align-items:center;gap:2px}
 .main-nav button{background:none;color:#dbe6f2;border:1px solid transparent;border-radius:4px;padding:6px 11px;font-size:13.5px;font-weight:600;min-height:44px}
 .main-nav button:hover{background:#12325c;color:#fff}
@@ -3934,9 +3934,16 @@ function contentCountsText(c,photos){
   return parts.length?(" También se borrarán "+parts.join(", ")+"."):"";
 }
 function counts(project){
+  if(project&&!(project.stages||[]).length&&project.resumen){
+    var rt=Number(project.resumen.pasos)||0,rd=Number(project.resumen.completados)||0;
+    return {total:rt,done:rd,pct:rt?Math.round(rd*100/rt):0};
+  }
   var total=0,done=0;
-  project.stages.forEach(function(st){st.steps.forEach(function(s){total++;if(s.done)done++;});});
+  (project.stages||[]).forEach(function(st){(st.steps||[]).forEach(function(s){total++;if(s.done)done++;});});
   return {total:total,done:done,pct:total?Math.round(done*100/total):0};
+}
+function projectStageCount(project){
+  return (project.stages||[]).length||Number(project.resumen&&project.resumen.etapas)||0;
 }
 function currentStageObj(project){
   var stages=(project&&project.stages)||[];
@@ -3949,6 +3956,8 @@ function currentStageObj(project){
   return null;
 }
 function currentStage(project){
+  if(project&&!(project.stages||[]).length&&project.resumen&&project.resumen.etapaActual)
+    return project.resumen.etapaActual;
   var st=currentStageObj(project);
   if(st)return st.name;
   var total=0;(project.stages||[]).forEach(function(x){total+=x.steps.length;});
@@ -4546,6 +4555,45 @@ function stopLicitacionesListeners(){
 function licListenerError(e){
   console.error("[Fase0] listener licitaciones",e&&e.code);
 }
+
+var rootSummaryRepairTried={};
+function resumenRaizValido(root){
+  var r=root&&root.resumen;
+  return !!(r&&Number.isFinite(Number(r.etapas))&&Number.isFinite(Number(r.pasos))
+    &&Number.isFinite(Number(r.completados))&&r.etapaActual
+    &&Array.isArray(r.fechasPendientes)
+    &&(Number(r.etapas)>0||Number(r.pasos)>0));
+}
+async function repairRootSummaries(kind,roots){
+  if(currentRole!=="admin"||!db)return;
+  var collection=kind==="licitaciones"?"licitaciones":"proyectos";
+  for(var docId in roots){
+    var root=roots[docId],key=collection+"/"+docId;
+    if(resumenRaizValido(root)||rootSummaryRepairTried[key])continue;
+    rootSummaryRepairTried[key]=true;
+    try{
+      var adapter=fase0Adapter();
+      var etapas=(await adapter.listCollection(collection+"/"+docId+"/etapas"))
+        .map(function(x){return x.data;}).filter(function(x){return !x.eliminado;})
+        .sort(function(a,b){return (a.orden||0)-(b.orden||0);});
+      var pasos=(await adapter.listCollection(collection+"/"+docId+"/pasos"))
+        .map(function(x){return x.data;}).filter(function(x){return !x.eliminado;});
+      var item={stages:etapas.map(function(stage){
+        return {name:stage.name||"",steps:pasos.filter(function(step){
+          return step.etapaId===stage.id;})
+          .sort(function(a,b){return (a.orden||0)-(b.orden||0);})};})};
+      var resumen=kind==="licitaciones"
+        ?LicitacionesFase0.licitacionResumen(item)
+        :PortalFase0b.proyectoResumen(Object.assign({},root,item));
+      await adapter.setDoc(collection+"/"+docId,{resumen:resumen},{merge:true});
+      root.resumen=resumen;
+      var list=kind==="licitaciones"?state.licitaciones:state.projects;
+      (list||[]).forEach(function(x){
+        if((x._docId||x.id)===docId)x.resumen=cloneJSON(resumen);});
+      saveLocal();render();
+    }catch(e){console.error("[v54] reparar resumen",key,e&&e.code);}
+  }
+}
 function applyLicRootSnapshot(snap){
   var roots={},order=[];
   snap.docs.forEach(function(d){
@@ -4573,6 +4621,7 @@ function applyLicRootSnapshot(snap){
         &&!next.some(function(x){return x.id===item.id;}))next.push(item);
   });
   state.licitaciones=next;ensureStateShape(state);saveLocal();
+  repairRootSummaries("licitaciones",roots);
   if(view.name==="portal"||view.name==="licitaciones")render();
 }
 function applyLicDetailRecords(){
@@ -4930,6 +4979,7 @@ function applyPortalRoots(snap){
     if(!roots[portalDocIdForProject(p)]&&(p.stages||[]).length
       &&!next.some(function(x){return x.id===p.id;}))next.push(p);});
   state.projects=next;ensureStateShape(state);saveLocal();
+  repairRootSummaries("proyectos",roots);
   if(view.name==="portal"||view.name==="projects")render();
 }
 function applyPortalPrograms(snap){
@@ -5977,11 +6027,18 @@ function projectsSummary(){
   var active=state.projects.filter(function(p){return !p.archived;});
   var total=0,done=0,overdue=0,dueToday=0,today=todayLocal();
   active.forEach(function(p){var c=counts(p);total+=c.total;done+=c.done;
-    (p.stages||[]).forEach(function(st){(st.steps||[]).forEach(function(s){
-      if(s.done||!s.dueDate)return;
-      if(s.dueDate<today)overdue++;
-      else if(s.dueDate===today)dueToday++;
-    });});});
+    if((p.stages||[]).length){
+      (p.stages||[]).forEach(function(st){(st.steps||[]).forEach(function(s){
+        if(s.done||!s.dueDate)return;
+        if(s.dueDate<today)overdue++;
+        else if(s.dueDate===today)dueToday++;
+      });});
+    }else{
+      ((p.resumen&&p.resumen.fechasPendientes)||[]).forEach(function(fecha){
+        if(fecha<today)overdue++;
+        else if(fecha===today)dueToday++;
+      });
+    }});
   return {active:active.length,projects:active,total:total,done:done,
     pending:total-done,overdue:overdue,dueToday:dueToday,
     pct:total?Math.round(done*100/total):0};
@@ -6699,7 +6756,7 @@ function renderLicitaciones(el){
         +'<div class="licitacion-text"><h3>'+esc(title)+'</h3>'
         +'<p title="'+esc(sub)+'">'+esc(sub)+'</p>'
         +'<span class="licitacion-stage-meta">Etapa actual: <b>'
-        +esc(licitacionCurrentStage(item))+'</b> · '+item.stages.length+((item.stages||[]).length||(item.resumen&&item.resumen.etapas)||0)+' etapas</span>'
+        +esc(licitacionCurrentStage(item))+'</b> · '+((item.stages||[]).length||Number(item.resumen&&item.resumen.etapas)||0)+' etapas</span>'
         +'</div></div>'
         +'<div class="licitacion-progress"><div class="licitacion-progress-top">'
         +'<span class="num">'+c.done+' de '+c.total+' pasos</span><b class="num">'+c.pct+'%</b></div>'
@@ -7784,7 +7841,7 @@ function renderHome(el){
       +'<span class="project-main">'+projectThumb(p)
       +'<span class="project-text"><h3>'+esc(p.name)+'</h3>'
       +'<p title="'+esc(p.desc||"")+'">'+esc(p.desc||"Sin descripción.")+'</p>'
-      +'<span class="project-meta">Etapa actual: <b>'+esc(currentStage(p))+'</b> · '+p.stages.length+((item.stages||[]).length||(item.resumen&&item.resumen.etapas)||0)+' etapas</span>'
+      +'<span class="project-meta">Etapa actual: <b>'+esc(currentStage(p))+'</b> · '+projectStageCount(p)+' etapas</span>'
       +'</span></span>'
       +'<span class="progress-cell"><span class="progress-top"><span class="num">'+c.done+' de '+c.total+' pasos</span><span class="pct num">'+c.pct+'%</span></span>'
       +'<span class="bar" role="progressbar" aria-valuenow="'+c.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de '+esc(p.name)+'" style="display:block"><i style="width:'+c.pct+'%"></i></span></span>'
