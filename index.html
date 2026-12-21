@@ -3786,8 +3786,8 @@ function startSync(){
   if(!db||syncUnsubscribe)return;
   var token=sessionToken;
   paramRef=db.doc("parametros/principales");
+  if(rolesUnsubscribe){try{rolesUnsubscribe();}catch(e){}rolesUnsubscribe=null;}rolesDocExists=false;
   rolesRef=db.doc("configuracion/usuariosRoles");
-  if(rolesUnsubscribe){try{rolesUnsubscribe();}catch(e){}rolesUnsubscribe=null;}rolesDocExists=false;rolesRef=null;
   rolesUnsubscribe=rolesRef.onSnapshot(function(rsnap){
     if(token!==sessionToken||accessRevoked)return;
     if(rsnap.exists){
