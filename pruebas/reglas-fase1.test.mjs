@@ -10,11 +10,22 @@ const ExcelJS=require("exceljs");
 const html=fs.readFileSync(REPO+"/index.html","utf8");
 const ini=html.indexOf("var LICITACION_DEFAULT_STAGES=");
 const ETAPAS=new Function(html.slice(ini,html.indexOf("];",ini)+2).replace("var LICITACION_DEFAULT_STAGES=","return "))();
-async function docsT129(actor){
-  const wb=new ExcelJS.Workbook();await wb.xlsx.readFile(REPO+"/pruebas/datos/T-129_plantilla_1.3.xlsx");
+import crypto from "crypto";
+const ARCHIVO=fs.readFileSync(REPO+"/pruebas/datos/T-129_plantilla_1.3.xlsx");
+const SHA=crypto.createHash("sha256").update(ARCHIVO).digest("hex");
+async function docsT129(actor,extra){
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(ARCHIVO);
   const l=LX.leerPlantilla(LX.normalizarLibro(wb));
-  const c=LX.armarCarga(l.datos,{etapasBase:ETAPAS,actor,now:new Date().toISOString(),noEncontrados:l.noEncontrados});
-  return LX.documentosFirestore(c,F0.planMigration,F0.licitacionResumen,{actor});
+  const c=LX.armarCarga(l.datos,Object.assign({etapasBase:ETAPAS,actor,now:new Date().toISOString(),
+    noEncontrados:l.noEncontrados,importacionId:"carga-prueba",
+    archivo:{nombre:"T-129.xlsx",tamano:ARCHIVO.length,sha256:SHA},
+    archivoBase64:LX.base64DesdeBytes(new Uint8Array(ARCHIVO))},extra||{}));
+  const docs=LX.documentosFirestore(c,F0.planMigration,F0.licitacionResumen,{actor});
+  /* Igual que el portal: la Actividad va en el mismo lote. */
+  docs.push({path:"actividad/act-prueba-"+Math.random().toString(36).slice(2,8),data:{
+    id:"act",at:new Date().toISOString(),type:"crear",text:"Licitación cargada desde el Excel de la IA",
+    actor,actorEmail:actor,authorEmail:actor,email:actor,orden:0,eliminado:false}});
+  return docs;
 }
 let ok=0,bad=0;
 async function t(n,f){try{await f();ok++;console.log("  ✓ "+n);}catch(e){bad++;console.log("  ✗ "+n+"\n    "+e.message);}}
@@ -86,6 +97,52 @@ await t("datosExcel con licitacionId de otra licitación: rechazado",async()=>{
 await t("Supervisor no borra datosExcel; Admin sí",async()=>{
   await assertFails((await import("firebase/firestore")).deleteDoc(doc(db("sup@bajacs.com"),L+"/datosExcel/fechas-01")));
   await assertSucceeds((await import("firebase/firestore")).deleteDoc(doc(db("cervantes.gaeel@gmail.com"),L+"/datosExcel/fechas-01")));
+});
+const EO=L+"/excelOriginal/carga-prueba-01";
+await t("Colaborador NO lee el Excel original (ni get ni list)",async()=>{
+  const c=db("col@bajacs.com");
+  await assertFails(getDoc(doc(c,EO)));
+  await assertFails(getDocs(collection(c,L+"/excelOriginal")));
+});
+await t("Supervisor lee el Excel original y es idéntico byte por byte",async()=>{
+  const s=await getDocs(collection(db("sup@bajacs.com"),L+"/excelOriginal"));
+  const bytes=LX.unirExcelOriginal(s.docs.map(d=>d.data()));
+  if(Buffer.compare(Buffer.from(bytes),ARCHIVO)!==0)throw new Error("distinto");
+  if(crypto.createHash("sha256").update(Buffer.from(bytes)).digest("hex")!==s.docs[0].data().sha256)throw new Error("sha distinto");
+});
+await t("Excel original inmutable; Supervisor no lo borra, Admin sí",async()=>{
+  await assertFails(setDoc(doc(db("sup@bajacs.com"),EO),{nombre:"x"},{merge:true}));
+  await assertFails(deleteDoc(doc(db("sup@bajacs.com"),EO)));
+  const copia="licitaciones/lic-LA-50-GYR-050GYR003-T-129-2026-COPIA/excelOriginal/carga-prueba-01";
+  await assertSucceeds(deleteDoc(doc(db("cervantes.gaeel@gmail.com"),copia)));
+});
+const parteOk=()=>({id:"carga-x-01",licitacionId:"lic-LA-50-GYR-050GYR003-T-129-2026",importacionId:"carga-x",
+  parte:1,partes:1,nombre:"a.xlsx",tamano:10,sha256:"abc",mime:"x",contenidoBase64:"QUJD",
+  cargadoPor:"sup@bajacs.com",cargadoEn:"2026-12-21"});
+await t("Parte de Excel original mal formada: rechazada",async()=>{
+  const s=db("sup@bajacs.com"),ref=doc(s,L+"/excelOriginal/carga-x-01");
+  await assertSucceeds(setDoc(doc(s,L+"/excelOriginal/carga-y-01"),Object.assign(parteOk(),{id:"carga-y-01",importacionId:"carga-y"})));
+  await assertFails(setDoc(ref,Object.assign(parteOk(),{contenidoBase64:"A".repeat(600001)})));
+  await assertFails(setDoc(ref,Object.assign(parteOk(),{extra:1})));
+  await assertFails(setDoc(ref,Object.assign(parteOk(),{cargadoPor:"otro@bajacs.com"})));
+  await assertFails(setDoc(ref,Object.assign(parteOk(),{partes:13,parte:13})));
+  await assertFails(setDoc(ref,Object.assign(parteOk(),{tamano:6000000})));
+  await assertFails(setDoc(doc(s,L+"/excelOriginal/otro-01"),parteOk()));
+  await assertFails(setDoc(doc(db("col@bajacs.com"),L+"/excelOriginal/carga-z-01"),
+    Object.assign(parteOk(),{id:"carga-z-01",importacionId:"carga-z",cargadoPor:"col@bajacs.com"})));
+});
+const bloqueOk=()=>({id:"fechas-09",licitacionId:"lic-LA-50-GYR-050GYR003-T-129-2026",hoja:"fechas",
+  parte:1,partes:1,filas:[],importacionId:"carga-x",versionPlantilla:"1.3",actualizadoEn:"x",actualizadoPor:"sup@bajacs.com"});
+await t("Bloque de datosExcel: forma y tamaño limitados",async()=>{
+  const s=db("sup@bajacs.com");
+  await assertSucceeds(setDoc(doc(s,L+"/datosExcel/fechas-09"),bloqueOk()));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{contenidoBase64:"x"})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{filas:new Array(1001).fill(0)})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{hoja:"precios"})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/partidas-09"),Object.assign(bloqueOk(),{id:"partidas-09"},{hoja:"fechas"})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-9"),Object.assign(bloqueOk(),{id:"fechas-9"})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{parte:2,partes:1})));
+  await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{partes:21,parte:1})));
 });
 await t("Sin sesión no se lee nada",async()=>{
   await assertFails(getDocs(collection(db_anon(),L+"/datosExcel")));

@@ -45,11 +45,19 @@ function col(ws,nombre){
   var c=0;ws.getRow(1).eachCell(function(cell,n){if(cell.value===nombre)c=n;});
   if(!c)throw new Error("No hay columna "+nombre);return c;
 }
+var crypto=require("crypto");
+function sha(b){return crypto.createHash("sha256").update(b).digest("hex");}
+function archivoDe(nombre){
+  var bytes=fs.readFileSync(path.join(__dirname,"datos",nombre));
+  return {bytes:bytes,archivo:{nombre:nombre,tamano:bytes.length,sha256:sha(bytes)},
+    base64:LX.base64DesdeBytes(new Uint8Array(bytes))};
+}
+var T129=archivoDe("T-129_plantilla_1.3.xlsx");
 function cargar(lectura,extra){
   var carga=LX.armarCarga(lectura.datos,Object.assign({etapasBase:ETAPAS,
     actor:"prueba@bajacs.com",actorNombre:"Prueba",now:"2026-12-21T18:00:00.000Z",
     ahoraLocal:"2026-12-21T10:00",importacionId:"carga-prueba",
-    archivo:{nombre:"T-129.xlsx",tamano:86836},noEncontrados:lectura.noEncontrados},extra||{}));
+    archivo:T129.archivo,archivoBase64:T129.base64,noEncontrados:lectura.noEncontrados},extra||{}));
   var docs=LX.documentosFirestore(carga,F0.planMigration,F0.licitacionResumen,
     {actor:"prueba@bajacs.com",now:"2026-12-21T18:00:00.000Z"});
   return {carga:carga,docs:docs};
@@ -151,11 +159,11 @@ prueba("Registros Firestore: un solo lote, tamaños seguros, ida y vuelta",async
   var porTipo={};docs.forEach(function(d){porTipo[d.kind]=(porTipo[d.kind]||0)+1;});
   assert.strictEqual(porTipo.licitacion,1);assert.strictEqual(porTipo.etapa,6);
   assert.strictEqual(porTipo.precios,1);assert.strictEqual(porTipo.importacion,1);
-  assert.strictEqual(porTipo.historial,1);
+  assert.strictEqual(porTipo.historial,1);assert.strictEqual(porTipo.excelOriginal,1);
   docs.forEach(function(d){
     assert.ok(F0.byteLength(d.data)<900*1024,d.path);
     assert.ok(!/migracionFase0/.test(JSON.stringify(d.data)),"sin marcas de migración: "+d.path);
-    assert.ok(/^(licitaciones\/lic-[A-Za-z0-9_-]+(\/(etapas|pasos|datosExcel|importaciones|historial)\/[A-Za-z0-9_-]+)?|preciosLicitaciones\/lic-[A-Za-z0-9_-]+)$/.test(d.path),d.path);
+    assert.ok(/^(licitaciones\/lic-[A-Za-z0-9_-]+(\/(etapas|pasos|datosExcel|importaciones|historial|excelOriginal)\/[A-Za-z0-9_-]+)?|preciosLicitaciones\/lic-[A-Za-z0-9_-]+)$/.test(d.path),d.path);
   });
   /* Ida y vuelta: lo que se guarda se reconstruye igual. */
   var rec={licitaciones:[],etapas:[],pasos:[],comentarios:[],adjuntos:[]};
@@ -189,6 +197,67 @@ prueba("La primera edición no reescribe todo: reconstruir y volver a armar da l
   var distintos=plan.docs.filter(function(d){
     return (d.kind==="etapa"||d.kind==="paso")&&F0.docHash(d.data)!==hashes[d.path];});
   assert.strictEqual(distintos.length,0,distintos.slice(0,3).map(function(d){return d.path;}).join(", "));
+});
+
+prueba("El Excel original se guarda byte por byte, en el mismo lote y solo en excelOriginal",async function(){
+  var l=LX.leerPlantilla(await abrir("T-129_plantilla_1.3.xlsx"));
+  var r=cargar(l),docs=r.docs;
+  var partes=docs.filter(function(d){return d.kind==="excelOriginal";}).map(function(d){return d.data;});
+  assert.ok(partes.length>=1);
+  var bytes=LX.unirExcelOriginal(partes.slice().reverse());
+  assert.strictEqual(Buffer.compare(Buffer.from(bytes),T129.bytes),0,"byte por byte");
+  assert.strictEqual(sha(Buffer.from(bytes)),T129.archivo.sha256);
+  partes.forEach(function(p){
+    assert.ok(p.contenidoBase64.length<=600000);
+    assert.strictEqual(p.cargadoPor,"prueba@bajacs.com");
+    assert.strictEqual(p.licitacionId,r.carga.licId);
+  });
+  /* El contenido del archivo solo vive en excelOriginal. */
+  docs.forEach(function(d){
+    if(d.kind!=="excelOriginal")assert.ok(JSON.stringify(d.data).indexOf("contenidoBase64")<0,d.path);
+  });
+  var root=docs.filter(function(d){return d.kind==="licitacion";})[0].data;
+  assert.strictEqual(root.excel.archivoOriginal.sha256,T129.archivo.sha256);
+  assert.strictEqual(root.excel.archivoOriginal.partes,partes.length);
+  assert.strictEqual(root.excel.importacionId,"carga-prueba");
+});
+
+prueba("Excel original grande se parte en varias piezas y se une igual",async function(){
+  var l=LX.leerPlantilla(await abrir("T-129_plantilla_1.3.xlsx"));
+  var grande=crypto.randomBytes(1500000);
+  var docs=cargar(l,{archivo:{nombre:"grande.xlsx",tamano:grande.length,sha256:sha(grande)},
+    archivoBase64:LX.base64DesdeBytes(new Uint8Array(grande))}).docs;
+  var partes=docs.filter(function(d){return d.kind==="excelOriginal";}).map(function(d){return d.data;});
+  assert.strictEqual(partes.length,4);
+  assert.deepStrictEqual(partes.map(function(p){return p.id;}),
+    ["carga-prueba-01","carga-prueba-02","carga-prueba-03","carga-prueba-04"]);
+  assert.strictEqual(Buffer.compare(Buffer.from(LX.unirExcelOriginal(partes)),grande),0);
+  assert.throws(function(){LX.unirExcelOriginal(partes.slice(1));},/incompleto/);
+  docs.forEach(function(d){assert.ok(F0.byteLength(d.data)<900*1024,d.path);});
+});
+
+prueba("Sin Excel original no se arma nada",async function(){
+  var l=LX.leerPlantilla(await abrir("T-129_plantilla_1.3.xlsx"));
+  assert.throws(function(){cargar(l,{archivoBase64:""});},/Falta el Excel original/);
+});
+
+prueba("Bloques de datosExcel con forma fija y máx. 1000 filas",async function(){
+  var l=LX.leerPlantilla(await abrir("T-129_plantilla_1.3.xlsx"));
+  /* 2,500 renglones de partidas: deben salir al menos 3 bloques. */
+  var base=l.datos.partidas[0],muchas=[];
+  for(var i=0;i<2500;i++){var x=Object.assign({},base);x.Renglon=i+1;x.Descripcion="x";muchas.push(x);}
+  l.datos.partidas=muchas;
+  var docs=cargar(l).docs.filter(function(d){return d.kind==="datosExcel";});
+  var llaves=["actualizadoEn","actualizadoPor","filas","hoja","id","importacionId",
+    "licitacionId","parte","partes","versionPlantilla"];
+  docs.forEach(function(d){
+    assert.deepStrictEqual(Object.keys(d.data).sort(),llaves,d.path);
+    assert.ok(d.data.filas.length<=1000,d.path);
+    assert.ok(LX.HOJAS_DATOS.indexOf(d.data.hoja)>=0);
+    assert.ok(/^[A-Za-z]+-[0-9]{2}$/.test(d.data.id)&&d.path.endsWith("/"+d.data.id));
+    assert.ok(d.data.parte>=1&&d.data.parte<=d.data.partes&&d.data.partes<=20);
+  });
+  assert.ok(docs.filter(function(d){return d.data.hoja==="partidas";}).length>=3);
 });
 
 prueba("Nuestros precios nunca van a datosExcel (Colaborador no los ve)",async function(){

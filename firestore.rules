@@ -1,6 +1,7 @@
 rules_version = '2';
-// Fase 1 (Claude, rama fase-1-cargar-excel): + datosExcel e importaciones
-// dentro de licitaciones/{id}. Nada más cambia.
+// Fase 1 (Claude, rama fase-1-cargar-excel): + datosExcel (forma fija),
+// excelOriginal (solo Supervisor/Admin) e importaciones dentro de
+// licitaciones/{id}. Nada más cambia.
 // Fase 0b local v51. NO PUBLICAR sin revisión de Gael y matriz emulador en verde.
 // v51: actividad append-only; adjuntosContenido solo migración admin
 // antes de activar; vaciado controlado del documento anterior.
@@ -67,6 +68,37 @@ service cloud.firestore {
         && ('authorEmail' in data || 'email' in data)
         && data.get('authorEmail', myEmail()) == myEmail()
         && data.get('email', myEmail()) == myEmail();
+    }
+
+    // Fase 1: forma fija de los bloques de datosExcel (máx. 1000 filas,
+    // máx. 20 partes por hoja, id = hoja-NN).
+    function validBloqueDatosExcel(d, licId, bloqueId) {
+      return d.keys().hasOnly(['id','licitacionId','hoja','parte','partes',
+            'filas','importacionId','versionPlantilla','actualizadoEn','actualizadoPor'])
+        && d.keys().hasAll(['id','licitacionId','hoja','parte','partes','filas'])
+        && d.licitacionId == licId
+        && d.id == bloqueId
+        && bloqueId.matches('^[A-Za-z]+-[0-9]{2}$')
+        && d.hoja in ['licitacion','fechas','partidas','entregables','apartados',
+            'riesgos','documentosFuente','contratos','resultados','puntos']
+        && bloqueId.matches('^' + d.hoja + '-[0-9]{2}$')
+        && d.filas is list && d.filas.size() <= 1000
+        && d.parte is int && d.partes is int
+        && d.parte >= 1 && d.parte <= d.partes && d.partes <= 20;
+    }
+    function validParteExcelOriginal(d, licId, parteId) {
+      return d.keys().hasOnly(['id','licitacionId','importacionId','parte','partes',
+            'nombre','tamano','sha256','mime','contenidoBase64','cargadoPor','cargadoEn'])
+        && d.licitacionId == licId
+        && d.id == parteId
+        && d.importacionId is string
+        && parteId.matches('^' + d.importacionId + '-[0-9]{2}$')
+        && d.cargadoPor == myEmail()
+        && d.contenidoBase64 is string
+        && d.contenidoBase64.size() >= 1 && d.contenidoBase64.size() <= 600000
+        && d.parte is int && d.partes is int
+        && d.parte >= 1 && d.parte <= d.partes && d.partes <= 12
+        && d.tamano is int && d.tamano <= 5242880;
     }
 
     function licConfig() {
@@ -574,7 +606,17 @@ service cloud.firestore {
       match /datosExcel/{bloqueId} {
         allow get, list: if registered();
         allow create, update: if isSupervisor()
-          && request.resource.data.licitacionId == licitacionId;
+          && validBloqueDatosExcel(request.resource.data, licitacionId, bloqueId);
+        allow delete: if isAdmin();
+      }
+      // Fase 1: el Excel original tal cual se subió (base64 en partes de
+      // <=600,000 caracteres). Puede traer nuestros precios: nunca
+      // Colaborador. Inmutable; solo Administrador borra.
+      match /excelOriginal/{parteId} {
+        allow get, list: if isSupervisor();
+        allow create: if isSupervisor()
+          && validParteExcelOriginal(request.resource.data, licitacionId, parteId);
+        allow update: if false;
         allow delete: if isAdmin();
       }
       // Fase 1: una entrada por cada Excel cargado. Inmutable.

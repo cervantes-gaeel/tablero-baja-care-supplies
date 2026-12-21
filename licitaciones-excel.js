@@ -10,6 +10,8 @@
      para escribirlos juntos en un solo lote (todo o nada).
    Los precios (Precio_unitario_ofertado y Nuestro_precio_unitario) NO van
    a datosExcel: van a preciosLicitaciones/{id}, que Colaborador no lee.
+   El Excel original va byte por byte (base64 en partes) a
+   licitaciones/{id}/excelOriginal, que tampoco lee Colaborador.
    La actualización de una licitación existente ("Qué cambia") es Fase 6:
    aquí solo se detecta y se bloquea con un mensaje claro. */
 (function(root,factory){
@@ -24,6 +26,13 @@ var NO_ENCONTRADO="NO ENCONTRADO";
 var MAX_LOTE=450;
 /* Tope por documento de datosExcel: muy por debajo de 1 MiB. */
 var MAX_BYTES_BLOQUE=300*1024;
+var MAX_FILAS_BLOQUE=1000;
+/* Excel original tal cual se subió: base64 en partes de <=600,000
+   caracteres (~440 KB del archivo cada una), máx. 5 MB de archivo. */
+var MAX_EXCEL_ORIGINAL_BYTES=5*1024*1024;
+var MAX_CARACTERES_PARTE_ORIGINAL=600000;
+var HOJAS_DATOS=["licitacion","fechas","partidas","entregables","apartados","riesgos",
+  "documentosFuente","contratos","resultados","puntos"];
 
 var HOJAS_OBLIGATORIAS=["Licitacion","Fechas","Partidas","Documentos_fuente",
   "Requerimientos_ComprasMX","Entregables","Riesgos_Dudas"];
@@ -649,7 +658,13 @@ function armarCarga(datos,opciones){
   item.currentStageId=stages[etapaPorFechas(fechas,ahora)].id;
 
   var res=resumir(datos);
-  item.excel={numeroProcedimiento:numero,codigoExpediente:texto(lic.Codigo_expediente),
+  var importacionId=opciones.importacionId||("carga-"+now.replace(/[^0-9]/g,"").slice(0,14)
+    +"-"+Math.random().toString(36).slice(2,6));
+  var arch=opciones.archivo||{};
+  item.excel={importacionId:importacionId,
+    archivoOriginal:{nombre:texto(arch.nombre),tamano:Number(arch.tamano)||0,
+      sha256:texto(arch.sha256)},
+    numeroProcedimiento:numero,codigoExpediente:texto(lic.Codigo_expediente),
     dependencia:texto(lic.Dependencia),unidadCompradora:texto(lic.Unidad_compradora),
     entidad:texto(lic.Entidad),zonaHoraria:zona,criterioEvaluacion:texto(lic.Criterio_evaluacion),
     tasaIvaOferta:leerTasa(lic.Tasa_IVA_oferta),decisionParticipar:decision,
@@ -669,7 +684,7 @@ function bloques(filas,maxBytes){
   var out=[],cur=[],bytes=2;
   filas.forEach(function(f){
     var b=byteLength(f)+1;
-    if(cur.length&&bytes+b>maxBytes){out.push(cur);cur=[];bytes=2;}
+    if(cur.length&&(bytes+b>maxBytes||cur.length>=MAX_FILAS_BLOQUE)){out.push(cur);cur=[];bytes=2;}
     cur.push(f);bytes+=b;
   });
   if(cur.length||!out.length)out.push(cur);
@@ -681,8 +696,7 @@ function sinPrecios(fila){
 }
 function documentosExcel(datos,item,opciones,now,actor){
   var licId=item.id,docs=[];
-  var importacionId=opciones.importacionId||("carga-"+now.replace(/[^0-9]/g,"").slice(0,14)
-    +"-"+Math.random().toString(36).slice(2,6));
+  var importacionId=item.excel.importacionId;
   var hojas={
     licitacion:[{campos:datos.licitacion,fuentes:datos.fuentesLicitacion||{}}],
     fechas:datos.fechas,partidas:datos.partidas.map(sinPrecios),
@@ -719,10 +733,30 @@ function documentosExcel(datos,item,opciones,now,actor){
     tasaIvaOrigen:typeof tasa==="number"?"excel":"configuracion",
     partidas:precios,nuestroPrecioFallo:nuestroFallo,
     creadoEn:now,actualizadoEn:now,actualizadoPor:actor}});
+  /* Excel original byte por byte (puede traer nuestros precios): en
+     excelOriginal, que solo leen Supervisor/Administrador. */
+  var b64=opciones.archivoBase64;
+  if(typeof b64!=="string"||!b64)
+    throw new Error("Falta el Excel original; no se guardó nada.");
+  var partesB64=[];
+  for(var i=0;i<b64.length;i+=MAX_CARACTERES_PARTE_ORIGINAL)
+    partesB64.push(b64.slice(i,i+MAX_CARACTERES_PARTE_ORIGINAL));
+  var archivo=opciones.archivo||{};
+  partesB64.forEach(function(contenido,i){
+    var id=importacionId+"-"+pad(i+1);
+    docs.push({path:"licitaciones/"+licId+"/excelOriginal/"+id,kind:"excelOriginal",data:{
+      id:id,licitacionId:licId,importacionId:importacionId,parte:i+1,partes:partesB64.length,
+      nombre:texto(archivo.nombre).slice(0,200)||"excel.xlsx",tamano:Number(archivo.tamano)||0,
+      sha256:texto(archivo.sha256),
+      mime:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      contenidoBase64:contenido,cargadoPor:actor,cargadoEn:now}});
+  });
+  item.excel.archivoOriginal.partes=partesB64.length;
   var res=resumir(datos);
   docs.push({path:"licitaciones/"+licId+"/importaciones/"+importacionId,kind:"importacion",data:{
     id:importacionId,licitacionId:licId,tipo:"primera carga",
     archivo:opciones.archivo||{},versionPlantilla:datos.versionPlantilla,
+    excelOriginalPartes:partesB64.length,
     resumen:res,noEncontrados:(opciones.noEncontrados||[]).length,
     avisos:(opciones.avisos||[]).slice(0,50),
     cargadoPor:actor,cargadoEn:now}});
@@ -732,6 +766,32 @@ function documentosExcel(datos,item,opciones,now,actor){
       +datos.versionPlantilla)+"): "+resumenEnFrases(res)[0],
     actor:actor,fecha:now,origen:"excel"}});
   return {importacionId:importacionId,extra:docs};
+}
+
+/* base64 <-> bytes, igual en navegador y Node. */
+function base64DesdeBytes(bytes){
+  if(typeof Buffer!=="undefined"&&typeof window==="undefined")
+    return Buffer.from(bytes).toString("base64");
+  var bin="",paso=0x8000;
+  for(var i=0;i<bytes.length;i+=paso)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+paso));
+  return btoa(bin);
+}
+function bytesDesdeBase64(b64){
+  if(typeof Buffer!=="undefined"&&typeof window==="undefined")
+    return new Uint8Array(Buffer.from(b64,"base64"));
+  var bin=atob(b64),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+/* Partes de excelOriginal (en cualquier orden) -> bytes del archivo. */
+function unirExcelOriginal(partes){
+  var lista=(partes||[]).slice().sort(function(a,b){return a.parte-b.parte;});
+  if(!lista.length)throw new Error("No hay Excel original guardado.");
+  var total=lista[0].partes;
+  if(lista.length!==total||lista.some(function(p,i){return p.parte!==i+1||p.partes!==total;}))
+    throw new Error("El Excel original está incompleto ("+lista.length+" de "+total+" partes).");
+  return bytesDesdeBase64(lista.map(function(p){return p.contenidoBase64;}).join(""));
 }
 
 /* Licitación en memoria + extras -> lista final de documentos Firestore.
@@ -763,7 +823,10 @@ function documentosFirestore(carga,planMigration,licitacionResumen,opts){
   return docs;
 }
 
-return {VERSION_PLANTILLA:VERSION_PLANTILLA,HOJAS_OBLIGATORIAS:HOJAS_OBLIGATORIAS,
+return {VERSION_PLANTILLA:VERSION_PLANTILLA,MAX_EXCEL_ORIGINAL_BYTES:MAX_EXCEL_ORIGINAL_BYTES,
+  MAX_FILAS_BLOQUE:MAX_FILAS_BLOQUE,HOJAS_DATOS:HOJAS_DATOS,
+  base64DesdeBytes:base64DesdeBytes,bytesDesdeBase64:bytesDesdeBase64,
+  unirExcelOriginal:unirExcelOriginal,HOJAS_OBLIGATORIAS:HOJAS_OBLIGATORIAS,
   HOJAS_OPCIONALES:HOJAS_OPCIONALES,MAX_LOTE:MAX_LOTE,
   TRADUCCION_ESTADO_FECHA:TRADUCCION_ESTADO_FECHA,TRADUCCION_TIPO_RIESGO:TRADUCCION_TIPO_RIESGO,
   NOMBRES_EVENTO:NOMBRES_EVENTO,
