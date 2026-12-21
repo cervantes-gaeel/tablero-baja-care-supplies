@@ -4371,16 +4371,22 @@ function serverTimestampValue(){
   try{return firebase.firestore.FieldValue.serverTimestamp();}
   catch(e){return new Date();}
 }
-function fase0Adapter(){
+function fase0Adapter(adapterOpts){
   if(!db)throw new Error("Falta cargar Firestore.");
+  /* v53: migración/respaldo autorizado usa bypass del freno (tope
+     absoluto por operación); sin esto el adaptador contaba las ~185
+     escrituras como uso normal y disparaba el freno 185/120. */
+  adapterOpts=adapterOpts||{};
+  var recOpts=adapterOpts.bypass?{bypass:true,authorized:true,
+    operationId:adapterOpts.operationId||"fase0-autorizado"}:{};
   return {
-    getDoc:function(path){usageRecord(1,0);return db.doc(path).get().then(function(s){
+    getDoc:function(path){usageRecord(1,0,recOpts);return db.doc(path).get().then(function(s){
       return s.exists?(s.data()||{}):null;});},
-    setDoc:function(path,data,opts){usageRecord(0,1);
+    setDoc:function(path,data,opts){usageRecord(0,1,recOpts);
       return db.doc(path).set(cloneFirestoreData(data),
         {merge:!!(opts&&opts.merge)});},
-    deleteDoc:function(path){usageRecord(0,1);return db.doc(path).delete();},
-    batchWrite:function(ops){usageRecord(0,(ops||[]).length);
+    deleteDoc:function(path){usageRecord(0,1,recOpts);return db.doc(path).delete();},
+    batchWrite:function(ops){usageRecord(0,(ops||[]).length,recOpts);
       var batch=db.batch();
       (ops||[]).forEach(function(op){
         var ref=db.doc(op.path);
@@ -4389,8 +4395,14 @@ function fase0Adapter(){
           {merge:op.merge!==false});
       });
       return batch.commit();},
-    listCollection:function(path){return db.collection(path).get()
-      .then(function(snap){usageRecord(snap.docs.length,0);return snap.docs.map(function(d){
+    listCollection:function(path,listOpts){
+      /* v53: actividad/alertasUso exigen limit<=100 en reglas. */
+      var ref=db.collection(path);
+      if(listOpts&&listOpts.limit)ref=ref.limit(listOpts.limit);
+      if(listOpts&&listOpts.startAfterId)
+        ref=ref.startAfter(listOpts.startAfterId);
+      return ref.get()
+      .then(function(snap){usageRecord(snap.docs.length,0,recOpts);return snap.docs.map(function(d){
         return {id:d.id,data:d.data()||{}};});});},
     downloadJson:function(name,json){
       var blob=new Blob([json],{type:"application/json"});
@@ -4479,7 +4491,7 @@ function bindFase0Tool(el){
       var snap=await db.doc("parametros/principales").get();
       if(!snap.exists)throw new Error("No existe parametros/principales.");
       fase0Backup=await LicitacionesFase0.createAndStoreBackup(
-        fase0Adapter(),snap.data()||{},
+        fase0Adapter({bypass:true,operationId:"respaldo-fase0"}),snap.data()||{},
         {actor:currentUser?currentUser.email:"",
          creadoEnServidor:serverTimestampValue()});
       fase0Result=null;
@@ -4491,7 +4503,7 @@ function bindFase0Tool(el){
     try{busy("Migrando licitaciones sin borrar el documento anterior…");
       var snap=await db.doc("parametros/principales").get();
       var data=snap.data()||{};
-      fase0Result=await LicitacionesFase0.migrate(fase0Adapter(),
+      fase0Result=await LicitacionesFase0.migrate(fase0Adapter({bypass:true,operationId:"migracion-fase0"}),
         data.multiproyectos||{licitaciones:[]},
         {backup:fase0Backup,actor:currentUser?currentUser.email:""});
       fase0Status=fase0Result.coinciden
@@ -5269,7 +5281,7 @@ function bindFase0bTool(el){
       var conteosNueva=null;
       try{conteosNueva=await conteosNuevaFuenteActual();}catch(e){}
       fase0bBackup=await PortalFase0b.createAndStoreBackup(
-        fase0Adapter(),snap.data()||{},
+        fase0Adapter({bypass:true,operationId:"respaldo-fase0b"}),snap.data()||{},
         {actor:currentUser?currentUser.email:"",estructuraNueva:estructura,
          creadoEnServidor:serverTimestampValue(),
          conteosNuevaFuente:conteosNueva||undefined});
@@ -5283,10 +5295,10 @@ function bindFase0bTool(el){
       var snap=await db.doc("parametros/principales").get();usageRecord(1,0);
       var data=snap.data()||{};
       var opId="migracion-fase0b-"+Date.now().toString(36);
-      var licResult=await LicitacionesFase0.migrate(fase0Adapter(),
+      var licResult=await LicitacionesFase0.migrate(fase0Adapter({bypass:true,operationId:opId}),
         data.multiproyectos||{licitaciones:[]},
         {backup:fase0bBackup,actor:currentUser?currentUser.email:""});
-      var portalResult=await PortalFase0b.migrate(fase0Adapter(),data,
+      var portalResult=await PortalFase0b.migrate(fase0Adapter({bypass:true,operationId:opId}),data,
         {backup:fase0bBackup,actor:currentUser?currentUser.email:"",
          guard:usageGuard,bypass:true,bypassAutorizado:true,
          authorized:true,operationId:opId});
@@ -5337,7 +5349,7 @@ function bindFase0bTool(el){
       catch(e){estructura2={error:String(e&&e.message||e)};}
       var conteos2=await conteosNuevaFuenteActual();
       fase0bBackup=await PortalFase0b.createAndStoreBackup(
-        fase0Adapter(),snap2.data()||{},
+        fase0Adapter({bypass:true,operationId:"respaldo-vaciado"}),snap2.data()||{},
         {actor:currentUser?currentUser.email:"",estructuraNueva:estructura2,
          creadoEnServidor:serverTimestampValue(),
          conteosNuevaFuente:conteos2});

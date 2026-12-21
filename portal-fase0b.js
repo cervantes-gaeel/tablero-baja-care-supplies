@@ -721,6 +721,20 @@ async function createAndStoreBackup(adapter,mainData,opts){
 }
 
 /* ---------- lectura / conteos reales / migración ---------- */
+/* v53: actividad/alertasUso exigen limit<=100 en reglas; listar sin
+   limit da permission-denied (request.query.limit es null). Se pagina
+   de 100 en 100 con cursor por id hasta agotar la colección. */
+async function listAllPages(adapter,path){
+  var out=[],startAfterId=null;
+  for(var page=0;page<10000;page++){
+    var rows=await adapter.listCollection(path,
+      {limit:100,startAfterId:startAfterId});
+    out=out.concat(rows);
+    if(rows.length<100)break;
+    startAfterId=rows[rows.length-1].id;
+  }
+  return out;
+}
 async function readRecords(adapter,opts){
   opts=opts||{};
   var roots=await adapter.listCollection("proyectos");
@@ -739,7 +753,7 @@ async function readRecords(adapter,opts){
   }
   records.programas=(await adapter.listCollection("programas"))
     .map(function(x){return x.data;});
-  records.actividad=(await adapter.listCollection("actividad"))
+  records.actividad=(await listAllPages(adapter,"actividad"))
     .map(function(x){return x.data;});
   if(typeof adapter.getDoc==="function"){
     records.configuracion=await adapter.getDoc("configuracion/portal");
@@ -748,7 +762,7 @@ async function readRecords(adapter,opts){
       records.usuariosRoles=records.usuariosRolesDoc.usuariosRoles;
   }
   if(opts.incluirAlertasUso)
-    records.alertasUso=(await adapter.listCollection("alertasUso"))
+    records.alertasUso=(await listAllPages(adapter,"alertasUso"))
       .map(function(x){return x.data;});
   return records;
 }
