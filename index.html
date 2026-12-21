@@ -875,6 +875,30 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitaciones-empty h3{margin:0 0 6px;color:var(--navy);font-size:17px}
 .licitaciones-empty p{margin:0 auto 14px;max-width:560px}
 .licitacion-dialog{max-width:680px}
+/* Fase 1: Cargar Excel de la IA */
+.licitaciones-head-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.licitaciones-head-actions button{min-height:44px}
+.carga-excel-dialog{max-width:640px}
+.carga-excel-dialog .carga-excel-paso{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.02em}
+.carga-excel-body{font-size:15px}
+.carga-excel-body p{font-size:15px}
+.app-dialog .carga-excel-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:16px 0 0!important;min-height:120px;padding:18px;border:2px dashed var(--line-strong);border-radius:6px;background:#fafbfc;cursor:pointer;text-align:center;color:var(--ink)!important;font-size:15px!important}
+.app-dialog .carga-excel-drop b{font-size:16px;color:var(--navy)}
+.app-dialog .carga-excel-drop span{color:var(--muted);font-weight:400}
+.app-dialog .carga-excel-drop.over,.app-dialog .carga-excel-drop:focus-within{border-color:var(--navy);background:#f1f5fa}
+.app-dialog .carga-excel-drop.leyendo{cursor:progress;opacity:.8}
+.app-dialog .carga-excel-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.carga-excel-error{margin-top:14px;padding:12px 14px;border:1px solid #e3b4ae;border-left:4px solid #b42318;border-radius:4px;background:#fff5f4;color:#7a1a12;font-size:14px}
+.carga-excel-error b{display:block;font-size:15px}
+.carga-excel-error ul{margin:6px 0 0;padding-left:20px}
+.carga-excel-error p{color:#7a1a12!important}
+.carga-excel-resumen .lead{color:var(--ink)!important;font-size:16px!important;font-weight:600}
+.carga-excel-crea{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#f7f9fb;font-size:14.5px}
+.carga-excel-crea ul,.carga-excel-detalle ul{margin:6px 0 0;padding-left:20px;line-height:1.55}
+.carga-excel-detalle{margin-top:12px;font-size:14px}
+.carga-excel-detalle summary{cursor:pointer;font-weight:600;padding:6px 0;display:list-item}
+.carga-excel-detalle ul{max-height:220px;overflow-y:auto}
+.carga-excel-archivo{font-size:13px!important;color:var(--faint)!important}
 .licitacion-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .licitacion-form-grid .full{grid-column:1/-1}
 .licitacion-dialog select{width:100%;height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;outline:none}
@@ -1283,6 +1307,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/licitaciones-fase0.js"></script>
 <script src="/portal-fase0b.js"></script>
+<script src="/licitaciones-excel.js"></script>
 <script>
 "use strict";
 /* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
@@ -4093,7 +4118,8 @@ window.addEventListener("hashchange",async function(){
 });
 function stageKey(projectId,stageId){return projectId+"::"+stageId;}
 function isEditingDraft(){
-  if(appDialogState||appDialogQueue.length||programDialogState||licitacionDialogState)return true;
+  if(appDialogState||appDialogQueue.length||programDialogState||licitacionDialogState
+      ||(typeof cargaExcelState!=="undefined"&&cargaExcelState))return true;
   if(openStepId&&openStepMode!=="detail")return true;
   if(typeof openLicStepId!=="undefined"&&openLicStepId&&openLicStepMode!=="detail")return true;
   var ae=document.activeElement;
@@ -6634,6 +6660,349 @@ function saveLicitacionDialog(){
   toast(editingId?"Licitación guardada: "+licitacionLabel(item)
     :"Licitación agregada: "+licitacionLabel(item));
 }
+/* ===== Fase 1: "Cargar Excel de la IA" (plantilla v1.3) =====
+   Asistente de 3 pantallas: 1) sube el Excel, 2) "Revisa antes de
+   guardar", 3) Guardar (un solo lote: todo o nada). La lógica vive en
+   licitaciones-excel.js (probada en pruebas/). Aquí solo pantalla y
+   escritura. Una licitación que ya existe NO se toca: la actualización
+   ("Qué cambia") es Fase 6. Nada se escribe antes de "Guardar". */
+var cargaExcelState=null;
+var EXCELJS_SRC="/vendor/exceljs-4.4.0.min.js";
+var MAX_EXCEL_BYTES=5*1024*1024; /* = LicitacionesExcel.MAX_EXCEL_ORIGINAL_BYTES */
+var exceljsPromise=null;
+function cargarExcelJS(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  if(exceljsPromise)return exceljsPromise;
+  exceljsPromise=new Promise(function(resolve,reject){
+    var s=document.createElement("script");
+    s.src=EXCELJS_SRC;s.async=true;
+    s.onload=function(){window.ExcelJS?resolve(window.ExcelJS):reject(new Error("sin ExcelJS"));};
+    s.onerror=function(){exceljsPromise=null;
+      reject(new Error("No se pudo abrir el lector de Excel. Revisa tu internet y vuelve a intentar."));};
+    document.head.appendChild(s);
+  });
+  return exceljsPromise;
+}
+async function sha256Archivo(buf){
+  try{
+    var h=await crypto.subtle.digest("SHA-256",buf);
+    return Array.prototype.map.call(new Uint8Array(h),function(b){
+      return ("0"+b.toString(16)).slice(-2);}).join("");
+  }catch(e){return "";}
+}
+function cargaExcelOverlay(){
+  var overlay=document.getElementById("cargaExcelOverlay");
+  if(overlay)return overlay;
+  overlay=document.createElement("div");
+  overlay.id="cargaExcelOverlay";overlay.className="app-dialog-overlay hidden";
+  overlay.innerHTML='<div class="app-dialog carga-excel-dialog" role="dialog" aria-modal="true" aria-labelledby="cargaExcelTitle">'
+    +'<p class="carga-excel-paso" id="cargaExcelPaso"></p>'
+    +'<h2 id="cargaExcelTitle">Cargar Excel de la IA</h2>'
+    +'<div id="cargaExcelBody" class="carga-excel-body"></div>'
+    +'<div class="app-dialog-actions" id="cargaExcelActions"></div></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!(cargaExcelState&&cargaExcelState.guardando)){
+      e.preventDefault();e.stopPropagation();closeCargaExcel();return;}
+    if(e.key!=="Tab")return;
+    var f=Array.prototype.filter.call(overlay.querySelectorAll(
+      'button:not([disabled]),input:not([disabled]),summary,[tabindex="0"]'),
+      function(x){return x.offsetParent!==null;});
+    if(!f.length)return;
+    if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus();}
+    else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus();}
+  });
+  return overlay;
+}
+function openCargaExcel(){
+  if(!canManageLicitaciones()){denyAction();return;}
+  if(typeof LicitacionesExcel==="undefined"){
+    appAlert("Falta cargar la parte del portal que lee el Excel. Recarga la página.","No se pudo abrir");return;}
+  if(!licitacionesFuenteNueva||!db){
+    appAlert("Las licitaciones todavía no están en su base propia, así que no se puede cargar el Excel. Avísale al Administrador.","Todavía no disponible");return;}
+  ensureStateShape(state);
+  if((state.licitaciones||[]).length>=MAX_LICITACIONES){
+    toast("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");return;}
+  var overlay=cargaExcelOverlay();
+  cargaExcelState={paso:1,returnFocus:document.activeElement,lectura:null,
+    archivo:null,existe:null,guardando:false,error:""};
+  overlay.classList.remove("hidden");
+  document.body.classList.add("dialog-open");
+  renderCargaExcel();
+}
+function closeCargaExcel(){
+  if(!cargaExcelState||cargaExcelState.guardando)return;
+  var rf=cargaExcelState.returnFocus;cargaExcelState=null;
+  var overlay=document.getElementById("cargaExcelOverlay");
+  if(overlay)overlay.classList.add("hidden");
+  document.body.classList.remove("dialog-open");
+  if(rf&&document.contains(rf)){try{rf.focus({preventScroll:true});}catch(e){}}
+  if(typeof scheduleDeferredFlush==="function")scheduleDeferredFlush();
+}
+function cargaExcelBoton(id,texto,clase,disabled){
+  return '<button type="button" id="'+id+'" class="'+(clase||"btn-soft")+'"'
+    +(disabled?" disabled":"")+'>'+esc(texto)+'</button>';
+}
+function renderCargaExcel(){
+  var st=cargaExcelState;if(!st)return;
+  var LX=LicitacionesExcel;
+  var paso=document.getElementById("cargaExcelPaso");
+  var title=document.getElementById("cargaExcelTitle");
+  var body=document.getElementById("cargaExcelBody");
+  var actions=document.getElementById("cargaExcelActions");
+  var focusId="";
+  if(st.paso===1){
+    paso.textContent="Paso 1 de 3";
+    title.textContent="Sube el Excel que te dio la IA";
+    body.innerHTML='<p>Es el Excel de la plantilla '+esc(LX.VERSION_PLANTILLA)
+      +' que la IA llenó con la convocatoria. Todavía no se guarda nada: primero lo revisas.</p>'
+      +'<label class="carga-excel-drop'+(st.leyendo?" leyendo":"")+'" id="cargaExcelDrop" for="cargaExcelFile">'
+      +'<input id="cargaExcelFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"'
+      +(st.leyendo?" disabled":"")+'>'
+      +'<b>'+(st.leyendo?"Leyendo el Excel…":"Elegir el Excel")+'</b>'
+      +'<span>'+(st.leyendo?esc(st.archivo&&st.archivo.nombre||""):"o arrástralo aquí")+'</span></label>'
+      +(st.error?'<div class="carga-excel-error" role="alert"><b>No se puede cargar este Excel</b>'
+        +'<ul>'+st.error.split("\n").map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>':"");
+    actions.innerHTML=cargaExcelBoton("cargaExcelCancel","Cancelar");
+    focusId=st.leyendo?"cargaExcelCancel":"cargaExcelFile";
+  }else if(st.paso===2){
+    var l=st.lectura,r=l.resumen;
+    paso.textContent="Paso 2 de 3";
+    title.textContent="Revisa antes de guardar";
+    var frases=LX.resumenEnFrases(r);
+    var html='<div class="carga-excel-resumen">'+frases.map(function(f,i){
+      return i===0?'<p class="lead">'+esc(f)+'</p>':'<p>'+esc(f)+'</p>';}).join("")+'</div>';
+    if(st.existe){
+      html+='<div class="carga-excel-error" role="alert"><b>Esta licitación ya está en el portal</b>'
+        +'<p>'+esc(st.existe)+'</p></div>';
+    }else{
+      var c=st.vistaPrevia;
+      html+='<div class="carga-excel-crea"><b>Qué se va a crear</b><ul>'
+        +'<li>La licitación con sus 6 etapas y '+c.pasos+' pasos con palomita.</li>'
+        +'<li>Revisión de bases: '+c.riesgos+(c.riesgos===1?' paso':' pasos')+' “Revisar: …” de lo que nos puede descalificar.</li>'
+        +'<li>Junta de aclaraciones: '+c.juntas+(c.juntas===1?' paso':' pasos')+' para revisar actas'
+          +(c.preguntas?' y '+c.preguntas+(c.preguntas===1?' pregunta':' preguntas')+' para la junta':'')+'.</li>'
+        +'<li>Preparación de propuesta: '+c.apartados+' apartados de Compras MX'
+          +(c.sinApartado?' y '+c.sinApartado+(c.sinApartado===1?' documento':' documentos')+' sin apartado (preguntar en la junta)':'')+'.</li>'
+        +(c.otros?'<li>'+c.otros+(c.otros===1?' documento que no va':' documentos que no van')+' en la propuesta, en su etapa (junta, apertura o contrato).</li>':'')
+        +'<li>Etapa actual según las fechas: <b>'+esc(c.etapaActual)+'</b>.</li>'
+        +'</ul></div>';
+    }
+    if(l.noEncontrados.length){
+      html+='<details class="carga-excel-detalle"'+(l.noEncontrados.length<=8?" open":"")+'>'
+        +'<summary>Datos que la IA no encontró ('+l.noEncontrados.length+')</summary>'
+        +'<p>Se quedan vacíos para llenarlos después.</p><ul>'
+        +l.noEncontrados.map(function(x){return "<li>"+esc(LX.describirNoEncontrado(x))+"</li>";}).join("")
+        +'</ul></details>';
+    }
+    if(l.avisos.length){
+      html+='<details class="carga-excel-detalle"><summary>Avisos ('+l.avisos.length+')</summary><ul>'
+        +l.avisos.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></details>';
+    }
+    html+='<p class="carga-excel-archivo">Archivo: '+esc(st.archivo.nombre)+'</p>';
+    body.innerHTML=html;
+    actions.innerHTML=cargaExcelBoton("cargaExcelBack","Elegir otro Excel")
+      +cargaExcelBoton("cargaExcelCancel","Cancelar")
+      +(st.existe?"":cargaExcelBoton("cargaExcelSave",st.guardando?"Guardando…":"Guardar","btn-main",st.guardando));
+    focusId=st.existe?"cargaExcelBack":"cargaExcelSave";
+    if(st.error){
+      body.insertAdjacentHTML("beforeend",'<div class="carga-excel-error" role="alert"><b>No se guardó nada</b><p>'
+        +esc(st.error)+'</p></div>');
+    }
+  }
+  bindCargaExcel();
+  if(focusId)setTimeout(function(){var f=document.getElementById(focusId);
+    if(f&&!f.disabled)f.focus();},0);
+}
+function bindCargaExcel(){
+  var cancel=document.getElementById("cargaExcelCancel");
+  if(cancel)cancel.addEventListener("click",closeCargaExcel);
+  var back=document.getElementById("cargaExcelBack");
+  if(back)back.addEventListener("click",function(){
+    if(!cargaExcelState||cargaExcelState.guardando)return;
+    cargaExcelState.paso=1;cargaExcelState.error="";cargaExcelState.lectura=null;
+    cargaExcelState.existe=null;renderCargaExcel();});
+  var save=document.getElementById("cargaExcelSave");
+  if(save)save.addEventListener("click",guardarCargaExcel);
+  var input=document.getElementById("cargaExcelFile");
+  if(input)input.addEventListener("change",function(){
+    if(input.files&&input.files[0])leerArchivoCargaExcel(input.files[0]);});
+  var drop=document.getElementById("cargaExcelDrop");
+  if(drop){
+    drop.addEventListener("dragover",function(e){e.preventDefault();drop.classList.add("over");});
+    drop.addEventListener("dragleave",function(){drop.classList.remove("over");});
+    drop.addEventListener("drop",function(e){
+      e.preventDefault();drop.classList.remove("over");
+      var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(f)leerArchivoCargaExcel(f);
+    });
+  }
+}
+async function leerArchivoCargaExcel(file){
+  var st=cargaExcelState;if(!st||st.leyendo)return;
+  var LX=LicitacionesExcel;
+  st.error="";
+  if(!/\.xlsx$/i.test(file.name||"")){
+    st.error="El archivo debe ser un Excel .xlsx (el que te dio la IA).";renderCargaExcel();return;}
+  if(file.size>MAX_EXCEL_BYTES){
+    st.error="El Excel pesa más de 5 MB. El de la IA normalmente pesa menos de 1 MB; revisa que sea el archivo correcto.";
+    renderCargaExcel();return;}
+  st.leyendo=true;st.archivo={nombre:String(file.name||"").slice(0,200),tamano:file.size};
+  renderCargaExcel();
+  try{
+    var ExcelJS=await cargarExcelJS();
+    var buf=await file.arrayBuffer();
+    var wb=new ExcelJS.Workbook();
+    try{await wb.xlsx.load(buf);}
+    catch(e){throw new Error("No se pudo abrir el archivo. Revisa que sea un Excel .xlsx que abra bien en tu computadora.");}
+    var lectura=LX.leerPlantilla(LX.normalizarLibro(wb));
+    if(cargaExcelState!==st)return;
+    st.archivo.sha256=await sha256Archivo(buf);
+    /* El Excel original se guarda tal cual (byte por byte) al Guardar. */
+    st.archivoBase64=LX.base64DesdeBytes(new Uint8Array(buf));
+    if(!lectura.ok){st.leyendo=false;st.error=lectura.errores.join("\n");renderCargaExcel();return;}
+    st.lectura=lectura;
+    st.existe=await cargaExcelYaExiste(lectura.resumen.numero);
+    if(cargaExcelState!==st)return;
+    if(!st.existe)st.vistaPrevia=vistaPreviaCargaExcel(lectura);
+    st.leyendo=false;st.paso=2;renderCargaExcel();
+  }catch(e){
+    console.error("[Fase1] leer Excel",e);
+    if(cargaExcelState!==st)return;
+    st.leyendo=false;st.error=(e&&e.message)||"No se pudo leer el Excel.";renderCargaExcel();
+  }
+}
+function numeroNormal(s){return String(s||"").toUpperCase().replace(/\s+/g,"");}
+async function cargaExcelYaExiste(numero){
+  var n=numeroNormal(numero);
+  var local=(state.licitaciones||[]).filter(function(x){return numeroNormal(x.numero)===n;})[0];
+  var msg="La "+numero+" ya está cargada. Actualizarla con un Excel nuevo (con la pantalla “Qué cambia”) llega en la siguiente fase; por ahora no se guarda nada y la licitación queda como está.";
+  if(local)return msg;
+  var snap=await db.doc("licitaciones/"+LicitacionesExcel.idLicitacion(numero)).get();
+  usageRecord(1,0);
+  if(snap.exists){
+    var d=snap.data()||{};
+    return d.eliminado?"La "+numero+" se borró del portal antes. Pide al Administrador que la recupere; no se carga de nuevo para no duplicarla.":msg;
+  }
+  return "";
+}
+function armarCargaExcelActual(lectura,st){
+  var cfg=licitacionesConfig||{};
+  return LicitacionesExcel.armarCarga(lectura.datos,{
+    etapasBase:LICITACION_DEFAULT_STAGES,
+    actor:currentUser?currentUser.email:"",actorNombre:currentDisplayName(),
+    ivaPorDefecto:typeof cfg.ivaPorDefecto==="number"?cfg.ivaPorDefecto:0.08,
+    archivo:st.archivo,archivoBase64:st.archivoBase64,
+    noEncontrados:lectura.noEncontrados,avisos:lectura.avisos,
+    normalizar:function(item){
+      var tmp={projects:[],licitaciones:[item],activity:[],activitySeeded:true};
+      ensureStateShape(tmp);return tmp.licitaciones[0];
+    }});
+}
+function vistaPreviaCargaExcel(lectura){
+  var carga=armarCargaExcelActual(lectura,cargaExcelState);
+  var s=carga.item.stages,c={pasos:0,riesgos:0,juntas:0,apartados:0,sinApartado:0,otros:0,
+    preguntas:0,etapaActual:""};
+  s.forEach(function(st){c.pasos+=st.steps.length;
+    if(st.id===carga.item.currentStageId)c.etapaActual=st.name;});
+  s[1].steps.forEach(function(x){if(x.origenHoja==="Riesgos_Dudas")c.riesgos++;});
+  s[2].steps.forEach(function(x){if(x.origenHoja==="Fechas")c.juntas++;});
+  s[3].steps.forEach(function(x){
+    if(x.origenHoja==="Requerimientos_ComprasMX")c.apartados++;
+    else if(/^Sin apartado/.test(x.grupo||""))c.sinApartado++;});
+  s.forEach(function(st,i){if(i===3)return;
+    st.steps.forEach(function(x){if(x.origenHoja==="Entregables")c.otros++;});});
+  var enviar=s[2].steps.filter(function(x){return /-enviar-preguntas$/.test(x.id);})[0];
+  if(enviar&&enviar.value)c.preguntas=(enviar.value.match(/\n• /g)||[]).length;
+  return c;
+}
+async function guardarCargaExcel(){
+  var st=cargaExcelState;if(!st||st.guardando||st.existe||!st.lectura)return;
+  if(!canManageLicitaciones()){closeCargaExcel();denyAction();return;}
+  st.guardando=true;st.error="";renderCargaExcel();
+  try{
+    /* Vuelve a revisar justo antes de escribir (otra persona pudo cargarla). */
+    var existe=await cargaExcelYaExiste(st.lectura.resumen.numero);
+    if(existe){st.guardando=false;st.existe=existe;renderCargaExcel();return;}
+    var carga=armarCargaExcelActual(st.lectura,st);
+    var actor=currentUser?String(currentUser.email||"").toLowerCase():"";
+    var docs=LicitacionesExcel.documentosFirestore(carga,LicitacionesFase0.planMigration,
+      LicitacionesFase0.licitacionResumen,{actor:actor,now:carga.item.createdAt});
+    var item=carga.item;
+    /* La Actividad del portal va en el MISMO lote (append-only: el
+       evento nuevo se marca conocido para que la sincronización no
+       lo vuelva a escribir). */
+    var evento=null;
+    if(portalFuenteNueva){
+      evento={id:uid("act"),at:carga.item.createdAt,type:"crear",
+        text:"Licitación cargada desde el Excel de la IA: "+licitacionLabel(item),
+        actor:currentUser?(currentUser.displayName||currentUser.email):"",
+        actorEmail:actor,authorEmail:actor,email:actor,
+        projectId:item.id,projectName:licitacionLabel(item)};
+      var evDoc=cloneJSON(evento);
+      evDoc.idAnterior=evento.id;evDoc.orden=0;evDoc.eliminado=false;
+      docs.push({path:"actividad/"+evento.id,kind:"actividad",data:evDoc});
+    }
+    if(docs.length>LicitacionesFase0.MAX_BATCH_WRITES)
+      throw new Error("La licitación genera "+docs.length+" registros; el máximo para guardarla de una sola vez es "+LicitacionesFase0.MAX_BATCH_WRITES+".");
+    /* <=450 registros: un solo WriteBatch, se guarda todo junto o nada
+       (licitación, pasos, datos, precios, Excel original, historial y
+       Actividad). */
+    await LicitacionesFase0.cargarExcelEnLotes(
+      fase0Adapter({bypass:true,operationId:"carga-excel-"+carga.licId}),docs,{merge:false});
+    st.guardando=false;
+    if(evento){
+      ensureStateShape(state);
+      state.activity.unshift(evento);
+      portalKnownHashes["actividad/"+evento.id]=PortalFase0b.docHash(
+        docs[docs.length-1].data);
+      saveLocal();
+      closeCargaExcel();
+    }else{
+      licitacionActivity("crear","Licitación cargada desde el Excel de la IA: "+licitacionLabel(item),item);
+      closeCargaExcel();
+      persist({campo:"Licitación cargada desde Excel: "+licitacionLabel(item),
+        nuevo:item.estado,accion:"crear",_activityLogged:true});
+    }
+    flushDeferredBeforeNavigation();
+    openLicStepId=null;
+    view={name:"licitacion",projectId:null,stepId:null,licitacionId:item.id};
+    render();
+    var pasos=item.stages.reduce(function(n,x){return n+x.steps.length;},0);
+    toast("Se cargó el Excel de la "+item.numero+": "+pasos+" pasos en 6 etapas.");
+  }catch(e){
+    console.error("[Fase1] guardar Excel",e&&e.code,e);
+    if(cargaExcelState!==st)return;
+    st.guardando=false;
+    st.error=e&&e.code==="permission-denied"
+      ?"Tu cuenta no tiene permiso para crear licitaciones. Solo Administrador o Supervisor pueden cargar el Excel."
+      :((e&&e.message&&!e.code)?e.message:"Falló la conexión al guardar. Vuelve a intentar; como se guarda todo junto, no quedó nada a medias.");
+    renderCargaExcel();
+  }
+}
+/* Descarga el Excel original de la última carga (Supervisor/Admin). */
+async function descargarExcelOriginal(licId){
+  if(!canManageLicitaciones()){denyAction();return;}
+  var item=findLicitacion(licId);
+  var imp=item&&item.excel&&item.excel.importacionId;
+  if(!imp||!db){toast("Esta licitación no tiene un Excel original guardado.");return;}
+  try{
+    var snap=await db.collection("licitaciones/"+licDocIdForItem(item)+"/excelOriginal")
+      .where("importacionId","==",imp).get();
+    usageRecord(snap.docs.length||1,0);
+    var partes=snap.docs.map(function(d){return d.data()||{};});
+    var bytes=LicitacionesExcel.unirExcelOriginal(partes);
+    var nombre=(partes[0]&&partes[0].nombre)||((item.numero||"licitacion")+".xlsx");
+    var blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+  }catch(e){
+    console.error("[Fase1] excel original",e&&e.code,e);
+    toast(e&&e.code==="permission-denied"?"Solo Administrador o Supervisor pueden descargar el Excel original."
+      :((e&&e.message)||"No se pudo descargar el Excel original."));
+  }
+}
 async function deleteLicitacion(id){
   if(!canManageLicitaciones()){denyAction();return;}
   var item=findLicitacion(id);
@@ -6710,7 +7079,9 @@ function renderLicitaciones(el){
   var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Licitaciones"}])
     +'<div class="page-head"><div><h2 class="view-title">Licitaciones</h2>'
     +'<p class="view-sub">'+esc(subtitle)+'</p></div>'
-    +(canManage?'<button type="button" class="btn-main" id="btnNewLicitacion">+ Nueva licitación</button>':'')
+    +(canManage?'<div class="licitaciones-head-actions">'
+      +'<button type="button" class="btn-soft" id="btnNewLicitacion">Crear sin Excel</button>'
+      +'<button type="button" class="btn-main" id="btnCargaExcel">Cargar Excel de la IA</button></div>':'')
     +'</div>'
     +'<div class="licitaciones-tools">'
     +'<div><label for="licitacionesSearch">Buscar</label>'
@@ -6728,8 +7099,9 @@ function renderLicitaciones(el){
     +'</div>';
   if(!all.length){
     html+='<div class="licitaciones-empty"><h3>Todavía no hay licitaciones registradas</h3>'
-      +'<p>Cuando agregues la primera, nacerá con sus etapas y pasos, igual que un proyecto.</p>'
-      +(canManage?'<button type="button" class="btn-main" data-add-licitacion>Agregar primera licitación</button>'
+      +'<p>Carga el Excel que llenó la IA con la convocatoria: el portal arma las etapas, los pasos y los apartados de Compras MX.</p>'
+      +(canManage?'<div class="licitaciones-head-actions"><button type="button" class="btn-main" data-carga-excel>Cargar Excel de la IA</button>'
+        +'<button type="button" class="btn-soft" data-add-licitacion>Crear sin Excel</button></div>'
         :'<p>Un Administrador o Supervisor puede agregar la primera.</p>')
       +'</div>';
   }else if(!visible.length){
@@ -6800,6 +7172,11 @@ function renderLicitaciones(el){
   });
   var btnNew=document.getElementById("btnNewLicitacion");
   if(btnNew)btnNew.addEventListener("click",function(){openLicitacionDialog(null);});
+  var btnCarga=document.getElementById("btnCargaExcel");
+  if(btnCarga)btnCarga.addEventListener("click",openCargaExcel);
+  el.querySelectorAll("[data-carga-excel]").forEach(function(b){
+    b.addEventListener("click",openCargaExcel);
+  });
   el.querySelectorAll("[data-add-licitacion]").forEach(function(b){
     b.addEventListener("click",function(){openLicitacionDialog(null);});
   });
@@ -6992,6 +7369,7 @@ function renderLicitacionDetail(el,item){
     +gearMenu("Opciones de la licitación",
         (canManage?'<button type="button" data-lic-action="edit">Editar licitación</button>':"")
         +(item.enlace?'<button type="button" data-lic-action="open-link">Abrir enlace ↗</button>':"")
+        +(canManage&&item.excel&&item.excel.importacionId?'<button type="button" data-lic-action="excel-original">Descargar el Excel original</button>':"")
         +(can("addStage")?'<button type="button" data-lic-action="add-stage">Agregar etapa</button>':"")
         +(canManage?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-action="delete">Borrar licitación</button>':""),
         "Opciones")
@@ -7188,6 +7566,7 @@ function bindLicitacionDetail(el,item){
       if(action==="edit")openLicitacionDialog(licId);
       else if(action==="delete")deleteLicitacion(licId);
       else if(action==="add-stage")addStage();
+      else if(action==="excel-original")descargarExcelOriginal(licId);
       else if(action==="open-link"){
         var live=findLicitacion(licId);
         if(live&&live.enlace)window.open(live.enlace,"_blank","noopener");
