@@ -1,0 +1,585 @@
+rules_version = '2';
+// Fase 0b local v51. NO PUBLICAR sin revisión de Gael y matriz emulador en verde.
+// v51: actividad append-only; adjuntosContenido solo migración admin
+// antes de activar; vaciado controlado del documento anterior.
+// Base: firestore.rules vigente (Licitaciones Fase 0) + Proyectos,
+// Programas, actividad, alertasUso y configuracion/portal.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function seedAdmin() {
+      return signedIn() && myEmail() == 'cervantes.gaeel@gmail.com';
+    }
+    function mainData() {
+      return get(/databases/$(database)/documents/parametros/principales).data;
+    }
+    // v50: roles viven en configuracion/usuariosRoles. Mientras ese
+    // documento no exista (antes de migrar), se lee el campo viejo de
+    // parametros/principales para no romper la fuente anterior. En
+    // cuanto el documento nuevo existe, es la única fuente de roles
+    // (precios, programas y todo lo demás leen de ahí).
+    function rolesDocExists() {
+      return exists(/databases/$(database)/documents/configuracion/usuariosRoles);
+    }
+    function rolesMap() {
+      return rolesDocExists()
+        ? get(/databases/$(database)/documents/configuracion/usuariosRoles)
+            .data.get('usuariosRoles', {})
+        : mainData().get('usuariosRoles', {});
+    }
+    function role() {
+      return seedAdmin() ? 'admin'
+        : rolesMap().get(myEmail(), {}).get('role', '');
+    }
+    function registered() {
+      return seedAdmin() || (signedIn() && role() in ['admin','supervisor','colaborador']);
+    }
+    function isAdmin() { return registered() && role() == 'admin'; }
+    // isSupervisor() incluye Administrador.
+    function isSupervisor() { return registered() && role() in ['admin','supervisor']; }
+    // Mapa de roles válido: 1..50 entradas y la cuenta principal
+    // siempre Administrador (eso también impide dejar cero admins).
+    function validRolesMap(m) {
+      return m is map
+        && m.size() >= 1
+        && m.size() <= 50
+        && m.get('cervantes.gaeel@gmail.com', {}).get('role', '') == 'admin';
+    }
+    function validUsersRoles(data) {
+      return validRolesMap(data.get('usuariosRoles', {}));
+    }
+    // Nadie cambia su propio rol: el rol propio en el mapa nuevo debe
+    // ser el mismo que en el mapa anterior (quitarse = rol '' != admin).
+    // Editar el propio nombre sí se permite.
+    function propioRolSinCambio(nuevo, anterior) {
+      return nuevo.get(myEmail(), {}).get('role', '')
+        == anterior.get(myEmail(), {}).get('role', '');
+    }
+    // Autor propio: exige authorEmail o email, y que ninguno contradiga
+    // al usuario autenticado (evita suplantar al autor mostrado).
+    function esPropio(data) {
+      return registered()
+        && ('authorEmail' in data || 'email' in data)
+        && data.get('authorEmail', myEmail()) == myEmail()
+        && data.get('email', myEmail()) == myEmail();
+    }
+
+    function licConfig() {
+      return get(/databases/$(database)/documents/configuracion/licitaciones).data;
+    }
+    // Bloqueo indefinido tras activar: no se libera solo por fecha.
+    // Solo Administrador puede poner viejoLicitacionesBloqueado=false
+    // manualmente después de archivar/borrar Licitaciones viejas.
+    function licitacionesViejasBloqueadas() {
+      return exists(/databases/$(database)/documents/configuracion/licitaciones)
+        && licConfig().get('fuenteDatos', 'anterior') == 'nueva'
+        && licConfig().get('viejoLicitacionesBloqueado', true) == true;
+    }
+
+    function portalConfig() {
+      return get(/databases/$(database)/documents/configuracion/portal).data;
+    }
+    function portalFuenteNueva() {
+      return exists(/databases/$(database)/documents/configuracion/portal)
+        && portalConfig().get('fuenteDatos', 'anterior') == 'nueva';
+    }
+    // Bloqueo indefinido del multiproyectos viejo tras activar la fuente
+    // nueva del portal: no caduca por fecha. Solo Administrador puede
+    // poner viejoMultiproyectosBloqueado=false en configuracion/portal,
+    // manualmente, después de archivar/borrar el documento viejo.
+    function multiproyectosViejoBloqueado() {
+      return portalFuenteNueva()
+        && portalConfig().get('viejoPortalBloqueado', portalConfig().get('viejoMultiproyectosBloqueado', true)) == true;
+    }
+    function validConfigPortal(data) {
+      return data.get('fuenteDatos', 'anterior') in ['anterior', 'nueva']
+        && data.get('viejoPortalBloqueado', true) is bool;
+    }
+
+    // Metadata de adjunto: nunca lleva el contenido (sin data ni src).
+    function validAdjuntoMetadata(data) {
+      return !('data' in data) && !('src' in data)
+        && data.get('proveedor', 'liga') in ['liga', 'firestore', 'storage']
+        && (data.get('proveedor', 'liga') != 'firestore'
+            || (data.get('contenidoRef', '') is string
+                && data.get('contenidoRef', '').matches(
+                     '^licitaciones/[^/]+/adjuntosContenido/[^/]+$')));
+    }
+    function validAdjuntoMetadataProyecto(data) {
+      return !('data' in data) && !('src' in data)
+        && data.get('proveedor', 'liga') in ['liga', 'firestore', 'storage']
+        && (data.get('proveedor', 'liga') != 'firestore'
+            || (data.get('contenidoRef', '') is string
+                && data.get('contenidoRef', '').matches(
+                     '^proyectos/[^/]+/adjuntosContenido/[^/]+$')));
+    }
+    // Contenido embebido: un registro por adjunto, máximo 900 KiB de
+    // dataUrl y solo tipos permitidos. Sin copias en data/src.
+    function validAdjuntoContenido(data, licitacionId, adjuntoId) {
+      return data.get('proveedor', '') == 'firestore'
+        && data.get('licitacionId', '') == licitacionId
+        && data.get('adjuntoId', '') == adjuntoId
+        && data.get('dataUrl', '') is string
+        && data.get('dataUrl', '').size() <= 900 * 1024
+        && data.get('dataUrl', '').matches(
+             '^data:(image/(jpeg|png|webp)|application/pdf|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|application/vnd\\.ms-excel|text/csv);base64,[A-Za-z0-9+/=]+$')
+        && data.get('storagePath', '') is string;
+    }
+    function validAdjuntoContenidoProyecto(data, proyectoId, adjuntoId) {
+      return !('data' in data) && !('src' in data)
+        && data.get('proveedor', '') == 'firestore'
+        && data.get('proyectoId', '') == proyectoId
+        && data.get('adjuntoId', '') == adjuntoId
+        && data.get('dataUrl', '') is string
+        && data.get('dataUrl', '').size() <= 900 * 1024
+        && data.get('dataUrl', '').matches(
+             '^data:(image/(jpeg|png|webp)|application/pdf|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|application/vnd\\.ms-excel|text/csv);base64,[A-Za-z0-9+/=]+$')
+        && data.get('storagePath', '') is string;
+    }
+    function licitacionesViejasSinCambio() {
+      return !licitacionesViejasBloqueadas()
+        || request.resource.data.get('multiproyectos', {}).get('licitaciones', [])
+           == resource.data.get('multiproyectos', {}).get('licitaciones', []);
+    }
+    // Tras activar el portal, multiproyectos completo queda congelado en
+    // el documento viejo y usuariosRoles ya no vive ahí: solo puede
+    // cambiar updatedAt. Cualquier otra clave queda bloqueada.
+    function multiproyectosViejoSinCambio() {
+      return !multiproyectosViejoBloqueado()
+        || (request.resource.data.get('multiproyectos', {})
+              == resource.data.get('multiproyectos', {})
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['updatedAt']));
+    }
+
+    function licFuenteNueva() {
+      return exists(/databases/$(database)/documents/configuracion/licitaciones)
+        && licConfig().get('fuenteDatos', 'anterior') == 'nueva';
+    }
+    // v51: contenido embebido NUEVO solo como migración autorizada:
+    // Administrador, fuente correspondiente TODAVÍA no activada,
+    // marca de migración coherente y manifiesto de respaldo real
+    // (creado por el mismo admin, del documento anterior). Tras
+    // activar, create es false para todos aunque se disfrace de
+    // migración. Idempotente: repetir sobre un doc existente es
+    // update y solo pasa si no cambia el contenido.
+    function respaldoManifiestoValido(respaldoId) {
+      return respaldoId is string && respaldoId.size() > 0
+        && exists(/databases/$(database)/documents/respaldos/$(respaldoId))
+        && get(/databases/$(database)/documents/respaldos/$(respaldoId))
+             .data.get('documento', '') == 'parametros/principales'
+        && get(/databases/$(database)/documents/respaldos/$(respaldoId))
+             .data.get('creadoPor', '') == myEmail();
+    }
+    function marcaMigracionContenido(data) {
+      return data.get('migracionContenido', false) == true
+        && data.get('origenMigracion', '') == 'parametros/principales'
+        && data.get('migradoPor', '') == myEmail()
+        && data.get('migradoEn', '') is string
+        && data.get('migradoEn', '').size() > 0
+        && respaldoManifiestoValido(data.get('respaldoId', ''));
+    }
+    function creacionContenidoMigracionLic(data) {
+      return isAdmin() && !licFuenteNueva()
+        && marcaMigracionContenido(data);
+    }
+    function creacionContenidoMigracionPortal(data) {
+      return isAdmin() && !portalFuenteNueva()
+        && marcaMigracionContenido(data);
+    }
+    // Metadata nueva proveedor firestore: misma puerta que el
+    // contenido (sin metadata huérfana tras activar).
+    function metadataFirestoreNuevaLic(data) {
+      return data.get('proveedor', 'liga') != 'firestore'
+        || creacionContenidoMigracionLic(data);
+    }
+    function metadataFirestoreNuevaPortal(data) {
+      return data.get('proveedor', 'liga') != 'firestore'
+        || creacionContenidoMigracionPortal(data);
+    }
+    // v51 vaciado controlado de parametros/principales: forma mínima
+    // exacta de compatibilidad, solo Administrador, con ambas
+    // fuentes nuevas activas, roles en su documento propio y
+    // respaldo verificable en servidor: manifiesto propio con
+    // creadoEnServidor (timestamp de servidor) de hace <=24 h y
+    // creadoEn posterior a ambas activaciones. Sin abrir edición
+    // general: cualquier otra forma sigue denegada.
+    function formaMinimaVaciado(data) {
+      return data.keys().hasOnly(['version','fuenteDatos',
+          'documentoVaciado','vaciadoEn','vaciadoPor','respaldoId',
+          'respaldoCreadoEn','multiproyectos','updatedAt'])
+        && data.keys().hasAll(['version','fuenteDatos',
+          'documentoVaciado','vaciadoEn','vaciadoPor','respaldoId',
+          'respaldoCreadoEn','multiproyectos','updatedAt'])
+        && data.get('version', 0) == 1
+        && data.get('fuenteDatos', '') == 'nueva'
+        && data.get('documentoVaciado', false) == true
+        && data.get('vaciadoEn', '') is string
+        && data.get('vaciadoEn', '').size() > 0
+        && data.get('vaciadoPor', '') == myEmail()
+        && data.get('updatedAt', '') is string
+        && data.get('updatedAt', '').size() > 0
+        && data.get('multiproyectos', {}) is map
+        && data.get('multiproyectos', {}).keys().hasOnly(['version',
+          'projects','programasCatalogo','licitaciones','activity',
+          'updatedAt'])
+        && data.get('multiproyectos', {}).keys().hasAll(['version',
+          'projects','programasCatalogo','licitaciones','activity',
+          'updatedAt'])
+        && data.get('multiproyectos', {}).get('version', 0) == 2
+        && data.get('multiproyectos', {}).get('projects', [1]) is list
+        && data.get('multiproyectos', {}).get('projects', [1]).size() == 0
+        && data.get('multiproyectos', {})
+             .get('programasCatalogo', [1]) is list
+        && data.get('multiproyectos', {})
+             .get('programasCatalogo', [1]).size() == 0
+        && data.get('multiproyectos', {})
+             .get('licitaciones', [1]) is list
+        && data.get('multiproyectos', {})
+             .get('licitaciones', [1]).size() == 0
+        && data.get('multiproyectos', {}).get('activity', [1]) is list
+        && data.get('multiproyectos', {}).get('activity', [1]).size() == 0
+        && data.get('multiproyectos', {}).get('updatedAt', '')
+             == data.get('updatedAt', '');
+    }
+    function respaldoVaciadoValido(data) {
+      return respaldoManifiestoValido(data.get('respaldoId', ''))
+        && get(/databases/$(database)/documents/respaldos/$(data.get('respaldoId', '')))
+             .data.get('creadoEn', '') == data.get('respaldoCreadoEn', '')
+        && get(/databases/$(database)/documents/respaldos/$(data.get('respaldoId', '')))
+             .data.get('creadoEnServidor', request.time)
+             is timestamp
+        && 'creadoEnServidor' in
+             get(/databases/$(database)/documents/respaldos/$(data.get('respaldoId', ''))).data
+        && get(/databases/$(database)/documents/respaldos/$(data.get('respaldoId', '')))
+             .data.creadoEnServidor <= request.time
+        && request.time - get(/databases/$(database)/documents/respaldos/$(data.get('respaldoId', '')))
+             .data.creadoEnServidor <= duration.value(24, 'h')
+        && portalConfig().get('activadoEn', '') is string
+        && portalConfig().get('activadoEn', '').size() > 0
+        && licConfig().get('activadoEn', '') is string
+        && licConfig().get('activadoEn', '').size() > 0
+        && data.get('respaldoCreadoEn', '')
+             > portalConfig().get('activadoEn', '')
+        && data.get('respaldoCreadoEn', '')
+             > licConfig().get('activadoEn', '');
+    }
+    function vaciadoControlado() {
+      return isAdmin() && portalFuenteNueva() && licFuenteNueva()
+        && rolesDocExists()
+        && resource.data.get('documentoVaciado', false) != true
+        && formaMinimaVaciado(request.resource.data)
+        && respaldoVaciadoValido(request.resource.data);
+    }
+
+    // Programas: roles es la lista real del portal
+    // (admin/supervisor/colaborador que lo ven). Admin siempre ve.
+    function validPrograma(data) {
+      return data.get('roles', []) is list
+        && data.get('roles', []).size() >= 1
+        && data.get('roles', []).size() <= 3;
+    }
+    function programaVisible(data) {
+      return isAdmin()
+        || (registered() && data.get('roles', []) is list
+            && role() in data.get('roles', []));
+    }
+    function programaGestionable(data) {
+      return validPrograma(data) && isAdmin();
+    }
+
+    match /parametros/principales {
+      // OJO: get entrega el documento completo (incluido el
+      // multiproyectos viejo); las reglas no pueden ocultar campos.
+      allow get: if registered();
+      allow list: if false;
+      allow create: if seedAdmin() && validUsersRoles(request.resource.data);
+      // usuariosRoles en el documento viejo solo se puede tocar antes
+      // de que exista configuracion/usuariosRoles, solo Administrador,
+      // sin cambiar el propio rol y conservando la cuenta principal.
+      allow update: if vaciadoControlado()
+        || (registered()
+        && licitacionesViejasSinCambio()
+        && multiproyectosViejoSinCambio()
+        && (!request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['usuariosRoles'])
+            || (!rolesDocExists() && !portalFuenteNueva() && isAdmin()
+                && validUsersRoles(request.resource.data)
+                && propioRolSinCambio(
+                     request.resource.data.get('usuariosRoles', {}),
+                     resource.data.get('usuariosRoles', {})))));
+      allow delete: if false;
+    }
+
+    match /cambios/{cambioId} {
+      allow get, list: if registered();
+      allow create: if registered() && request.resource.data.email == myEmail();
+      allow update, delete: if isAdmin();
+    }
+
+    match /respaldos/{respaldoId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /configuracion/licitaciones {
+      allow get: if registered();
+      allow list: if false;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+    match /configuracion/portal {
+      allow get: if registered();
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && validConfigPortal(request.resource.data);
+      allow delete: if false;
+    }
+    match /configuracion/privada {
+      allow get, create, update: if isAdmin();
+      allow list, delete: if false;
+    }
+    // Roles del portal (v50): documento propio. Lee cualquier
+    // registrado (nombres/roles para la pantalla); escribe solo
+    // Administrador, sin cambiar su propio rol, sin quitar/degradar
+    // la cuenta principal y sin dejar cero Administradores.
+    match /configuracion/usuariosRoles {
+      allow get: if registered();
+      allow list: if false;
+      allow create: if isAdmin()
+        && validUsersRoles(request.resource.data)
+        && request.resource.data.get('usuariosRoles', {})
+             .get(myEmail(), {}).get('role', '') == 'admin';
+      // La cuenta principal puede reparar un documento dañado
+      // (volver a quedar Administrador); nadie puede degradarla.
+      allow update: if validUsersRoles(request.resource.data)
+        && (seedAdmin()
+            || (isAdmin()
+                && propioRolSinCambio(
+                     request.resource.data.get('usuariosRoles', {}),
+                     resource.data.get('usuariosRoles', {}))));
+      allow delete: if false;
+    }
+
+    // Actividad del portal, paginable: list exige limit <= 100
+    // (orderBy + startAfter en el cliente). Crear solo lo propio;
+    // leer cualquier registrado. v51 APPEND-ONLY: update/delete
+    // false para todos (incl. Administrador/Supervisor/autor); una
+    // corrección es un evento nuevo, nunca editar el anterior.
+    match /actividad/{eventoId} {
+      allow get: if registered();
+      allow list: if registered() && request.query.limit <= 100;
+      allow create: if isSupervisor() || esPropio(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Alertas de uso: cada registrado crea las suyas; solo
+    // Administrador las lee, marca o borra.
+    match /alertasUso/{alertaId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin() && request.query.limit <= 100;
+      allow create: if esPropio(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // Programas del portal. Solo Administrador gestiona catálogo;
+    // cada rol lee solo programas cuyo roles lo incluye. Cliente
+    // no-admin consulta where roles array-contains su rol.
+    match /programas/{programaId} {
+      // get directo por rol; list solo con audienceEmails (consulta
+      // array-contains mi correo, demostrable) o Administrador.
+      allow get: if programaVisible(resource.data)
+        || (registered() && resource.data.get('audienceEmails', []) is list
+            && myEmail() in resource.data.get('audienceEmails', []));
+      // Sin registered() aquí: su get() impide demostrar la consulta.
+      // audienceEmails solo contiene correos con rol al sincronizar;
+      // el get directo sí exige rol vigente.
+      allow list: if isAdmin();
+      allow list: if signedIn()
+        && request.auth.token.email in resource.data.audienceEmails;
+      allow create: if programaGestionable(request.resource.data);
+      allow update: if isAdmin()
+        && programaVisible(resource.data)
+        && programaGestionable(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Proyectos (antes dentro de multiproyectos). Supervisor crea y
+    // edita proyecto/etapas; Colaborador, ya con fuente nueva, mueve
+    // pasos, comenta y agrega ligas propias; contenido solo lectura.
+    // Antes de activar la fuente nueva, Colaborador no escribe aquí
+    // para no divergir del documento viejo (Supervisor sí puede
+    // preparar/migrar).
+    match /proyectos/{proyectoId} {
+      allow get, list: if registered();
+      allow create: if isSupervisor();
+      allow update: if isSupervisor()
+        || (registered() && portalFuenteNueva()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['resumen','currentStageId','updatedAt']));
+      allow delete: if isAdmin();
+
+      match /etapas/{etapaId} {
+        allow get, list: if registered();
+        allow create, update: if isSupervisor();
+        allow delete: if isAdmin();
+      }
+      match /pasos/{pasoId} {
+        allow get, list: if registered();
+        allow create: if isSupervisor();
+        allow update: if isSupervisor()
+          || (registered() && portalFuenteNueva()
+                && request.resource.data.diff(resource.data)
+                     .affectedKeys().hasOnly([
+                       'value','owner','dueDate','done','doneBy','doneByEmail',
+                       'doneAt','table','updatedAt','eliminado']));
+        allow delete: if isAdmin();
+      }
+      match /comentarios/{comentarioId} {
+        allow get, list: if registered();
+        allow create: if isSupervisor()
+          || (portalFuenteNueva()
+              && registered()
+              && request.resource.data.authorEmail == myEmail());
+        allow update: if isSupervisor()
+          || (registered() && resource.data.authorEmail == myEmail());
+        allow delete: if isSupervisor()
+          || (registered() && resource.data.authorEmail == myEmail());
+      }
+      match /adjuntos/{adjuntoId} {
+        allow get, list: if registered();
+        // Metadata sin contenido. Colaborador solo crea/edita ligas
+        // propias (proveedor 'liga'); Supervisor/Administrador
+        // sincronizan también adjuntos de otros y de cualquier tipo.
+        allow create: if validAdjuntoMetadataProyecto(request.resource.data)
+          && metadataFirestoreNuevaPortal(request.resource.data)
+          && (isSupervisor()
+              || (registered() && portalFuenteNueva()
+                  && request.resource.data.get('proveedor', 'liga') == 'liga'
+                  && request.resource.data.get('authorEmail', '') == myEmail()));
+        allow update: if validAdjuntoMetadataProyecto(request.resource.data)
+          && (resource.data.get('proveedor', 'liga') == 'firestore'
+              || metadataFirestoreNuevaPortal(request.resource.data))
+          && (isSupervisor()
+              || (registered() && portalFuenteNueva()
+                  && resource.data.get('proveedor', 'liga') == 'liga'
+                  && request.resource.data.get('proveedor', 'liga') == 'liga'
+                  && resource.data.get('authorEmail', '') == myEmail()));
+        allow delete: if isSupervisor()
+          || (registered()
+              && resource.data.get('authorEmail', '') == myEmail());
+      }
+      match /adjuntosContenido/{adjuntoId} {
+        // Contenido embebido migrado, un registro por adjunto.
+        // Colaborador registrado puede ver/descargar (solo lectura);
+        // crear NUEVO solo migración admin antes de activar (v51);
+        // marcar eliminado/borrar el migrado: Supervisor/Admin.
+        allow get, list: if registered();
+        allow create: if creacionContenidoMigracionPortal(
+               request.resource.data)
+          && validAdjuntoContenidoProyecto(
+               request.resource.data, proyectoId, adjuntoId);
+        // Contenido inmutable: solo marcar eliminado/actualizado.
+        allow update: if isSupervisor()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['eliminado', 'actualizadoEn']);
+        allow delete: if isSupervisor();
+      }
+      match /historial/{eventoId} {
+        allow get, list: if registered();
+        allow create: if isSupervisor() || esPropio(request.resource.data);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /licitaciones/{licitacionId} {
+      allow get, list: if registered();
+      allow create: if isSupervisor();
+      allow update: if isSupervisor()
+        || (registered() && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['updatedAt']));
+      allow delete: if isAdmin();
+
+      match /etapas/{etapaId} {
+        allow get, list: if registered();
+        allow create, update: if isSupervisor();
+        allow delete: if isAdmin();
+      }
+      match /pasos/{pasoId} {
+        allow get, list: if registered();
+        allow create: if isSupervisor();
+        allow update: if isSupervisor()
+          || (registered() && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly([
+                  'value','owner','dueDate','done','doneBy','doneByEmail',
+                  'doneAt','table','updatedAt','eliminado']));
+        allow delete: if isAdmin();
+      }
+      match /comentarios/{comentarioId} {
+        allow get, list: if registered();
+        allow create: if registered()
+          && request.resource.data.authorEmail == myEmail();
+        allow update: if isSupervisor()
+          || (registered() && resource.data.authorEmail == myEmail());
+        allow delete: if isSupervisor()
+          || (registered() && resource.data.authorEmail == myEmail());
+      }
+      match /adjuntos/{adjuntoId} {
+        allow get, list: if registered();
+        // Metadata sin contenido. Supervisor/Administrador sincronizan
+        // también adjuntos de otros; Colaborador solo crea los suyos.
+        allow create: if validAdjuntoMetadata(request.resource.data)
+          && metadataFirestoreNuevaLic(request.resource.data)
+          && (isSupervisor()
+              || (registered()
+                  && request.resource.data.get('authorEmail', '') == myEmail()));
+        allow update: if validAdjuntoMetadata(request.resource.data)
+          && (resource.data.get('proveedor', 'liga') == 'firestore'
+              || metadataFirestoreNuevaLic(request.resource.data))
+          && (isSupervisor()
+              || (registered()
+                  && resource.data.get('authorEmail', '') == myEmail()));
+        allow delete: if isSupervisor()
+          || (registered()
+              && resource.data.get('authorEmail', '') == myEmail());
+      }
+      match /adjuntosContenido/{adjuntoId} {
+        // Contenido embebido migrado, un registro por adjunto.
+        // Colaborador registrado puede ver/descargar; no ve precios.
+        // Crear NUEVO solo migración admin antes de activar (v51);
+        // marcar/borrar el migrado: Supervisor/Admin o su autor.
+        allow get, list: if registered();
+        allow create: if validAdjuntoContenido(
+              request.resource.data, licitacionId, adjuntoId)
+          && creacionContenidoMigracionLic(request.resource.data);
+        // Contenido inmutable: solo marcar eliminado/actualizado.
+        allow update: if (isSupervisor()
+              || (registered()
+                  && resource.data.get('authorEmail', '') == myEmail()))
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['eliminado', 'actualizadoEn']);
+        allow delete: if isSupervisor()
+          || (registered()
+              && resource.data.get('authorEmail', '') == myEmail());
+      }
+      match /historial/{eventoId} {
+        allow get, list: if registered();
+        allow create: if registered();
+        allow update, delete: if false;
+      }
+    }
+
+    // Precios: nunca para Colaborador.
+    match /preciosLicitaciones/{licitacionId} {
+      allow get, list: if isSupervisor();
+      allow create, update: if isSupervisor();
+      allow delete: if isAdmin();
+    }
+
+    // Sin match comodín: cualquier otra colección queda denegada.
+  }
+}
