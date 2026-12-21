@@ -1,4 +1,6 @@
 rules_version = '2';
+// Fase 1 (Claude, rama fase-1-cargar-excel): + datosExcel e importaciones
+// dentro de licitaciones/{id}. Nada más cambia.
 // Fase 0b local v51. NO PUBLICAR sin revisión de Gael y matriz emulador en verde.
 // v51: actividad append-only; adjuntosContenido solo migración admin
 // antes de activar; vaciado controlado del documento anterior.
@@ -565,6 +567,23 @@ service cloud.firestore {
         allow delete: if isSupervisor()
           || (registered()
               && resource.data.get('authorEmail', '') == myEmail());
+      }
+      // Fase 1: datos del Excel de la IA en bloques por hoja (fechas,
+      // partidas, entregables, apartados...). Sin precios propios: esos
+      // van a preciosLicitaciones. Solo Supervisor/Administrador cargan.
+      match /datosExcel/{bloqueId} {
+        allow get, list: if registered();
+        allow create, update: if isSupervisor()
+          && request.resource.data.licitacionId == licitacionId;
+        allow delete: if isAdmin();
+      }
+      // Fase 1: una entrada por cada Excel cargado. Inmutable.
+      match /importaciones/{importacionId} {
+        allow get, list: if registered();
+        allow create: if isSupervisor()
+          && request.resource.data.licitacionId == licitacionId
+          && request.resource.data.cargadoPor == myEmail();
+        allow update, delete: if false;
       }
       match /historial/{eventoId} {
         allow get, list: if registered();
