@@ -2,7 +2,9 @@
    migración idempotente a Firestore y conteos. Sin Storage/Blaze.
    Adjuntos nuevos: solo liga. Embebidos previos: metadata en
    adjuntos/{id} y contenido aparte en adjuntosContenido/{id}.
-   storagePath queda reservado para activar Storage sin rehacer IDs. */
+   storagePath queda reservado para activar Storage sin rehacer IDs.
+   v51: contenido nuevo solo migración admin antes de activar, con
+   marca de migración + respaldo verificable en reglas. */
 (function(root,factory){
   var api=factory();
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
@@ -142,6 +144,116 @@ function defaultConfig(){
       avisoTotalBytesFuturoStorage:4*1024*1024*1024}
   };
 }
+
+var TEXT_SAVE_DELAY_MS=2800;
+var MAX_BATCH_WRITES=450;
+function licitacionResumen(item){
+  var etapas=0,pasos=0,completados=0,etapaActual="";
+  (item&&item.stages||[]).forEach(function(stage){
+    etapas++;var total=(stage.steps||[]).length;
+    var done=(stage.steps||[]).filter(function(x){return x.done;}).length;
+    pasos+=total;completados+=done;
+    if(!etapaActual&&(!total||done<total))etapaActual=stage.name||"";
+  });
+  return {etapas:etapas,pasos:pasos,completados:completados,
+    etapaActual:etapaActual||(pasos?"Todas las etapas completadas":"Sin pasos todavía")};
+}
+function createDebouncedSaver(delayMs,save,timers){
+  timers=timers||{setTimeout:setTimeout,clearTimeout:clearTimeout};
+  var timer=null,pending=false,lastArgs=null;
+  function run(){timer=null;if(!pending)return;pending=false;
+    var args=lastArgs||[];lastArgs=null;return save.apply(null,args);}
+  return {
+    schedule:function(){pending=true;lastArgs=Array.prototype.slice.call(arguments);
+      if(timer)timers.clearTimeout(timer);
+      timer=timers.setTimeout(run,delayMs);},
+    flush:function(){if(timer)timers.clearTimeout(timer);return run();},
+    cancel:function(){if(timer)timers.clearTimeout(timer);timer=null;pending=false;lastArgs=null;},
+    pending:function(){return pending;}
+  };
+}
+function hashString(text){
+  var h1=0x811c9dc5,h2=0x01000193;
+  for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193)>>>0;
+    h2=Math.imul(h2+c+i,0x85ebca6b)>>>0;}
+  return h1.toString(16).padStart(8,"0")+h2.toString(16).padStart(8,"0");
+}
+function normalizedForHash(data){
+  var copy=clone(data||{});
+  delete copy.migracionFase0;delete copy.respaldoId;
+  delete copy.migracionContenido;delete copy.origenMigracion;
+  delete copy.migradoEn;delete copy.migradoPor;
+  return copy;
+}
+function docHash(data){return hashString(stableStringify(normalizedForHash(data)));}
+function diffDocs(previousHashes,docs,knownPaths,opts){
+  opts=opts||{};previousHashes=previousHashes||{};
+  var present={},ops=[],nextHashes={};
+  (docs||[]).forEach(function(doc){
+    if(!doc||!doc.path)return;
+    present[doc.path]=true;
+    var hash=docHash(doc.data);nextHashes[doc.path]=hash;
+    if(previousHashes[doc.path]!==hash)
+      ops.push({type:"set",path:doc.path,data:clone(doc.data),
+        merge:opts.merge!==false,kind:doc.kind||""});
+  });
+  (knownPaths||Object.keys(previousHashes)).forEach(function(path){
+    if(present[path])return;
+    if(/\/adjuntosContenido\//.test(path))
+      ops.push({type:"delete",path:path,kind:"adjuntoContenido"});
+    else ops.push({type:"set",path:path,merge:true,kind:"eliminado",
+      data:{eliminado:true,actualizadoEn:opts.now||new Date().toISOString()}});
+  });
+  return {ops:ops,present:present,nextHashes:nextHashes};
+}
+async function writeOpsInBatches(adapter,ops,opts){
+  opts=opts||{};var max=Math.min(MAX_BATCH_WRITES,
+    Math.max(1,Number(opts.maxBatch)||MAX_BATCH_WRITES));
+  if(!adapter||typeof adapter.batchWrite!=="function")
+    throw new Error("Falta batchWrite; no se escribió documento por documento.");
+  var batches=0,written=0;
+  for(var i=0;i<(ops||[]).length;i+=max){
+    var chunk=ops.slice(i,i+max);
+    await adapter.batchWrite(chunk);batches++;written+=chunk.length;
+  }
+  return {batches:batches,written:written,individualWrites:0};
+}
+/* Carga Excel futura: recibe TODOS los documentos ya armados y los
+   escribe una sola vez en WriteBatch de <=450. Ojo: el lote reduce
+   viajes/atomicidad por chunk, NO el conteo Firestore: cada documento
+   del lote cuenta como una escritura. Sin persist por fila. */
+async function cargarExcelEnLotes(adapter,docs,opts){
+  var ops=(docs||[]).map(function(doc){
+    if(!doc||!doc.path||!isObj(doc.data))
+      throw new Error("Documento Excel inválido: falta ruta o datos.");
+    return {type:"set",path:doc.path,data:clone(doc.data),
+      merge:!(opts&&opts.merge===false),kind:doc.kind||"excel"};
+  });
+  var result=await writeOpsInBatches(adapter,ops,opts);
+  result.documentos=ops.length;
+  result.escriturasFirestore=ops.length;
+  return result;
+}
+function createScopedListenerManager(subscribe){
+  var currentKey="",unsubscribers=[];
+  function stop(){unsubscribers.forEach(function(u){try{u();}catch(e){}});
+    unsubscribers=[];currentKey="";}
+  return {
+    ensure:function(key,specs){
+      if(key===currentKey)return false;
+      stop();currentKey=key||"";
+      (specs||[]).forEach(function(spec){
+        var unsub=subscribe(spec);
+        if(typeof unsub==="function")unsubscribers.push(unsub);
+      });
+      return true;
+    },
+    stop:stop,
+    current:function(){return currentKey;},
+    active:function(){return unsubscribers.length;}
+  };
+}
 function planMigration(legacyState,opts){
   opts=opts||{};
   var now=opts.now||new Date().toISOString();
@@ -159,6 +271,7 @@ function planMigration(legacyState,opts){
     var rootData=clone(item);delete rootData.stages;
     rootData.id=licId;rootData.idAnterior=item.id||licId;
     rootData.orden=li;rootData.eliminado=false;
+    rootData.resumen=licitacionResumen(item);
     rootData.migracionFase0={origen:"parametros/principales.multiproyectos.licitaciones",
       migradoEn:now,migradoPor:actor};
     docs.push({path:"licitaciones/"+licId,data:rootData,kind:"licitacion"});
@@ -215,6 +328,10 @@ function planMigration(legacyState,opts){
             /* Reservado: al activar Storage se sube a esta misma ruta
                y solo cambia proveedor a "storage". */
             docData.storagePath=storagePath;
+            docData.migracionContenido=true;
+            docData.origenMigracion="parametros/principales";
+            docData.migradoEn=now;docData.migradoPor=actor;
+            docData.respaldoId=opts.backupId||"";
             docData.size=Number(doc.size)||Math.floor(file.data.length*3/4);
             delete docData.data;delete docData.src;delete docData.url;
             docs.push({path:contenidoRef,data:{
@@ -223,6 +340,9 @@ function planMigration(legacyState,opts){
               mime:file.mime,name:name,size:docData.size,
               authorEmail:String(doc.authorEmail||"").toLowerCase(),
               storagePath:storagePath,eliminado:false,
+              migracionContenido:true,
+              origenMigracion:"parametros/principales",
+              respaldoId:opts.backupId||"",
               migradoEn:now,migradoPor:actor},kind:"adjuntoContenido"});
           }else if(doc.contenidoRef||doc.proveedor==="firestore"){
             docData.proveedor="firestore";
@@ -312,13 +432,18 @@ async function makeBackup(mainData,opts){
   var id="respaldo-"+stamp+"-"+hash.slice(0,12);
   var counts=countsFromLicitaciones(
     mainData&&mainData.multiproyectos&&mainData.multiproyectos.licitaciones);
-  return {id:id,json:json,hash:hash,bytes:byteLength(json),counts:counts,
-    breakdown:oldDocumentBreakdown(mainData),archivoNombre:id+".json",
-    manifest:{id:id,documento:"parametros/principales",creadoEn:now,
+  var manifest={id:id,documento:"parametros/principales",creadoEn:now,
       creadoPor:opts.actor||"",hashSha256:hash,bytes:byteLength(json),
       conteos:counts,desgloseBytes:oldDocumentBreakdown(mainData),
       proveedorRespaldo:"descarga-local",archivoNombre:id+".json",
-      storageHabilitado:false}};
+      storageHabilitado:false};
+  if(opts.creadoEnServidor!==undefined)
+    manifest.creadoEnServidor=opts.creadoEnServidor;
+  if(opts.conteosNuevaFuente!==undefined)
+    manifest.conteosNuevaFuente=clone(opts.conteosNuevaFuente);
+  return {id:id,json:json,hash:hash,bytes:byteLength(json),counts:counts,
+    breakdown:oldDocumentBreakdown(mainData),archivoNombre:id+".json",
+    manifest:manifest};
 }
 /* Adaptador requerido: getDoc, setDoc, listCollection y
    downloadJson(name,json). El JSON se descarga a la computadora;
@@ -342,7 +467,16 @@ async function migrate(adapter,legacyState,opts){
     var existing=await adapter.getDoc(doc.path);
     if(existing&&!opts.force){skipped++;continue;}
     var data=clone(doc.data);
-    if(doc.kind==="licitacion")data.respaldoId=opts.backup.id;
+    if(doc.kind==="licitacion"||doc.kind==="configuracion")
+      data.respaldoId=opts.backup.id;
+    if(doc.kind==="adjuntoContenido"||
+        (doc.kind==="adjunto"&&data.proveedor==="firestore")){
+      data.migracionContenido=true;
+      data.origenMigracion="parametros/principales";
+      data.respaldoId=opts.backup.id;
+      if(!data.migradoPor)data.migradoPor=opts.actor||"";
+      if(!data.migradoEn)data.migradoEn=opts.now||new Date().toISOString();
+    }
     await adapter.setDoc(doc.path,data,{merge:false});written++;
   }
   var after=await readCounts(adapter);
@@ -405,5 +539,10 @@ return {clone:clone,canonical:canonical,stableStringify:stableStringify,
   createAndStoreBackup:createAndStoreBackup,migrate:migrate,
   readRecords:readRecords,readCounts:readCounts,
   activateNewSource:activateNewSource,HOLIDAYS:HOLIDAYS,
-  MAX_CONTENIDO_FIRESTORE_BYTES:MAX_CONTENIDO_FIRESTORE_BYTES};
+  MAX_CONTENIDO_FIRESTORE_BYTES:MAX_CONTENIDO_FIRESTORE_BYTES,
+  TEXT_SAVE_DELAY_MS:TEXT_SAVE_DELAY_MS,MAX_BATCH_WRITES:MAX_BATCH_WRITES,
+  licitacionResumen:licitacionResumen,createDebouncedSaver:createDebouncedSaver,
+  docHash:docHash,diffDocs:diffDocs,writeOpsInBatches:writeOpsInBatches,
+  cargarExcelEnLotes:cargarExcelEnLotes,
+  createScopedListenerManager:createScopedListenerManager};
 });
