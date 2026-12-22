@@ -319,5 +319,76 @@ await t("Proyecto borrado: el Administrador lo ve en Proyectos borrados y lo rec
   await pg.waitForFunction(()=>(state.projects||[]).some(p=>p.name==="Proyecto de IA"),null,{timeout:15000});
   await ctx.close();
 });
+/* ---------- Fase 2: Hoy, línea de tiempo y calendario ---------- */
+async function abrirConFecha(fecha,vp){
+  const ctx=await browser.newContext({viewport:vp||{width:1280,height:900},serviceWorkers:"block"});
+  await ctx.route(u=>!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(String(u)),r=>r.abort());
+  if(fecha)await ctx.addInitScript(f=>{try{localStorage.setItem("bcs-fecha-simulada",f);}catch(e){}},fecha);
+  return ctx;
+}
+async function esperarFechas(pg){
+  await pg.waitForFunction(()=>document.querySelector(".lic-hoy h3")&&!document.querySelector(".lic-hoy .lic-nota")?.textContent.includes("Cargando"),null,{timeout:15000});
+}
+await t("Fase 2: con fecha simulada 5/11/2026 la apertura dice 'Vence en 4 días', hoy marcado y etapa 4 en la línea",async()=>{
+  const ctx=await abrirConFecha("2026-11-05");const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await esperarFechas(pg);
+  const h=await pg.textContent(".lic-hoy h3");check(h==="Hoy es jueves 5 de noviembre de 2026",h);
+  check(/Fecha simulada/.test(await pg.textContent(".lic-simulada")),"aviso de fecha simulada");
+  const dia=await pg.$$eval(".lic-dia.hoy .lic-dia-num",e=>e.map(x=>x.textContent));
+  check(dia.length===1&&/^5/.test(dia[0]),"hoy en el calendario: "+dia);
+  const ap=await pg.$$eval(".lic-tag",e=>e.map(x=>x.getAttribute("title")).filter(t=>/^Apertura/.test(t)));
+  check(ap.length===1&&/Vence en 4 días/.test(ap[0]),"apertura: "+ap);
+  const apClase=await pg.$eval('.lic-tag[data-lic-ir-evento="APERTURA"]',e=>e.className);
+  check(/lic-semana/.test(apClase),"ámbar: "+apClase);
+  const actual=await pg.$$eval(".lic-tramos .lic-tramo-actual span",e=>e.map(x=>x.textContent));
+  check(actual.length===1&&/^4\. /.test(actual[0]),"tramo actual: "+actual);
+  const pts=await pg.$$eval(".lic-punto",e=>e.length);check(pts>=9,"puntos: "+pts);
+  /* Lo atrasado primero en la tarjeta de Hoy. */
+  const prim=await pg.$eval(".lic-hoy-item .lic-chip",e=>e.textContent);check(/Atrasado/.test(prim),"primero: "+prim);
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase2-escritorio.png",fullPage:false});
+  /* Tocar un punto muestra su detalle (fecha original tachada y cuántas veces se movió). */
+  await pg.click('.lic-punto[data-lic-linea-sel="OSD"]');
+  const det=await pg.textContent(".lic-evento-detalle");
+  check(/Se movió 5 veces/.test(det)&&/Fecha original/.test(det),"detalle OSD: "+det.slice(0,200));
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase2-detalle-osd.png"});
+  /* Tocar un renglón de Hoy abre su etapa. */
+  const etapa=await pg.$eval(".lic-hoy-item",e=>e.getAttribute("data-lic-ir"));
+  await pg.click(".lic-hoy-item");
+  await pg.waitForTimeout(400);
+  check(await pg.$eval("#lic-stage-"+etapa,e=>e.open),"no abrió la etapa "+etapa+" "+JSON.stringify(await pg.evaluate(e=>({abiertas:Object.keys(openStageIds).filter(k=>openStageIds[k]),hay:!!document.getElementById("lic-stage-"+e),view:view.name}),etapa)));
+  /* El acordeón muestra el vencimiento calculado con su palabra. */
+  const fila=await pg.$$eval(".step-state .state-line1",e=>e.map(x=>x.textContent).filter(t=>/vence/.test(t)));
+  check(fila.some(t=>/Atrasado|Vence|Faltan/.test(t)),"acordeón: "+fila.slice(0,3));
+  await (await pg.$(".lic-cal")).screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase2-calendario.png"});
+  /* Calendario en Lista y navegación. */
+  await pg.click('[data-lic-cal="lista"]');await pg.waitForSelector(".lic-agenda");
+  await pg.click('[data-lic-cal="next"]');
+  check(/Diciembre 2026/.test(await pg.textContent("#licCalTitulo")),"mes siguiente");
+  await pg.click('[data-lic-cal="hoy"]');
+  check(/Noviembre 2026/.test(await pg.textContent("#licCalTitulo")),"volver a hoy");
+  check(!pg.__errores.some(e=>/PAGEERROR/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
+await t("Fase 2 en celular: línea vertical y calendario en Lista",async()=>{
+  const ctx=await abrirConFecha("2026-11-05",{width:390,height:844});const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await esperarFechas(pg);
+  check(await pg.$eval(".lic-linea-v",e=>getComputedStyle(e).display!=="none"),"línea vertical visible");
+  check(await pg.$eval(".lic-linea-h",e=>getComputedStyle(e).display==="none"),"horizontal oculta");
+  check(await pg.$(".lic-agenda"),"calendario en Lista");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase2-celular.png",fullPage:true});
+  await ctx.close();
+});
+await t("Fase 2 sin fecha simulada: 'Hoy' es el día real en Tijuana",async()=>{
+  const ctx=await abrirConFecha("");const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await esperarFechas(pg);
+  const esperado=await pg.evaluate(()=>LicitacionesFechas.textoHoy(LicitacionesExcel.ahoraEnZona("America/Tijuana")));
+  check((await pg.textContent(".lic-hoy h3"))===esperado,"hoy");
+  check(!(await pg.$(".lic-simulada")),"sin aviso de simulada");
+  check(!(await pg.$(".lic-simular")),"el Colaborador no puede simular fecha");
+  await ctx.close();
+});
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);
