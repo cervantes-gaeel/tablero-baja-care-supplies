@@ -875,6 +875,12 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitaciones-empty h3{margin:0 0 6px;color:var(--navy);font-size:17px}
 .licitaciones-empty p{margin:0 auto 14px;max-width:560px}
 .licitacion-dialog{max-width:680px}
+/* v56: fallo visible de Licitaciones */
+.lic-fallo{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 16px;padding:12px 14px;border:1px solid #e3b4ae;border-left:4px solid #b42318;border-radius:4px;background:#fff5f4;color:#7a1a12}
+.lic-fallo b{display:block;font-size:15px}
+.lic-fallo p{margin:4px 0 0;font-size:14px;color:#7a1a12}
+.lic-fallo small{display:block;margin-top:6px;font-size:12.5px;color:#8a4b45}
+.lic-fallo button{min-height:44px}
 /* Fase 1: Cargar Excel de la IA */
 .licitaciones-head-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .licitaciones-head-actions button{min-height:44px}
@@ -1666,9 +1672,15 @@ function migrateProyectoIA(stateObj){
 
 /* ===== Estado y guardado ===== */
 var LS_KEY="bcs_multiproyectos_v2";
-var state,migrationDirty=false;
+var state,migrationDirty=false,estadoLocalReintentar=false;
+/* v56: esta línea corre antes de que existan constantes que
+   ensureStateShape usa (LICITACION_ESTADOS, etc.; "var" vale undefined
+   hasta su línea). Antes, cualquier copia local con licitaciones fallaba
+   aquí y se descartaba entera, incluidos cambios sin sincronizar. Ahora,
+   si falla, se usa la semilla solo un momento y se reintenta al final del
+   script (antes de DOMContentLoaded), con todo ya definido. */
 try{state=ensureStateShape(loadLocal()||seedState());migrationDirty=migrateProyectoIA(state);}
-catch(e){console.error("[BCS] Estado local ilegible, se usa semilla:",e);state=ensureStateShape(seedState());}
+catch(e){estadoLocalReintentar=true;state=ensureStateShape(seedState());}
 if(migrationDirty){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 var currentUser=null, db=null, paramRef=null, rolesRef=null, rolesUnsubscribe=null, rolesDocExists=false;
 var view={name:"portal",projectId:null,stepId:null,licitacionId:null};
@@ -3762,7 +3774,12 @@ function applyRemoteUsersRoles(raw){
     var email=String(currentUser.email||"").trim().toLowerCase();
     if(!hasAccess(email)){handleAccessRevoked();return changed;}
     var newRole=roleForEmail(email);
-    if(newRole!==currentRole){currentRole=newRole;changed=true;}
+    if(newRole!==currentRole){
+      var rolAnterior=currentRole;currentRole=newRole;changed=true;
+      /* v56: con otro rol, las escuchas de Licitaciones se abren de nuevo
+         (y se borra un fallo de permiso anterior) sin recargar. */
+      if(rolAnterior&&licitacionesFuenteNueva)setTimeout(function(){licReintentar(false);},0);
+    }
     updateUserHeader();
     if(firstSnapshotDone&&!equalUsersRoles(usersRoles,remote)&&currentRole==="admin")
       persistUsersRoles(null);
@@ -4578,9 +4595,94 @@ function stopLicitacionesListeners(){
   if(licitacionesListenerManager)licitacionesListenerManager.stop();
   licitacionesDetailRecords=null;licitacionesPendingDetail=null;
 }
-function licListenerError(e){
-  console.error("[Fase0] listener licitaciones",e&&e.code);
+/* v56: un fallo de Licitaciones ya no se traga en consola. Se guarda
+   en licFallo, se detienen las escuchas (para que "Reintentar" las abra
+   de nuevo) y la pantalla lo dice en español sencillo:
+   - lectura: Firestore negó o no pudo leer (código y ruta para soporte);
+   - mostrar: llegaron los datos pero falló al armarlos en pantalla;
+   - tarda: a los 15 s todavía falta una parte (no se detiene nada).
+   Fallos de red se reintentan solos (5 s, 15 s, 45 s); los de permiso no,
+   porque repetir no los arregla: se ofrece "Reintentar". */
+var licFallo=null,licReintentoTimer=null,licReintentosAuto=0,licCargaTimer=null;
+var LIC_ESPERA_MS=15000,LIC_REINTENTOS_AUTO=[5000,15000,45000];
+function licVistaActiva(){
+  return view.name==="portal"||view.name==="licitaciones"||view.name==="licitacion";
 }
+function licReportarFallo(tipo,err,ruta){
+  var codigo=(err&&err.code)||"";
+  console.error("[v56] Licitaciones "+tipo+" "+(ruta||"")+" "+codigo,err);
+  licFallo={tipo:tipo,codigo:String(codigo).slice(0,60),ruta:String(ruta||"").slice(0,160),
+    mensaje:String((err&&err.message)||err||"").slice(0,200)};
+  clearTimeout(licCargaTimer);licCargaTimer=null;
+  if(licitacionesListenerManager)licitacionesListenerManager.stop();
+  licitacionesDetailRecords=null;
+  clearTimeout(licReintentoTimer);licReintentoTimer=null;
+  var transitorio=tipo==="lectura"&&["unavailable","deadline-exceeded","internal",
+    "aborted","cancelled","unknown"].indexOf(codigo)>=0;
+  if(transitorio&&licReintentosAuto<LIC_REINTENTOS_AUTO.length){
+    licReintentoTimer=setTimeout(function(){licReintentoTimer=null;licReintentar(true);},
+      LIC_REINTENTOS_AUTO[licReintentosAuto++]);
+  }
+  if(licVistaActiva()&&!isEditingDraft())render();
+}
+function licListenerError(e,ruta){licReportarFallo("lectura",e,ruta);}
+function licReintentar(automatico){
+  if(!automatico)licReintentosAuto=0;
+  clearTimeout(licReintentoTimer);licReintentoTimer=null;
+  clearTimeout(licCargaTimer);licCargaTimer=null;
+  licFallo=null;
+  stopLicitacionesListeners();
+  if(!licitacionesFuenteNueva&&db&&currentUser){
+    checkLicitacionesSource(sessionToken);
+  }else ensureLicitacionesListeners();
+  if(licVistaActiva()&&!isEditingDraft())render();
+}
+function licEsperarCarga(clave,faltan){
+  clearTimeout(licCargaTimer);
+  licCargaTimer=setTimeout(function(){
+    licCargaTimer=null;
+    if(!licitacionesListenerManager||licitacionesListenerManager.current()!==clave)return;
+    var pendientes=faltan();
+    if(!pendientes.length)return;
+    licFallo={tipo:"tarda",codigo:"",ruta:pendientes.join(", "),mensaje:""};
+    if(licVistaActiva()&&!isEditingDraft())render();
+  },LIC_ESPERA_MS);
+}
+function licCargaCompleta(){
+  clearTimeout(licCargaTimer);licCargaTimer=null;
+  licReintentosAuto=0;
+  if(licFallo&&licFallo.tipo==="tarda")licFallo=null;
+}
+var LIC_PARTES={root:"datos de la licitación",etapas:"etapas",pasos:"pasos",
+  comentarios:"comentarios",adjuntos:"adjuntos",roots:"lista de licitaciones",
+  config:"configuración de Licitaciones"};
+function licFalloHtml(){
+  if(!licFallo)return "";
+  var f=licFallo,titulo,texto;
+  if(f.tipo==="tarda"){
+    titulo="Está tardando en cargar";
+    texto="Todavía falta: "+f.ruta.split(", ").map(function(k){return LIC_PARTES[k]||k;}).join(", ")
+      +". Revisa tu internet y vuelve a intentar.";
+  }else if(f.tipo==="mostrar"){
+    titulo="Las licitaciones llegaron, pero no se pudieron mostrar";
+    texto="Vuelve a intentar. Si sigue igual, avísale al Administrador con el detalle de abajo.";
+  }else if(f.codigo==="permission-denied"){
+    titulo="Esta cuenta no tiene permiso para ver las licitaciones";
+    texto="Si te acaban de cambiar el rol, espera un momento y vuelve a intentar. Si sigue igual, avísale al Administrador con el detalle de abajo.";
+  }else{
+    titulo="No se pudieron cargar las licitaciones";
+    texto=licReintentoTimer?"Revisa tu internet. Se vuelve a intentar solo en unos segundos."
+      :"Revisa tu internet y vuelve a intentar.";
+  }
+  var detalle=[f.codigo,f.tipo!=="tarda"?f.ruta:""].filter(Boolean).join(" · ");
+  return '<div class="lic-fallo" role="alert"><div><b>'+esc(titulo)+'</b><p>'+esc(texto)+'</p>'
+    +(detalle?'<small>Detalle para soporte: '+esc(detalle)+'</small>':'')+'</div>'
+    +'<button type="button" class="btn-main" data-lic-reintentar>Reintentar</button></div>';
+}
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest&&e.target.closest("[data-lic-reintentar]");
+  if(b){e.preventDefault();licReintentar(false);}
+});
 
 var rootSummaryRepairTried={};
 function resumenRaizValido(root){
@@ -4654,6 +4756,7 @@ function applyLicDetailRecords(){
   var rec=licitacionesDetailRecords;
   if(!rec||!rec.received.root||!rec.received.etapas||!rec.received.pasos
       ||!rec.received.comentarios||!rec.received.adjuntos)return;
+  licCargaCompleta();
   if(isEditingDraft()&&view.name==="licitacion"){
     licitacionesPendingDetail=cloneJSON(rec);return;
   }
@@ -4692,17 +4795,23 @@ function ensureLicitacionesListeners(){
   if(!licitacionesFuenteNueva||!db||!currentUser||accessRevoked){
     stopLicitacionesListeners();return;
   }
+  if(licFallo&&licFallo.tipo!=="tarda")return;
   if(!licitacionesListenerManager){
     licitacionesListenerManager=
       LicitacionesFase0.createScopedListenerManager(function(spec){
         var ref=spec.type==="doc"?db.doc(spec.path):db.collection(spec.path);
-        return ref.onSnapshot(spec.onNext,licListenerError);
+        return ref.onSnapshot(function(snap){
+          try{spec.onNext(snap);}
+          catch(err){licReportarFallo("mostrar",err,spec.path);}
+        },function(err){licListenerError(err,spec.path);});
       });
   }
   if(view.name==="portal"||view.name==="licitaciones"){
     licitacionesDetailRecords=null;
-    licitacionesListenerManager.ensure("roots",[{
-      type:"collection",path:"licitaciones",onNext:applyLicRootSnapshot}]);
+    if(licitacionesListenerManager.ensure("roots",[{
+        type:"collection",path:"licitaciones",onNext:function(snap){
+          applyLicRootSnapshot(snap);licCargaCompleta();}}]))
+      licEsperarCarga("roots",function(){return ["roots"];});
     return;
   }
   if(view.name==="licitacion"&&view.licitacionId){
@@ -4735,6 +4844,12 @@ function ensureLicitacionesListeners(){
           applyLicDetailRecords();
         }};
     }
+    licEsperarCarga(key,function(){
+      var r=licitacionesDetailRecords;
+      if(!r||r.docId!==docId)return [];
+      return ["root","etapas","pasos","comentarios","adjuntos"].filter(function(k){
+        return !r.received[k];});
+    });
     licitacionesListenerManager.ensure(key,[
       {type:"doc",path:"licitaciones/"+docId,onNext:function(snap){
         if(!licitacionesDetailRecords
@@ -4772,6 +4887,7 @@ async function checkLicitacionesSource(token){
     }
   }catch(e){
     console.error("[Fase0] fuente nueva no disponible",e&&e.code);
+    if(token===sessionToken)licReportarFallo("lectura",e,"configuracion/licitaciones");
   }
 }
 function scheduleLicitacionesNuevaSync(){
@@ -4836,6 +4952,24 @@ async function syncLicitacionesNueva(){
       var item=(state.licitaciones||[]).filter(function(x){
         return licDocIdForItem(x)===m[1];})[0];
       return !!(item&&(detailIds[item.id]||!licitacionesRootData[m[1]]));
+    });
+    /* v56: _docId es solo de memoria, no se guarda. Y quien no es
+       Supervisor/Administrador (Colaborador) solo puede cambiar en la raíz
+       resumen, etapa actual y fecha (igual que en Proyectos): se parte de
+       la raíz guardada y solo se cambian esos tres campos; si no hay raíz
+       guardada, no la crea. Antes el lote mandaba la raíz completa, las
+       reglas lo negaban y la palomita del Colaborador no se guardaba. */
+    var puedeRaizCompleta=canManageLicitaciones();
+    docs=docs.filter(function(d){
+      if(d.kind!=="licitacion")return true;
+      delete d.data._docId;
+      if(puedeRaizCompleta)return true;
+      var guardada=licitacionesRootData[d.path.split("/")[1]];
+      if(!guardada)return false;
+      var limitada=cloneJSON(guardada);
+      ["resumen","currentStageId","updatedAt"].forEach(function(k){
+        if(d.data[k]!==undefined)limitada[k]=d.data[k];});
+      d.data=limitada;return true;
     });
     var diff=LicitacionesFase0.diffDocs(
       licitacionesKnownHashes,docs,knownPaths,{merge:true});
@@ -7082,7 +7216,7 @@ function renderLicitaciones(el){
     +(canManage?'<div class="licitaciones-head-actions">'
       +'<button type="button" class="btn-soft" id="btnNewLicitacion">Crear sin Excel</button>'
       +'<button type="button" class="btn-main" id="btnCargaExcel">Cargar Excel de la IA</button></div>':'')
-    +'</div>'
+    +'</div>'+licFalloHtml()
     +'<div class="licitaciones-tools">'
     +'<div><label for="licitacionesSearch">Buscar</label>'
     +'<input id="licitacionesSearch" type="search" autocomplete="off" placeholder="Institución, número, objeto o responsable" value="'+esc(licitacionesSearch)+'"></div>'
@@ -7097,7 +7231,9 @@ function renderLicitaciones(el){
       ?'<button type="button" class="btn-soft" id="btnClearLicitacionesFilters">Limpiar filtros</button>'
       :'<span></span>')
     +'</div>';
-  if(!all.length){
+  if(!all.length&&licFallo&&licFallo.tipo!=="tarda"){
+    /* v56: con un fallo de lectura no se afirma que no haya licitaciones. */
+  }else if(!all.length){
     html+='<div class="licitaciones-empty"><h3>Todavía no hay licitaciones registradas</h3>'
       +'<p>Carga el Excel que llenó la IA con la convocatoria: el portal arma las etapas, los pasos y los apartados de Compras MX.</p>'
       +(canManage?'<div class="licitaciones-head-actions"><button type="button" class="btn-main" data-carga-excel>Cargar Excel de la IA</button>'
@@ -7361,6 +7497,7 @@ function renderLicitacionDetail(el,item){
   var html=breadcrumbHtml([{label:"Inicio",view:"portal"},
       {label:"Licitaciones",view:"licitaciones"},{label:licitacionLabel(item)}])
     +'<div class="back-row"><button type="button" class="btn-back" id="btnBackLicitaciones">← Licitaciones</button></div>'
+    +licFalloHtml()
     +'<section class="project-head licitacion-head"><div class="project-head-top">'
     +'<div class="licitacion-head-mark" aria-hidden="true">LI</div>'
     +'<div class="project-head-text"><h2>'+esc(item.institucion||"Institución sin registrar")+'</h2>'
@@ -8122,7 +8259,8 @@ function renderPortal(el){
     +'<p class="portal-date">'+esc(portalTodayText())+'</p>'
     +'<h2>'+(greet?'Hola, '+esc(greet):'Hola')+'</h2>'
     +'<p class="view-sub">Esto es lo que está en curso hoy.</p></div>'
-    +(!firstSnapshotDone?'<p class="portal-loading">Cargando datos del equipo…</p>':'');
+    +(!firstSnapshotDone?'<p class="portal-loading">Cargando datos del equipo…</p>':'')
+    +licFalloHtml();
   if(canProjects){
     html+='<div class="portal-stats">'
       +'<div class="portal-stat"><span>Proyectos activos</span><b class="num">'+ps.active+'</b>'
@@ -8153,7 +8291,8 @@ function renderPortal(el){
           :'Sin apertura próxima')+'</span></span>';
       detail='<span class="service-detail">'+(ls.next
         ?'Siguiente: '+esc(licitacionLabel(ls.next))
-        :(ls.total?'Sin aperturas próximas registradas':'Todavía no hay licitaciones registradas'))
+        :(ls.total?'Sin aperturas próximas registradas'
+          :(licFallo&&licFallo.tipo!=="tarda"?'No se pudieron cargar las licitaciones':'Todavía no hay licitaciones registradas')))
         +(ls.overdue?' · '+ls.overdue+(ls.overdue===1?' vencida':' vencidas'):'')+'</span>';
     }
     var mark=svc.id==="proyectos"
@@ -10050,6 +10189,19 @@ function init(){
         });
       });
     });
+}
+/* v56: reintento del estado local con todas las constantes definidas. */
+if(estadoLocalReintentar){
+  estadoLocalReintentar=false;
+  try{
+    var estadoLocalGuardado=loadLocal();
+    if(estadoLocalGuardado){
+      state=ensureStateShape(estadoLocalGuardado);
+      if(migrateProyectoIA(state)){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+      initialLocalState=cloneJSON(state);
+    }
+  }catch(e){console.error("[BCS] Estado local ilegible, se usa semilla:",e);}
+  if(!baseState)baseState=loadPersistedBaseState();
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>

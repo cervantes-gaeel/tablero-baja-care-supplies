@@ -1,0 +1,232 @@
+/* Prueba de cliente (página real + emuladores de Firestore y Auth).
+   Uso:  cd pruebas && npm install && CHROME=/ruta/a/chrome npm run test:cliente
+   Requiere Java (emuladores) y un Chrome/Chromium instalado.
+   - Siembra como producción: fuentes nuevas activas y la T-129 cargada.
+   - Colaborador: ve la licitación en Inicio y en la lista, abre el
+     detalle (94 pasos), marca un paso, sin botón de carga, sin Excel
+     original ni precios.
+   - Supervisor al que le bajan el rol a Colaborador en plena sesión y
+     luego "recarga": sigue viendo y abriendo la licitación.
+   - Permiso negado (reglas de prueba que lo niegan): la pantalla lo dice
+     y "Reintentar" la recupera; nada de 0 silencioso ni "Cargando…".
+   - La copia local con licitaciones ya no se descarta al recargar.
+   Nada toca producción: el proyecto es demo-fase1 y la página se
+   sirve aquí mismo con useEmulator inyectado. */
+import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
+import {doc,setDoc,getDoc,writeBatch} from "firebase/firestore";
+import {chromium} from "playwright-core";
+import fs from "fs";import path from "path";import http from "http";import crypto from "crypto";
+import {createRequire} from "module";
+const require=createRequire(import.meta.url);
+const REPO=path.resolve(path.dirname(new URL(import.meta.url).pathname),"..");
+const LX=require(REPO+"/licitaciones-excel.js"),F0=require(REPO+"/licitaciones-fase0.js");
+const ExcelJS=require("exceljs");
+const PROYECTO="demo-fase1",LIC="lic-LA-50-GYR-050GYR003-T-129-2026",CLAVE="prueba123";
+const REGLAS=fs.readFileSync(REPO+"/firestore.rules","utf8");
+const ROLES={"cervantes.gaeel@gmail.com":{role:"admin",name:"Gael"},
+  "sup@bajacs.com":{role:"supervisor",name:"Sup"},"col@bajacs.com":{role:"colaborador",name:"Colaboradora"}};
+
+let ok=0,bad=0;
+async function t(n,f){try{await f();ok++;console.log("  ✓ "+n);}
+  catch(e){bad++;console.log("  ✗ "+n+"\n    "+(e&&e.message||e));}}
+function check(c,m){if(!c)throw new Error(m);}
+
+/* --- servidor de la página con useEmulator inyectado --- */
+const tipos={".html":"text/html; charset=utf-8",".js":"text/javascript",".json":"application/json",
+  ".css":"text/css",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml",".webp":"image/webp"};
+const server=http.createServer((req,res)=>{
+  let p=decodeURIComponent(req.url.split("?")[0]);if(p==="/")p="/index.html";
+  const f=path.join(REPO,p);
+  if(!f.startsWith(REPO)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
+  let body=fs.readFileSync(f);
+  if(p==="/index.html"){
+    let s=body.toString("utf8");
+    s=s.replace("firebase.initializeApp(FIREBASE_CONFIG);",
+      "FIREBASE_CONFIG=Object.assign({},FIREBASE_CONFIG,{projectId:'"+PROYECTO+"'});firebase.initializeApp(FIREBASE_CONFIG);");
+    s=s.replace("  var auth=firebase.auth();\n  db=firebase.firestore();",
+      "  var auth=firebase.auth();auth.useEmulator('http://127.0.0.1:9099');\n  db=firebase.firestore();db.useEmulator('127.0.0.1',8080);");
+    if(s.indexOf("db.useEmulator")<0)throw new Error("No se pudo inyectar useEmulator en index.html");
+    body=Buffer.from(s);
+  }
+  res.writeHead(200,{"content-type":tipos[path.extname(f)]||"application/octet-stream","cache-control":"no-store"});
+  res.end(body);
+});
+await new Promise(r=>server.listen(8766,"127.0.0.1",r));
+const URL_APP="http://127.0.0.1:8766/index.html";
+
+/* --- emulador: sembrar, roles, reglas --- */
+const env=await initializeTestEnvironment({projectId:PROYECTO,
+  firestore:{rules:REGLAS,host:"127.0.0.1",port:8080}});
+async function sinReglas(fn){await env.withSecurityRulesDisabled(async ctx=>fn(ctx.firestore()));}
+async function ponerRol(email,rol){
+  const r=JSON.parse(JSON.stringify(ROLES));r[email]={role:rol,name:r[email].name};
+  await sinReglas(f=>setDoc(doc(f,"configuracion/usuariosRoles"),{usuariosRoles:r}));
+}
+async function cargarReglas(texto){
+  const r=await fetch("http://127.0.0.1:8080/emulator/v1/projects/"+PROYECTO+":securityRules",
+    {method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({rules:{files:[{name:"firestore.rules",content:texto}]}})});
+  if(!r.ok)throw new Error("no se cargaron reglas: "+r.status+" "+await r.text());
+}
+async function crearUsuario(email){
+  await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake",
+    {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password:CLAVE})});
+}
+await sinReglas(async f=>{
+  await setDoc(doc(f,"configuracion/usuariosRoles"),{usuariosRoles:ROLES});
+  await setDoc(doc(f,"configuracion/licitaciones"),{fuenteDatos:"nueva",viejoLicitacionesBloqueado:true,ivaPorDefecto:0.08});
+  await setDoc(doc(f,"configuracion/portal"),{fuenteDatos:"nueva",viejoMultiproyectosBloqueado:true});
+  await setDoc(doc(f,"parametros/principales"),{usuariosRoles:ROLES,
+    multiproyectos:{projects:[],licitaciones:[],activity:[],programasCatalogo:[]}});
+  const html=fs.readFileSync(REPO+"/index.html","utf8");const ini=html.indexOf("var LICITACION_DEFAULT_STAGES=");
+  const ETAPAS=new Function(html.slice(ini,html.indexOf("];",ini)+2).replace("var LICITACION_DEFAULT_STAGES=","return "))();
+  const buf=fs.readFileSync(REPO+"/pruebas/datos/T-129_plantilla_1.3.xlsx");
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);
+  const l=LX.leerPlantilla(LX.normalizarLibro(wb));
+  const c=LX.armarCarga(l.datos,{etapasBase:ETAPAS,actor:"sup@bajacs.com",now:new Date().toISOString(),
+    noEncontrados:l.noEncontrados,archivoBase64:buf.toString("base64"),
+    archivo:{nombre:"T-129.xlsx",tamano:buf.length,sha256:crypto.createHash("sha256").update(buf).digest("hex")}});
+  const docs=LX.documentosFirestore(c,F0.planMigration,F0.licitacionResumen,{actor:"sup@bajacs.com"});
+  const b=writeBatch(f);docs.forEach(d=>b.set(doc(f,d.path),d.data));await b.commit();
+});
+for(const e of ["col@bajacs.com","sup@bajacs.com"])await crearUsuario(e);
+
+/* --- navegador --- */
+const browser=await chromium.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome",
+  args:["--no-sandbox","--proxy-bypass-list=127.0.0.1;localhost;<-loopback>",
+    "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults"]});
+async function abrir(ctx,ruta){
+  const pg=await ctx.newPage();pg.__errores=[];
+  pg.on("console",m=>{if(m.type()==="error")pg.__errores.push(m.text());});
+  pg.on("pageerror",e=>pg.__errores.push("PAGEERROR "+e.message));
+  await pg.goto(URL_APP+(ruta||""));
+  await pg.waitForFunction(()=>window.firebase&&window.__bcsInitStarted,null,{timeout:20000});
+  return pg;
+}
+async function entrar(pg,email){
+  await pg.evaluate(([e,c])=>firebase.auth().signInWithEmailAndPassword(e,c),[email,CLAVE]);
+  await pg.waitForFunction(()=>window.currentUser&&window.currentRole&&window.firstSnapshotDone,null,{timeout:20000});
+}
+async function ir(pg,hash){await pg.evaluate(h=>{location.hash=h;},hash);}
+async function esperarLista(pg,n){
+  await pg.waitForFunction(n=>view.name==="licitaciones"&&(state.licitaciones||[]).length===n
+    &&!!document.querySelector(".view-title"),n,{timeout:15000});
+}
+async function esperarDetalle(pg){
+  await pg.waitForFunction(()=>{const it=findLicitacion(view.licitacionId);
+    return view.name==="licitacion"&&it&&it.stages.length===6
+      &&document.querySelector(".project-head-text h2")
+      &&document.querySelector(".project-head-text h2").textContent.indexOf("Cargando")<0;},null,{timeout:15000});
+}
+const ctxNuevo=()=>browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+
+await t("Colaborador: Inicio y lista muestran la licitación; sin botón de carga",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");
+  await entrar(pg,"col@bajacs.com");
+  check(await pg.evaluate(()=>currentRole)==="colaborador","rol");
+  await pg.waitForFunction(()=>(state.licitaciones||[]).length===1,null,{timeout:15000});
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  const sub=await pg.textContent(".view-sub");check(/^1 licitación/.test(sub),"subtítulo: "+sub);
+  check(!(await pg.$("#btnCargaExcel")),"no debe ver Cargar Excel");
+  check(!(await pg.$("#btnNewLicitacion")),"no debe ver Crear sin Excel");
+  check(!(await pg.$(".lic-fallo")),"sin aviso de fallo");
+  await ctx.close();
+});
+await t("Colaborador: abre el detalle, marca un paso; sin Excel original ni precios",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  const pasos=await pg.evaluate(()=>findLicitacion(view.licitacionId).stages.reduce((n,s)=>n+s.steps.length,0));
+  check(pasos===94,"pasos "+pasos);
+  check(!(await pg.$('[data-lic-action="excel-original"]')),"no debe ver Descargar el Excel original");
+  check(!(await pg.$('[data-lic-action="edit"]')),"no debe ver Editar licitación");
+  const pasoId=await pg.evaluate(()=>{
+    const b=document.querySelector("[data-lic-step-complete]");
+    const li=b&&b.closest("[data-lic-step]");
+    const id=li&&li.getAttribute("data-lic-step");
+    b.click();return id;});
+  check(pasoId,"no se encontró el paso a marcar");
+  await pg.waitForTimeout(500);
+  const dlg=await pg.$("#appDialogOverlay:not(.hidden) .btn-main, .app-dialog-overlay:not(.hidden) .btn-main");
+  if(dlg)await dlg.click();
+  let hecho=false;
+  for(let i=0;i<20&&!hecho;i++){
+    await pg.waitForTimeout(500);
+    await sinReglas(async f=>{const s=await getDoc(doc(f,"licitaciones/"+LIC+"/pasos/"+pasoId));
+      hecho=s.exists()&&s.data().done===true;});
+  }
+  check(hecho,"el paso "+pasoId+" no quedó marcado en Firestore");
+  check(!pg.__errores.some(e=>/permission-denied|PAGEERROR/.test(e)),"errores: "+pg.__errores.join(" | "));
+  await ctx.close();
+});
+await t("Supervisor al que bajan a Colaborador en la sesión, y luego recarga: sigue viendo y abriendo",async()=>{
+  await ponerRol("sup@bajacs.com","supervisor");
+  const ctx=await ctxNuevo();let pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"sup@bajacs.com");
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  check(await pg.$("#btnCargaExcel"),"Supervisor sí ve Cargar Excel");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  await ponerRol("sup@bajacs.com","colaborador");
+  await pg.waitForFunction(()=>currentRole==="colaborador",null,{timeout:15000});
+  await esperarDetalle(pg);
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  check(!(await pg.$("#btnCargaExcel")),"ya no debe ver Cargar Excel");
+  await pg.close();
+  pg=await abrir(ctx,"#/licitaciones");   /* recargar = página nueva, misma sesión y caché local */
+  await pg.waitForFunction(()=>window.currentUser&&window.firstSnapshotDone,null,{timeout:20000});
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  check(!pg.__errores.some(e=>/Estado local ilegible/.test(e)),"la copia local se descartó: "+pg.__errores.join(" | "));
+  await ctx.close();await ponerRol("sup@bajacs.com","supervisor");
+});
+const negarLista=REGLAS.replace("match /licitaciones/{licitacionId} {\n      allow get, list: if registered();",
+  "match /licitaciones/{licitacionId} {\n      allow get, list: if isSupervisor();");
+const iLic=REGLAS.indexOf("match /licitaciones/{licitacionId} {");
+const negarPasos=REGLAS.slice(0,iLic)+REGLAS.slice(iLic).replace(
+  "match /pasos/{pasoId} {\n        allow get, list: if registered();",
+  "match /pasos/{pasoId} {\n        allow get, list: if isSupervisor();");
+async function avisoDe(pg,donde){
+  try{await pg.waitForSelector(".lic-fallo",{timeout:15000});}
+  catch(e){throw new Error("sin aviso en "+donde+": "+JSON.stringify(await pg.evaluate(()=>({fallo:licFallo,
+    n:state.licitaciones.length,view:view.name})))+" "+pg.__errores.slice(-3).join(" | "));}
+  return pg.textContent(".lic-fallo");
+}
+await t("Lista negada: lo dice (no un 0 silencioso) y Reintentar la recupera",async()=>{
+  check(negarLista!==REGLAS,"no se armaron las reglas de prueba");
+  await cargarReglas(negarLista);
+  try{
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitaciones");
+    await entrar(pg,"col@bajacs.com");
+    await ir(pg,"#/licitaciones");
+    const txt=await avisoDe(pg,"la lista");
+    check(/no tiene permiso/.test(txt)&&/permission-denied · licitaciones/.test(txt),"aviso: "+txt);
+    await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fallo-lista.png"});
+    await ir(pg,"#/");
+    await avisoDe(pg,"Inicio");
+    await cargarReglas(REGLAS);
+    await pg.click("[data-lic-reintentar]");
+    await pg.waitForFunction(()=>(state.licitaciones||[]).length===1&&!licFallo,null,{timeout:15000});
+    await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+    check(!(await pg.$(".lic-fallo")),"el aviso debe desaparecer tras reintentar");
+    await ctx.close();
+  }finally{await cargarReglas(REGLAS);}
+});
+await t("Detalle con una parte negada: lo dice (no Cargando infinito) y Reintentar lo abre",async()=>{
+  check(negarPasos!==REGLAS,"no se armaron las reglas de prueba");
+  await cargarReglas(negarPasos);
+  try{
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+    await entrar(pg,"col@bajacs.com");
+    await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+    await ir(pg,"#/licitacion/"+LIC);
+    const txt=await avisoDe(pg,"el detalle");
+    check(/permission-denied · licitaciones\/lic-LA-50-GYR-050GYR003-T-129-2026\/pasos/.test(txt),"aviso: "+txt);
+    await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fallo-detalle.png"});
+    await cargarReglas(REGLAS);
+    await pg.click("[data-lic-reintentar]");
+    await esperarDetalle(pg);
+    check(!(await pg.$(".lic-fallo")),"el aviso debe desaparecer tras reintentar");
+    await ctx.close();
+  }finally{await cargarReglas(REGLAS);}
+});
+await browser.close();await env.cleanup();server.close();
+console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);
