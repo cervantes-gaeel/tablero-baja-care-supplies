@@ -476,12 +476,14 @@ function resumenAgenda(item,ag){
     }
   });
   items=items.slice(0,80);
-  var etapa4=(item.stages||[])[3],docs=[];
+  var etapa4=(item.stages||[])[3],docs=[],deExcel=true;
   if(etapa4){
     docs=etapa4.steps.filter(esPasoDeDocumento);
-    if(!docs.length)docs=etapa4.steps.slice();
+    /* Sin Excel no hay apartados: se cuentan los pasos de la etapa 4 y la
+       tarjeta lo dice así ("pasos de la propuesta"), no "documentos". */
+    if(!docs.length){docs=etapa4.steps.slice();deExcel=false;}
   }
-  return {v:1,items:items,docsTotal:docs.length,
+  return {v:1,items:items,deExcel:deExcel,docsTotal:docs.length,
     docsFaltan:docs.filter(function(x){return !x.done;}).length,
     porDefinir:ag.porDefinir.map(function(p){return {tit:p.titulo,txt:p.texto};}).slice(0,20)};
 }

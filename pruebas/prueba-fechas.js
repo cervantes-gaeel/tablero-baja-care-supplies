@@ -159,7 +159,7 @@ prueba("Fase 3: resumen de agenda chico, estable y con los documentos que faltan
   var r=await leer("T-129_plantilla_1.3.xlsx"),p=preparar(r,"2026-11-05T09:00");
   var res=LF.resumenAgenda(r.item,p.ag);
   assert.strictEqual(res.docsTotal,42,"40 apartados + 2 sin apartado");
-  assert.strictEqual(res.docsFaltan,42);
+  assert.strictEqual(res.docsFaltan,42);assert.strictEqual(res.deExcel,true);
   assert.ok(JSON.stringify(res).length<20000,"tamaño "+JSON.stringify(res).length);
   assert.ok(res.items.every(function(x){return x.t==="e"||x.n>=1;}));
   /* No depende de "hoy": el mismo resumen con otro día. */

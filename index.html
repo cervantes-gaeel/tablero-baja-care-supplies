@@ -996,7 +996,21 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .lic-inicio-hoy{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:12px 0 16px}
 .lic-inicio-hoy h3{margin:0 0 10px;font-size:22px;color:var(--ink)}
 .lic-inicio-hoy h4{margin:0 0 8px;font-size:15.5px;color:var(--navy)}
-.lic-semana-mas{padding:4px 12px}
+.lic-semana-grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+.lic-semana-grupo,.lic-semana-grupo .lic-hoy-lista,.lic-semana-grupo li{min-width:0}
+.lic-semana-item{min-width:0;max-width:100%}
+.lic-semana-grupo h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15.5px;color:var(--navy)}
+.lic-cuenta{padding:1px 8px;border-radius:999px;background:#e9f1fb;color:#1d4a85;font-size:13px}
+.lic-resumen-rojo{padding:2px 9px;border-radius:999px;background:#b42318;color:#fff;font-size:13px;font-weight:700}
+.lic-chip-discreto{flex:0 0 auto;font-size:13px;font-weight:600;color:#8f1d14;white-space:nowrap}
+.lic-grupo-atrasado .lic-hoy-item{background:#fff;border-color:#f0d3cf}
+.lic-flecha{flex:0 0 auto;font-size:22px;line-height:1;color:var(--faint);margin-left:2px}
+.lic-ver-mas{margin-top:6px;font-size:14px}
+.lic-tarjeta-abrir{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--navy)}
+.lic-semana-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lic-semana-meta{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--navy)}
+.lic-semana-cuerpo b{font-weight:600;font-size:14.5px;line-height:1.3}
+.lic-semana-cuerpo small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lic-semana-lic{flex:0 0 auto;padding:2px 8px;border-radius:4px;background:#eef1f5;color:var(--navy);font-weight:700;font-size:13px}
 .lic-inicio-tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 14px;flex-wrap:wrap}
 .lic-inicio-tab{min-height:44px;padding:8px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
@@ -7428,7 +7442,7 @@ function licHoyHtml(m,item){
         +'<span class="lic-hoy-fecha">'+esc(LF.fmtFechaHora(it.fecha))+'</span>'
         +'<span class="lic-hoy-texto"><b>'+esc(it.titulo)+'</b>'
         +(it.subtitulo?'<small>'+esc(it.subtitulo)+'</small>':'')+'</span>'
-        +licEstadoChip(it.estado)+'</button></li>';
+        +licEstadoChip(it.estado)+'<span class="lic-flecha" aria-hidden="true">›</span></button></li>';
     });
     html+='</ul>'+(sigue.restantes?'<p class="lic-nota">y '+sigue.restantes
       +' más en el calendario.</p>':'');
@@ -7708,16 +7722,17 @@ function licAplicarIrPendiente(item){
   },60);
   return true;
 }
-function licRenglonSemanaHtml(it){
+function licRenglonSemanaHtml(it,discreto){
   var LF=LicitacionesFechas;
   return '<li><button type="button" class="lic-hoy-item lic-semana-item" data-lic-inicio-ir="'+esc(it.licId)+'"'
     +(it.tipo==="pasos"?' data-lic-inicio-etapa="'+esc(it.etapaId||"")+'" data-lic-inicio-paso="'
       +esc(it.pasos&&it.pasos.length===1?it.pasos[0].id:"")+'"':'')+'>'
-    +'<span class="lic-hoy-fecha">'+esc(LF.fmtFechaHora(it.fecha))+'</span>'
-    +'<span class="lic-semana-lic">'+esc(it.licNumero)+'</span>'
-    +'<span class="lic-hoy-texto"><b>'+esc(it.titulo)+'</b>'
-    +(it.subtitulo?'<small>'+esc(it.subtitulo)+'</small>':'')+'</span>'
-    +licEstadoChip(it.estado)+'</button></li>';
+    +'<span class="lic-semana-cuerpo"><span class="lic-semana-meta"><span class="lic-semana-lic">'+esc(it.licNumero)+'</span>'
+    +esc(LF.fmtFechaHora(it.fecha))+'</span>'
+    +'<b>'+esc(it.titulo)+'</b>'
+    +(it.subtitulo?'<small title="'+esc(it.subtitulo)+'">'+esc(it.subtitulo)+'</small>':'')+'</span>'
+    +(discreto?'<span class="lic-chip-discreto">'+esc(it.estado.texto)+'</span>':licEstadoChip(it.estado))
+    +'<span class="lic-flecha" aria-hidden="true">›</span></button></li>';
 }
 function licInicioHtml(activas,terminadas,hoy){
   var LF=LicitacionesFechas,html='';
@@ -7730,20 +7745,27 @@ function licInicioHtml(activas,terminadas,hoy){
   html+='<section class="lic-inicio-hoy">'+licSimuladaHtml()
     +'<h3>'+esc(LF.textoHoy(hoy))+'</h3>';
   var sem=LF.estaSemana(todos,hoy,7);
-  html+='<h4>Esta semana</h4>';
-  if(!activas.length)html+='<p class="lic-nota">No hay licitaciones activas.</p>';
-  else if(!sem.length)html+='<p class="lic-nota">Nada vence en los próximos 7 días y no hay nada atrasado.</p>';
+  var atr=sem.filter(function(it){return it.estado.clase==="atrasado";});
+  var prox=sem.filter(function(it){return it.estado.clase!=="atrasado";});
+  var MAX_ATR=3,MAX_PROX=5;
+  if(!activas.length){html+='<p class="lic-nota">No hay licitaciones activas.</p>';}
   else{
-    var atr=sem.filter(function(it){return it.estado.clase==="atrasado";});
-    var prox=sem.filter(function(it){return it.estado.clase!=="atrasado";});
-    /* Lo atrasado primero, pero máximo 5 renglones para que se vea lo que viene. */
-    var atrVis=atr.slice(0,5),proxVis=prox.slice(0,10);
-    var pasosAtr=atr.slice(5).reduce(function(n,it){return n+(it.tipo==="pasos"?(it.pasos||[]).length:1);},0);
-    html+='<ul class="lic-hoy-lista">'+atrVis.map(licRenglonSemanaHtml).join("")
-      +(pasosAtr?'<li class="lic-nota lic-semana-mas">… y '+pasosAtr+(pasosAtr===1?' pendiente atrasado más':' pendientes atrasados más')
-        +'. Están marcados en rojo en cada licitación.</li>':'')
-      +proxVis.map(licRenglonSemanaHtml).join("")+'</ul>';
-    if(prox.length>proxVis.length)html+='<p class="lic-nota">y '+(prox.length-proxVis.length)+' más esta semana; ábrelos en la pestaña Calendario.</p>';
+    html+='<div class="lic-semana-grupos">';
+    /* Próximos 7 días primero en pantalla: es lo que hay que hacer. */
+    html+='<div class="lic-semana-grupo"><h4>Próximos 7 días'+(prox.length?' <span class="lic-cuenta">'+prox.length+'</span>':'')+'</h4>';
+    if(!prox.length)html+='<p class="lic-nota">Nada vence en los próximos 7 días.</p>';
+    else html+='<ul class="lic-hoy-lista">'+prox.slice(0,MAX_PROX).map(function(it){return licRenglonSemanaHtml(it,false);}).join("")+'</ul>'
+      +(prox.length>MAX_PROX?'<button type="button" class="btn-link lic-ver-mas" data-lic-inicio-tab="calendario">Ver '+(prox.length-MAX_PROX)+' más en el Calendario ›</button>':'');
+    html+='</div>';
+    var pasosAtr=atr.reduce(function(n,it){return n+(it.tipo==="pasos"?(it.pasos||[]).length:1);},0);
+    html+='<div class="lic-semana-grupo lic-grupo-atrasado"><h4>Atrasado';
+    if(!atr.length)html+='</h4><p class="lic-nota">✓ No hay nada atrasado.</p>';
+    else{
+      html+=' <span class="lic-resumen-rojo">'+pasosAtr+(pasosAtr===1?' pendiente':' pendientes')+'</span></h4>'
+        +'<ul class="lic-hoy-lista">'+atr.slice(0,MAX_ATR).map(function(it){return licRenglonSemanaHtml(it,true);}).join("")+'</ul>'
+        +(atr.length>MAX_ATR?'<p class="lic-nota">Los demás atrasados se ven en rojo dentro de cada licitación.</p>':'');
+    }
+    html+='</div></div>';
   }
   if(sinResumen)html+='<p class="lic-nota">'+(sinResumen===1?'1 licitación todavía no tiene':'Hay '+sinResumen+' licitaciones que todavía no tienen')
     +' sus vencimientos calculados: aquí solo se ven su junta y su apertura. Se calculan al abrirla una vez.</p>';
@@ -7777,9 +7799,12 @@ function licTarjetaHtml(item,hoy,canManage){
       :'<span class="lic-nota">Sin fecha clave próxima</span>')
     +'</div>'
     +(faltan!==null&&total?'<p class="lic-tarjeta-docs'+(faltan?"":" listos")+'">'
-      +(faltan?'Faltan '+faltan+' de '+total+(total===1?' documento':' documentos')
-        :'✓ Los '+total+' documentos de la propuesta están listos')+'</p>'
+      +(a.res.deExcel===false
+        ?(faltan?'Faltan '+faltan+' de '+total+' pasos de la propuesta':'✓ Los '+total+' pasos de la propuesta están listos')
+        :(faltan?'Faltan '+faltan+' de '+total+(total===1?' documento':' documentos')
+          :'✓ Los '+total+' documentos de la propuesta están listos'))+'</p>'
       :(a.completo?'':'<p class="lic-nota">Ábrela una vez para calcular vencimientos y documentos.</p>'))
+    +'<span class="lic-tarjeta-abrir" aria-hidden="true">Abrir licitación ›</span>'
     +'</article>';
 }
 function licOrdenInicio(list,hoy){

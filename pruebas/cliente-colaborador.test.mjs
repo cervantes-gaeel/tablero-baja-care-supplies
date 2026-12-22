@@ -412,11 +412,20 @@ await t("Fase 3: inicio con Esta semana, tarjeta con documentos que faltan, y el
   const card=await pg.textContent(".lic-tarjeta");
   check(/Faltan 42 de 42 documentos/.test(card),"documentos: "+card);
   check(/Apertura de proposiciones/.test(card)&&/Vence en 4 días/.test(card),"próxima fecha: "+card);
-  const filas=await pg.$$eval(".lic-semana-item",e=>e.map(x=>x.textContent));
-  check(filas.length>=3&&/Atrasado/.test(filas[0]),"esta semana: "+filas.slice(0,2));
-  check(filas.some(f=>/T-129/.test(f)&&/Apertura de proposiciones/.test(f)),"apertura en esta semana");
-  check(!filas.some(f=>/Ronda de descuentos/.test(f)),"OSD (7 dic) no es de esta semana");
+  const prox=await pg.$$eval(".lic-semana-grupo:not(.lic-grupo-atrasado) .lic-semana-item",e=>e.map(x=>x.textContent));
+  const atr=await pg.$$eval(".lic-grupo-atrasado .lic-semana-item",e=>e.map(x=>x.textContent));
+  check(prox.length>=1&&prox.length<=5,"próximos (máx. 5): "+prox.length);
+  check(atr.length>=1&&atr.length<=3&&atr.every(f=>/Atrasado/.test(f)),"atrasados (máx. 3): "+atr.length);
+  check(/\d+ pendientes/.test(await pg.textContent(".lic-resumen-rojo")),"resumen rojo");
+  check(await pg.$$eval(".lic-grupo-atrasado .lic-chip-discreto",e=>e.length)===atr.length,"renglones atrasados discretos");
+  check(prox.some(f=>/T-129/.test(f)&&/Apertura de proposiciones/.test(f)),"apertura en próximos 7 días");
+  check(!prox.concat(atr).some(f=>/Ronda de descuentos/.test(f)),"OSD (7 dic) no es de esta semana");
+  check(await pg.$$eval(".lic-semana-item .lic-flecha",e=>e.length)===prox.length+atr.length,"cada renglón con ›");
+  check(/Abrir licitación ›/.test(await pg.textContent(".lic-tarjeta")),"tarjeta con Abrir licitación ›");
   await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase3-inicio.png",fullPage:true});
+  await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(300);
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase3-inicio-celular.png",fullPage:true});
+  await pg.setViewportSize({width:1280,height:900});
   /* Tocar un renglón de un solo paso abre la licitación en ese paso. */
   const uno=await pg.$('.lic-semana-item[data-lic-inicio-paso]:not([data-lic-inicio-paso=""])');
   check(uno,"hay renglón de un solo paso");
