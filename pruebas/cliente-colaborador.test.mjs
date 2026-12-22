@@ -1,6 +1,6 @@
 /* Prueba de cliente (página real + emuladores de Firestore y Auth).
-   Uso:  cd pruebas && npm install && CHROME=/ruta/a/chrome npm run test:cliente
-   Requiere Java (emuladores) y un Chrome/Chromium instalado.
+   Uso:  cd pruebas && npm install && npx playwright-core install chromium && npm run test:cliente
+   (o CHROME=/ruta/a/chrome npm run test:cliente). Requiere Java (emuladores).
    - Siembra como producción: fuentes nuevas activas y la T-129 cargada.
    - Colaborador: ve la licitación en Inicio y en la lista, abre el
      detalle (94 pasos), marca un paso, sin botón de carga, sin Excel
@@ -11,7 +11,9 @@
      y "Reintentar" la recupera; nada de 0 silencioso ni "Cargando…".
    - La copia local con licitaciones ya no se descarta al recargar.
    Nada toca producción: el proyecto es demo-fase1 y la página se
-   sirve aquí mismo con useEmulator inyectado. */
+   sirve aquí mismo con useEmulator inyectado. Funciona SIN internet:
+   el SDK de Firebase se sirve desde node_modules/firebase (misma versión
+   10.12.2 que la página) y el navegador bloquea todo lo que no sea local. */
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
 import {doc,setDoc,getDoc,writeBatch} from "firebase/firestore";
 import {chromium} from "playwright-core";
@@ -32,10 +34,17 @@ async function t(n,f){try{await f();ok++;console.log("  ✓ "+n);}
 function check(c,m){if(!c)throw new Error(m);}
 
 /* --- servidor de la página con useEmulator inyectado --- */
+const FIREBASE_DIR=path.dirname(require.resolve("firebase/package.json"));
+const CDN="https://www.gstatic.com/firebasejs/10.12.2/";
 const tipos={".html":"text/html; charset=utf-8",".js":"text/javascript",".json":"application/json",
   ".css":"text/css",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml",".webp":"image/webp"};
 const server=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split("?")[0]);if(p==="/")p="/index.html";
+  if(p.startsWith("/__firebase/")){
+    const fb=path.join(FIREBASE_DIR,path.basename(p));
+    if(!/^firebase-[a-z-]+-compat\.js$/.test(path.basename(p))||!fs.existsSync(fb)){res.writeHead(404);res.end();return;}
+    res.writeHead(200,{"content-type":"text/javascript","cache-control":"no-store"});res.end(fs.readFileSync(fb));return;
+  }
   const f=path.join(REPO,p);
   if(!f.startsWith(REPO)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   let body=fs.readFileSync(f);
@@ -46,6 +55,8 @@ const server=http.createServer((req,res)=>{
     s=s.replace("  var auth=firebase.auth();\n  db=firebase.firestore();",
       "  var auth=firebase.auth();auth.useEmulator('http://127.0.0.1:9099');\n  db=firebase.firestore();db.useEmulator('127.0.0.1',8080);");
     if(s.indexOf("db.useEmulator")<0)throw new Error("No se pudo inyectar useEmulator en index.html");
+    if(s.indexOf(CDN)<0)throw new Error("index.html ya no usa "+CDN+": actualiza la versión en esta prueba y en package.json");
+    s=s.split(CDN).join("/__firebase/");
     body=Buffer.from(s);
   }
   res.writeHead(200,{"content-type":tipos[path.extname(f)]||"application/octet-stream","cache-control":"no-store"});
@@ -91,7 +102,10 @@ await sinReglas(async f=>{
 for(const e of ["col@bajacs.com","sup@bajacs.com"])await crearUsuario(e);
 
 /* --- navegador --- */
-const browser=await chromium.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome",
+/* CHROME=/ruta; si no, Chrome del sistema; si no, el Chromium que bajó
+   "npx playwright-core install chromium". */
+const CHROME=process.env.CHROME||(fs.existsSync("/usr/bin/google-chrome")?"/usr/bin/google-chrome":undefined);
+const browser=await chromium.launch({executablePath:CHROME,
   args:["--no-sandbox","--proxy-bypass-list=127.0.0.1;localhost;<-loopback>",
     "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults"]});
 async function abrir(ctx,ruta){
@@ -117,7 +131,12 @@ async function esperarDetalle(pg){
       &&document.querySelector(".project-head-text h2")
       &&document.querySelector(".project-head-text h2").textContent.indexOf("Cargando")<0;},null,{timeout:15000});
 }
-const ctxNuevo=()=>browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+async function ctxNuevo(){
+  const ctx=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+  /* Sin internet: solo la página local y los emuladores. */
+  await ctx.route(u=>!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(String(u)),r=>r.abort());
+  return ctx;
+}
 
 await t("Colaborador: Inicio y lista muestran la licitación; sin botón de carga",async()=>{
   const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");
