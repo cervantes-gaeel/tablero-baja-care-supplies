@@ -542,11 +542,9 @@ function armarCarga(datos,opciones){
   var stages=etapasBase.map(function(def){
     var stageId=licId+"-"+def.key;
     return {id:stageId,name:def.name,steps:def.steps.map(function(sd){
-      var p=nuevoPaso(stageId,sd[0],sd[1],sd[2]);
-      if(def.key==="junta")p.dueDate=item.juntaAt?item.juntaAt.slice(0,10):"";
-      if(def.key==="propuesta"||def.key==="apertura")
-        p.dueDate=item.aperturaAt?item.aperturaAt.slice(0,10):"";
-      return p;
+      /* Fase 2: el vencimiento lo calcula el portal con las fechas clave
+         (licitaciones-fechas.js); aquí no se copia ninguna fecha. */
+      return nuevoPaso(stageId,sd[0],sd[1],sd[2]);
     })};
   });
   function stageByKey(k){return stages.filter(function(s){return s.id===licId+"-"+k;})[0];}
@@ -585,7 +583,6 @@ function armarCarga(datos,opciones){
     var p=nuevoPaso(juntaSt.id,"x-"+idSeguro(ev.Evento),titulo,
       [ev.Paso_que_vence,ev.Lugar].filter(Boolean).join(" · "),
       {origen:"excel",origenRef:ev.Evento,origenHoja:"Fechas"});
-    p.dueDate=f?f.slice(0,10):"";
     juntaSt.steps.push(p);
   });
   var preguntas=[];
