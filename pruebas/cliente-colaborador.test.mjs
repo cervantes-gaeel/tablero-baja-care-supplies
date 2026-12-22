@@ -30,7 +30,7 @@ const ROLES={"cervantes.gaeel@gmail.com":{role:"admin",name:"Gael"},
 
 let ok=0,bad=0;
 async function t(n,f){try{await f();ok++;console.log("  ✓ "+n);}
-  catch(e){bad++;console.log("  ✗ "+n+"\n    "+(e&&e.message||e));}}
+  catch(e){bad++;console.log("  ✗ "+n+"\n    "+(e&&e.message||e)+"\n    "+String(e&&e.stack||"").split("\n").filter(l=>/cliente-colaborador/.test(l)).slice(0,3).join(" <- "));}}
 function check(c,m){if(!c)throw new Error(m);}
 
 /* --- servidor de la página con useEmulator inyectado --- */
@@ -86,6 +86,8 @@ await sinReglas(async f=>{
   await setDoc(doc(f,"configuracion/usuariosRoles"),{usuariosRoles:ROLES});
   await setDoc(doc(f,"configuracion/licitaciones"),{fuenteDatos:"nueva",viejoLicitacionesBloqueado:true,ivaPorDefecto:0.08});
   await setDoc(doc(f,"configuracion/portal"),{fuenteDatos:"nueva",viejoMultiproyectosBloqueado:true});
+  await setDoc(doc(f,"proyectos/proy-activo"),{id:"proy-activo",idAnterior:"proy-activo",name:"Proyecto activo",
+    desc:"Prueba",orden:0,eliminado:false,resumen:{etapas:0,pasos:0,completados:0}});
   await setDoc(doc(f,"parametros/principales"),{usuariosRoles:ROLES,
     multiproyectos:{projects:[],licitaciones:[],activity:[],programasCatalogo:[]}});
   const html=fs.readFileSync(REPO+"/index.html","utf8");const ini=html.indexOf("var LICITACION_DEFAULT_STAGES=");
@@ -99,7 +101,7 @@ await sinReglas(async f=>{
   const docs=LX.documentosFirestore(c,F0.planMigration,F0.licitacionResumen,{actor:"sup@bajacs.com"});
   const b=writeBatch(f);docs.forEach(d=>b.set(doc(f,d.path),d.data));await b.commit();
 });
-for(const e of ["col@bajacs.com","sup@bajacs.com"])await crearUsuario(e);
+for(const e of ["col@bajacs.com","sup@bajacs.com","cervantes.gaeel@gmail.com"])await crearUsuario(e);
 
 /* --- navegador --- */
 /* CHROME=/ruta; si no, Chrome del sistema; si no, el Chromium que bajó
@@ -197,6 +199,34 @@ await t("Supervisor al que bajan a Colaborador en la sesión, y luego recarga: s
   check(!pg.__errores.some(e=>/Estado local ilegible/.test(e)),"la copia local se descartó: "+pg.__errores.join(" | "));
   await ctx.close();await ponerRol("sup@bajacs.com","supervisor");
 });
+async function raicesActivas(){
+  let n=0,borradas=[];
+  await sinReglas(async f=>{for(const id of [LIC]){const d=await getDoc(doc(f,"licitaciones/"+id));
+    if(d.exists()&&!d.data().eliminado)n++;else borradas.push(id);}
+    const pr=await getDoc(doc(f,"proyectos/proy-activo"));
+    if(!(pr.exists()&&!pr.data().eliminado))borradas.push("proyectos/proy-activo");});
+  return {n,borradas};
+}
+await t("Cambiar de cuenta en la misma pestaña NO borra licitaciones ni proyectos",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitaciones");
+  const etapa=async(n,f)=>{try{await f();}catch(e){throw new Error(n+": "+e.message.split("\n")[0]+" "+JSON.stringify(await pg.evaluate(()=>({u:window.currentUser&&currentUser.email,r:window.currentRole,v:view.name,n:(state.licitaciones||[]).length}))));}};
+  await etapa("entrar sup",()=>entrar(pg,"sup@bajacs.com"));
+  await etapa("lista sup",async()=>{await ir(pg,"#/licitaciones");await esperarLista(pg,1);});
+  await etapa("detalle sup",async()=>{await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);});
+  await pg.evaluate(()=>firebase.auth().signOut());
+  try{await pg.waitForFunction(()=>!window.currentUser,null,{timeout:15000});}
+  catch(e){throw new Error("no salió: "+JSON.stringify(await pg.evaluate(()=>({u:window.currentUser&&currentUser.email,fu:firebase.auth().currentUser&&firebase.auth().currentUser.email})))+" "+pg.__errores.slice(-3).join(" | "));}
+  try{await entrar(pg,"cervantes.gaeel@gmail.com");}
+  catch(e){throw new Error("no entró el admin: "+JSON.stringify(await pg.evaluate(()=>({u:window.currentUser&&currentUser.email,r:window.currentRole,f:window.firstSnapshotDone})))+" "+JSON.stringify(await raicesActivas()));}
+  await pg.waitForTimeout(3000);
+  /* Cualquier guardado (como el que hace el portal al primer snapshot). */
+  await pg.evaluate(()=>{persist();});
+  await pg.waitForTimeout(5000);
+  const r=await raicesActivas();
+  check(r.n===1&&!r.borradas.length,"se borraron: "+r.borradas.join(", "));
+  await etapa("lista admin tras cambiar de cuenta",async()=>{await ir(pg,"#/licitaciones");await esperarLista(pg,1);});
+  await ctx.close();
+});
 const negarLista=REGLAS.replace("match /licitaciones/{licitacionId} {\n      allow get, list: if registered();",
   "match /licitaciones/{licitacionId} {\n      allow get, list: if isSupervisor();");
 const iLic=REGLAS.indexOf("match /licitaciones/{licitacionId} {");
@@ -246,6 +276,48 @@ await t("Detalle con una parte negada: lo dice (no Cargando infinito) y Reintent
     check(!(await pg.$(".lic-fallo")),"el aviso debe desaparecer tras reintentar");
     await ctx.close();
   }finally{await cargarReglas(REGLAS);}
+});
+await t("Borrar con su botón sí borra; el Administrador la ve en Borradas y la recupera",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"cervantes.gaeel@gmail.com");
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  await pg.evaluate(()=>{window.appConfirm=async()=>true;});
+  await pg.evaluate(id=>deleteLicitacion(id),await pg.evaluate(()=>state.licitaciones[0].id));
+  let r;for(let i=0;i<20;i++){await pg.waitForTimeout(500);r=await raicesActivas();if(r.n===0)break;}
+  check(r.n===0,"el botón Borrar no marcó la licitación como borrada");
+  await pg.waitForSelector(".lic-borradas",{timeout:15000});
+  const txt=await pg.textContent(".lic-borradas summary");check(/Licitaciones borradas \(1\)/.test(txt),txt);
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/borradas.png"});
+  await pg.evaluate(()=>document.querySelector(".lic-borradas").open=true);
+  await pg.click("[data-recuperar-licitacion]");
+  await esperarLista(pg,1);
+  r=await raicesActivas();check(r.n===1,"no se recuperó");
+  check(!(await pg.$(".lic-borradas")),"ya no debe haber borradas");
+  await ctx.close();
+});
+await t("Colaborador no ve la sección de borradas",async()=>{
+  await sinReglas(f=>setDoc(doc(f,"licitaciones/lic-VIEJA"),{numero:"VIEJA",institucion:"X",eliminado:true,idAnterior:"lic-VIEJA"}));
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  check(!(await pg.$(".lic-borradas")),"el Colaborador no debe ver borradas");
+  await ctx.close();
+});
+await t("Proyecto borrado: el Administrador lo ve en Proyectos borrados y lo recupera",async()=>{
+  await sinReglas(f=>setDoc(doc(f,"proyectos/proy-ia"),{id:"proy-ia",idAnterior:"proy-ia",name:"Proyecto de IA",
+    desc:"Prueba",orden:0,eliminado:true,actualizadoEn:"2026-12-22T00:58:03.900Z",
+    resumen:{etapas:0,pasos:0,completados:0}}));
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/proyectos");
+  await entrar(pg,"cervantes.gaeel@gmail.com");
+  await ir(pg,"#/proyectos");
+  await pg.waitForSelector(".proyectos-borrados",{timeout:15000});
+  await pg.evaluate(()=>{window.appConfirm=async()=>true;document.querySelector(".proyectos-borrados").open=true;});
+  await pg.click("[data-recuperar-proyecto]");
+  let ok2=false;for(let i=0;i<20&&!ok2;i++){await pg.waitForTimeout(500);
+    await sinReglas(async f=>{const d=await getDoc(doc(f,"proyectos/proy-ia"));ok2=d.exists()&&d.data().eliminado===false;});}
+  check(ok2,"no se recuperó el proyecto");
+  await pg.waitForFunction(()=>(state.projects||[]).some(p=>p.name==="Proyecto de IA"),null,{timeout:15000});
+  await ctx.close();
 });
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);
