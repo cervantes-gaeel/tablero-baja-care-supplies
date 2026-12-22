@@ -1,4 +1,7 @@
 rules_version = '2';
+// v56 (Claude, rama fase-1-colaborador-licitaciones): Colaborador puede
+// actualizar en la raíz de una licitación solo resumen, currentStageId y
+// updatedAt (al marcar pasos), igual que en Proyectos.
 // Fase 1 (Claude, rama fase-1-cargar-excel): + datosExcel (forma fija),
 // excelOriginal (solo Supervisor/Admin) e importaciones dentro de
 // licitaciones/{id}. Nada más cambia.
@@ -533,9 +536,12 @@ service cloud.firestore {
     match /licitaciones/{licitacionId} {
       allow get, list: if registered();
       allow create: if isSupervisor();
+      // v56: Colaborador, al marcar pasos, actualiza el resumen y la
+      // etapa actual de la raíz (igual que en Proyectos). Nada más.
       allow update: if isSupervisor()
         || (registered() && request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly(['updatedAt']));
+              .affectedKeys().hasOnly(['updatedAt','resumen','currentStageId'])
+            && request.resource.data.get('resumen', {}) is map);
       allow delete: if isAdmin();
 
       match /etapas/{etapaId} {

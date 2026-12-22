@@ -144,6 +144,44 @@ await t("Bloque de datosExcel: forma y tamaño limitados",async()=>{
   await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{parte:2,partes:1})));
   await assertFails(setDoc(doc(s,L+"/datosExcel/fechas-09"),Object.assign(bloqueOk(),{partes:21,parte:1})));
 });
+/* v56: lo que un Colaborador sí debe poder hacer con la licitación. */
+await t("Colaborador lista licitaciones y abre la raíz, etapas, pasos, comentarios y adjuntos",async()=>{
+  const c=db("col@bajacs.com");
+  const lista=await assertSucceeds(getDocs(collection(c,"licitaciones")));
+  if(!lista.docs.some(d=>d.id==="lic-LA-50-GYR-050GYR003-T-129-2026"))throw new Error("no aparece T-129 en la lista");
+  await assertSucceeds(getDoc(doc(c,L)));
+  for(const k of ["etapas","pasos","comentarios","adjuntos","historial"])
+    await assertSucceeds(getDocs(collection(c,L+"/"+k)));
+  await assertSucceeds(getDoc(doc(c,"configuracion/licitaciones")));
+});
+await t("Colaborador comenta (como él mismo) y no puede firmar como otro",async()=>{
+  const c=db("col@bajacs.com");
+  await assertSucceeds(setDoc(doc(c,L+"/comentarios/com-col-1"),{id:"com-col-1",licitacionId:"lic-LA-50-GYR-050GYR003-T-129-2026",
+    pasoId:"lic-LA-50-GYR-050GYR003-T-129-2026-propuesta-x-TE-03",text:"Ya está el anexo",author:"Col",authorEmail:"col@bajacs.com",at:"2026-12-21"}));
+  await assertFails(setDoc(doc(c,L+"/comentarios/com-col-2"),{id:"com-col-2",text:"x",authorEmail:"sup@bajacs.com"}));
+});
+await t("Colaborador adjunta por liga; no puede subir contenido embebido",async()=>{
+  const c=db("col@bajacs.com");
+  await assertSucceeds(setDoc(doc(c,L+"/adjuntos/adj-col-1"),{id:"adj-col-1",licitacionId:"lic-LA-50-GYR-050GYR003-T-129-2026",
+    pasoId:"lic-LA-50-GYR-050GYR003-T-129-2026-propuesta-x-TE-03",name:"Anexo 8",proveedor:"liga",
+    url:"https://drive.google.com/file/d/ejemplo",authorEmail:"col@bajacs.com",at:"2026-12-21"}));
+  await assertFails(setDoc(doc(c,L+"/adjuntos/adj-col-2"),{id:"adj-col-2",name:"x",proveedor:"liga",data:"data:application/pdf;base64,AAAA",authorEmail:"col@bajacs.com"}));
+  await assertFails(setDoc(doc(c,L+"/adjuntos/adj-col-3"),{id:"adj-col-3",name:"x",proveedor:"liga",url:"https://x",authorEmail:"sup@bajacs.com"}));
+});
+await t("Colaborador actualiza en la raíz solo resumen, etapa actual y fecha",async()=>{
+  const c=db("col@bajacs.com");
+  await assertSucceeds(setDoc(doc(c,L),{resumen:{etapas:6,pasos:94,completados:2},
+    currentStageId:"lic-LA-50-GYR-050GYR003-T-129-2026-bases",updatedAt:"2026-12-21T20:00:00Z"},{merge:true}));
+  await assertFails(setDoc(doc(c,L),{estado:"Ganada"},{merge:true}));
+  await assertFails(setDoc(doc(c,L),{numero:"otro"},{merge:true}));
+  await assertFails(setDoc(doc(c,L),{resumen:"texto"},{merge:true}));
+});
+await t("Colaborador no crea licitaciones ni etapas ni pasos",async()=>{
+  const c=db("col@bajacs.com");
+  await assertFails(setDoc(doc(c,"licitaciones/lic-NUEVA"),{institucion:"X",numero:"N"}));
+  await assertFails(setDoc(doc(c,L+"/etapas/nueva"),{name:"X"}));
+  await assertFails(setDoc(doc(c,L+"/pasos/nuevo"),{title:"X"}));
+});
 await t("Sin sesión no se lee nada",async()=>{
   await assertFails(getDocs(collection(db_anon(),L+"/datosExcel")));
 });
