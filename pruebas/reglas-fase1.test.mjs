@@ -1,7 +1,7 @@
 /* Matriz de reglas Fase 1 en el emulador de Firestore.
    Uso: cd pruebas && npm install && npm run test:reglas  (requiere Java). */
 import {initializeTestEnvironment,assertSucceeds,assertFails} from "@firebase/rules-unit-testing";
-import {deleteDoc,doc,setDoc,getDoc,writeBatch,collection,getDocs} from "firebase/firestore";
+import {deleteDoc,doc,setDoc,updateDoc,getDoc,writeBatch,collection,getDocs} from "firebase/firestore";
 import fs from "fs";import path from "path";import {createRequire} from "module";
 const require=createRequire(import.meta.url);
 const REPO=path.resolve(path.dirname(new URL(import.meta.url).pathname),"..");
@@ -85,6 +85,21 @@ await t("Colaborador sí marca la palomita de un apartado",async()=>{
   const s=await getDoc(ref);if(!s.exists())throw new Error("no existe el paso TE-03");
   await assertSucceeds(setDoc(ref,{done:true,doneBy:"Col",doneByEmail:"col@bajacs.com",doneAt:"2026-12-21"},{merge:true}));
   await assertFails(setDoc(ref,{title:"otro"},{merge:true}));
+});
+await t("Fase 4: Colaborador palomea documentos del apartado (docsListos) y nada más",async()=>{
+  const c=db("col@bajacs.com");
+  const ref=doc(c,L+"/pasos/lic-LA-50-GYR-050GYR003-T-129-2026-propuesta-x-LA-14");
+  const s=await getDoc(ref);if(!s.exists())throw new Error("no existe el paso LA-14");
+  if(!s.data().apartado||s.data().apartado.documentos[0].id!=="E-002")throw new Error("LA-14 sin apartado/documentos");
+  await assertSucceeds(setDoc(ref,{docsListos:{"E-002":{por:"Col",email:"col@bajacs.com",en:"2026-12-22T10:00:00Z"}},
+    done:true,doneBy:"Col",doneByEmail:"col@bajacs.com",doneAt:"2026-12-22"},{merge:true}));
+  await assertSucceeds(updateDoc(ref,{docsListos:{},done:false,doneBy:"",doneByEmail:"",doneAt:""}));
+  await assertFails(setDoc(ref,{docsListos:"E-002"},{merge:true}));
+  const muchos={};for(let i=0;i<201;i++)muchos["E-"+i]={por:"x"};
+  await assertFails(setDoc(ref,{docsListos:muchos},{merge:true}));
+  await assertFails(setDoc(ref,{apartado:{clave:"LA-99"}},{merge:true}));
+  await assertFails(setDoc(ref,{descalificaSiFalta:false},{merge:true}));
+  await assertFails(setDoc(ref,{grupo:"Técnico"},{merge:true}));
 });
 await t("Importaciones son inmutables (ni Admin las cambia)",async()=>{
   const a=db("cervantes.gaeel@gmail.com");

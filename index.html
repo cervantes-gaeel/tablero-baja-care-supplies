@@ -1149,6 +1149,78 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .licitacion-head .project-head-text{grid-column:1/-1}
 .licitacion-head .gear-wrap{justify-self:end}
 }
+/* Fase 4: apartados de Compras MX en la etapa 4. */
+.lic-grupo-titulo{margin:16px 0 2px;font-size:14.5px;font-weight:650;color:var(--navy)}
+.lic-cmx-head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.lic-cmx-head .lic-grupo-titulo{margin-top:0}
+.lic-cmx-head .btn-soft{flex:0 0 auto}
+.lic-cmx-resumen{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 12px;font-size:14px;color:var(--ink)}
+.lic-cmx-rojo{color:#8f1d14}.lic-cmx-ok{color:var(--green)}
+.lic-grupo-cmx{border:1px solid var(--line);border-radius:6px;margin:0 0 10px;background:#fff}
+.lic-grupo-cmx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 12px;align-items:center;padding:11px 14px}
+.lic-grupo-cmx>summary::-webkit-details-marker{display:none}
+.lic-grupo-nombre{font-weight:650;font-size:15px}
+.lic-grupo-cuenta{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.lic-grupo-cmx>summary .lic-ap-descalifica{justify-self:end}
+.lic-grupo-cmx>summary .chevron{grid-column:4}
+.lic-grupo-cmx>summary .bar{grid-column:1/-1;height:4px;margin-top:4px}
+.lic-grupo-listo .lic-grupo-cuenta{color:var(--green);font-weight:600}
+.lic-grupo-listo .bar i{background:var(--green)}
+.stage[open] .lic-grupo-cmx .chevron{transform:none}
+.stage[open] .lic-grupo-cmx[open]>summary .chevron{transform:rotate(180deg)}
+.lic-grupo-cmx[open]>summary{border-bottom:1px solid var(--line)}
+.lic-grupo-cmx .steps-list,.lic-grupo-cmx .steps-head{margin:0 10px}
+.lic-grupo-sin{background:#fffcf3;border-color:#ecdcae}
+.lic-grupo-sin-nota{margin:10px 14px 0}
+.lic-ap-cmx{font-size:12.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.lic-ap-etiquetas{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.lic-ap-etiquetas>span,.lic-ap-detalle .lic-ap-descalifica,.lic-ap-detalle .lic-ap-opcional{display:inline-block;font-size:12.5px;line-height:1.35;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#f6f7f8;font-weight:600}
+.lic-ap-docs.completo{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.lic-ap-archivo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500!important}
+.lic-ap-falta,.lic-ap-junta{color:#7a5b00!important;background:#fff7df!important;border-color:#ecdcae!important}
+.lic-ap-descalifica{color:#8f1d14!important;background:#fdf0ee!important;border-color:#f0c9c3!important;display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:999px;border:1px solid;font-weight:600;white-space:nowrap}
+.lic-paso-opcional .step-name{color:var(--muted)}
+.lic-paso-opcional .step-check{opacity:.75}
+.lic-ap-detalle{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fbfcfd;margin:10px 0}
+.lic-ap-detalle h4{margin-top:0}
+.lic-ap-cmx-nombre{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.lic-ap-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lic-ap-lista li{border:1px solid var(--line);border-radius:6px;background:#fff}
+.lic-ap-lista li.listo{border-color:var(--green-line);background:var(--green-bg)}
+.lic-ap-doc{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;cursor:pointer;font-size:14.5px;line-height:1.4}
+.lic-ap-doc input{width:20px;height:20px;margin:1px 0 0;flex:0 0 20px;accent-color:var(--green)}
+.lic-ap-doc small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.lic-ap-archivo-fila{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:14px}
+.lic-ap-archivo-fila>span{color:var(--muted)}
+.lic-ap-archivo-fila code{font-size:14px;background:#fff;border:1px solid var(--line-strong);border-radius:4px;padding:2px 7px}
+.lic-ap-aviso{color:#7a5b00}
+.lic-ap-estado{margin:10px 0 0;font-size:14px;font-weight:600;color:#7a5b00}
+.lic-ap-estado.listo{color:var(--green)}
+.lic-ap-doc-texto{margin:0 0 6px;font-size:14.5px}
+.lic-ap-hermanos{display:grid;gap:4px;margin:8px 0 0;font-size:13.5px;color:var(--ink)}
+.lic-ap-hermanos label{display:flex;gap:8px;align-items:center}
+.lic-lista-dialog{max-width:720px;width:calc(100% - 24px)}
+.lic-lista-cuerpo-todo{max-height:min(60vh,560px);overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:6px;padding:4px 12px 10px}
+.lic-lista-grupo{font-size:14px;margin:12px 0 4px;color:var(--navy)}
+.lic-lista-fila{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lic-lista-estado{flex:0 0 22px;height:22px;border:1.5px solid var(--line-strong);border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--green);font-size:14px}
+.lic-lista-fila.listo .lic-lista-estado{border-color:var(--green-line);background:var(--green-bg)}
+.lic-lista-cuerpo{flex:1;min-width:0;font-size:14px}
+.lic-lista-arriba{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.lic-lista-arriba code{font-size:13px;background:#f6f7f8;border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.lic-lista-arriba small,.lic-lista-falta{color:var(--muted);font-size:12.5px}
+.lic-lista-falta{display:block;color:#7a5b00}
+.lic-lista-que{color:var(--ink);margin-top:2px}
+.lic-lista-cuerpo a{display:block;font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lic-lista-fila.opcional .lic-lista-que{color:var(--muted)}
+@media (max-width:720px){
+  .lic-cmx-head{flex-direction:column;align-items:stretch}
+  .lic-grupo-cmx>summary{grid-template-columns:1fr auto;padding:11px 12px}
+  .lic-grupo-cmx>summary .lic-grupo-cuenta{grid-column:1;grid-row:2}
+  .lic-grupo-cmx>summary .lic-ap-descalifica{grid-column:1/-1;grid-row:3;justify-self:start}
+  .lic-grupo-cmx>summary .chevron{grid-column:2;grid-row:1}
+  .lic-grupo-cmx .steps-list{margin:0 6px}
+}
 </style>
 </head>
 <body>
@@ -1468,6 +1540,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="/portal-fase0b.js"></script>
 <script src="/licitaciones-excel.js"></script>
 <script src="/licitaciones-fechas.js"></script>
+<script src="/licitaciones-apartados.js"></script>
 <script>
 "use strict";
 /* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
@@ -5157,6 +5230,11 @@ async function syncLicitacionesNueva(){
     var tokenSync=sessionToken;
     var knownPaths=Object.keys(licitacionesKnownHashes).filter(function(path){
       if(/^licitaciones\/[^/]+$/.test(path))return !!borradosExplicitos[path];
+      /* Fase 4 (corrección): el historial es inmutable y no es parte del
+         estado; antes quedaba aquí tras el primer guardado y el segundo
+         guardado intentaba marcarlo "eliminado", las reglas lo negaban y
+         se caía TODO el lote (el segundo cambio no se guardaba). */
+      if(/\/historial\//.test(path))return false;
       var m=path.match(/^licitaciones\/([^/]+)\//);
       if(!m)return false;
       var item=(state.licitaciones||[]).filter(function(x){
@@ -5212,6 +5290,7 @@ async function syncLicitacionesNueva(){
         if(op.kind==="eliminado"&&/^licitaciones\/[^/]+$/.test(op.path))
           delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
+        if(op.kind==="historial")return;
         if(op.type==="delete")delete licitacionesKnownHashes[op.path];
         else licitacionesKnownHashes[op.path]=
           LicitacionesFase0.docHash(op.data);
@@ -8297,11 +8376,19 @@ function licStepCommentsHtml(step){
         +esc(cm.id)+'">Borrar</button>':"")+'</div>';
   }).join("");
 }
-function licStepAttachHtml(){
+function licStepAttachHtml(item,step){
+  var LA=LicitacionesApartados,esAp=LA.esApartado(step);
+  var nom=esAp?LA.nombreDelApartado(step).nombre:"";
+  var hermanos=esAp?LA.apartadosHermanos(item,step):[];
   return '<div class="doc-form">'
-    +'<input class="f-lic-doc-title" type="text" maxlength="120" placeholder="Título (máx. 120), ej. Bases de la licitación" aria-label="Título del documento">'
+    +'<input class="f-lic-doc-title" type="text" maxlength="120" placeholder="'
+    +esc(esAp?'Nombre del archivo'+(nom?', ej. '+nom:''):'Título (máx. 120), ej. Bases de la licitación')
+    +'" aria-label="'+(esAp?'Nombre del archivo':'Título del documento')+'">'
     +'<input class="f-lic-doc-url" type="url" placeholder="Liga de la carpeta de la empresa https://…" aria-label="Liga del documento">'
     +'<button type="button" class="btn-soft" data-add-lic-doc>Agregar liga</button></div>'
+    +(hermanos.length?'<div class="lic-ap-hermanos">'+hermanos.map(function(x){
+      return '<label><input type="checkbox" data-lic-liga-hermano="'+esc(x.pasoId)+'" checked> Poner esta liga también en '
+        +esc(x.clave)+' (lleva el mismo documento)</label>';}).join("")+'</div>':"")
     +'<p class="attach-hint">En plan gratuito no se suben archivos al portal. '
     +'Guarda el archivo en la carpeta de la empresa y pega aquí su liga.</p>';
 }
@@ -8312,13 +8399,16 @@ function licStepDetailHtml(item,stage,step){
   var owner=personShortName(step.owner,"")||"Sin responsable";
   var completedBy=step.done?(personShortName(step.doneBy,step.doneByEmail)||"Equipo"):"";
   var comments=licStepCommentsHtml(step),docs=licStepDocsHtml(step);
+  var esAp=LicitacionesApartados.esApartado(step);
   return '<div class="step-detail"><div class="detail-actions">'
     +(can("editStepInfo")?'<button type="button" class="btn-main" data-lic-step-mode="edit">Editar información</button>':"")
     +(can("comment")?'<button type="button" class="btn-soft" data-lic-step-mode="comment">Comentar</button>':"")
-    +(can("addDoc")?'<button type="button" class="btn-soft" data-lic-step-mode="attach">Adjuntar documento</button>':"")
+    +(can("addDoc")?'<button type="button" class="btn-soft" data-lic-step-mode="attach">'
+      +(LicitacionesApartados.esApartado(step)?'Agregar liga del PDF':'Adjuntar documento')+'</button>':"")
     +(!step.done&&can("completeStep")?'<button type="button" class="btn-soft" data-lic-detail-complete>✓ Completar</button>':"")
     +(step.done&&can("undoStep")?'<button type="button" class="btn-soft" data-lic-detail-undo>Desmarcar</button>':"")
     +'<span class="spacer"></span><button type="button" class="btn-link" data-lic-step-close>Cerrar</button></div>'
+    +licApartadoDetalleHtml(item,step)
     +'<dl class="detail-grid">'
     +'<div><dt>Información / resultado</dt><dd class="'+(step.value?"":"empty")+'">'
     +esc(step.value||"Sin información todavía")+'</dd></div>'
@@ -8342,10 +8432,11 @@ function licStepDetailHtml(item,stage,step){
        +'placeholder="Escribe un comentario corto para el equipo, máx. 500 caracteres (Enter para comentar)" '
        +'aria-label="Nuevo comentario"></textarea>'
        +'<button type="button" class="btn-soft" data-add-lic-comment>Comentar</button></div>':"")
-    +'</div><div class="step-subsection"><h4>Documentos y adjuntos'
+    +'</div><div class="step-subsection"><h4>'+(esAp?'Liga del PDF':'Documentos y adjuntos')
     +((step.docs||[]).length?" ("+step.docs.length+")":"")+'</h4>'
-    +(docs||'<p class="empty-note">Sin documentos ni adjuntos todavía.</p>')
-    +(openLicStepMode==="attach"&&can("addDoc")?licStepAttachHtml():"")
+    +(docs||(esAp?'<p class="empty-note">Sin liga todavía. Guarda el PDF en la carpeta de la empresa y pega aquí su liga.</p>'
+      :'<p class="empty-note">Sin documentos ni adjuntos todavía.</p>'))
+    +(openLicStepMode==="attach"&&can("addDoc")?licStepAttachHtml(item,step):"")
     +'</div></div>';
 }
 function licAyudaCompromiso(item,stage,step){
@@ -8384,7 +8475,7 @@ function licStepEditorHtml(item,stage,step){
     +'" aria-label="Fecha compromiso"></label></div>'
     +'<div class="step-subsection"><h4>Documentos y adjuntos</h4>'
     +(docs||'<p class="empty-note">Sin documentos. Guarda bases o anexos en la carpeta de la empresa y agrega aquí la liga.</p>')
-    +(can("addDoc")?licStepAttachHtml():"")+'</div>'
+    +(can("addDoc")?licStepAttachHtml(item,step):"")+'</div>'
     +'<div class="step-subsection"><h4>Comentarios</h4>'
     +(comments||'<p class="empty-note">Sin comentarios todavía.</p>')
     +(can("comment")?'<div class="add-inline">'
@@ -8392,6 +8483,278 @@ function licStepEditorHtml(item,stage,step){
       +'<button type="button" class="btn-soft" data-add-lic-comment>Comentar</button></div>':"")
     +'</div><div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
     +'<button type="button" class="btn-link" data-lic-step-close>Listo, cerrar</button></div></div>';
+}
+/* ---------- Fase 4: apartados de Compras MX en la etapa 4 ----------
+   Lógica en licitaciones-apartados.js (probada en pruebas/). La etapa 4
+   se ordena como la proposición en Compras MX: grupos plegables
+   (Legal-administrativo, Técnico, Económico, Extra obligatorio) y al
+   final "Sin apartado en Compras MX: preguntar en la junta". Cada
+   apartado lleva sus documentos con palomita; queda listo cuando están
+   todos y tiene la liga del PDF. */
+function licApartadosListosTexto(lista){
+  var c=lista.map(function(x){return x.paso.apartado.clave;});
+  return (c.length===1?"Apartado ":"Apartados ")+c.join(", ")+(c.length===1?" listo.":" listos.");
+}
+function licActor(){
+  return {nombre:currentUser?(currentUser.displayName||currentUser.email||""):"",
+    email:currentUser?String(currentUser.email||"").trim().toLowerCase():""};
+}
+function licApartadoCabezaHtml(step){
+  var LA=LicitacionesApartados;
+  if(!LA.esApartado(step))return "";
+  var ap=step.apartado;
+  return '<div class="lic-ap-cmx">'+esc(ap.clave)+' · '+esc([ap.num,ap.nombre].filter(Boolean).join(" "))+'</div>';
+}
+function licApartadoEtiquetasHtml(step){
+  var LA=LicitacionesApartados,e=LA.estado(step),t=[];
+  if(e.tipo==="apartado"){
+    if(e.total)t.push('<span class="lic-ap-docs'+(e.faltanDocs?'':' completo')+'">'+e.listos+' de '+e.total
+      +(e.total===1?' documento':' documentos')+'</span>');
+    var nom=LA.nombreDelApartado(step);
+    if(nom.nombre)t.push('<span class="lic-ap-archivo">'+esc(nom.nombre)+'</span>');
+    if(!step.done&&e.faltaLiga&&e.faltanDocs===0)t.push('<span class="lic-ap-falta">Falta la liga del PDF</span>');
+    if(e.opcional)t.push('<span class="lic-ap-opcional">Opcional · se puede dejar vacío</span>');
+  }else if(e.tipo==="sin-apartado")t.push('<span class="lic-ap-junta">Pregunta para la junta</span>');
+  if(!step.done&&e.descalificaPendientes)t.push('<span class="lic-ap-descalifica">Si falta, nos descalifican</span>');
+  return t.length?'<div class="lic-ap-etiquetas">'+t.join("")+'</div>':"";
+}
+function licEtapaAgrupadaHtml(item,stage){
+  var LA=LicitacionesApartados,g=LA.grupos(stage),r=LA.resumenEtapa(stage),h='';
+  var cab='<div class="steps-head"><span></span><span>Paso</span><span>Información / resultado</span>'
+    +'<span>Estado</span><span></span></div>';
+  if(g.generales.length){
+    h+='<h4 class="lic-grupo-titulo">Pasos de la etapa</h4>'+cab+'<ol class="steps-list">';
+    g.generales.forEach(function(x){h+=licStepItemHtml(item,stage,x.paso,x.indice);});
+    h+='</ol>';
+  }
+  if(r.apartados){
+    h+='<div class="lic-cmx-head"><div><h4 class="lic-grupo-titulo">Apartados de Compras MX</h4>'
+      +'<p class="lic-nota">En el mismo orden que la proposición en Compras MX. Un apartado queda listo '
+      +'cuando sus documentos están palomeados y tiene la liga del PDF.</p></div>'
+      +'<button type="button" class="btn-soft" data-lic-lista-subir>Lista para subir</button></div>'
+      +'<div class="lic-cmx-resumen"><span><b>'+r.apartadosListos+' de '+r.apartados+'</b> apartados listos</span>'
+      +(r.descalifican?(r.descalificanFaltan
+        ?'<span class="lic-cmx-rojo"><b>'+r.descalificanFaltan+' de '+r.descalifican
+          +'</b> documentos que nos descalifican si faltan siguen pendientes</span>'
+        :'<span class="lic-cmx-ok">✓ Los '+r.descalifican+' documentos que descalifican están listos</span>'):'')
+      +'</div>';
+  }
+  g.grupos.forEach(function(gr){
+    var key=stageKey(item.id,stage.id+"~"+gr.slug);
+    var open=gr.pasos.some(function(x){return x.paso.id===openLicStepId;})
+      ||(Object.prototype.hasOwnProperty.call(openStageIds,key)?openStageIds[key]:false);
+    var pct=gr.total?Math.round(gr.listos*100/gr.total):0;
+    var riesgo=gr.pasos.filter(function(x){
+      return !x.paso.done&&LA.estado(x.paso).descalificaPendientes;}).length;
+    h+='<details class="lic-grupo-cmx'+(gr.sinApartado?' lic-grupo-sin':'')
+      +(gr.total&&gr.listos===gr.total?' lic-grupo-listo':'')+'" data-stage-key="'+esc(key)
+      +'" data-lic-grupo="'+esc(gr.slug)+'"'+(open?' open':'')+'>'
+      +'<summary><span class="lic-grupo-nombre">'+esc(gr.nombre)+'</span>'
+      +'<span class="lic-grupo-cuenta">'+(gr.total&&gr.listos===gr.total?'✓ ':'')+gr.listos+' de '+gr.total+(gr.total===1?' listo':' listos')+'</span>'
+      +(riesgo?'<span class="lic-ap-descalifica">'+riesgo+(riesgo===1?' pendiente puede':' pendientes pueden')
+        +' descalificarnos</span>':'')
+      +'<span class="chevron" aria-hidden="true">⌄</span>'
+      +'<span class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span></summary>'
+      +(gr.sinApartado?'<p class="lic-nota lic-grupo-sin-nota">Estos documentos no tienen espacio propio en Compras MX. '
+        +'Ya van en las preguntas para la junta de aclaraciones; cuando respondan, anota en cada uno dónde se sube.</p>':'')
+      +cab+'<ol class="steps-list">';
+    gr.pasos.forEach(function(x){h+=licStepItemHtml(item,stage,x.paso,x.indice);});
+    h+='</ol></details>';
+  });
+  return h;
+}
+function licApartadoDetalleHtml(item,step){
+  var LA=LicitacionesApartados,e=LA.estado(step);
+  if(e.tipo==="sin-apartado"){
+    var d=step.documento||{};
+    return '<div class="step-subsection lic-ap-detalle"><h4>Documento sin apartado en Compras MX</h4>'
+      +'<p class="lic-ap-doc-texto">'+(d.id?'<b>'+esc(d.id)+'</b> ':'')+esc(d.documento||step.title||"")+'</p>'
+      +(e.descalifica?'<p><span class="lic-ap-descalifica">Si falta, nos descalifican</span></p>':'')
+      +'<p class="lic-nota">No hay un espacio para subirlo en Compras MX. Ya está en las preguntas para la junta de '
+      +'aclaraciones. Cuando respondan, anota en “Información” en qué apartado se sube.</p></div>';
+  }
+  if(e.tipo!=="apartado")return "";
+  var ap=step.apartado,otros=LA.otrosApartados(item,step),nom=LA.nombreDelApartado(step);
+  var puede=can("completeStep");
+  var h='<div class="step-subsection lic-ap-detalle"><h4>Qué va en este apartado</h4>'
+    +'<p class="lic-ap-cmx-nombre">En Compras MX: <b>'+esc(ap.clave)+'</b> · '
+    +esc([ap.num,ap.nombre].filter(Boolean).join(" "))+(e.opcional?' · <span class="lic-ap-opcional">Opcional · se puede dejar vacío</span>':'')+'</p>';
+  if(e.docs.length){
+    h+='<ul class="lic-ap-lista">'+e.docs.map(function(d){
+      var tambien=(otros[d.id]||[]).map(function(x){return x.clave;});
+      return '<li class="'+(d.listo?'listo':'')+'"><label class="lic-ap-doc">'
+        +'<input type="checkbox" data-lic-doc-check="'+esc(d.id)+'"'+(d.listo?' checked':'')
+        +(puede?'':' disabled')+' aria-label="'+esc((d.listo?'Listo: ':'Marcar listo: ')+d.id+' '+d.documento)+'">'
+        +'<span><b>'+esc(d.id)+'</b> '+esc(d.documento)
+        +(d.descalificaSiFalta&&!d.listo?' <span class="lic-ap-descalifica">Si falta, nos descalifican</span>':'')
+        +(tambien.length?'<small>También va en '+esc(tambien.join(", "))+'; la palomita vale para ambos.</small>':'')
+        +(d.marca?'<small>Palomeado por '+esc(personShortName(d.marca.por,d.marca.email)||"Equipo")
+          +(d.marca.en?' · '+esc(fmtDate(String(d.marca.en).slice(0,10))):'')+'</small>':'')
+        +'</span></label></li>';
+    }).join("")+'</ul>';
+  }else h+='<p class="empty-note">Compras MX no pide un documento en particular aquí'
+    +(e.opcional?'; se puede dejar vacío.':'. Basta con la liga del PDF.')+'</p>';
+  if(nom.nombre)h+='<div class="lic-ap-archivo-fila"><span>Nombre del archivo para Compras MX</span>'
+    +'<code>'+esc(nom.nombre)+'</code><button type="button" class="btn-mini" data-lic-copiar-nombre="'
+    +esc(nom.nombre)+'">Copiar</button></div>'
+    +(nom.nota?'<p class="lic-nota'+(nom.valido?'':' lic-ap-aviso')+'">'+esc(nom.nota)
+      +(nom.propuesto&&!nom.valido?' Usa este nombre.':'')+'</p>':'');
+  else if(nom.nota)h+='<div class="lic-ap-archivo-fila"><span>Archivo</span><b>'+esc(nom.nota)+'</b></div>';
+  var falta=LA.queFalta(e);
+  h+='<p class="lic-ap-estado '+(step.done?'listo':'')+'">'+(step.done
+      ?(e.listoCalculado?'✓ Apartado listo.':'✓ Marcado listo a mano'+(falta.length?' (todavía '+esc(falta.join(" y "))+').':'.'))
+      :'Para quedar listo: '+esc(falta.join(" y "))+'.')+'</p></div>';
+  return h;
+}
+async function licCopiarTexto(texto,okMsg,titulo){
+  try{await navigator.clipboard.writeText(texto);toast(okMsg);}
+  catch(e){appAlert(texto,titulo||"Copia este texto");}
+}
+/* Cambia la etapa actual después de que la palomita de apartados cambió
+   sola (igual que al completar o desmarcar un paso a mano). */
+function licAjustarEtapaActual(item,completados,pendientes){
+  if(pendientes.length){item.currentStageId=pendientes[0].etapa.id;return;}
+  if(completados.length&&completados.some(function(c){return c.etapa.id===item.currentStageId;})){
+    var next=licitacionCurrentStageObj(item);if(next)item.currentStageId=next.id;
+  }
+}
+function licMarcarDocumento(item,docId,listo){
+  var LA=LicitacionesApartados,actor=licActor();
+  var cambiados=LA.marcarDocumento(item,docId,listo,actor,new Date().toISOString());
+  if(!cambiados.length){render();return;}
+  var completados=[],pendientes=[];
+  cambiados.forEach(function(c){
+    var r=LA.sincronizarListo(c.paso,actor,todayLocal(),listo?"subir":"bajar");
+    if(r==="completado")completados.push(c);else if(r==="pendiente")pendientes.push(c);
+  });
+  licAjustarEtapaActual(item,completados,pendientes);
+  var claves=cambiados.map(function(c){return c.paso.apartado.clave;}).join(", ");
+  licitacionActivity(listo?"completar":"desmarcar",(listo?"Documento listo":"Documento regresado a pendiente")
+    +" en "+licitacionLabel(item)+" · "+docId+" ("+claves+")"
+    +(completados.length?" · apartado listo: "+completados.map(function(c){return c.paso.apartado.clave;}).join(", "):"")
+    +(pendientes.length?" · apartado pendiente: "+pendientes.map(function(c){return c.paso.apartado.clave;}).join(", "):""),item);
+  persist(licitacionPersistLog(item,"Documentos de Compras MX · "+docId+" ("+claves+")",
+    listo?"Pendiente":"Listo",listo?"Listo":"Pendiente",listo?"completar":"desmarcar"));
+  render();
+  if(!listo){toast(docId+" regresó a pendiente"+(pendientes.length?"; el apartado "
+    +pendientes.map(function(c){return c.paso.apartado.clave;}).join(", ")+" ya no está listo.":"."));return;}
+  if(completados.length){toast("✓ "+docId+" listo. "+licApartadosListosTexto(completados));return;}
+  var sinLiga=cambiados.filter(function(c){var e=LA.estado(c.paso);return e.faltanDocs===0&&e.faltaLiga;});
+  toast("✓ "+docId+" listo"+(cambiados.length>1?" en "+claves:"")+"."
+    +(sinLiga.length?" Falta la liga del PDF para que "+sinLiga.map(function(c){return c.paso.apartado.clave;}).join(", ")
+      +" quede listo.":""));
+}
+function openLicListaSubir(item){
+  var LA=LicitacionesApartados,filas=LA.listaParaSubir(item);
+  var overlay=document.getElementById("licListaOverlay");
+  if(!overlay){
+    overlay=document.createElement("div");overlay.id="licListaOverlay";overlay.className="app-dialog-overlay hidden";
+    document.body.appendChild(overlay);
+  }
+  var listos=filas.filter(function(f){return f.listo;}).length,grupo="",cuerpo="";
+  filas.forEach(function(f){
+    if(f.grupo!==grupo){grupo=f.grupo;cuerpo+='<h3 class="lic-lista-grupo">'+esc(grupo)+'</h3>';}
+    cuerpo+='<div class="lic-lista-fila'+(f.listo?' listo':'')+(f.opcional?' opcional':'')+'">'
+      +'<span class="lic-lista-estado" aria-label="'+(f.listo?'Listo':'Pendiente')+'">'+(f.listo?'✓':'')+'</span>'
+      +'<div class="lic-lista-cuerpo"><div class="lic-lista-arriba"><b>'+esc(f.clave)+'</b>'
+      +(f.archivo?'<code>'+esc(f.archivo)+'</code>':(f.notaArchivo?'<small>'+esc(f.notaArchivo)+'</small>':''))
+      +(f.opcional?'<small>Opcional</small>':'')+'</div>'
+      +'<div class="lic-lista-que">'+esc(f.queSubir)+'</div>'
+      +(f.ligas.length?f.ligas.map(function(l){return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'
+        +esc(l.titulo)+' ↗</a>';}).join(""):'')
+      +(!f.listo&&f.faltan.length?'<small class="lic-lista-falta">Pendiente: '+esc(f.faltan.join(" y "))+'</small>':'')
+      +'</div></div>';
+  });
+  overlay.innerHTML='<div class="app-dialog lic-lista-dialog" role="dialog" aria-modal="true" aria-labelledby="licListaTitulo">'
+    +'<h2 id="licListaTitulo">Lista para subir a Compras MX</h2>'
+    +'<p class="lic-nota"><b>'+listos+' de '+filas.length+'</b> apartados listos. Úsala al capturar la proposición: '
+    +'cada apartado con el nombre de archivo y la liga del PDF. En plan gratuito los archivos viven en la carpeta de la '
+    +'empresa, así que no hay descarga en ZIP.</p>'
+    +'<div class="lic-lista-cuerpo-todo">'+(cuerpo||'<p class="empty-note">Esta licitación no tiene apartados de Compras MX.</p>')+'</div>'
+    +'<div class="app-dialog-actions"><button type="button" class="btn-soft" id="licListaCopiar">Copiar lista</button>'
+    +'<button type="button" class="btn-main" id="licListaCerrar">Cerrar</button></div></div>';
+  overlay.classList.remove("hidden");document.body.classList.add("dialog-open");
+  var ret=document.activeElement;
+  function cerrar(){overlay.classList.add("hidden");document.body.classList.remove("dialog-open");
+    if(ret&&document.contains(ret))try{ret.focus();}catch(e){}}
+  overlay.querySelector("#licListaCerrar").addEventListener("click",cerrar);
+  overlay.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();cerrar();}});
+  overlay.addEventListener("click",function(e){if(e.target===overlay)cerrar();});
+  overlay.querySelector("#licListaCopiar").addEventListener("click",function(){
+    licCopiarTexto(LA.textoListaParaSubir(item,filas),"Lista copiada. Pégala en WhatsApp, correo o una nota.","Lista para subir");
+  });
+  try{overlay.querySelector("#licListaCerrar").focus();}catch(e){}
+}
+function licStepItemHtml(item,stage,step,idx){
+  var h='';
+      var venc=licPasoVence(item,stage,step);
+      var dueClass=venc?(step.done?"":" lic-txt-"+venc.est.clase):((!step.done&&step.dueDate)
+        ?(step.dueDate<todayLocal()?" due-overdue":step.dueDate===todayLocal()?" due-today":""):"");
+      var stateLine1=(!step.done&&venc)?(venc.est.texto+" · "+venc.texto.replace(/^Vence /,"vence "))
+        :stepStateText(step);
+      var owner=personShortName(step.owner,"")||"Sin responsable";
+      var completedBy=step.done?(personShortName(step.doneBy,step.doneByEmail)||"Equipo"):"";
+      var stateLine2=step.done?("Completado por "+completedBy):("Responsable: "+owner);
+      var lastComment=(step.comments||[]).length?step.comments[step.comments.length-1]:null;
+      var esAp=LicitacionesApartados.esApartado(step);
+      h+='<li class="step-item'+(step.done?" done":"")
+        +(esAp&&step.apartado.obligatorio===false?" lic-paso-opcional":"")+'" data-lic-stage="'+esc(stage.id)
+        +'" data-lic-step="'+esc(step.id)+'">'
+        +'<div class="step-row" data-lic-step-row tabindex="0" role="button" aria-label="'
+        +esc((step.title||"Paso sin nombre")
+          +(openLicStepId===step.id?". Cerrar detalle":". Ver detalle"))
+        +'" aria-expanded="'+(openLicStepId===step.id?"true":"false")
+        +'" title="Tocar para ver detalle">'
+        +(step.done
+          ?'<button type="button" class="step-check" data-lic-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
+          :'<button type="button" class="step-check" data-lic-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
+        +'<div style="min-width:0">'+licApartadoCabezaHtml(step)
+        +'<div class="step-name'+(step.title?"":" unnamed")+'">'
+        +esc(step.title||"Paso sin nombre")+'</div>'+licApartadoEtiquetasHtml(step)
+        +(((step.comments||[]).length||(step.docs||[]).length||step.table)
+          ?'<div class="step-counts">'+[
+              (step.comments||[]).length?((step.comments||[]).length
+                +((step.comments||[]).length===1?" comentario":" comentarios")):"",
+              (step.docs||[]).length?((step.docs||[]).length
+                +(esAp?((step.docs||[]).length===1?" liga":" ligas")
+                  :((step.docs||[]).length===1?" documento":" documentos"))):"",
+              step.table?"tabla":""].filter(Boolean).join(" · ")+'</div>':"")
+        +(lastComment?'<div class="step-last-comment">Último comentario: '
+          +esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
+          +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")
+          +'</span></div>':"")
+        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'
+        +esc(stateLine1)+'</span> · '+esc(stateLine2)
+        +(step.value?" · "+esc(step.value):"")+'</div></div>'
+        +'<div class="step-cell">'+esc(step.value||"Sin información todavía")+'</div>'
+        +'<div class="step-state'+(step.done?" done":"")+'"><span class="state-line1'
+        +dueClass+'">'+esc(stateLine1)+'</span><span class="state-line2">'
+        +esc(stateLine2)+'</span></div>'
+        +gearMenu("Opciones del paso",
+            '<button type="button" data-lic-step-action="edit">'
+            +(can("editStepTitle")?"Editar paso":"Editar información")+'</button>'
+            +(step.done
+              ?(can("undoStep")?'<button type="button" data-lic-step-action="undo">Desmarcar / corregir</button>':"")
+              :(can("completeStep")?'<button type="button" data-lic-step-action="complete">Marcar completado</button>':""))
+            +(can("reorderStep")?'<div class="gear-sep"></div>'
+              +'<button type="button" data-lic-step-action="move-up"'+(idx===0?" disabled":"")+'>↑ Subir paso</button>'
+              +'<button type="button" data-lic-step-action="move-down"'
+              +(idx===stage.steps.length-1?" disabled":"")+'>↓ Bajar paso</button>'
+              +(item.stages.length>1
+                ?'<button type="button" data-lic-step-action="move-stage-menu">Mover a etapa…</button>'
+                 +'<div class="gear-submenu hidden" data-lic-move-submenu><div class="gear-sub-label">Mover a</div>'
+                 +item.stages.filter(function(x){return x.id!==stage.id;}).map(function(x){
+                     return '<button type="button" data-lic-move-to-stage="'+esc(x.id)+'">'
+                       +esc(x.name)+'</button>';}).join("")+'</div>':"")
+              :"")
+            +(can("deleteStep")?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-step-action="delete">Borrar paso</button>':""))
+        +'</div>';
+      if(openLicStepId===step.id)
+        h+=openLicStepMode==="edit"
+          ?licStepEditorHtml(item,stage,step)
+          :licStepDetailHtml(item,stage,step);
+      h+='</li>';
+  return h;
 }
 function renderLicitacionDetail(el,item){
   ensureStateShape(state);
@@ -8485,75 +8848,16 @@ function renderLicitacionDetail(el,item){
           +esc(stage.id)+'">Borrar etapa</button>'):"")
       +'<span class="chevron">⌄</span></div>'
       +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
-      +'<div class="stage-body"><div class="steps-head"><span></span><span>Paso</span>'
-      +'<span>Información / resultado</span><span>Estado</span><span></span></div>'
-      +'<ol class="steps-list">';
-    stage.steps.forEach(function(step,idx){
-      var venc=licPasoVence(item,stage,step);
-      var dueClass=venc?(step.done?"":" lic-txt-"+venc.est.clase):((!step.done&&step.dueDate)
-        ?(step.dueDate<todayLocal()?" due-overdue":step.dueDate===todayLocal()?" due-today":""):"");
-      var stateLine1=(!step.done&&venc)?(venc.est.texto+" · "+venc.texto.replace(/^Vence /,"vence "))
-        :stepStateText(step);
-      var owner=personShortName(step.owner,"")||"Sin responsable";
-      var completedBy=step.done?(personShortName(step.doneBy,step.doneByEmail)||"Equipo"):"";
-      var stateLine2=step.done?("Completado por "+completedBy):("Responsable: "+owner);
-      var lastComment=(step.comments||[]).length?step.comments[step.comments.length-1]:null;
-      html+='<li class="step-item'+(step.done?" done":"")+'" data-lic-stage="'+esc(stage.id)
-        +'" data-lic-step="'+esc(step.id)+'">'
-        +'<div class="step-row" data-lic-step-row tabindex="0" role="button" aria-label="'
-        +esc((step.title||"Paso sin nombre")
-          +(openLicStepId===step.id?". Cerrar detalle":". Ver detalle"))
-        +'" aria-expanded="'+(openLicStepId===step.id?"true":"false")
-        +'" title="Tocar para ver detalle">'
-        +(step.done
-          ?'<button type="button" class="step-check" data-lic-step-undo aria-label="Completado. Tocar para desmarcar" title="Completado · tocar para desmarcar">✓</button>'
-          :'<button type="button" class="step-check" data-lic-step-complete aria-label="Marcar completado" title="Marcar completado"></button>')
-        +'<div style="min-width:0"><div class="step-name'+(step.title?"":" unnamed")+'">'
-        +esc(step.title||"Paso sin nombre")+'</div>'
-        +(((step.comments||[]).length||(step.docs||[]).length||step.table)
-          ?'<div class="step-counts">'+[
-              (step.comments||[]).length?((step.comments||[]).length
-                +((step.comments||[]).length===1?" comentario":" comentarios")):"",
-              (step.docs||[]).length?((step.docs||[]).length
-                +((step.docs||[]).length===1?" documento":" documentos")):"",
-              step.table?"tabla":""].filter(Boolean).join(" · ")+'</div>':"")
-        +(lastComment?'<div class="step-last-comment">Último comentario: '
-          +esc(lastComment.text.length>90?lastComment.text.slice(0,90)+"…":lastComment.text)
-          +' <span>— '+esc(personShortName(lastComment.author,lastComment.authorEmail)||"Equipo")
-          +'</span></div>':"")
-        +'<div class="step-meta-mobile"><span class="'+dueClass.trim()+'">'
-        +esc(stateLine1)+'</span> · '+esc(stateLine2)
-        +(step.value?" · "+esc(step.value):"")+'</div></div>'
-        +'<div class="step-cell">'+esc(step.value||"Sin información todavía")+'</div>'
-        +'<div class="step-state'+(step.done?" done":"")+'"><span class="state-line1'
-        +dueClass+'">'+esc(stateLine1)+'</span><span class="state-line2">'
-        +esc(stateLine2)+'</span></div>'
-        +gearMenu("Opciones del paso",
-            '<button type="button" data-lic-step-action="edit">'
-            +(can("editStepTitle")?"Editar paso":"Editar información")+'</button>'
-            +(step.done
-              ?(can("undoStep")?'<button type="button" data-lic-step-action="undo">Desmarcar / corregir</button>':"")
-              :(can("completeStep")?'<button type="button" data-lic-step-action="complete">Marcar completado</button>':""))
-            +(can("reorderStep")?'<div class="gear-sep"></div>'
-              +'<button type="button" data-lic-step-action="move-up"'+(idx===0?" disabled":"")+'>↑ Subir paso</button>'
-              +'<button type="button" data-lic-step-action="move-down"'
-              +(idx===stage.steps.length-1?" disabled":"")+'>↓ Bajar paso</button>'
-              +(item.stages.length>1
-                ?'<button type="button" data-lic-step-action="move-stage-menu">Mover a etapa…</button>'
-                 +'<div class="gear-submenu hidden" data-lic-move-submenu><div class="gear-sub-label">Mover a</div>'
-                 +item.stages.filter(function(x){return x.id!==stage.id;}).map(function(x){
-                     return '<button type="button" data-lic-move-to-stage="'+esc(x.id)+'">'
-                       +esc(x.name)+'</button>';}).join("")+'</div>':"")
-              :"")
-            +(can("deleteStep")?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-step-action="delete">Borrar paso</button>':""))
-        +'</div>';
-      if(openLicStepId===step.id)
-        html+=openLicStepMode==="edit"
-          ?licStepEditorHtml(item,stage,step)
-          :licStepDetailHtml(item,stage,step);
-      html+='</li>';
-    });
-    html+='</ol>'+(stage.steps.length?""
+      +'<div class="stage-body">';
+    var LA=LicitacionesApartados;
+    if(LA.etapaAgrupada(stage))html+=licEtapaAgrupadaHtml(item,stage);
+    else{
+      html+='<div class="steps-head"><span></span><span>Paso</span>'
+        +'<span>Información / resultado</span><span>Estado</span><span></span></div><ol class="steps-list">';
+      stage.steps.forEach(function(step,idx){html+=licStepItemHtml(item,stage,step,idx);});
+      html+='</ol>';
+    }
+    html+=(stage.steps.length?""
         :'<p class="empty-note" style="padding:10px 4px">Esta etapa todavía no tiene pasos.</p>')
       +(can("addStep")?'<div class="add-row"><button type="button" class="btn-soft" data-add-lic-step="'
         +esc(stage.id)+'">+ Agregar paso</button></div>':"")
@@ -8567,6 +8871,12 @@ function renderLicitacionDetail(el,item){
 function bindLicitacionDetail(el,item){
   var licId=item.id;
   bindLicFechas(el,item);
+  el.querySelectorAll("[data-lic-lista-subir]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      var live=findLicitacion(licId);if(live)openLicListaSubir(live);
+    });
+  });
   function freshItem(){
     var live=findLicitacion(licId);
     if(live)item=live;
@@ -8836,9 +9146,16 @@ function bindLicitacionDetail(el,item){
         }
       }
     }
-    function completeStep(){
+    async function completeStep(){
       if(!can("completeStep")){denyAction();return;}
       if(!grab()){toast("Este paso ya no existe.");render();return;}
+      var LAc=LicitacionesApartados;
+      if(LAc.esApartado(stepObj)&&!LAc.estado(stepObj).listoCalculado){
+        if(!await appConfirm("Al apartado "+stepObj.apartado.clave+" todavía le "
+            +LAc.queFalta(LAc.estado(stepObj)).join(" y ")+". ¿Marcarlo listo de todos modos?",
+            "Marcar apartado listo","Marcar listo"))return;
+        if(!grab()){toast("Este paso ya no existe.");render();return;}
+      }
       if(!String(stepObj.title||"").trim()){
         if(!can("editStepTitle")){
           toast("Este paso aún no tiene nombre. Pide a un Supervisor que lo nombre.");
@@ -9053,6 +9370,25 @@ function bindLicitacionDetail(el,item){
       });
     });
 
+    node.querySelectorAll("[data-lic-doc-check]").forEach(function(box){
+      box.addEventListener("click",function(e){e.stopPropagation();});
+      box.addEventListener("change",function(e){
+        e.stopPropagation();
+        if(!can("completeStep")){box.checked=!box.checked;denyAction();return;}
+        if(!grab()){toast("Este paso ya no existe.");render();return;}
+        licMarcarDocumento(item,box.getAttribute("data-lic-doc-check"),box.checked);
+      });
+    });
+    node.querySelectorAll("[data-lic-copiar-nombre]").forEach(function(btn){
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();
+        var n=btn.getAttribute("data-lic-copiar-nombre");
+        licCopiarTexto(n,"Nombre copiado: "+n,"Nombre del archivo");
+      });
+    });
+    node.querySelectorAll("[data-lic-liga-hermano]").forEach(function(box){
+      box.addEventListener("click",function(e){e.stopPropagation();});
+    });
     var addDoc=node.querySelector("[data-add-lic-doc]");
     if(addDoc)addDoc.addEventListener("click",function(e){
       e.stopPropagation();
@@ -9077,15 +9413,48 @@ function bindLicitacionDetail(el,item){
       }
       if(!Array.isArray(stepObj.docs))stepObj.docs=[];
       var title=titleBox?titleBox.value.trim():"";
-      stepObj.docs.push({id:uid("doc"),kind:"link",proveedor:"liga",
-        title:(title||parsed.hostname).slice(0,120),url:parsed.href,
-        author:currentUser?(currentUser.displayName||currentUser.email):"",
-        authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
-        at:todayLocal()});
+      var LA=LicitacionesApartados,esAp=LA.esApartado(stepObj);
+      /* Compras MX acepta nombres de máximo 15 caracteres: propone uno. */
+      if(esAp&&title&&LA.esNombreDeArchivo(title)&&!LA.nombreValido(title)){
+        var propuesto=LA.proponerNombre(title,stepObj.apartado.clave);
+        if(titleBox){titleBox.value=propuesto;titleBox.focus();}
+        toast("Compras MX acepta nombres de máximo "+LA.MAX_NOMBRE+" caracteres. Te propongo “"
+          +propuesto+"”; toca Agregar liga otra vez.");
+        return;
+      }
+      if(esAp&&!title)title=LA.nombreDelApartado(stepObj).nombre||"";
+      function nuevaLiga(){
+        return {id:uid("doc"),kind:"link",proveedor:"liga",
+          title:(title||parsed.hostname).slice(0,120),url:parsed.href,
+          author:currentUser?(currentUser.displayName||currentUser.email):"",
+          authorEmail:currentUser?String(currentUser.email||"").trim().toLowerCase():"",
+          at:todayLocal()};
+      }
+      stepObj.docs.push(nuevaLiga());
+      var actor=licActor(),completados=[],tambien=[];
+      if(LA.sincronizarListo(stepObj,actor,todayLocal(),"subir")==="completado")
+        completados.push({paso:stepObj,etapa:stage});
+      node.querySelectorAll("[data-lic-liga-hermano]").forEach(function(box){
+        if(!box.checked)return;
+        var loc=findLicStepInState(box.getAttribute("data-lic-liga-hermano"));
+        if(!loc||loc.licitacion.id!==item.id||!LA.esApartado(loc.step))return;
+        if(!Array.isArray(loc.step.docs))loc.step.docs=[];
+        if(loc.step.docs.length>=50||loc.step.docs.some(function(d){return d.url===parsed.href;}))return;
+        loc.step.docs.push(nuevaLiga());tambien.push(loc.step.apartado.clave);
+        if(LA.sincronizarListo(loc.step,actor,todayLocal(),"subir")==="completado")
+          completados.push({paso:loc.step,etapa:loc.stage});
+      });
+      licAjustarEtapaActual(item,completados,[]);
       licitacionActivity("documento","Documento agregado en "+licitacionLabel(item)
-        +" · "+(stepObj.title||"Paso sin nombre")+": "+(title||parsed.hostname),item);
+        +" · "+(stepObj.title||"Paso sin nombre")+": "+(title||parsed.hostname)
+        +(tambien.length?" (también en "+tambien.join(", ")+")":"")
+        +(completados.length?" · apartado listo: "+completados.map(function(c){return c.paso.apartado.clave;}).join(", "):""),item);
       persistStep("","Documento: "+(title||parsed.href),"crear");
-      openLicStepMode="detail";render();toast("Documento agregado.");
+      openLicStepMode="detail";render();
+      toast(completados.length?"✓ Liga agregada. "+licApartadosListosTexto(completados)
+        :(esAp?"Liga agregada"+(tambien.length?" también en "+tambien.join(", "):"")+"."
+          +(LA.estado(stepObj).faltanDocs?" Falta palomear documentos para que el apartado quede listo.":"")
+          :"Documento agregado."));
     });
     node.querySelectorAll(".f-lic-doc-title,.f-lic-doc-url").forEach(function(input){
       input.addEventListener("keydown",function(e){
@@ -9145,6 +9514,10 @@ function bindLicitacionDetail(el,item){
           toast("Ese documento ya fue eliminado.");render();return;
         }
         stepObj.docs=(stepObj.docs||[]).filter(function(x){return x.id!==docId;});
+        if(LicitacionesApartados.sincronizarListo(stepObj,licActor(),todayLocal(),"bajar")==="pendiente"){
+          licAjustarEtapaActual(item,[],[{paso:stepObj,etapa:stage}]);
+          toast("El apartado "+stepObj.apartado.clave+" quedó pendiente: le falta la liga del PDF.");
+        }
         licitacionActivity("borrar","Documento eliminado en "+licitacionLabel(item)
           +" · "+(stepObj.title||"Paso sin nombre"),item);
         persistStep("Documento","Documento eliminado","borrar");
