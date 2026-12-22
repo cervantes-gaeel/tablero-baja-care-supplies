@@ -3630,6 +3630,7 @@ function reiniciarSincronizacionSesion(){
   }
   borradosExplicitos={};
   if(typeof licitacionesBorradas!=="undefined")licitacionesBorradas=[];
+  if(typeof proyectosBorrados!=="undefined")proyectosBorrados=[];
 }
 function cancelSessionTimers(){
   reiniciarSincronizacionSesion();
@@ -4721,7 +4722,9 @@ document.addEventListener("click",function(e){
   var b=e.target&&e.target.closest&&e.target.closest("[data-lic-reintentar]");
   if(b){e.preventDefault();licReintentar(false);return;}
   var r=e.target&&e.target.closest&&e.target.closest("[data-recuperar-licitacion]");
-  if(r){e.preventDefault();recuperarLicitacion(r.getAttribute("data-recuperar-licitacion"));}
+  if(r){e.preventDefault();recuperarLicitacion(r.getAttribute("data-recuperar-licitacion"));return;}
+  var rp=e.target&&e.target.closest&&e.target.closest("[data-recuperar-proyecto]");
+  if(rp){e.preventDefault();recuperarProyecto(rp.getAttribute("data-recuperar-proyecto"));}
 });
 
 var rootSummaryRepairTried={};
@@ -5167,10 +5170,15 @@ function stopPortalListeners(){
   portalDetailRecords=null;
 }
 function portalListenerError(e){console.error("[Fase0b] listener",e&&e.code);}
+/* v56: proyectos marcados como borrados, para recuperarlos (Administrador). */
+var proyectosBorrados=[];
 function applyPortalRoots(snap){
   usageRecord(snap.docs.length,0);
   var roots={},order=[];
-  snap.docs.forEach(function(d){var data=d.data()||{};if(data.eliminado)return;
+  proyectosBorrados=[];
+  snap.docs.forEach(function(d){var data=d.data()||{};
+    if(data.eliminado){proyectosBorrados.push({docId:d.id,name:data.name||d.id,
+      borradoEn:data.actualizadoEn||data.updatedAt||""});return;}
     data.id=d.id;roots[d.id]=data;order.push(d.id);
     portalKnownHashes["proyectos/"+d.id]=PortalFase0b.docHash(data);});
   portalRootData=roots;
@@ -7224,6 +7232,31 @@ async function recuperarLicitacion(docId){
     toast(e&&e.code==="permission-denied"?"Solo el Administrador puede recuperar licitaciones.":"No se pudo recuperar. Revisa tu conexión y vuelve a intentar.");
   }
 }
+async function recuperarProyecto(docId){
+  if(currentRole!=="admin"){denyAction();return;}
+  var b=proyectosBorrados.filter(function(x){return x.docId===docId;})[0];
+  if(!b||!db){toast("Ese proyecto ya no está entre los borrados.");render();return;}
+  var ok=await appConfirm("Se recuperará «"+b.name+"» con sus etapas, pasos, comentarios, adjuntos y fotos, y volverá a la lista para todo el equipo.",
+    "Recuperar proyecto","Recuperar");
+  if(!ok)return;
+  if(currentRole!=="admin"){denyAction();return;}
+  var now=new Date().toISOString(),actor=currentUser?String(currentUser.email||"").toLowerCase():"";
+  try{
+    var batch=db.batch();
+    batch.set(db.doc("proyectos/"+docId),{eliminado:false,actualizadoEn:now,
+      recuperadoEn:now,recuperadoPor:actor},{merge:true});
+    var histId="recuperado-"+Date.now().toString(36);
+    batch.set(db.doc("proyectos/"+docId+"/historial/"+histId),{id:histId,proyectoId:docId,
+      tipo:"recuperado",texto:"Proyecto recuperado por el Administrador.",actor:actor,fecha:now});
+    await batch.commit();usageRecord(0,2);
+    logActivity("proyecto","Proyecto recuperado: "+b.name,{id:docId,name:b.name});
+    persist({campo:"Proyecto recuperado: "+b.name,nuevo:"Recuperado",accion:"crear",_activityLogged:true});
+    toast("Se recuperó «"+b.name+"».");
+  }catch(e){
+    console.error("[v56] recuperar proyecto",e&&e.code,e);
+    toast(e&&e.code==="permission-denied"?"Solo el Administrador puede recuperar proyectos.":"No se pudo recuperar. Revisa tu conexión y vuelve a intentar.");
+  }
+}
 async function deleteLicitacion(id){
   if(!canManageLicitaciones()){denyAction();return;}
   var item=findLicitacion(id);
@@ -8465,6 +8498,15 @@ function renderHome(el){
   });
   if(!activeProjects.length)html+='<div class="project-row" style="cursor:default"><span class="project-main"><span class="project-text"><h3>Sin proyectos activos</h3><p>Crea un proyecto nuevo o restaura uno archivado.</p></span></span><span></span><span></span><span></span></div>';
   html+='</div>';
+  if(currentRole==="admin"&&proyectosBorrados.length){
+    html+='<details class="lic-borradas proyectos-borrados"><summary>Proyectos borrados ('+proyectosBorrados.length+')</summary>'
+      +'<p>Siguen guardados. Al recuperarlos regresan a la lista con sus etapas, pasos y fotos.</p><ul>'
+      +proyectosBorrados.map(function(b){
+        return '<li><span><b>'+esc(b.name)+'</b>'
+          +(b.borradoEn?' <small>· borrado '+esc(fmtLicitacionDateTime(String(b.borradoEn).slice(0,16)))+'</small>':'')
+          +'</span><button type="button" class="btn-soft" data-recuperar-proyecto="'+esc(b.docId)+'">Recuperar</button></li>';
+      }).join("")+'</ul></details>';
+  }
   {
     html+='<details class="archived-section"><summary>Proyectos archivados ('+archivedProjects.length+')</summary>';
     if(!archivedProjects.length)
