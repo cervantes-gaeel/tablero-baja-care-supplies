@@ -881,6 +881,11 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .lic-fallo p{margin:4px 0 0;font-size:14px;color:#7a1a12}
 .lic-fallo small{display:block;margin-top:6px;font-size:12.5px;color:#8a4b45}
 .lic-fallo button{min-height:44px}
+.lic-borradas{margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:#fafbfc;font-size:14px}
+.lic-borradas summary{cursor:pointer;font-weight:600;padding:4px 0}
+.lic-borradas ul{list-style:none;margin:8px 0 0;padding:0}
+.lic-borradas li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.lic-borradas li button{min-height:40px}
 /* Fase 1: Cargar Excel de la IA */
 .licitaciones-head-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .licitaciones-head-actions button{min-height:44px}
@@ -3594,8 +3599,40 @@ function clearLocalCaches(){
     localStorage.removeItem(BASE_LS_KEY);localStorage.removeItem(BASE_USERS_LS_KEY);
     localStorage.removeItem(DIRTY_LS_KEY);localStorage.removeItem(OWNER_LS_KEY);}catch(e){}
 }
-function cancelSessionTimers(){
+/* v56: borrados SOLO explícitos. La sincronización compara "lo que
+   conozco en Firestore" contra "lo que tengo en pantalla" y marca
+   eliminado lo que falte. Si "lo que conozco" era de la sesión anterior
+   (otra cuenta en la misma pestaña) y la pantalla ya está vacía, marcaba
+   todas las licitaciones como borradas: eso pasó en vivo el 21 dic. Ahora
+   una raíz (licitación, proyecto o programa) solo se marca borrada si se
+   borró con su botón en ESTA sesión, y la Actividad nunca se borra. */
+var borradosExplicitos={};
+function marcarBorradoExplicito(path){if(path)borradosExplicitos[path]=true;}
+/* v56: al cerrar o cambiar de sesión se olvida todo lo de sincronización
+   de la sesión anterior (como al abrir la página de cero). */
+function reiniciarSincronizacionSesion(){
   if(typeof stopLicitacionesListeners==="function")stopLicitacionesListeners();
+  if(typeof licitacionesListenerManager!=="undefined")licitacionesListenerManager=null;
+  if(typeof licitacionesKnownHashes!=="undefined"){
+    licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
+    licitacionesSyncDetailId=null;clearTimeout(licitacionesSyncTimer);licitacionesSyncTimer=null;
+    licitacionesSyncQueuedAgain=false;
+  }
+  if(typeof licFallo!=="undefined"){
+    licFallo=null;clearTimeout(licReintentoTimer);licReintentoTimer=null;
+    clearTimeout(licCargaTimer);licCargaTimer=null;licReintentosAuto=0;
+  }
+  if(typeof stopPortalListeners==="function")stopPortalListeners();
+  if(typeof portalKnownHashes!=="undefined"){
+    portalListenerManager=null;portalKnownHashes={};portalRootData={};portalFuenteNueva=false;
+    portalSyncDetailId=null;clearTimeout(portalSyncTimer);portalSyncTimer=null;
+    portalSyncQueuedAgain=false;
+  }
+  borradosExplicitos={};
+  if(typeof licitacionesBorradas!=="undefined")licitacionesBorradas=[];
+}
+function cancelSessionTimers(){
+  reiniciarSincronizacionSesion();
   [saveTimer,stateRetryTimer,usersRetryTimer,loadingTimer,accessRetryTimer].forEach(function(timer){
     if(timer)clearTimeout(timer);});
   saveTimer=stateRetryTimer=usersRetryTimer=loadingTimer=accessRetryTimer=null;
@@ -3712,6 +3749,7 @@ function attemptAccessRecovery(manual){
 }
 function enterAppSession(user){
   sessionToken++;accessRevoked=false;deniedUser=null;
+  reiniciarSincronizacionSesion();
   if(syncUnsubscribe){try{syncUnsubscribe();}catch(e){}syncUnsubscribe=null;}
   if(rolesUnsubscribe){try{rolesUnsubscribe();}catch(e){}rolesUnsubscribe=null;}rolesDocExists=false;rolesRef=null;
   if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
@@ -4681,7 +4719,9 @@ function licFalloHtml(){
 }
 document.addEventListener("click",function(e){
   var b=e.target&&e.target.closest&&e.target.closest("[data-lic-reintentar]");
-  if(b){e.preventDefault();licReintentar(false);}
+  if(b){e.preventDefault();licReintentar(false);return;}
+  var r=e.target&&e.target.closest&&e.target.closest("[data-recuperar-licitacion]");
+  if(r){e.preventDefault();recuperarLicitacion(r.getAttribute("data-recuperar-licitacion"));}
 });
 
 var rootSummaryRepairTried={};
@@ -4722,11 +4762,19 @@ async function repairRootSummaries(kind,roots){
     }catch(e){console.error("[v54] reparar resumen",key,e&&e.code);}
   }
 }
+/* v56: raíces marcadas como borradas, para que el Administrador las
+   recupere desde Licitaciones (los datos nunca se borraron de verdad). */
+var licitacionesBorradas=[];
 function applyLicRootSnapshot(snap){
   var roots={},order=[];
+  licitacionesBorradas=[];
   snap.docs.forEach(function(d){
     var data=d.data()||{};
-    if(data.eliminado)return;
+    if(data.eliminado){
+      licitacionesBorradas.push({docId:d.id,numero:data.numero||"",institucion:data.institucion||"",
+        objeto:data.objeto||"",borradaEn:data.actualizadoEn||data.updatedAt||""});
+      return;
+    }
     data.id=d.id;roots[d.id]=data;order.push(d.id);
     licitacionesKnownHashes["licitaciones/"+d.id]=
       LicitacionesFase0.docHash(data);
@@ -4945,13 +4993,15 @@ async function syncLicitacionesNueva(){
         toast("Archivos nuevos solo por liga: un archivo embebido no se subió. Súbelo a la carpeta de la empresa y pega la liga.");
       }
     }
+    var tokenSync=sessionToken;
     var knownPaths=Object.keys(licitacionesKnownHashes).filter(function(path){
-      if(/^licitaciones\/[^/]+$/.test(path))return true;
+      if(/^licitaciones\/[^/]+$/.test(path))return !!borradosExplicitos[path];
       var m=path.match(/^licitaciones\/([^/]+)\//);
       if(!m)return false;
       var item=(state.licitaciones||[]).filter(function(x){
         return licDocIdForItem(x)===m[1];})[0];
-      return !!(item&&(detailIds[item.id]||!licitacionesRootData[m[1]]));
+      /* Solo partes de una licitación abierta y ya cargada completa. */
+      return !!(item&&detailIds[item.id]&&(item.stages||[]).length);
     });
     /* v56: _docId es solo de memoria, no se guarda. Y quien no es
        Supervisor/Administrador (Colaborador) solo puede cambiar en la raíz
@@ -4991,6 +5041,10 @@ async function syncLicitacionesNueva(){
             documentos:byLic[docId]}});
       });
       await LicitacionesFase0.writeOpsInBatches(adapter,diff.ops);
+      if(tokenSync!==sessionToken)return;
+      diff.ops.forEach(function(op){
+        if(op.kind==="eliminado"&&/^licitaciones\/[^/]+$/.test(op.path))
+          delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
         if(op.type==="delete")delete licitacionesKnownHashes[op.path];
         else licitacionesKnownHashes[op.path]=
@@ -5311,19 +5365,24 @@ async function syncPortalNueva(){
         toast("Archivos nuevos solo por liga: un archivo embebido no se subió. Súbelo a la carpeta de la empresa y pega la liga.");
       }
     }
+    var tokenSyncP=sessionToken;
     var knownPaths=Object.keys(portalKnownHashes).filter(function(path){
-      if(/^proyectos\/[^/]+$/.test(path)||/^programas\//.test(path)
-        ||/^actividad\//.test(path))return true;
+      if(/^actividad\//.test(path))return false;
+      if(/^proyectos\/[^/]+$/.test(path)||/^programas\//.test(path))
+        return !!borradosExplicitos[path];
       var m=path.match(/^proyectos\/([^/]+)\//);if(!m)return false;
       var project=(state.projects||[]).filter(function(p){
         return portalDocIdForProject(p)===m[1];})[0];
-      return !!(project&&(detailIds[project.id]||!portalRootData[m[1]]));
+      return !!(project&&detailIds[project.id]&&(project.stages||[]).length);
     });
     var diff=PortalFase0b.diffDocs(portalKnownHashes,docs,knownPaths,{merge:true});
     if(diff.ops.length){
       var decision=usageRecord(0,diff.ops.length);
       if(decision&&decision.allowed===false){saveLocal();return;}
       await PortalFase0b.writeOpsInBatches(fase0Adapter(),diff.ops);
+      if(tokenSyncP!==sessionToken)return;
+      diff.ops.forEach(function(op){
+        if(op.kind==="eliminado")delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
         if(op.type==="delete")delete portalKnownHashes[op.path];
         else portalKnownHashes[op.path]=PortalFase0b.docHash(op.data);});
@@ -6350,6 +6409,8 @@ async function deleteProgram(programId){
   if(!canManagePrograms()){denyAction();return;}
   program=findProgram(programId);
   if(!program){toast("Ese programa ya no está en el catálogo.");render();return;}
+  marcarBorradoExplicito("programas/"+(program._docId||program.id));
+  if(program._docId&&program._docId!==program.id)marcarBorradoExplicito("programas/"+program.id);
   state.programasCatalogo=state.programasCatalogo.filter(function(x){return x.id!==programId;});
   var text="Programa borrado del catálogo: "+program.name;
   logActivity("borrar",text,null);
@@ -7137,6 +7198,32 @@ async function descargarExcelOriginal(licId){
       :((e&&e.message)||"No se pudo descargar el Excel original."));
   }
 }
+async function recuperarLicitacion(docId){
+  if(currentRole!=="admin"){denyAction();return;}
+  var b=licitacionesBorradas.filter(function(x){return x.docId===docId;})[0];
+  if(!b||!db){toast("Esa licitación ya no está entre las borradas.");render();return;}
+  var etiqueta=[b.numero,b.institucion].filter(Boolean).join(" · ")||docId;
+  var ok=await appConfirm("Se recuperará «"+etiqueta+"» con sus etapas, pasos, comentarios y adjuntos, y volverá a la lista para todo el equipo.",
+    "Recuperar licitación","Recuperar");
+  if(!ok)return;
+  if(currentRole!=="admin"){denyAction();return;}
+  var now=new Date().toISOString(),actor=currentUser?String(currentUser.email||"").toLowerCase():"";
+  try{
+    var batch=db.batch();
+    batch.set(db.doc("licitaciones/"+docId),{eliminado:false,actualizadoEn:now,
+      recuperadoEn:now,recuperadoPor:actor},{merge:true});
+    var histId="recuperada-"+Date.now().toString(36);
+    batch.set(db.doc("licitaciones/"+docId+"/historial/"+histId),{id:histId,licitacionId:docId,
+      tipo:"recuperada",texto:"Licitación recuperada por el Administrador.",actor:actor,fecha:now});
+    await batch.commit();usageRecord(0,2);
+    logActivity("crear","Licitación recuperada: "+etiqueta,{id:docId,name:etiqueta});
+    persist({campo:"Licitación recuperada: "+etiqueta,nuevo:"Recuperada",accion:"crear",_activityLogged:true});
+    toast("Se recuperó «"+etiqueta+"».");
+  }catch(e){
+    console.error("[v56] recuperar licitación",e&&e.code,e);
+    toast(e&&e.code==="permission-denied"?"Solo el Administrador puede recuperar licitaciones.":"No se pudo recuperar. Revisa tu conexión y vuelve a intentar.");
+  }
+}
 async function deleteLicitacion(id){
   if(!canManageLicitaciones()){denyAction();return;}
   var item=findLicitacion(id);
@@ -7149,6 +7236,7 @@ async function deleteLicitacion(id){
   flushDeferredBeforeNavigation();
   item=findLicitacion(id);
   if(!item){toast("Esa licitación ya no está en la lista.");render();return;}
+  marcarBorradoExplicito("licitaciones/"+licDocIdForItem(item));
   state.licitaciones=state.licitaciones.filter(function(x){return x.id!==id;});
   var text="Licitación borrada: "+licitacionLabel(item);
   licitacionActivity("borrar",text,item);
@@ -7231,6 +7319,15 @@ function renderLicitaciones(el){
       ?'<button type="button" class="btn-soft" id="btnClearLicitacionesFilters">Limpiar filtros</button>'
       :'<span></span>')
     +'</div>';
+  if(currentRole==="admin"&&licitacionesBorradas.length){
+    html+='<details class="lic-borradas"><summary>Licitaciones borradas ('+licitacionesBorradas.length+')</summary>'
+      +'<p>Siguen guardadas. Al recuperarlas regresan a la lista con todo lo que tenían.</p><ul>'
+      +licitacionesBorradas.map(function(b){
+        return '<li><span><b>'+esc(b.numero||b.docId)+'</b> · '+esc(b.institucion||"")
+          +(b.borradaEn?' <small>· borrada '+esc(fmtLicitacionDateTime(String(b.borradaEn).slice(0,16)))+'</small>':'')
+          +'</span><button type="button" class="btn-soft" data-recuperar-licitacion="'+esc(b.docId)+'">Recuperar</button></li>';
+      }).join("")+'</ul></details>';
+  }
   if(!all.length&&licFallo&&licFallo.tipo!=="tarda"){
     /* v56: con un fallo de lectura no se afirma que no haya licitaciones. */
   }else if(!all.length){
@@ -9012,6 +9109,7 @@ function renderProject(el,p){
         if(!resolveProject()){toast("Ese proyecto ya fue borrado.");view={name:"projects",projectId:null,stepId:null};render();return;}
         pc=counts(p);
         var deletedName=p.name,deletedId=p.id;
+        marcarBorradoExplicito("proyectos/"+portalDocIdForProject(p));
         state.projects=state.projects.filter(function(x){return x.id!==deletedId;});
         logActivity("proyecto","Proyecto borrado: "+deletedName,{id:deletedId,name:deletedName});
         persist({campo:"Proyecto borrado: "+deletedName,anterior:pc.total+" paso(s)",nuevo:"Proyecto borrado",accion:"borrar",_activityLogged:true});
