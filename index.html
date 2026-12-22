@@ -992,6 +992,34 @@ button.portal-activity-item:hover{background:#f7f9fb}
   .lic-fechas section{padding:14px 12px}
   .lic-dia{min-height:64px}
 }
+/* Fase 3: inicio de Licitaciones */
+.lic-inicio-hoy{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:12px 0 16px}
+.lic-inicio-hoy h3{margin:0 0 10px;font-size:22px;color:var(--ink)}
+.lic-inicio-hoy h4{margin:0 0 8px;font-size:15.5px;color:var(--navy)}
+.lic-semana-mas{padding:4px 12px}
+.lic-semana-lic{flex:0 0 auto;padding:2px 8px;border-radius:4px;background:#eef1f5;color:var(--navy);font-weight:700;font-size:13px}
+.lic-inicio-tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 14px;flex-wrap:wrap}
+.lic-inicio-tab{min-height:44px;padding:8px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.lic-inicio-tab.sel{color:var(--navy);border-bottom-color:var(--navy)}
+.lic-tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.lic-tarjeta{display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-width:0}
+.lic-tarjeta:hover,.lic-tarjeta:focus-visible{border-color:var(--line-strong);box-shadow:0 2px 6px rgba(16,24,40,.06)}
+.lic-tarjeta.terminada{background:#fafbfc}
+.lic-tarjeta-top{display:flex;gap:8px;align-items:center}
+.lic-tarjeta-top .gear-wrap{margin-left:auto}
+.lic-tarjeta-num{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:.01em}
+.lic-tarjeta h3{margin:0;font-size:15px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lic-tarjeta-dep{margin:0;font-size:14px;color:var(--muted)}
+.lic-tarjeta-etapa{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.lic-tarjeta .bar{height:8px;border-radius:4px;background:#edf0f3;overflow:hidden}
+.lic-tarjeta .bar i{display:block;height:100%;background:#1f7a4d}
+.lic-tarjeta-pie{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap}
+.lic-tarjeta-docs{margin:0;font-size:14px;font-weight:600;color:#8f1d14}
+.lic-tarjeta-docs.listos{color:#1f7a4d}
+.lic-cal-filtro{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-right:6px}
+.lic-cal-filtro select{min-height:40px;max-width:240px}
+.lic-config-dialog{max-width:560px}
+.lic-config-dialog textarea,.lic-config-dialog select,.lic-config-dialog input{width:100%}
 /* Fase 1: Cargar Excel de la IA */
 .licitaciones-head-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .licitaciones-head-actions button{min-height:44px}
@@ -5132,6 +5160,11 @@ async function syncLicitacionesNueva(){
     docs=docs.filter(function(d){
       if(d.kind!=="licitacion")return true;
       delete d.data._docId;
+      /* Fase 3: conserva resumen.agenda (lo calcula la página de la
+         licitación) para que el resumen guardado no se pierda ni cambie. */
+      var idRaiz=d.path.split("/")[1],raizG=licitacionesRootData[idRaiz];
+      var agendaR=licAgendaCalculada[idRaiz]||(raizG&&raizG.resumen&&raizG.resumen.agenda);
+      if(agendaR)d.data.resumen=Object.assign({},d.data.resumen||{},{agenda:agendaR});
       if(puedeRaizCompleta)return true;
       var guardada=licitacionesRootData[d.path.split("/")[1]];
       if(!guardada)return false;
@@ -7336,7 +7369,8 @@ function licFechaSimulada(){
   try{var v=localStorage.getItem(FECHA_SIMULADA_KEY)||"";
     return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";}catch(e){return "";}
 }
-function licZona(item){return (item&&item.excel&&item.excel.zonaHoraria)||"America/Tijuana";}
+function licZona(item){return (item&&item.excel&&item.excel.zonaHoraria)
+  ||(licitacionesConfig&&licitacionesConfig.zonaPorDefecto)||"America/Tijuana";}
 function licHoy(item){
   var ahora=LicitacionesExcel.ahoraEnZona(licZona(item));
   var sim=licFechaSimulada();
@@ -7526,6 +7560,7 @@ function licCalendarioHtml(m,item){
 function licFechasBloquesHtml(item){
   var m=licModeloFechas(item);
   if(!m)return "";
+  licGuardarResumenAgenda(item,m);
   return '<div class="lic-fechas">'+licHoyHtml(m,item)+licLineaHtml(m)+licCalendarioHtml(m,item)+'</div>';
 }
 /* Texto de vencimiento de un paso para el acordeón y el detalle. */
@@ -7597,6 +7632,335 @@ function bindLicFechas(el,item){
       licCal.licId="";render();
     });
   });
+}
+/* ===== Fase 3: inicio de Licitaciones =====
+   Contesta primero "¿qué tengo esta semana?" y después "¿qué licitaciones
+   hay?". Lee solo las raíces (una por licitación): los vencimientos vienen
+   de resumen.agenda, que la página de cada licitación guarda ya calculado
+   al abrirla (licGuardarResumenAgenda). */
+var licInicioTab="activas";
+var licCalGeneral={anio:0,mes:0,modo:"",filtro:""};
+var licIrPendiente=null;
+var LIC_TERMINADAS=["Descartada","Ganada","Perdida"];
+var licAgendaCalculada={};      /* docId -> resumen.agenda calculado en esta sesión */
+var licAgendaEscrita={};        /* docId -> texto del último resumen escrito */
+var licAgendaTimer={};
+var LIC_ZONAS=[["America/Tijuana","Baja California (Tijuana)"],["America/Hermosillo","Sonora (Hermosillo)"],
+  ["America/Mazatlan","Baja California Sur, Sinaloa, Nayarit"],["America/Mexico_City","Centro (Ciudad de México)"],
+  ["America/Chihuahua","Chihuahua"],["America/Cancun","Quintana Roo (Cancún)"]];
+function licTerminada(item){return LIC_TERMINADAS.indexOf(item&&item.estado)>=0;}
+function licZonaInicio(){return (licitacionesConfig&&licitacionesConfig.zonaPorDefecto)||"America/Tijuana";}
+function licHoyInicio(){
+  var ahora=LicitacionesExcel.ahoraEnZona(licZonaInicio()),sim=licFechaSimulada();
+  return sim?sim+ahora.slice(10):ahora;
+}
+/* Renglones de una licitación para el inicio: su resumen guardado o, si no
+   lo tiene todavía, la junta y la apertura del encabezado. */
+function licAgendaInicio(item,hoy){
+  var LF=LicitacionesFechas,extra={licId:item.id,licNumero:LF.numeroCorto(item.numero)||licitacionLabel(item)};
+  var docId=licDocIdForItem(item);
+  var res=licAgendaCalculada[docId]||(item.resumen&&item.resumen.agenda);
+  if(res&&res.v===1)return {ag:LF.agendaDeResumen(res,hoy,extra),res:res,completo:true};
+  var eventos=LF.eventosDeEncabezado(item),ctx=LF.contexto(eventos,{});
+  var ag=LF.agenda({stages:[]},eventos,ctx,hoy);
+  ag.items.forEach(function(it){Object.keys(extra).forEach(function(k){it[k]=extra[k];});});
+  return {ag:ag,res:null,completo:false};
+}
+/* Guardar resumen.agenda en la raíz (lo puede hacer cualquier rol: las
+   reglas permiten a Colaborador cambiar "resumen"). Solo si cambió. */
+function licGuardarResumenAgenda(item,m){
+  if(!m||m.cargando||!db||!currentUser||accessRevoked||!licitacionesFuenteNueva)return;
+  if(!(item.stages||[]).length)return;
+  var docId=licDocIdForItem(item),res=m.LF.resumenAgenda(item,m.ag);
+  licAgendaCalculada[docId]=res;
+  var nuevo=JSON.stringify(res);
+  var raiz=licitacionesRootData[docId];
+  var guardado=raiz&&raiz.resumen&&raiz.resumen.agenda?JSON.stringify(raiz.resumen.agenda):"";
+  if(nuevo===guardado||licAgendaEscrita[docId]===nuevo)return;
+  clearTimeout(licAgendaTimer[docId]);
+  licAgendaTimer[docId]=setTimeout(function(){
+    if(licAgendaEscrita[docId]===nuevo||!db)return;
+    var token=sessionToken;
+    db.doc("licitaciones/"+docId).set({resumen:{agenda:res}},{merge:true}).then(function(){
+      if(token!==sessionToken)return;
+      licAgendaEscrita[docId]=nuevo;usageRecord(0,1);
+    }).catch(function(e){console.warn("[Fase3] resumen de agenda",e&&e.code);});
+  },1500);
+}
+function licIrALicitacion(licId,stageId,stepId){
+  flushDeferredBeforeNavigation();
+  openLicStepId=null;
+  licIrPendiente=stageId?{licId:licId,stageId:stageId,stepId:stepId||""}:null;
+  view={name:"licitacion",projectId:null,stepId:null,licitacionId:licId};
+  render();
+}
+/* Al terminar de cargar la licitación, abre la etapa o el paso pedido. */
+function licAplicarIrPendiente(item){
+  var p=licIrPendiente;
+  if(!p||p.licId!==item.id||!(item.stages||[]).length)return false;
+  licIrPendiente=null;
+  openStageIds[stageKey(item.id,p.stageId)]=true;
+  if(p.stepId){openLicStepId=p.stepId;openLicStepMode="detail";}
+  setTimeout(function(){
+    var t=p.stepId?document.querySelector('[data-lic-step="'+cssEscapeValue(p.stepId)+'"]')
+      :document.getElementById("lic-stage-"+p.stageId);
+    if(t)t.scrollIntoView({block:"center",behavior:"smooth"});
+  },60);
+  return true;
+}
+function licRenglonSemanaHtml(it){
+  var LF=LicitacionesFechas;
+  return '<li><button type="button" class="lic-hoy-item lic-semana-item" data-lic-inicio-ir="'+esc(it.licId)+'"'
+    +(it.tipo==="pasos"?' data-lic-inicio-etapa="'+esc(it.etapaId||"")+'" data-lic-inicio-paso="'
+      +esc(it.pasos&&it.pasos.length===1?it.pasos[0].id:"")+'"':'')+'>'
+    +'<span class="lic-hoy-fecha">'+esc(LF.fmtFechaHora(it.fecha))+'</span>'
+    +'<span class="lic-semana-lic">'+esc(it.licNumero)+'</span>'
+    +'<span class="lic-hoy-texto"><b>'+esc(it.titulo)+'</b>'
+    +(it.subtitulo?'<small>'+esc(it.subtitulo)+'</small>':'')+'</span>'
+    +licEstadoChip(it.estado)+'</button></li>';
+}
+function licInicioHtml(activas,terminadas,hoy){
+  var LF=LicitacionesFechas,html='';
+  var todos=[],sinResumen=0;
+  activas.forEach(function(item){
+    var a=licAgendaInicio(item,hoy);
+    if(!a.completo)sinResumen++;
+    todos=todos.concat(a.ag.items);
+  });
+  html+='<section class="lic-inicio-hoy">'+licSimuladaHtml()
+    +'<h3>'+esc(LF.textoHoy(hoy))+'</h3>';
+  var sem=LF.estaSemana(todos,hoy,7);
+  html+='<h4>Esta semana</h4>';
+  if(!activas.length)html+='<p class="lic-nota">No hay licitaciones activas.</p>';
+  else if(!sem.length)html+='<p class="lic-nota">Nada vence en los próximos 7 días y no hay nada atrasado.</p>';
+  else{
+    var atr=sem.filter(function(it){return it.estado.clase==="atrasado";});
+    var prox=sem.filter(function(it){return it.estado.clase!=="atrasado";});
+    /* Lo atrasado primero, pero máximo 5 renglones para que se vea lo que viene. */
+    var atrVis=atr.slice(0,5),proxVis=prox.slice(0,10);
+    var pasosAtr=atr.slice(5).reduce(function(n,it){return n+(it.tipo==="pasos"?(it.pasos||[]).length:1);},0);
+    html+='<ul class="lic-hoy-lista">'+atrVis.map(licRenglonSemanaHtml).join("")
+      +(pasosAtr?'<li class="lic-nota lic-semana-mas">… y '+pasosAtr+(pasosAtr===1?' pendiente atrasado más':' pendientes atrasados más')
+        +'. Están marcados en rojo en cada licitación.</li>':'')
+      +proxVis.map(licRenglonSemanaHtml).join("")+'</ul>';
+    if(prox.length>proxVis.length)html+='<p class="lic-nota">y '+(prox.length-proxVis.length)+' más esta semana; ábrelos en la pestaña Calendario.</p>';
+  }
+  if(sinResumen)html+='<p class="lic-nota">'+(sinResumen===1?'1 licitación todavía no tiene':'Hay '+sinResumen+' licitaciones que todavía no tienen')
+    +' sus vencimientos calculados: aquí solo se ven su junta y su apertura. Se calculan al abrirla una vez.</p>';
+  if(currentRole==="admin"&&!licFechaSimulada())
+    html+='<button type="button" class="btn-link lic-simular" data-lic-simulada="poner">Probar con una fecha simulada</button>';
+  return html+'</section>';
+}
+function licTarjetaHtml(item,hoy,canManage){
+  var LF=LicitacionesFechas,c=licitacionCounts(item),a=licAgendaInicio(item,hoy);
+  var px=LF.proximaFecha(a.ag.items);
+  var faltan=a.res?a.res.docsFaltan:null,total=a.res?a.res.docsTotal:0;
+  var corto=LF.numeroCorto(item.numero)||"Sin número";
+  return '<article class="lic-tarjeta'+(licTerminada(item)?" terminada":"")+'" data-open-licitacion="'+esc(item.id)
+    +'" tabindex="0" role="button" aria-label="Abrir licitación '+esc(licitacionLabel(item))+'">'
+    +'<div class="lic-tarjeta-top"><span class="lic-tarjeta-num">'+esc(corto)+'</span>'
+    +'<span class="licitacion-state '+esc(licitacionEstadoClass(item.estado))+'">'+esc(item.estado)+'</span>'
+    +(canManage?gearMenu("Opciones de la licitación",
+        '<button type="button" data-edit-licitacion="'+esc(item.id)+'">Editar licitación</button>'
+        +(item.enlace?'<button type="button" data-open-licitacion-link="'+esc(item.id)+'">Abrir enlace ↗</button>':'')
+        +'<div class="gear-sep"></div><button type="button" class="danger" data-delete-licitacion="'
+        +esc(item.id)+'">Borrar licitación</button>'):'')
+    +'</div>'
+    +'<h3 title="'+esc(item.objeto||"")+'">'+esc(item.objeto||item.numero||"Sin nombre")+'</h3>'
+    +'<p class="lic-tarjeta-dep">'+esc(item.institucion||"Dependencia sin registrar")+'</p>'
+    +'<div class="lic-tarjeta-etapa"><span>Etapa actual: <b>'+esc(licitacionCurrentStage(item))+'</b></span>'
+    +'<span class="num">'+c.pct+'%</span></div>'
+    +'<span class="bar" role="progressbar" aria-valuenow="'+c.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de '
+    +esc(corto)+'" style="display:block"><i style="width:'+c.pct+'%"></i></span>'
+    +'<div class="lic-tarjeta-pie">'
+    +(px?'<span>'+esc(px.titulo)+' · '+esc(LF.fmtFechaHora(px.fecha))+'</span>'+licEstadoChip(px.estado)
+      :'<span class="lic-nota">Sin fecha clave próxima</span>')
+    +'</div>'
+    +(faltan!==null&&total?'<p class="lic-tarjeta-docs'+(faltan?"":" listos")+'">'
+      +(faltan?'Faltan '+faltan+' de '+total+(total===1?' documento':' documentos')
+        :'✓ Los '+total+' documentos de la propuesta están listos')+'</p>'
+      :(a.completo?'':'<p class="lic-nota">Ábrela una vez para calcular vencimientos y documentos.</p>'))
+    +'</article>';
+}
+function licOrdenInicio(list,hoy){
+  var LF=LicitacionesFechas;
+  return list.map(function(item){
+    var px=LF.proximaFecha(licAgendaInicio(item,hoy).ag.items);
+    return {item:item,f:px?px.fecha:"9999"};
+  }).sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;}).map(function(x){return x.item;});
+}
+function licCalendarioGeneralHtml(activas,hoy){
+  var LF=LicitacionesFechas;
+  if(!licCalGeneral.anio){
+    licCalGeneral.anio=+hoy.slice(0,4);licCalGeneral.mes=+hoy.slice(5,7);
+    licCalGeneral.modo=(window.matchMedia&&window.matchMedia("(max-width: 700px)").matches)?"lista":"mes";
+  }
+  var items=[],porDefinir=[];
+  activas.forEach(function(item){
+    if(licCalGeneral.filtro&&licCalGeneral.filtro!==item.id)return;
+    var a=licAgendaInicio(item,hoy);
+    items=items.concat(a.ag.items);porDefinir=porDefinir.concat(a.ag.porDefinir||[]);
+  });
+  items.forEach(function(it){it.corto=it.licNumero+" · "+it.corto;});
+  items.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;});
+  var mm=LF.mes(licCalGeneral.anio,licCalGeneral.mes,{items:items},hoy);
+  var titulo=mm.titulo.charAt(0).toUpperCase()+mm.titulo.slice(1);
+  var html='<section class="lic-cal lic-cal-general" aria-labelledby="licCalGenTitulo"><div class="lic-cal-head">'
+    +'<h3 id="licCalGenTitulo">'+esc(titulo)+'</h3><div class="lic-cal-nav">'
+    +'<label class="lic-cal-filtro"><span>Licitación</span><select id="licCalFiltro">'
+    +'<option value="">Todas</option>'+activas.map(function(item){
+      return '<option value="'+esc(item.id)+'"'+(licCalGeneral.filtro===item.id?" selected":"")+'>'
+        +esc(LF.numeroCorto(item.numero)+" · "+(item.objeto||item.institucion||"").slice(0,40))+'</option>';}).join("")
+    +'</select></label>'
+    +'<button type="button" class="btn-soft" data-lic-calg="prev" aria-label="Mes anterior">‹</button>'
+    +'<button type="button" class="btn-soft" data-lic-calg="hoy">Hoy</button>'
+    +'<button type="button" class="btn-soft" data-lic-calg="next" aria-label="Mes siguiente">›</button>'
+    +'<span class="lic-cal-modo" role="group" aria-label="Vista">'
+    +'<button type="button" class="'+(licCalGeneral.modo==="mes"?"btn-main":"btn-soft")+'" data-lic-calg="mes" aria-pressed="'+(licCalGeneral.modo==="mes")+'">Mes</button>'
+    +'<button type="button" class="'+(licCalGeneral.modo==="lista"?"btn-main":"btn-soft")+'" data-lic-calg="lista" aria-pressed="'+(licCalGeneral.modo==="lista")+'">Lista</button>'
+    +'</span></div></div>';
+  function attrs(it){
+    return ' data-lic-inicio-ir="'+esc(it.licId)+'"'+(it.tipo==="pasos"?' data-lic-inicio-etapa="'+esc(it.etapaId||"")
+      +'" data-lic-inicio-paso="'+esc(it.pasos&&it.pasos.length===1?it.pasos[0].id:"")+'"':'');
+  }
+  function tag(it){
+    return '<button type="button" class="lic-tag lic-'+it.estado.clase+(it.aproximada?" lic-aprox":"")
+      +(it.tipo==="evento"?" lic-tag-evento":"")+'"'+attrs(it)+' title="'+esc(it.licNumero+" · "+it.titulo+" · "+it.estado.texto)
+      +'" aria-label="'+esc(it.licNumero+" · "+it.titulo+" · "+it.estado.texto)+'">'
+      +(it.estado.clase==="listo"||it.estado.clase==="pasado"?"✓ ":it.estado.clase==="atrasado"?"Atrasado · "
+        :(it.estado.clase==="pronto"||it.estado.clase==="semana")?"Vence · ":"")
+      +esc(it.corto)+'</button>';
+  }
+  if(licCalGeneral.modo==="mes"){
+    html+='<div class="lic-mes" role="table" aria-label="'+esc(titulo)+'"><div class="lic-mes-fila lic-mes-dias" role="row">'
+      +["lun","mar","mié","jue","vie","sáb","dom"].map(function(d){return '<span role="columnheader">'+d+'</span>';}).join("")+'</div>';
+    mm.semanas.forEach(function(sem){
+      html+='<div class="lic-mes-fila" role="row">';
+      sem.forEach(function(d){
+        var vis=d.items.slice(0,3),mas=d.items.length-vis.length;
+        html+='<div role="cell" class="lic-dia'+(d.delMes?"":" fuera")+(d.hoy?" hoy":"")+'">'
+          +'<span class="lic-dia-num">'+d.numero+(d.hoy?' <b>Hoy</b>':'')+'</span>'
+          +vis.map(tag).join("")+(mas>0?'<button type="button" class="lic-mas" data-lic-calg="lista" data-lic-dia="'+esc(d.dia)+'">+'+mas+' más</button>':'')
+          +'</div>';
+      });
+      html+='</div>';
+    });
+    html+='</div>';
+  }else{
+    if(!mm.lista.length)html+='<p class="lic-nota">No hay fechas ni vencimientos en '+esc(mm.titulo)+'.</p>';
+    html+='<ol class="lic-agenda">'+mm.lista.map(function(d){
+      return '<li id="lic-agenda-'+esc(d.dia)+'"'+(d.hoy?' class="hoy"':'')+'><h4>'+esc(LF.fmtDia(d.dia,true))+(d.hoy?' · Hoy':'')+'</h4><ul>'
+        +d.items.map(function(it){
+          return '<li><button type="button" class="lic-agenda-item"'+attrs(it)+'>'
+            +'<span><b>'+esc(it.licNumero+" · "+it.titulo)+'</b><small>'+esc([LF.fmtHora(it.fecha),it.subtitulo].filter(Boolean).join(" · "))+'</small></span>'
+            +licEstadoChip(it.estado)+'</button></li>';}).join("")+'</ul></li>';
+    }).join("")+'</ol>';
+  }
+  if(porDefinir.length){
+    html+='<div class="lic-pordefinir"><h4>Por definir</h4><ul>'+porDefinir.map(function(p){
+      return '<li><b>'+esc(p.licNumero+" · "+p.titulo)+'</b> · <span class="lic-chip lic-aprox">'+esc(p.texto)+'</span></li>';}).join("")+'</ul></div>';
+  }
+  return html+'</section>';
+}
+function bindLicInicio(el){
+  el.querySelectorAll("[data-lic-inicio-tab]").forEach(function(b){
+    b.addEventListener("click",function(){licInicioTab=b.getAttribute("data-lic-inicio-tab");render();});
+  });
+  el.querySelectorAll("[data-lic-inicio-ir]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      licIrALicitacion(b.getAttribute("data-lic-inicio-ir"),b.getAttribute("data-lic-inicio-etapa")||"",
+        b.getAttribute("data-lic-inicio-paso")||"");
+    });
+  });
+  el.querySelectorAll("[data-lic-calg]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var a=b.getAttribute("data-lic-calg");
+      if(a==="prev"){licCalGeneral.mes--;if(licCalGeneral.mes<1){licCalGeneral.mes=12;licCalGeneral.anio--;}}
+      else if(a==="next"){licCalGeneral.mes++;if(licCalGeneral.mes>12){licCalGeneral.mes=1;licCalGeneral.anio++;}}
+      else if(a==="hoy"){var h=licHoyInicio();licCalGeneral.anio=+h.slice(0,4);licCalGeneral.mes=+h.slice(5,7);}
+      else if(a==="mes"||a==="lista")licCalGeneral.modo=a;
+      var dia=b.getAttribute("data-lic-dia");render();
+      if(dia){var t=document.getElementById("lic-agenda-"+dia);if(t)t.scrollIntoView({block:"center"});}
+    });
+  });
+  var f=document.getElementById("licCalFiltro");
+  if(f)f.addEventListener("change",function(){licCalGeneral.filtro=f.value;render();});
+  el.querySelectorAll("[data-lic-simulada]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      if(b.getAttribute("data-lic-simulada")==="quitar"){
+        try{localStorage.removeItem(FECHA_SIMULADA_KEY);}catch(e){}
+        licCalGeneral.anio=0;licCal.licId="";render();return;
+      }
+      if(currentRole!=="admin"){denyAction();return;}
+      var v=await appPrompt("Fecha simulada (solo en este equipo, para pruebas)",licHoyInicio().slice(0,10),
+        "Escribe la fecha como AAAA-MM-DD, por ejemplo 2026-11-05");
+      if(v==null)return;v=String(v).trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||LicitacionesFechas.sumarDias(v,0)!==v){toast("Esa fecha no es válida. Usa AAAA-MM-DD.");return;}
+      try{localStorage.setItem(FECHA_SIMULADA_KEY,v);}catch(e){}
+      licCalGeneral.anio=0;licCal.licId="";render();
+    });
+  });
+  var cfg=document.getElementById("btnLicConfig");
+  if(cfg)cfg.addEventListener("click",openLicConfig);
+}
+/* ---------- Configuración de Licitaciones (Administrador) ---------- */
+async function openLicConfig(){
+  if(currentRole!=="admin"){denyAction();return;}
+  if(!db||!licitacionesFuenteNueva){toast("La configuración de Licitaciones no está disponible todavía.");return;}
+  var cfg=licitacionesConfig||{};
+  var anio=+licHoyInicio().slice(0,4);
+  var ley=LicitacionesFechas.diasInhabilesLey(anio).concat(LicitacionesFechas.diasInhabilesLey(anio+1));
+  var overlay=document.getElementById("licConfigOverlay");
+  if(!overlay){
+    overlay=document.createElement("div");overlay.id="licConfigOverlay";overlay.className="app-dialog-overlay hidden";
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML='<div class="app-dialog lic-config-dialog" role="dialog" aria-modal="true" aria-labelledby="licConfigTitulo">'
+    +'<h2 id="licConfigTitulo">Configuración de Licitaciones</h2>'
+    +'<label for="licCfgInhabiles">Días inhábiles que publicó la dependencia</label>'
+    +'<p class="lic-nota">Uno por renglón, como AAAA-MM-DD. No cuentan para los vencimientos. Los de ley ya se descuentan solos: '
+    +esc(ley.map(function(d){return LicitacionesFechas.fmtDia(d,true);}).join(", "))+'.</p>'
+    +'<textarea id="licCfgInhabiles" rows="6" placeholder="2027-03-25&#10;2027-03-26">'+esc((cfg.diasInhabiles||[]).join("\n"))+'</textarea>'
+    +'<label for="licCfgZona">Zona horaria para licitaciones sin Excel</label>'
+    +'<select id="licCfgZona">'+LIC_ZONAS.map(function(z){
+      return '<option value="'+esc(z[0])+'"'+((cfg.zonaPorDefecto||"America/Tijuana")===z[0]?" selected":"")+'>'+esc(z[1])+'</option>';}).join("")+'</select>'
+    +'<label for="licCfgIva">IVA de la empresa (%) cuando el Excel no lo trae</label>'
+    +'<input id="licCfgIva" type="number" min="0" max="30" step="0.5" value="'+esc(String(Math.round(((typeof cfg.ivaPorDefecto==="number"?cfg.ivaPorDefecto:0.08)*100)*100)/100))+'">'
+    +'<p class="carga-excel-error hidden" id="licCfgError" role="alert"></p>'
+    +'<div class="app-dialog-actions"><button type="button" class="btn-soft" id="licCfgCancelar">Cancelar</button>'
+    +'<button type="button" class="btn-main" id="licCfgGuardar">Guardar</button></div></div>';
+  overlay.classList.remove("hidden");document.body.classList.add("dialog-open");
+  var ret=document.activeElement;
+  function cerrar(){overlay.classList.add("hidden");document.body.classList.remove("dialog-open");
+    if(ret&&document.contains(ret))try{ret.focus();}catch(e){}}
+  overlay.querySelector("#licCfgCancelar").addEventListener("click",cerrar);
+  overlay.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();cerrar();}});
+  overlay.querySelector("#licCfgGuardar").addEventListener("click",async function(){
+    var err=overlay.querySelector("#licCfgError");
+    var lineas=overlay.querySelector("#licCfgInhabiles").value.split(/[\s,;]+/).map(function(x){return x.trim();}).filter(Boolean);
+    var malas=lineas.filter(function(x){return !/^\d{4}-\d{2}-\d{2}$/.test(x)||LicitacionesFechas.sumarDias(x,0)!==x;});
+    var iva=Number(overlay.querySelector("#licCfgIva").value);
+    if(malas.length){err.textContent="Estas fechas no son válidas: "+malas.slice(0,5).join(", ")+". Escríbelas como AAAA-MM-DD.";err.classList.remove("hidden");return;}
+    if(!(iva>=0&&iva<=30)){err.textContent="El IVA debe estar entre 0 y 30 %.";err.classList.remove("hidden");return;}
+    var datos={diasInhabiles:Array.from(new Set(lineas)).sort().slice(0,200),
+      zonaPorDefecto:overlay.querySelector("#licCfgZona").value,
+      ivaPorDefecto:Math.round(iva*100)/10000,
+      configActualizadaEn:new Date().toISOString(),
+      configActualizadaPor:currentUser?String(currentUser.email||"").toLowerCase():""};
+    var btn=this;btn.disabled=true;btn.textContent="Guardando…";
+    try{
+      await db.doc("configuracion/licitaciones").set(datos,{merge:true});usageRecord(0,1);
+      licitacionesConfig=Object.assign({},licitacionesConfig||{},datos);
+      licAgendaCalculada={};
+      cerrar();toast("Configuración guardada.");render();
+    }catch(e){
+      btn.disabled=false;btn.textContent="Guardar";
+      err.textContent=e&&e.code==="permission-denied"?"Solo el Administrador puede cambiar la configuración.":"No se pudo guardar. Revisa tu conexión y vuelve a intentar.";
+      err.classList.remove("hidden");
+    }
+  });
+  setTimeout(function(){var t=overlay.querySelector("#licCfgInhabiles");if(t)t.focus();},0);
 }
 async function recuperarLicitacion(docId){
   if(currentRole!=="admin"){denyAction();return;}
@@ -7709,28 +8073,37 @@ function licitacionRowDate(label,item,value){
 function renderLicitaciones(el){
   ensureStateShape(state);
   var all=sortedLicitaciones(state.licitaciones||[]);
+  var hoyInicio=licHoyInicio();
+  var activasInicio=licOrdenInicio(all.filter(function(x){return !licTerminada(x);}),hoyInicio);
+  var terminadasInicio=all.filter(licTerminada);
   var summary=licitacionesSummary();
   var query=licitacionesSearch.trim().normalize("NFD")
     .replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  var visible=all.filter(function(item){
+  var visible=activasInicio.filter(function(item){
     if(licitacionesEstadoFilter&&item.estado!==licitacionesEstadoFilter)return false;
     return !query||licitacionSearchText(item).indexOf(query)>=0;
   });
   var canManage=canManageLicitaciones();
   var subtitle=(!firstSnapshotDone?"Cargando licitaciones del equipo… · ":"")
     +summary.total+(summary.total===1?" licitación":" licitaciones")
-    +" · "+summary.porRevisar+" por revisar"
-    +(summary.next?" · Próxima apertura: "+fmtLicitacionDateTime(summary.next.aperturaAt)
-      :" · Sin apertura próxima")
-    +(summary.overdue?" · "+summary.overdue+(summary.overdue===1?" vencida":" vencidas"):"");
+    +" · "+activasInicio.length+(activasInicio.length===1?" activa":" activas")
+    +" · "+terminadasInicio.length+(terminadasInicio.length===1?" terminada":" terminadas")
+    +" · "+summary.porRevisar+" por revisar";
   var html=breadcrumbHtml([{label:"Inicio",view:"portal"},{label:"Licitaciones"}])
     +'<div class="page-head"><div><h2 class="view-title">Licitaciones</h2>'
     +'<p class="view-sub">'+esc(subtitle)+'</p></div>'
-    +(canManage?'<div class="licitaciones-head-actions">'
-      +'<button type="button" class="btn-soft" id="btnNewLicitacion">Crear sin Excel</button>'
-      +'<button type="button" class="btn-main" id="btnCargaExcel">Cargar Excel de la IA</button></div>':'')
+    +((canManage||currentRole==="admin")?'<div class="licitaciones-head-actions">'
+      +(currentRole==="admin"?'<button type="button" class="btn-soft" id="btnLicConfig">Configuración</button>':'')
+      +(canManage?'<button type="button" class="btn-soft" id="btnNewLicitacion">Crear sin Excel</button>'
+      +'<button type="button" class="btn-main" id="btnCargaExcel" title="Abre el asistente para cargar el Excel que llenó la IA">Nueva licitación</button>':'')+'</div>':'')
     +'</div>'+licFalloHtml()
-    +'<div class="licitaciones-tools">'
+    +licInicioHtml(activasInicio,terminadasInicio,hoyInicio)
+    +'<div class="lic-inicio-tabs" role="tablist">'
+    +[["activas","Activas ("+activasInicio.length+")"],["calendario","Calendario"],["terminadas","Terminadas ("+terminadasInicio.length+")"]]
+      .map(function(t){return '<button type="button" role="tab" class="lic-inicio-tab'+(licInicioTab===t[0]?" sel":"")
+        +'" aria-selected="'+(licInicioTab===t[0])+'" data-lic-inicio-tab="'+t[0]+'">'+esc(t[1])+'</button>';}).join("")
+    +'</div>'
+    +(licInicioTab!=="activas"?'':'<div class="licitaciones-tools">'
     +'<div><label for="licitacionesSearch">Buscar</label>'
     +'<input id="licitacionesSearch" type="search" autocomplete="off" placeholder="Institución, número, objeto o responsable" value="'+esc(licitacionesSearch)+'"></div>'
     +'<div><label for="licitacionesEstado">Estado</label><select id="licitacionesEstado">'
@@ -7743,9 +8116,10 @@ function renderLicitaciones(el){
     +((licitacionesSearch||licitacionesEstadoFilter)
       ?'<button type="button" class="btn-soft" id="btnClearLicitacionesFilters">Limpiar filtros</button>'
       :'<span></span>')
-    +'</div>';
+    +'</div>');
+  var borradasHtml='';
   if(currentRole==="admin"&&licitacionesBorradas.length){
-    html+='<details class="lic-borradas"><summary>Licitaciones borradas ('+licitacionesBorradas.length+')</summary>'
+    borradasHtml='<details class="lic-borradas"><summary>Licitaciones borradas ('+licitacionesBorradas.length+')</summary>'
       +'<p>Siguen guardadas. Al recuperarlas regresan a la lista con todo lo que tenían.</p><ul>'
       +licitacionesBorradas.map(function(b){
         return '<li><span><b>'+esc(b.numero||b.docId)+'</b> · '+esc(b.institucion||"")
@@ -7753,65 +8127,37 @@ function renderLicitaciones(el){
           +'</span><button type="button" class="btn-soft" data-recuperar-licitacion="'+esc(b.docId)+'">Recuperar</button></li>';
       }).join("")+'</ul></details>';
   }
-  if(!all.length&&licFallo&&licFallo.tipo!=="tarda"){
+  if(licInicioTab==="calendario"){
+    html+=licCalendarioGeneralHtml(activasInicio,hoyInicio);
+  }else if(licInicioTab==="terminadas"){
+    html+=terminadasInicio.length
+      ?'<div class="lic-tarjetas">'+terminadasInicio.map(function(item){return licTarjetaHtml(item,hoyInicio,canManage);}).join("")+'</div>'
+      :'<div class="licitaciones-empty"><h3>Todavía no hay licitaciones terminadas</h3>'
+        +'<p>Cuando una licitación quede Ganada, Perdida o Descartada pasa aquí. No se borra.</p></div>';
+  }else if(!all.length&&licFallo&&licFallo.tipo!=="tarda"){
     /* v56: con un fallo de lectura no se afirma que no haya licitaciones. */
   }else if(!all.length){
     html+='<div class="licitaciones-empty"><h3>Todavía no hay licitaciones registradas</h3>'
       +'<p>Carga el Excel que llenó la IA con la convocatoria: el portal arma las etapas, los pasos y los apartados de Compras MX.</p>'
-      +(canManage?'<div class="licitaciones-head-actions"><button type="button" class="btn-main" data-carga-excel>Cargar Excel de la IA</button>'
+      +(canManage?'<div class="licitaciones-head-actions"><button type="button" class="btn-main" data-carga-excel>Nueva licitación</button>'
         +'<button type="button" class="btn-soft" data-add-licitacion>Crear sin Excel</button></div>'
         :'<p>Un Administrador o Supervisor puede agregar la primera.</p>')
       +'</div>';
+  }else if(!activasInicio.length){
+    html+='<div class="licitaciones-empty"><h3>No hay licitaciones activas</h3>'
+      +'<p>Las terminadas están en la pestaña Terminadas.</p></div>';
   }else if(!visible.length){
     html+='<div class="licitaciones-empty"><h3>Ninguna licitación coincide</h3>'
       +'<p>Prueba con otra búsqueda o limpia los filtros.</p>'
       +'<button type="button" class="btn-soft" data-clear-licitaciones-filters>Limpiar filtros</button></div>';
   }else{
-    html+='<div class="licitacion-list">'
-      +'<div class="licitacion-list-head"><span>Licitación</span><span>Avance</span>'
-      +'<span>Fechas y responsable</span><span></span><span></span></div>';
-    visible.forEach(function(item){
-      var c=licitacionCounts(item);
-      var aperturaUrgency=licitacionUrgency(item,item.aperturaAt);
-      var juntaUrgency=licitacionUrgency(item,item.juntaAt);
-      var urgentKind=(aperturaUrgency.kind==="overdue"||aperturaUrgency.kind==="today"
-        ||juntaUrgency.kind==="overdue"||juntaUrgency.kind==="today")?" urgent"
-        :((aperturaUrgency.kind==="soon"||juntaUrgency.kind==="soon")?" soon":"");
-      var rowClass=licitacionIsClosed(item)?" closed":urgentKind;
-      var title=item.institucion||"Institución sin registrar";
-      var sub=[item.numero,item.objeto].filter(Boolean).join(" · ")||"Sin número ni objeto";
-      html+='<article class="licitacion-row'+rowClass+'" data-open-licitacion="'+esc(item.id)
-        +'" tabindex="0" role="button" aria-label="Abrir licitación '+esc(licitacionLabel(item))+'">'
-        +'<div class="licitacion-main"><div class="licitacion-mark" aria-hidden="true">LI</div>'
-        +'<div class="licitacion-text"><h3>'+esc(title)+'</h3>'
-        +'<p title="'+esc(sub)+'">'+esc(sub)+'</p>'
-        +'<span class="licitacion-stage-meta">Etapa actual: <b>'
-        +esc(licitacionCurrentStage(item))+'</b> · '+((item.stages||[]).length||Number(item.resumen&&item.resumen.etapas)||0)+' etapas</span>'
-        +'</div></div>'
-        +'<div class="licitacion-progress"><div class="licitacion-progress-top">'
-        +'<span class="num">'+c.done+' de '+c.total+' pasos</span><b class="num">'+c.pct+'%</b></div>'
-        +'<span class="bar" role="progressbar" aria-valuenow="'+c.pct
-        +'" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de '
-        +esc(licitacionLabel(item))+'" style="display:block"><i style="width:'+c.pct+'%"></i></span></div>'
-        +'<div class="licitacion-keydates">'
-        +licitacionRowDate("Junta",item,item.juntaAt)
-        +licitacionRowDate("Apertura",item,item.aperturaAt)
-        +'<span class="licitacion-row-state"><span>Responsable: <b>'
-        +esc(item.responsable||"Sin asignar")+'</b></span>'
-        +'<span class="licitacion-state '+esc(licitacionEstadoClass(item.estado))+'">'
-        +esc(item.estado)+'</span></span></div>'
-        +(canManage?gearMenu("Opciones de la licitación",
-            '<button type="button" data-edit-licitacion="'+esc(item.id)+'">Editar licitación</button>'
-            +(item.enlace?'<button type="button" data-open-licitacion-link="'+esc(item.id)+'">Abrir enlace ↗</button>':'')
-            +'<div class="gear-sep"></div><button type="button" class="danger" data-delete-licitacion="'
-            +esc(item.id)+'">Borrar licitación</button>')
-          :'<span></span>')
-        +'<span class="row-chevron" aria-hidden="true">›</span></article>';
-    });
-    html+='</div>';
+    html+='<div class="lic-tarjetas">'+visible.map(function(item){
+      return licTarjetaHtml(item,hoyInicio,canManage);}).join("")+'</div>';
   }
+  if(licInicioTab==="activas")html+=borradasHtml;
   el.innerHTML=html;
   bindGearMenus(el);
+  bindLicInicio(el);
   function openLicitacion(id){
     flushDeferredBeforeNavigation();
     openLicStepId=null;
@@ -8026,6 +8372,7 @@ function renderLicitacionDetail(el,item){
   ensureStateShape(state);
   item=findLicitacion(item.id)||item;
   licPasoVence._t++;
+  licAplicarIrPendiente(item);
   var c=licitacionCounts(item);
   var current=licitacionCurrentStageObj(item);
   var canManage=canManageLicitaciones();

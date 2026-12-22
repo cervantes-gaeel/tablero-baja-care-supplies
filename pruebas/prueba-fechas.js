@@ -155,6 +155,38 @@ prueba("Licitación sin Excel: usa junta y apertura del encabezado",function(){
   assert.strictEqual(ctx.apertura.fecha,"2027-01-26T09:00");
 });
 
+prueba("Fase 3: resumen de agenda chico, estable y con los documentos que faltan",async function(){
+  var r=await leer("T-129_plantilla_1.3.xlsx"),p=preparar(r,"2026-11-05T09:00");
+  var res=LF.resumenAgenda(r.item,p.ag);
+  assert.strictEqual(res.docsTotal,42,"40 apartados + 2 sin apartado");
+  assert.strictEqual(res.docsFaltan,42);
+  assert.ok(JSON.stringify(res).length<20000,"tamaño "+JSON.stringify(res).length);
+  assert.ok(res.items.every(function(x){return x.t==="e"||x.n>=1;}));
+  /* No depende de "hoy": el mismo resumen con otro día. */
+  var p2=preparar(r,"2026-12-22T09:00");
+  assert.strictEqual(JSON.stringify(LF.resumenAgenda(r.item,p2.ag)),JSON.stringify(res));
+  /* Al marcar un apartado, falta uno menos. */
+  r.item.stages[3].steps.filter(function(x){return x.origenRef==="TE-03";})[0].done=true;
+  assert.strictEqual(LF.resumenAgenda(r.item,preparar(r,"2026-11-05T09:00").ag).docsFaltan,41);
+});
+
+prueba("Fase 3: Esta semana con fecha 5/11/2026 y próxima fecha clave",async function(){
+  var r=await leer("T-129_plantilla_1.3.xlsx"),hoy="2026-11-05T09:00",p=preparar(r,hoy);
+  var ag=LF.agendaDeResumen(LF.resumenAgenda(r.item,p.ag),hoy,{licId:"lic-x"});
+  assert.ok(ag.items.every(function(x){return x.licId==="lic-x";}));
+  var sem=LF.estaSemana(ag.items,hoy);
+  assert.strictEqual(sem[0].estado.clase,"atrasado");
+  var titulos=sem.map(function(x){return x.titulo;});
+  assert.ok(titulos.indexOf("Apertura de proposiciones")>=0,"apertura (9 nov) dentro de 7 días");
+  assert.ok(titulos.indexOf("Subir o entregar la propuesta en tiempo")>=0);
+  assert.ok(titulos.indexOf("Ronda de descuentos (OSD)")<0,"OSD (7 dic) fuera");
+  var ia=sem.findIndex(function(x){return x.estado.clase!=="atrasado";});
+  assert.ok(sem.slice(ia).every(function(x){return x.estado.clase!=="atrasado";}),"atrasado primero");
+  var px=LF.proximaFecha(ag.items);
+  assert.strictEqual(px.evento.codigo,"APERTURA");assert.strictEqual(px.estado.texto,"Vence en 4 días");
+  assert.strictEqual(LF.numeroCorto("LA-50-GYR-050GYR003-T-129-2026"),"T-129");
+});
+
 (async function(){
   for(var i=0;i<cola.length;i++){
     try{await cola[i][1]();pasadas++;console.log("  ✓ "+cola[i][0]);}

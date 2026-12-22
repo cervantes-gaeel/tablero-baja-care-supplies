@@ -451,6 +451,90 @@ function mes(anio,mesNum,ag,hoy){
   return {anio:anio,mes:mesNum,titulo:MESES[mesNum-1]+" "+anio,semanas:semanas,lista:lista};
 }
 
+/* ---------- Fase 3: resumen de agenda guardado en la raíz ----------
+   La pantalla de inicio no abre los 94 pasos de cada licitación (serían
+   cientos de lecturas). Cuando alguien abre una licitación, el portal
+   guarda en resumen.agenda los vencimientos pendientes ya calculados y las
+   fechas clave; el estado ("Atrasado", "Vence en N días") se calcula al
+   mostrar, así el resumen no cambia cada día. */
+function esPasoDeDocumento(paso){
+  return paso&&paso.origen==="excel"&&(paso.origenHoja==="Requerimientos_ComprasMX"
+    ||/^Sin apartado/.test(String(paso.grupo||"")));
+}
+function resumenAgenda(item,ag){
+  var items=[];
+  ag.items.forEach(function(it){
+    if(it.tipo==="pasos"){
+      if(it.listo)return;
+      items.push({t:"p",f:soloDia(it.fecha),tit:it.titulo,corto:it.corto,sub:it.regla,
+        st:it.etapaId,ei:it.etapaIndice,p:it.pasos.length===1?it.pasos[0].id:"",n:it.pasos.length,
+        ap:!!it.aproximada});
+    }else{
+      var e=it.evento;
+      items.push({t:"e",f:e.fecha,tit:e.nombre,corto:e.corto,sub:e.lugar||"",c:e.codigo,
+        ap:!!e.aproximada,x:e.cancelada?"c":(e.suspendida?"s":"")});
+    }
+  });
+  items=items.slice(0,80);
+  var etapa4=(item.stages||[])[3],docs=[];
+  if(etapa4){
+    docs=etapa4.steps.filter(esPasoDeDocumento);
+    if(!docs.length)docs=etapa4.steps.slice();
+  }
+  return {v:1,items:items,docsTotal:docs.length,
+    docsFaltan:docs.filter(function(x){return !x.done;}).length,
+    porDefinir:ag.porDefinir.map(function(p){return {tit:p.titulo,txt:p.texto};}).slice(0,20)};
+}
+/* Resumen guardado -> renglones con estado de hoy, como agenda(). */
+function agendaDeResumen(res,hoy,extra){
+  var items=[];
+  ((res&&res.items)||[]).forEach(function(r){
+    var it;
+    if(r.t==="p"){
+      it={tipo:"pasos",fecha:r.f,titulo:r.tit,corto:r.corto,subtitulo:r.sub,etapaId:r.st,
+        etapaIndice:r.ei,pasos:r.p?[{id:r.p,titulo:r.tit}]:new Array(r.n||1).fill({id:""}),
+        aproximada:!!r.ap,listo:false};
+      it.estado=estadoFecha(r.f,hoy,{aproximada:r.ap});
+    }else{
+      it={tipo:"evento",fecha:r.f,titulo:r.tit,corto:r.corto,subtitulo:r.sub,aproximada:!!r.ap,
+        evento:{codigo:r.c,nombre:r.tit,corto:r.corto,aproximada:!!r.ap}};
+      it.estado=estadoFecha(r.f,hoy,{evento:true,aproximada:r.ap,cancelada:r.x==="c",suspendida:r.x==="s"});
+    }
+    if(extra)Object.keys(extra).forEach(function(k){it[k]=extra[k];});
+    items.push(it);
+  });
+  return {items:items,porDefinir:((res&&res.porDefinir)||[]).map(function(p){
+    var x={titulo:p.tit,texto:p.txt};if(extra)Object.keys(extra).forEach(function(k){x[k]=extra[k];});return x;})};
+}
+/* Esta semana: lo atrasado primero (lo más viejo arriba) y luego lo de
+   los próximos 7 días, en orden de fecha. */
+function estaSemana(items,hoy,dias){
+  var limite=sumarDias(soloDia(hoy),dias||7);
+  var atrasados=[],proximos=[];
+  items.forEach(function(it){
+    var c=it.estado.clase;
+    if(c==="listo"||c==="pasado")return;
+    if(c==="atrasado"){atrasados.push(it);return;}
+    if(it.fecha&&soloDia(it.fecha)<=limite)proximos.push(it);
+  });
+  function porFecha(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;}
+  return atrasados.sort(porFecha).concat(proximos.sort(porFecha));
+}
+/* Próxima fecha clave que no ha pasado. */
+function proximaFecha(items){
+  var ev=items.filter(function(it){return it.tipo==="evento"&&it.estado.clase!=="pasado"
+    &&it.estado.clase!=="listo"&&it.estado.texto!=="Cancelada";});
+  ev.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;});
+  return ev[0]||null;
+}
+/* "LA-50-GYR-050GYR003-T-129-2026" -> "T-129". */
+function numeroCorto(numero){
+  var s=String(numero||"").trim(),m=s.match(/(?:^|-)([A-Z]{1,3}-\d{1,5})-\d{4}$/i);
+  if(m)return m[1].toUpperCase();
+  m=s.match(/([A-Z]{1,3}-?\d{2,6})$/i);
+  return m?m[1].toUpperCase():(s.length>18?s.slice(-18):s);
+}
+
 /* ---------- textos ---------- */
 function textoHoy(hoy){
   var d=soloDia(hoy);
@@ -477,5 +561,7 @@ return {NOMBRES:NOMBRES,MESES:MESES,DIAS_CORTOS:DIAS_CORTOS,
   nombreEvento:nombreEvento,contexto:contexto,venceDePaso:venceDePaso,
   fechaDePaso:fechaDePaso,estadoFecha:estadoFecha,agenda:agenda,
   loQueSigue:lo_que_sigue,lineaDeTiempo:lineaDeTiempo,mes:mes,
-  textoHoy:textoHoy,fmtDia:fmtDia,fmtHora:fmtHora,fmtFechaHora:fmtFechaHora};
+  textoHoy:textoHoy,fmtDia:fmtDia,fmtHora:fmtHora,fmtFechaHora:fmtFechaHora,
+  resumenAgenda:resumenAgenda,agendaDeResumen:agendaDeResumen,estaSemana:estaSemana,
+  proximaFecha:proximaFecha,numeroCorto:numeroCorto,esPasoDeDocumento:esPasoDeDocumento};
 });

@@ -390,5 +390,73 @@ await t("Fase 2 sin fecha simulada: 'Hoy' es el día real en Tijuana",async()=>{
   check(!(await pg.$(".lic-simular")),"el Colaborador no puede simular fecha");
   await ctx.close();
 });
+/* ---------- Fase 3: inicio de Licitaciones ---------- */
+async function agendaGuardada(){
+  let a=null;await sinReglas(async f=>{const d=await getDoc(doc(f,"licitaciones/"+LIC));a=d.data().resumen&&d.data().resumen.agenda;});
+  return a;
+}
+await t("Fase 3: inicio con Esta semana, tarjeta con documentos que faltan, y el Colaborador guarda el resumen al abrir",async()=>{
+  await sinReglas(async f=>{const {updateDoc,deleteField}=await import("firebase/firestore");
+    await updateDoc(doc(f,"licitaciones/"+LIC),{"resumen.agenda":deleteField()});});
+  const ctx=await abrirConFecha("2026-11-05");const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  check((await pg.textContent(".lic-inicio-hoy h3"))==="Hoy es jueves 5 de noviembre de 2026","hoy en inicio");
+  check(/Ábrela una vez/.test(await pg.textContent(".lic-tarjeta")),"sin resumen todavía");
+  check((await pg.textContent(".lic-tarjeta-num"))==="T-129","número corto");
+  /* Abre la licitación: se calcula y se guarda el resumen (como Colaborador). */
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await esperarFechas(pg);
+  let ag=null;for(let i=0;i<20&&!ag;i++){await pg.waitForTimeout(500);ag=await agendaGuardada();}
+  check(ag&&ag.v===1&&ag.docsTotal===42,"resumen guardado: "+JSON.stringify(ag&&{v:ag.v,docs:ag.docsTotal}));
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  const card=await pg.textContent(".lic-tarjeta");
+  check(/Faltan 42 de 42 documentos/.test(card),"documentos: "+card);
+  check(/Apertura de proposiciones/.test(card)&&/Vence en 4 días/.test(card),"próxima fecha: "+card);
+  const filas=await pg.$$eval(".lic-semana-item",e=>e.map(x=>x.textContent));
+  check(filas.length>=3&&/Atrasado/.test(filas[0]),"esta semana: "+filas.slice(0,2));
+  check(filas.some(f=>/T-129/.test(f)&&/Apertura de proposiciones/.test(f)),"apertura en esta semana");
+  check(!filas.some(f=>/Ronda de descuentos/.test(f)),"OSD (7 dic) no es de esta semana");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase3-inicio.png",fullPage:true});
+  /* Tocar un renglón de un solo paso abre la licitación en ese paso. */
+  const uno=await pg.$('.lic-semana-item[data-lic-inicio-paso]:not([data-lic-inicio-paso=""])');
+  check(uno,"hay renglón de un solo paso");
+  const pasoId=await uno.getAttribute("data-lic-inicio-paso");
+  await uno.click();await esperarDetalle(pg);
+  await pg.waitForFunction(id=>openLicStepId===id&&document.querySelector('[data-lic-step="'+id+'"] .step-detail'),pasoId,{timeout:10000});
+  /* Pestañas Calendario y Terminadas. */
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  await pg.click('[data-lic-inicio-tab="calendario"]');await pg.waitForSelector(".lic-cal-general");
+  const tags=await pg.$$eval(".lic-cal-general .lic-tag",e=>e.map(x=>x.getAttribute("title")));
+  check(tags.some(t=>/^T-129 · Apertura de proposiciones · Vence en 4 días/.test(t)),"calendario general: "+tags.slice(0,3));
+  await pg.selectOption("#licCalFiltro",{index:1});
+  check(await pg.$(".lic-cal-general .lic-dia.hoy"),"hoy marcado");
+  await pg.click('[data-lic-inicio-tab="terminadas"]');
+  check(/Todavía no hay licitaciones terminadas/.test(await pg.textContent(".licitaciones-empty")),"terminadas vacía");
+  await pg.click('[data-lic-inicio-tab="activas"]');
+  check(!(await pg.$("#btnLicConfig")),"el Colaborador no ve Configuración");
+  check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
+await t("Fase 3: Configuración del Administrador (día inhábil recorre vencimientos)",async()=>{
+  const ctx=await abrirConFecha("2026-11-05");const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"cervantes.gaeel@gmail.com");
+  await ir(pg,"#/licitaciones");await esperarLista(pg,1);
+  await pg.click("#btnLicConfig");await pg.waitForSelector("#licCfgInhabiles");
+  await pg.fill("#licCfgInhabiles","2026-11-05\nmal-fecha");
+  await pg.click("#licCfgGuardar");
+  check(/no son válidas/.test(await pg.textContent("#licCfgError")),"valida fechas");
+  await pg.fill("#licCfgInhabiles","2026-11-05");
+  await pg.click("#licCfgGuardar");
+  await pg.waitForFunction(()=>document.getElementById("licConfigOverlay").classList.contains("hidden"),null,{timeout:10000});
+  let cfg=null;await sinReglas(async f=>{cfg=(await getDoc(doc(f,"configuracion/licitaciones"))).data();});
+  check(JSON.stringify(cfg.diasInhabiles)==='["2026-11-05"]'&&cfg.zonaPorDefecto==="America/Tijuana"&&cfg.ivaPorDefecto===0.08&&cfg.fuenteDatos==="nueva","config: "+JSON.stringify(cfg));
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await esperarFechas(pg);
+  const f=await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),m=licModeloFechas(it);
+    let r="";it.stages.forEach((st,i)=>st.steps.forEach(p=>{if(p.origenRef==="TE-03")r=m.LF.fechaDePaso(p,st,i,m.ctx).fecha;}));return r;});
+  check(f==="2026-11-03","con el 5 inhábil, TE-03 vence el 3 de nov: "+f);
+  await sinReglas(async fs=>{const {updateDoc}=await import("firebase/firestore");
+    await updateDoc(doc(fs,"configuracion/licitaciones"),{diasInhabiles:[]});});
+  await ctx.close();
+});
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);
