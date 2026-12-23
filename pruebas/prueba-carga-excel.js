@@ -263,12 +263,13 @@ prueba("Bloques de datosExcel con forma fija y máx. 1000 filas",async function(
 prueba("Nuestros precios nunca van a datosExcel (Colaborador no los ve)",async function(){
   var l=LX.leerPlantilla(await abrir("T-129_plantilla_1.3.xlsx",function(wb){
     var ws=wb.getWorksheet("Partidas"),cP=col(ws,"Partida"),cPr=col(ws,"Precio_unitario_ofertado");
-    var precios={12:237500,13:110700,185:74400,186:110700,189:71400,190:504900};
+    /* Precios INVENTADOS: el repositorio es público. */
+    var precios={12:1111,13:2222,185:3333,186:4444,189:5555,190:6666};
     for(var r=2;r<=ws.rowCount;r++){var p=ws.getRow(r).getCell(cP).value;
       if(precios[p])ws.getRow(r).getCell(cPr).value=precios[p];}
     var wr=wb.getWorksheet("Resultado_partidas");
     var c1=col(wr,"Partida"),c2=col(wr,"Nuestro_precio_unitario");
-    for(var k=2;k<=wr.rowCount;k++)if(wr.getRow(k).getCell(c1).value===185)wr.getRow(k).getCell(c2).value=74400;
+    for(var k=2;k<=wr.rowCount;k++)if(wr.getRow(k).getCell(c1).value===185)wr.getRow(k).getCell(c2).value=3333;
   }));
   var docs=cargar(l).docs;
   docs.filter(function(d){return d.kind==="datosExcel";}).forEach(function(d){
@@ -277,9 +278,9 @@ prueba("Nuestros precios nunca van a datosExcel (Colaborador no los ve)",async f
     assert.ok(s.indexOf("Nuestro_precio_unitario")<0,d.path);
   });
   var pr=docs.filter(function(d){return d.kind==="precios";})[0].data;
-  assert.strictEqual(pr.partidas["185"].precioUnitario,74400);
+  assert.strictEqual(pr.partidas["185"].precioUnitario,3333);
   assert.strictEqual(Object.keys(pr.partidas).length,6);
-  assert.strictEqual(pr.nuestroPrecioFallo["185"],74400);
+  assert.strictEqual(pr.nuestroPrecioFallo["185"],3333);
   assert.strictEqual(pr.tasaIva,0.08);assert.strictEqual(pr.tasaIvaOrigen,"excel");
 });
 

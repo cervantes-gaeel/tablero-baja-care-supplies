@@ -135,7 +135,7 @@ async function esperarDetalle(pg){
       &&document.querySelector(".project-head-text h2").textContent.indexOf("Cargando")<0;},null,{timeout:15000});
 }
 async function ctxNuevo(){
-  const ctx=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+  const ctx=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block",acceptDownloads:true});
   /* Sin internet: solo la página local y los emuladores. */
   await ctx.route(u=>!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(String(u)),r=>r.abort());
   return ctx;
@@ -583,6 +583,115 @@ await t("Fase 4: Colaborador ve la etapa 4 como Compras MX, palomea un documento
   await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase4-etapa4-celular.png"});
   check(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"sin scroll horizontal en celular");
   check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
+/* ---------- Fase 5: partidas, precios con IVA y carga masiva ----------
+   Precios INVENTADOS (el repositorio es público). */
+const PRECIOS="preciosLicitaciones/"+LIC;
+async function abrirEtapa4(pg){
+  await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),st=it.stages[3];
+    openStageIds[stageKey(it.id,st.id)]=true;const d=document.getElementById("lic-stage-"+st.id);if(d)d.open=true;render();});
+}
+await t("Fase 5: Supervisor captura precios, guarda y genera el archivo de carga masiva",async()=>{
+  const ctx=await ctxNuevo();let pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"sup@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  await abrirEtapa4(pg);
+  try{await pg.waitForSelector(".lic-precios-aviso [data-lic-ir-partidas]",{timeout:8000});}
+  catch(e){throw new Error("sin aviso: "+JSON.stringify(await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId);
+    return {excel:it.excel?Object.keys(it.excel):null,res:it.excel&&it.excel.resumen,st:it.stages[3].id,key:it.stages[3].key,
+      tiene:licTienePartidas(it),prop:licEsEtapaPropuesta(it.stages[3])};}))+" "+pg.__errores.slice(-3).join(" | "));}
+  check(/Precios y archivo de carga masiva/.test(await pg.textContent(".lic-precios-aviso")),"aviso en etapa 4");
+  await pg.click(".lic-precios-aviso [data-lic-ir-partidas]");
+  try{await pg.waitForSelector("#licPartidas[open] tr:not([hidden]) [data-lic-precio]",{timeout:15000});}
+  catch(e){throw new Error("sin tabla: "+JSON.stringify(await pg.evaluate(()=>{const d=document.getElementById("licPartidas");
+    return {hay:!!d,open:d&&d.open,txt:d&&d.textContent.slice(0,300),cache:JSON.stringify(licPartidasCache[view.licitacionId]||null).slice(0,200),
+      sub:[licPreciosSub.licId,licPreciosSub.recibido,licPreciosSub.error]};}))+" "+pg.__errores.slice(-3).join(" | "));}
+  const vis=await pg.$$eval("#licPartidas [data-lic-fila]:not([hidden])",e=>e.map(x=>x.getAttribute("data-lic-fila")));
+  check(vis.join()==="12,13,185,186,189,190","solo participamos: "+vis.join());
+  check(/IVA de la oferta/.test(await pg.textContent("#licPartidas"))&&(await pg.inputValue("[data-lic-tasa]"))==="8","tasa 8%");
+  check(/sube primero con Guardar, revisa los montos y luego envía/.test(await pg.textContent(".lic-precios-recordatorio")),"recordatorio");
+  check(await pg.isDisabled("[data-lic-guardar-precios]"),"Guardar deshabilitado sin cambios");
+  await pg.fill('[data-lic-precio="12"]',"1,000.50");
+  await pg.fill('[data-lic-precio="13"]',"2500");
+  const f12=await pg.textContent('[data-lic-fila="12"] [data-c="total"]');
+  check(f12==="$12,966.48","total 12 en vivo: "+f12);
+  check((await pg.textContent('[data-lic-tot="subtotal"]'))==="$289,506.00","subtotal en vivo");
+  check(/2 cambios sin guardar/.test(await pg.textContent("[data-lic-pendientes]")),"2 cambios");
+  await pg.fill('[data-lic-precio="185"]',"abc");
+  check(/Escribe solo el número/.test(await pg.textContent('[data-lic-precio-error="185"]')),"error en 185");
+  check(await pg.isDisabled("[data-lic-guardar-precios]")===false,"botón activo (el error se avisa al guardar)");
+  await pg.click("[data-lic-guardar-precios]");await pg.waitForTimeout(500);
+  let d=null;await sinReglas(async f=>{d=(await getDoc(doc(f,PRECIOS))).data();});
+  check(!d.partidas["12"],"no guardó con error");
+  await pg.fill('[data-lic-precio="185"]',"");
+  await pg.click("[data-lic-guardar-precios]");
+  let ok=false;
+  for(let i=0;i<20&&!ok;i++){await pg.waitForTimeout(400);
+    await sinReglas(async f=>{d=(await getDoc(doc(f,PRECIOS))).data();});
+    ok=d.partidas["12"]&&d.partidas["12"].precioUnitario===1000.5&&d.partidas["13"].precioUnitario===2500&&!d.partidas["185"];}
+  check(ok,"precios en Firestore: "+JSON.stringify(d&&d.partidas));
+  check(d.partidas["12"].actualizadoPor==="sup@bajacs.com"&&d.tasaIva===0.08,"autor y tasa");
+  await pg.waitForFunction(()=>/Todo guardado/.test(document.querySelector("[data-lic-pendientes]").textContent));
+  /* La actividad (que ve todo el equipo) no lleva montos. */
+  const acts=await pg.evaluate(()=>(state.activity||[]).map(a=>String(a.text||"")));
+  const actP=acts.filter(x=>/Precios guardados/.test(x));
+  check(actP.length===1&&/2 partidas/.test(actP[0])&&!/\$|1,000|2500|2,500/.test(actP[0]),"actividad sin montos: "+actP.join(" | "));
+  /* Buscar. */
+  await pg.fill("[data-lic-partidas-buscar]","radiotransparente");
+  check((await pg.$$eval("#licPartidas [data-lic-fila]:not([hidden])",e=>e.map(x=>x.getAttribute("data-lic-fila")))).join()==="13","búsqueda");
+  await pg.fill("[data-lic-partidas-buscar]","");
+  await pg.click('[data-lic-partidas-filtro="todas"]');
+  check((await pg.$$eval("#licPartidas [data-lic-fila]:not([hidden])",e=>e.length))===204,"todas: 204");
+  await pg.click('[data-lic-partidas-filtro="participamos"]');
+  /* Archivo de carga masiva. */
+  const [chooser]=await Promise.all([pg.waitForEvent("filechooser"),pg.click("[data-lic-generar-carga]")]);
+  const [descarga]=await Promise.all([pg.waitForEvent("download",{timeout:30000}),
+    chooser.setFiles(path.join(REPO,"pruebas","datos","T-129_carga_masiva_descargada.xlsx"))]);
+  check(descarga.suggestedFilename()==="Carga_masiva_T-129.xlsx","nombre: "+descarga.suggestedFilename());
+  const ruta=path.join(process.env.CAPTURAS||"/tmp","fase5-carga.xlsx");await descarga.saveAs(ruta);
+  const {default:ExcelJS}=await import("exceljs");const wb=new ExcelJS.Workbook();await wb.xlsx.readFile(ruta);
+  const ws=wb.worksheets[0],fila=n=>{for(let r=8;r<=ws.rowCount;r++)if(ws.getRow(r).getCell(5).value===n)return ws.getRow(r);};
+  const vals=n=>[10,11,12,13,14].map(c=>{const x=fila(n).getCell(c).value;return x&&typeof x==="object"&&"result" in x?x.result:x;});
+  check(JSON.stringify(vals(12))==="[1000.5,12006,960.48,0,12966.48]","12: "+JSON.stringify(vals(12)));
+  check(JSON.stringify(vals(13))==="[2500,277500,22200,0,299700]","13: "+JSON.stringify(vals(13)));
+  check(JSON.stringify(vals(185))==="[null,null,null,null,null]","185 vacía");
+  await pg.waitForSelector(".lic-carga-reporte");
+  const rep=await pg.textContent(".lic-carga-reporte");
+  check(/2 partidas llenadas de 204/.test(rep)&&/Total sin IVA \$289,506\.00/.test(rep)&&/Cantidades y claves coinciden/.test(rep),"reporte: "+rep);
+  await pg.evaluate(()=>document.getElementById("licPartidas").scrollIntoView({block:"start"}));
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase5-precios.png"});
+  /* Recargar: los precios guardados regresan. */
+  const errores1=pg.__errores.slice();await pg.close();
+  pg=await abrir(ctx,"#/licitacion/"+LIC);   /* recargar = página nueva, misma sesión */
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  await pg.evaluate(()=>{const d=document.getElementById("licPartidas");if(d&&!d.open)d.querySelector("summary").click();});
+  await pg.waitForSelector("#licPartidas[open] tr:not([hidden]) [data-lic-precio]",{timeout:15000});
+  await pg.waitForFunction(()=>document.querySelector('[data-lic-precio="12"]').value==="1,000.50",null,{timeout:10000});
+  check((await pg.inputValue('[data-lic-precio="13"]'))==="2,500.00","13 al recargar");
+  await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(300);
+  await pg.evaluate(()=>document.getElementById("licPartidas").scrollIntoView({block:"start"}));
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase5-precios-celular.png"});
+  check(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"sin scroll horizontal en celular");
+  const errs=errores1.concat(pg.__errores);
+  check(!errs.some(e=>/PAGEERROR|permission-denied/.test(e)),errs.join(" | "));
+  await ctx.close();
+});
+await t("Fase 5: Colaborador ve las partidas sin precios y no lee preciosLicitaciones",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  await abrirEtapa4(pg);
+  await pg.waitForSelector(".lic-precios-aviso [data-lic-ir-partidas]");
+  const av=await pg.textContent(".lic-precios-aviso");
+  check(/Participamos en 6 partidas/.test(av)&&/solo los ven Supervisor y Administrador/.test(av)&&!/Capturar precios/.test(av),"aviso: "+av);
+  await pg.click(".lic-precios-aviso [data-lic-ir-partidas]");
+  await pg.waitForSelector("#licPartidas[open] tr:not([hidden])[data-lic-fila]",{timeout:15000});
+  const txt=await pg.textContent("#licPartidas");
+  check(!/\$|Precio unitario|IVA de la oferta|Generar archivo|Guardar precios/.test(txt),"sin precios ni botones");
+  check((await pg.$$("[data-lic-precio]")).length===0,"sin campos de precio");
+  check(/CUCoP/.test(txt)&&/Los precios solo los ven Supervisor y Administrador/.test(txt),"columnas y nota");
+  check(!pg.__errores.some(e=>/permission-denied|PAGEERROR/.test(e)),"sin lecturas negadas: "+pg.__errores.join(" | "));
   await ctx.close();
 });
 await browser.close();await env.cleanup();server.close();
