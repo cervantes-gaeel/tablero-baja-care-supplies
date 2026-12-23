@@ -645,10 +645,17 @@ service cloud.firestore {
       }
     }
 
-    // Precios: nunca para Colaborador.
+    function validPrecios(d, licitacionId) {
+      return d.licitacionId == licitacionId
+        && d.partidas is map && d.partidas.size() <= 3000
+        && d.tasaIva is number && d.tasaIva >= 0 && d.tasaIva <= 0.5;
+    }
+    // Precios: nunca para Colaborador. Fase 5: forma mínima (la misma
+    // licitación, partidas como mapa, IVA entre 0 y 50%).
     match /preciosLicitaciones/{licitacionId} {
       allow get, list: if isSupervisor();
-      allow create, update: if isSupervisor();
+      allow create, update: if isSupervisor()
+        && validPrecios(request.resource.data, licitacionId);
       allow delete: if isAdmin();
     }
 

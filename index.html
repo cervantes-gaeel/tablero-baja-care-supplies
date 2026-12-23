@@ -1221,6 +1221,76 @@ button.portal-activity-item:hover{background:#f7f9fb}
   .lic-grupo-cmx>summary .chevron{grid-column:2;grid-row:1}
   .lic-grupo-cmx .steps-list{margin:0 6px}
 }
+/* Fase 5: partidas, precios y carga masiva. */
+.lic-precios-aviso{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;background:#f7f9fc}
+.lic-precios-aviso b{display:block;font-size:14.5px}
+.lic-precios-aviso span{font-size:13.5px;color:var(--muted)}
+.lic-precios-aviso .btn-main,.lic-precios-aviso .btn-soft{flex:0 0 auto}
+.lic-partidas{margin:22px 0 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.lic-partidas>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.lic-partidas>summary::-webkit-details-marker{display:none}
+.lic-partidas>summary h3{margin:0;font-size:16.5px}
+.lic-partidas-meta{font-size:13.5px;color:var(--muted)}
+.lic-partidas[open]>summary{border-bottom:1px solid var(--line)}
+.lic-partidas[open]>summary .chevron{transform:rotate(180deg)}
+.lic-partidas-cuerpo{padding:12px 16px 16px}
+.lic-partidas-error{color:#8f1d14}
+.lic-precios-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px}
+.lic-precios-tasa{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.lic-precios-tasa input{width:64px;text-align:right;padding:6px 8px;border:1px solid var(--line-strong);border-radius:5px;font:inherit}
+.lic-precios-barra small{color:var(--muted);font-size:13px}
+.lic-precios-recordatorio{margin:0 0 12px;padding:8px 12px;border-radius:6px;background:#fff7df;border:1px solid #ecdcae;color:#5c4400;font-size:13.5px}
+.lic-partidas-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.lic-filtro{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.lic-filtro.activo{background:var(--navy);border-color:var(--navy);color:#fff}
+.lic-partidas-buscar{flex:1 1 220px;min-width:0;padding:7px 10px;border:1px solid var(--line-strong);border-radius:6px;font:inherit;font-size:14px}
+.lic-partidas-tabla-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.lic-partidas-tabla{width:100%;border-collapse:collapse;font-size:14px}
+.lic-partidas-tabla th{position:sticky;top:0;background:#f6f7f8;text-align:left;font-size:12.5px;color:var(--muted);font-weight:650;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lic-partidas-tabla td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.lic-partidas-tabla .num{text-align:right;white-space:nowrap}
+.lic-partidas-tabla td small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.lic-partidas-tabla tfoot td{background:#f7f9fc;font-weight:600;border-bottom:0}
+.lic-partidas-tabla tr.no-participamos .lic-partida-desc>div{color:var(--muted)}
+.lic-partida-num{white-space:nowrap}
+.lic-participa{display:block;font-size:11.5px;color:var(--green);font-weight:650;margin-top:2px}
+.lic-partida-desc{min-width:220px}
+.lic-precio{width:150px;max-width:100%;text-align:right;padding:7px 8px;border:1px solid var(--line-strong);border-radius:5px;font:inherit;font-variant-numeric:tabular-nums}
+.lic-precio.con-error{border-color:#c0392b;background:#fdf0ee}
+.lic-precio-error{color:#8f1d14!important}
+.lic-precio-aviso{color:#7a5b00!important}
+.lic-precios-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 6px}
+.lic-precios-pendientes{flex:1 1 200px;color:var(--muted);font-size:14px}
+.lic-carga-reporte{margin-top:12px;padding:12px 14px;border:1px solid var(--green-line);background:var(--green-bg);border-radius:6px}
+.lic-carga-reporte h4{margin:0 0 4px;color:var(--green);font-size:15px}
+.lic-carga-reporte p{margin:4px 0;font-size:14px}
+.lic-carga-avisos{margin:8px 0;padding-left:18px;color:#5c4400;font-size:14px}
+.lic-carga-avisos li{margin:3px 0}
+@media (max-width:720px){
+  .lic-precios-aviso{flex-direction:column;align-items:stretch}
+  .lic-partidas-cuerpo{padding:10px}
+  .lic-partidas-tabla.con-precios thead{display:none}
+  .lic-partidas-tabla.con-precios,.lic-partidas-tabla.con-precios tbody,.lic-partidas-tabla.con-precios tr,.lic-partidas-tabla.con-precios td{display:block;width:100%}
+  .lic-partidas-tabla.con-precios tr{border-bottom:1px solid var(--line);padding:8px 10px}
+  .lic-partidas-tabla.con-precios tr[hidden]{display:none}
+  .lic-partidas-tabla.con-precios td{border:0;padding:3px 0;text-align:left}
+  .lic-partidas-tabla.con-precios td.num{display:flex;justify-content:space-between;gap:10px;text-align:right}
+  .lic-partidas-tabla.con-precios td[data-c="subtotal"]::before{content:"Subtotal";color:var(--muted)}
+  .lic-partidas-tabla.con-precios td[data-c="iva"]::before{content:"IVA";color:var(--muted)}
+  .lic-partidas-tabla.con-precios td[data-c="total"]::before{content:"Total";color:var(--muted)}
+  .lic-partidas-tabla.con-precios td.lic-precio-celda{display:block}
+  .lic-partidas-tabla.con-precios td.lic-precio-celda::before{content:"Precio unitario sin IVA";display:block;color:var(--muted);font-size:13px;margin-bottom:3px}
+  .lic-partidas-tabla.con-precios td[data-c]:empty{display:none}
+  .lic-partidas-tabla.con-precios .lic-precio{width:100%}
+  .lic-partidas-tabla.con-precios tfoot tr{background:#f7f9fc}
+  .lic-partidas-tabla.con-precios tfoot td.num{display:flex}
+  .lic-partidas-tabla.con-precios tfoot td[data-lic-tot="subtotal"]::before{content:"Subtotal"}
+  .lic-partidas-tabla.con-precios tfoot td[data-lic-tot="iva"]::before{content:"IVA"}
+  .lic-partidas-tabla.con-precios tfoot td[data-lic-tot="total"]::before{content:"Total con IVA"}
+  .lic-partidas-tabla.con-precios tfoot td:nth-child(2){display:none}
+  .lic-partidas-tabla.con-precios td.num small{display:inline;margin-left:4px}
+  .lic-partidas-tabla.con-precios td.lic-cant::before{content:"Cantidad";color:var(--muted)}
+}
 </style>
 </head>
 <body>
@@ -1541,6 +1611,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="/licitaciones-excel.js"></script>
 <script src="/licitaciones-fechas.js"></script>
 <script src="/licitaciones-apartados.js"></script>
+<script src="/licitaciones-precios.js"></script>
 <script>
 "use strict";
 /* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
@@ -3834,6 +3905,7 @@ function marcarBorradoExplicito(path){if(path)borradosExplicitos[path]=true;}
    de la sesión anterior (como al abrir la página de cero). */
 function reiniciarSincronizacionSesion(){
   if(typeof stopLicitacionesListeners==="function")stopLicitacionesListeners();
+  if(typeof licPreciosParar==="function"){licPreciosParar();licPreciosEdit={};licPartidasCache={};licCargaReporte={};}
   if(typeof licitacionesListenerManager!=="undefined")licitacionesListenerManager=null;
   if(typeof licitacionesKnownHashes!=="undefined"){
     licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
@@ -4608,6 +4680,7 @@ function restoreFocus(el,cap){
    otro proyecto) manda arriba. */
 function render(opts){
   opts=opts||{};
+  if(typeof licPreciosRevisar==="function")licPreciosRevisar();
   var el=document.getElementById("view");
   var key=viewKey(),sameView=(key===lastViewKey);
   var preserve=opts.preserveScroll!==undefined?opts.preserveScroll:sameView;
@@ -8484,6 +8557,391 @@ function licStepEditorHtml(item,stage,step){
     +'</div><div class="editor-foot"><span class="draft-note" aria-live="polite"></span>'
     +'<button type="button" class="btn-link" data-lic-step-close>Listo, cerrar</button></div></div>';
 }
+/* ---------- Fase 5: partidas, precios con IVA y carga masiva ----------
+   Lógica en licitaciones-precios.js (probada en pruebas/). Las partidas
+   salen de datosExcel (hoja "partidas", sin precios; las ve todo el
+   equipo). Los precios viven en preciosLicitaciones/{id}: solo
+   Supervisor y Administrador los leen y escriben (reglas). Ni la
+   actividad ni el historial llevan montos, porque el Colaborador los ve. */
+var licPreciosSub={licId:null,unsub:null,doc:null,recibido:false,error:""};
+var licPreciosEdit={};      /* licId -> {precios:{"12":"237,500"}, tasa:"8"} (sin guardar) */
+var licPartidasCache={};    /* licId -> {clave, estado, lista, error} */
+var licCargaReporte={};     /* licId -> último reporte de la carga masiva */
+var licPartidasVista={todas:false,buscar:""};
+function licVePrecios(){return currentRole==="admin"||currentRole==="supervisor";}
+function licTienePartidas(item){
+  return !!(item&&item.excel&&item.excel.importacionId&&item.excel.resumen&&item.excel.resumen.partidas>0);
+}
+function licEsEtapaPropuesta(stage){
+  return !!stage&&(stage.key==="propuesta"||/(^|-)propuesta$/.test(String(stage.id||"")));
+}
+function licPreciosParar(){
+  if(licPreciosSub.unsub)try{licPreciosSub.unsub();}catch(e){}
+  licPreciosSub={licId:null,unsub:null,doc:null,recibido:false,error:""};
+}
+/* Se llama en cada render: escucha precios/{id} solo con el detalle
+   abierto y solo para Supervisor o Administrador (1 lectura al abrir). */
+function licPreciosRevisar(){
+  var quiero=(view&&view.name==="licitacion"&&licVePrecios()&&currentUser&&typeof db!=="undefined"&&db)
+    ?view.licitacionId:null;
+  if(quiero&&!licTienePartidas(findLicitacion(quiero)))quiero=null;
+  if(quiero===licPreciosSub.licId)return;
+  licPreciosParar();
+  if(!quiero)return;
+  var id=quiero,tok=sessionToken;
+  licPreciosSub.licId=id;
+  try{
+    licPreciosSub.unsub=db.doc("preciosLicitaciones/"+id).onSnapshot(function(snap){
+      if(licPreciosSub.licId!==id||tok!==sessionToken)return;
+      usageRecord(1,0);
+      licPreciosSub.doc=snap.exists?(snap.data()||{}):null;
+      licPreciosSub.recibido=true;licPreciosSub.error="";
+      licPreciosRefrescar();
+    },function(err){
+      if(licPreciosSub.licId!==id)return;
+      console.error("[Fase5] precios",err&&err.code);
+      licPreciosSub.recibido=true;licPreciosSub.error=(err&&err.code)||"error";
+      licPreciosRefrescar();
+    });
+  }catch(e){licPreciosSub.recibido=true;licPreciosSub.error="error";}
+}
+function licPreciosRefrescar(){
+  if(view.name!=="licitacion"||isEditingDraft())return;
+  var a=document.activeElement;
+  if(a&&a.closest&&a.closest(".lic-partidas"))return; /* no interrumpir mientras escribe */
+  render();
+}
+function licPartidasKey(item){return item.id+"|"+((item.excel&&item.excel.importacionId)||"");}
+function licCargarPartidas(item,forzar){
+  if(!licTienePartidas(item))return;
+  var c=licPartidasCache[item.id],clave=licPartidasKey(item);
+  if(c&&c.clave===clave&&!forzar&&(c.estado==="listo"||c.estado==="cargando"))return;
+  licPartidasCache[item.id]={clave:clave,estado:"cargando",lista:[],error:""};
+  var id=item.id,tok=sessionToken;
+  db.collection("licitaciones/"+id+"/datosExcel").where("hoja","==","partidas").get().then(function(qs){
+    if(tok!==sessionToken)return;
+    usageRecord(Math.max(1,qs.size),0);
+    var docs=qs.docs.map(function(d){return d.data()||{};})
+      .filter(function(d){return d.importacionId===(item.excel&&item.excel.importacionId)||!d.importacionId;})
+      .sort(function(a,b){return (a.parte||0)-(b.parte||0);});
+    var filas=[];docs.forEach(function(d){(d.filas||[]).forEach(function(f){filas.push(f);});});
+    licPartidasCache[id]={clave:clave,estado:"listo",lista:LicitacionesPrecios.partidasDeFilas(filas),error:""};
+    licPreciosRefrescar();
+  }).catch(function(e){
+    console.error("[Fase5] partidas",e&&e.code);
+    licPartidasCache[id]={clave:clave,estado:"error",lista:[],
+      error:e&&e.code==="permission-denied"?"No tienes permiso para ver las partidas."
+        :"No se pudieron leer las partidas. Revisa tu internet."};
+    licPreciosRefrescar();
+  });
+}
+function licPreciosEstado(item){
+  var LP=LicitacionesPrecios,doc=licPreciosSub.licId===item.id?licPreciosSub.doc:null;
+  var ed=licPreciosEdit[item.id]||{precios:{},tasa:null};
+  var tasaGuardada=doc&&typeof doc.tasaIva==="number"?doc.tasaIva
+    :(typeof item.excel.tasaIvaOferta==="number"?item.excel.tasaIvaOferta
+      :(licitacionesConfig&&typeof licitacionesConfig.ivaPorDefecto==="number"?licitacionesConfig.ivaPorDefecto:0.08));
+  var tasaTxt=ed.tasa!=null?ed.tasa:LP.tasaEnPorcentaje(tasaGuardada);
+  var tasaEdit=LP.leerTasa(tasaTxt);
+  var errores={},cambios={},n=0;
+  Object.keys(ed.precios).forEach(function(k){
+    var r=LP.leerPrecio(ed.precios[k]),antes=LP.precioDe(doc,k);
+    if(r.error){errores[k]=r.error;return;}
+    var nuevo=r.vacio?null:r.valor;
+    if(nuevo!==antes){cambios[k]=nuevo;n++;}
+  });
+  var tasaCambio=tasaEdit!=null&&Math.abs(tasaEdit-tasaGuardada)>1e-12;
+  return {doc:doc,edit:ed,tasaGuardada:tasaGuardada,tasaTxt:tasaTxt,
+    tasa:tasaEdit!=null?tasaEdit:tasaGuardada,tasaError:tasaEdit==null?"Escribe la tasa en %, por ejemplo 8 o 16":"",
+    tasaCambio:tasaCambio,errores:errores,cambios:cambios,
+    pendientes:n+(tasaCambio?1:0),
+    precioDe:function(partida){
+      var k=String(partida);
+      if(Object.prototype.hasOwnProperty.call(ed.precios,k)){
+        var r=LP.leerPrecio(ed.precios[k]);return r.error||r.vacio?null:r.valor;}
+      return LP.precioDe(doc,k);
+    },
+    origenTasa:ed.tasa!=null?"":(doc&&doc.tasaIvaOrigen==="portal"?"capturada en el portal"
+      :doc&&doc.tasaIvaOrigen==="excel"||typeof item.excel.tasaIvaOferta==="number"?"de la licitación (Excel)"
+      :"de Configuración")};
+}
+function licPreciosAvisoHtml(item){
+  var r=item.excel&&item.excel.resumen||{},LP=LicitacionesPrecios;
+  if(!licVePrecios())return '<div class="lic-precios-aviso"><div><b>Partidas</b><span>'
+    +(r.participamos?'Participamos en '+r.participamos+(r.participamos===1?' partida':' partidas')
+      :'Todavía no hay partidas marcadas para participar')+'. Los precios solo los ven Supervisor y Administrador.</span></div>'
+    +'<button type="button" class="btn-soft" data-lic-ir-partidas>Ver partidas ›</button></div>';
+  var c=licPartidasCache[item.id],est=licPreciosEstado(item),txt="";
+  if(c&&c.estado==="listo"&&licPreciosSub.recibido){
+    var t=LP.tabla(c.lista,est.precioDe,est.tasa).totales;
+    txt=t.participamosConPrecio+' de '+t.participamos+' partidas con precio'
+      +(t.conPrecio?' · Total con IVA '+LP.dinero(t.total):'');
+  }else txt=(r.participamos||0)+(r.participamos===1?' partida':' partidas')+' en que participamos';
+  return '<div class="lic-precios-aviso"><div><b>Precios y archivo de carga masiva</b><span>'+esc(txt)+'</span></div>'
+    +'<button type="button" class="btn-main" data-lic-ir-partidas>Capturar precios ›</button></div>';
+}
+function licPartidasSeccionHtml(item){
+  if(!licTienePartidas(item))return "";
+  var LP=LicitacionesPrecios,r=item.excel.resumen||{},sup=licVePrecios();
+  var key=stageKey(item.id,"~partidas");
+  var open=Object.prototype.hasOwnProperty.call(openStageIds,key)?openStageIds[key]:false;
+  var c=licPartidasCache[item.id];
+  if(open&&(!c||c.clave!==licPartidasKey(item)))setTimeout(function(){licCargarPartidas(item);},0);
+  var h='<details class="lic-partidas" id="licPartidas" data-stage-key="'+esc(key)+'"'+(open?' open':'')+'>'
+    +'<summary><div><h3>Partidas'+(sup?' y precios':'')+'</h3><span class="lic-partidas-meta">'
+    +esc((r.partidas||0)+' partidas · '+(r.renglones||0)+' renglones por sede · participamos en '+(r.participamos||0))
+    +'</span></div><span class="chevron" aria-hidden="true">⌄</span></summary><div class="lic-partidas-cuerpo">';
+  if(!c||c.estado==="cargando")return h+'<p class="empty-note">Cargando partidas…</p></div></details>';
+  if(c.estado==="error")return h+'<p class="lic-partidas-error">'+esc(c.error)
+    +' <button type="button" class="btn-soft" data-lic-partidas-reintentar>Reintentar</button></p></div></details>';
+  var est=sup?licPreciosEstado(item):null;
+  var precioDe=sup?est.precioDe:function(){return null;};
+  var t=LP.tabla(c.lista,precioDe,sup?est.tasa:0);
+  if(sup){
+    if(!licPreciosSub.recibido)h+='<p class="empty-note">Cargando precios…</p>';
+    else if(licPreciosSub.error)h+='<p class="lic-partidas-error">No se pudieron leer los precios'
+      +(licPreciosSub.error==="permission-denied"?' (tu rol no tiene permiso).':'. Revisa tu internet y recarga.')+'</p>';
+    h+='<div class="lic-precios-barra"><label class="lic-precios-tasa">IVA de la oferta '
+      +'<input type="text" inputmode="decimal" maxlength="6" data-lic-tasa value="'+esc(est.tasaTxt)+'" aria-label="Tasa de IVA en por ciento"> %'
+      +'</label><small data-lic-tasa-nota class="'+(est.tasaError?'lic-precio-error':'')+'">'
+      +esc(est.tasaError||est.origenTasa)+'</small></div>'
+      +'<p class="lic-precios-recordatorio"><b>En Compras MX:</b> sube primero con <b>Guardar</b>, revisa los montos y luego envía.</p>';
+  }
+  h+='<div class="lic-partidas-filtros" role="group" aria-label="Qué partidas mostrar">'
+    +'<button type="button" class="lic-filtro'+(licPartidasVista.todas?'':' activo')+'" data-lic-partidas-filtro="participamos" aria-pressed="'+(!licPartidasVista.todas)+'">Solo en las que participamos ('+t.totales.participamos+')</button>'
+    +'<button type="button" class="lic-filtro'+(licPartidasVista.todas?' activo':'')+'" data-lic-partidas-filtro="todas" aria-pressed="'+licPartidasVista.todas+'">Todas ('+c.lista.length+')</button>'
+    +'<input type="search" class="lic-partidas-buscar" data-lic-partidas-buscar placeholder="Buscar partida, descripción o CUCoP" value="'
+    +esc(licPartidasVista.buscar)+'" aria-label="Buscar partida"></div>';
+  h+='<div class="lic-partidas-tabla-wrap"><table class="lic-partidas-tabla'+(sup?' con-precios':'')+'"><thead><tr>'
+    +'<th>Partida</th><th>Descripción</th><th class="num">Cantidad</th>'
+    +(sup?'<th class="num">Precio unitario sin IVA</th><th class="num">Subtotal</th><th class="num">IVA</th><th class="num">Total</th>'
+      :'<th>CUCoP</th><th>Participamos</th>')+'</tr></thead><tbody>';
+  t.filas.forEach(function(f){
+    var p=f.partida,k=String(p.partida),cal=f.calculo,err=sup&&est.errores[k];
+    var txt=sup&&Object.prototype.hasOwnProperty.call(est.edit.precios,k)?est.edit.precios[k]
+      :(sup&&LP.precioDe(est.doc,k)!=null?LP.precioTexto(LP.precioDe(est.doc,k)):"");
+    var buscar=(p.partida+" "+p.nombre+" "+p.descripcion+" "+p.cucop+" "+p.sedes.map(function(s){return s.sede;}).join(" ")).toLowerCase();
+    h+='<tr data-lic-fila="'+esc(k)+'" data-participamos="'+(p.participamos?1:0)+'" data-buscar="'+esc(buscar)+'"'
+      +(licPartidasFilaVisible(p,txt,buscar)?'':' hidden')+(p.participamos?'':' class="no-participamos"')+'>'
+      +'<td class="lic-partida-num"><b>'+esc(k)+'</b>'+(p.participamos?'<span class="lic-participa">Participamos</span>':'')+'</td>'
+      +'<td class="lic-partida-desc"><div>'+esc(p.nombre||p.descripcion)+'</div><small>'
+      +esc([p.cucop?'CUCoP '+p.cucop:'',p.sedes.length+(p.sedes.length===1?' sede':' sedes')+': '
+        +p.sedes.map(function(s){return s.sede+(p.sedes.length>1?' ('+LP.cantidadTexto(s.cantidad)+')':'');}).join(", ")]
+        .filter(Boolean).join(' · '))+'</small>'
+      +(sup&&!p.participamos&&cal?'<small class="lic-precio-aviso">No estaba marcada para participar en el Excel; igual va en la carga masiva.</small>':'')
+      +'</td><td class="num lic-cant"><span>'+esc(LP.cantidadTexto(p.cantidad))+(p.unidad?'<small>'+esc(p.unidad.toLowerCase())+'</small>':'')+'</span></td>';
+    if(sup)h+='<td class="num lic-precio-celda"><input type="text" inputmode="decimal" class="lic-precio'+(err?' con-error':'')+'" data-lic-precio="'+esc(k)
+        +'" value="'+esc(txt)+'" placeholder="0.00" aria-label="Precio unitario sin IVA de la partida '+esc(k)+'"'
+        +(can("manageLicitaciones")?'':' disabled')+'><small class="lic-precio-error" data-lic-precio-error="'+esc(k)+'">'+esc(err||"")+'</small></td>'
+      +'<td class="num" data-c="subtotal">'+(cal?LP.dinero(cal.subtotal):'')+'</td>'
+      +'<td class="num" data-c="iva">'+(cal?LP.dinero(cal.iva):'')+'</td>'
+      +'<td class="num" data-c="total">'+(cal?'<b>'+LP.dinero(cal.total)+'</b>':'')+'</td>';
+    else h+='<td>'+esc(p.cucop)+'</td><td>'+(p.participamos?'✓ Sí':'No')+'</td>';
+    h+='</tr>';
+  });
+  h+='</tbody>'+(sup?'<tfoot><tr><td colspan="3"><span data-lic-tot="cuenta">'+esc(licTotalesCuenta(t.totales))+'</span></td>'
+      +'<td class="num">Totales</td><td class="num" data-lic-tot="subtotal">'+LP.dinero(t.totales.subtotal)+'</td>'
+      +'<td class="num" data-lic-tot="iva">'+LP.dinero(t.totales.iva)+'</td>'
+      +'<td class="num" data-lic-tot="total"><b>'+LP.dinero(t.totales.total)+'</b></td></tr></tfoot>':'')
+    +'</table><p class="empty-note" data-lic-partidas-vacio hidden>Ninguna partida coincide con la búsqueda.</p></div>';
+  if(sup){
+    h+='<div class="lic-precios-acciones"><span data-lic-pendientes class="lic-precios-pendientes">'
+      +esc(licPendientesTexto(est))+'</span>'
+      +'<button type="button" class="btn-main" data-lic-guardar-precios'+(est.pendientes&&can("manageLicitaciones")?'':' disabled')+'>Guardar precios</button>'
+      +'<button type="button" class="btn-soft" data-lic-generar-carga'+(can("manageLicitaciones")?'':' disabled')+'>Generar archivo para Compras MX</button>'
+      +'<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-lic-carga-archivo hidden></div>'
+      +'<p class="lic-nota">Para el archivo: en Compras MX, en la parte económica de la proposición, descarga el Excel de '
+      +'<b>carga masiva de montos</b> y elígelo aquí. El portal lo llena con los precios guardados y te lo regresa listo para subir.</p>'
+      +licCargaReporteHtml(item);
+  }else h+='<p class="lic-nota">Los precios solo los ven Supervisor y Administrador.</p>';
+  return h+'</div></details>';
+}
+function licPartidasFilaVisible(p,precioTxt,buscar){
+  var q=licPartidasVista.buscar.trim().toLowerCase();
+  if(q)return buscar.indexOf(q)>=0;
+  return licPartidasVista.todas||p.participamos||!!String(precioTxt||"").trim();
+}
+function licTotalesCuenta(t){
+  return t.participamosConPrecio+' de '+t.participamos+' partidas en que participamos tienen precio'
+    +(t.fueraDeParticipamos?' · '+t.fueraDeParticipamos+' más con precio':'');
+}
+function licPendientesTexto(est){
+  if(Object.keys(est.errores).length)return "Corrige los precios marcados en rojo para guardar.";
+  if(est.tasaError)return "Corrige la tasa de IVA para guardar.";
+  return est.pendientes?(est.pendientes===1?"1 cambio sin guardar":est.pendientes+" cambios sin guardar"):"Todo guardado.";
+}
+function licCargaReporteHtml(item){
+  var rep=licCargaReporte[item.id],LP=LicitacionesPrecios;
+  if(!rep)return "";
+  return '<div class="lic-carga-reporte" role="status"><h4>✓ Archivo listo: '+esc(rep.archivo)+'</h4>'
+    +'<p>'+rep.llenadas.length+(rep.llenadas.length===1?' partida llenada':' partidas llenadas')+' de '
+    +rep.partidasEnArchivo+' que trae el archivo · Total sin IVA <b>'+LP.dinero(rep.totalSinIva)
+    +'</b> · IVA '+LP.dinero(rep.totalIva)+' · Total <b>'+LP.dinero(rep.totalConIva)+'</b></p>'
+    +(rep.avisos.length?'<ul class="lic-carga-avisos">'+rep.avisos.map(function(a){return '<li>'+esc(a)+'</li>';}).join("")+'</ul>'
+      :'<p class="lic-cmx-ok">Cantidades y claves coinciden con Compras MX.</p>')
+    +'<p class="lic-nota">Si cambias un precio, guarda y vuelve a generar el archivo.</p></div>';
+}
+/* Actualiza fila y totales sin volver a pintar (no pierde el cursor). */
+function licPreciosActualizar(el,item){
+  var LP=LicitacionesPrecios,c=licPartidasCache[item.id];
+  if(!c||c.estado!=="listo")return;
+  var est=licPreciosEstado(item),t=LP.tabla(c.lista,est.precioDe,est.tasa);
+  t.filas.forEach(function(f){
+    var k=String(f.partida.partida),tr=el.querySelector('[data-lic-fila="'+k+'"]');if(!tr)return;
+    var cal=f.calculo;
+    var s=tr.querySelector('[data-c="subtotal"]'),i=tr.querySelector('[data-c="iva"]'),to=tr.querySelector('[data-c="total"]');
+    if(s)s.textContent=cal?LP.dinero(cal.subtotal):"";if(i)i.textContent=cal?LP.dinero(cal.iva):"";
+    if(to)to.innerHTML=cal?'<b>'+LP.dinero(cal.total)+'</b>':"";
+    var err=tr.querySelector('[data-lic-precio-error]'),inp=tr.querySelector('[data-lic-precio]');
+    if(err)err.textContent=est.errores[k]||"";
+    if(inp)inp.classList.toggle("con-error",!!est.errores[k]);
+  });
+  function pon(sel,txt,html){var n=el.querySelector(sel);if(n){if(html)n.innerHTML=txt;else n.textContent=txt;}}
+  pon('[data-lic-tot="subtotal"]',LP.dinero(t.totales.subtotal));pon('[data-lic-tot="iva"]',LP.dinero(t.totales.iva));
+  pon('[data-lic-tot="total"]','<b>'+LP.dinero(t.totales.total)+'</b>',true);
+  pon('[data-lic-tot="cuenta"]',licTotalesCuenta(t.totales));
+  pon('[data-lic-pendientes]',licPendientesTexto(est));
+  var nota=el.querySelector('[data-lic-tasa-nota]');
+  if(nota){nota.textContent=est.tasaError||(est.tasaCambio?"Sin guardar":est.origenTasa);nota.classList.toggle("lic-precio-error",!!est.tasaError);}
+  var g=el.querySelector('[data-lic-guardar-precios]');
+  if(g)g.disabled=!(est.pendientes&&can("manageLicitaciones"));
+}
+function licPartidasFiltrar(el){
+  var visibles=0;
+  el.querySelectorAll('[data-lic-fila]').forEach(function(tr){
+    var inp=tr.querySelector('[data-lic-precio]');
+    var p={participamos:tr.getAttribute("data-participamos")==="1"};
+    var ver=licPartidasFilaVisible(p,inp?inp.value:"",tr.getAttribute("data-buscar")||"");
+    tr.hidden=!ver;if(ver)visibles++;
+  });
+  var v=el.querySelector('[data-lic-partidas-vacio]');if(v)v.hidden=visibles>0;
+  el.querySelectorAll('[data-lic-partidas-filtro]').forEach(function(b){
+    var act=(b.getAttribute("data-lic-partidas-filtro")==="todas")===licPartidasVista.todas;
+    b.classList.toggle("activo",act);b.setAttribute("aria-pressed",String(act));
+  });
+}
+async function licGuardarPrecios(item){
+  if(!can("manageLicitaciones")||!licVePrecios()){denyAction();return;}
+  var LP=LicitacionesPrecios,est=licPreciosEstado(item);
+  if(Object.keys(est.errores).length){toast("Corrige los precios marcados en rojo.");return;}
+  if(est.tasaError){toast(est.tasaError);return;}
+  if(!est.pendientes){toast("No hay cambios por guardar.");return;}
+  var id=item.id,ahora=new Date().toISOString();
+  var email=currentUser?String(currentUser.email||"").trim().toLowerCase():"";
+  var ref=db.doc("preciosLicitaciones/"+id),n=0;
+  try{
+    await db.runTransaction(async function(tx){
+      var s=await tx.get(ref),d=s.exists?(s.data()||{}):{};
+      var a=LP.aplicarCambios(d.partidas||{},est.cambios,email,ahora);n=a.cambiadas;
+      var data={licitacionId:id,partidas:a.partidas,tasaIva:est.tasa,
+        tasaIvaOrigen:est.tasaCambio?"portal":(d.tasaIvaOrigen||"configuracion"),
+        actualizadoEn:ahora,actualizadoPor:email};
+      if(s.exists)tx.update(ref,data);
+      else tx.set(ref,Object.assign({moneda:"MXN",nuestroPrecioFallo:{},creadoEn:ahora},data));
+    });
+    usageRecord(1,1);
+  }catch(e){
+    console.error("[Fase5] guardar precios",e&&e.code);
+    toast(e&&e.code==="permission-denied"?"Tu rol no permite guardar precios."
+      :"No se guardaron los precios. Revisa tu internet y vuelve a intentar; lo capturado sigue aquí.");
+    return;
+  }
+  delete licPreciosEdit[id];
+  /* Sin montos: la actividad la ve todo el equipo. */
+  licitacionActivity("editar","Precios guardados en "+licitacionLabel(item)+" · "
+    +(n===1?"1 partida":n+" partidas")+(est.tasaCambio?" · IVA "+LP.tasaEnPorcentaje(est.tasa)+"%":""),item);
+  persist();
+  render();
+  toast("✓ Precios guardados"+(n?" ("+(n===1?"1 partida":n+" partidas")+")":"")+".");
+}
+async function licGenerarCarga(item,file){
+  var LP=LicitacionesPrecios,c=licPartidasCache[item.id],est=licPreciosEstado(item);
+  if(!file)return;
+  if(file.size>10*1024*1024){toast("Ese archivo pesa más de 10 MB; no parece la carga masiva de Compras MX.");return;}
+  var lista=c.lista,ofertas=LP.ofertas(lista,function(n){return LP.precioDe(est.doc,n);});
+  try{
+    toast("Llenando el archivo…");
+    var ExcelJS=await cargarExcelJS(),buf=await file.arrayBuffer();
+    var res=await LP.llenarCargaMasiva(ExcelJS,buf,ofertas,{tasaIva:est.tasaGuardada,
+      partidasPortal:lista.map(function(p){return {partida:p.partida,cantidad:p.cantidad,claveCucop:p.cucop};})});
+    var nombre=LP.nombreArchivoSalida(LicitacionesFechas.numeroCorto(item.numero));
+    var blob=new Blob([res.buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    licCargaReporte[item.id]=Object.assign({archivo:nombre},res.reporte);
+    licitacionActivity("documento","Archivo de carga masiva generado en "+licitacionLabel(item)+" · "
+      +(res.reporte.llenadas.length===1?"1 partida":res.reporte.llenadas.length+" partidas"),item);
+    persist();render();
+    toast(res.reporte.avisos.length?"Archivo listo, con "+res.reporte.avisos.length
+      +(res.reporte.avisos.length===1?" aviso":" avisos")+". Revísalos abajo.":"✓ Archivo listo: "+nombre);
+  }catch(e){
+    console.error("[Fase5] carga masiva",e);
+    toast((e&&e.message)||"No se pudo llenar el archivo.");
+  }
+}
+function bindLicPartidas(el,item){
+  var sec=el.querySelector("#licPartidas");
+  el.querySelectorAll("[data-lic-ir-partidas]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      var d=el.querySelector("#licPartidas");if(!d)return;
+      openStageIds[stageKey(item.id,"~partidas")]=true;d.open=true;
+      licCargarPartidas(item);render();
+      var d2=document.getElementById("licPartidas");if(d2)d2.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  if(!sec)return;
+  sec.addEventListener("toggle",function(){
+    openStageIds[stageKey(item.id,"~partidas")]=sec.open;
+    if(sec.open){var c=licPartidasCache[item.id];
+      if(!c||c.clave!==licPartidasKey(item))licCargarPartidas(item);}
+  });
+  var re=sec.querySelector("[data-lic-partidas-reintentar]");
+  if(re)re.addEventListener("click",function(){licCargarPartidas(item,true);render();});
+  sec.querySelectorAll("[data-lic-partidas-filtro]").forEach(function(b){
+    b.addEventListener("click",function(){
+      licPartidasVista.todas=b.getAttribute("data-lic-partidas-filtro")==="todas";licPartidasFiltrar(sec);});
+  });
+  var bus=sec.querySelector("[data-lic-partidas-buscar]");
+  if(bus)bus.addEventListener("input",function(){licPartidasVista.buscar=bus.value;licPartidasFiltrar(sec);});
+  sec.querySelectorAll("[data-lic-precio]").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var ed=licPreciosEdit[item.id]=licPreciosEdit[item.id]||{precios:{},tasa:null};
+      ed.precios[inp.getAttribute("data-lic-precio")]=inp.value;
+      licPreciosActualizar(sec,item);
+    });
+    inp.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();
+        var todos=Array.prototype.slice.call(sec.querySelectorAll("tr:not([hidden]) [data-lic-precio]"));
+        var sig=todos[todos.indexOf(inp)+1];if(sig)sig.focus();else inp.blur();}
+    });
+  });
+  var tasa=sec.querySelector("[data-lic-tasa]");
+  if(tasa)tasa.addEventListener("input",function(){
+    var ed=licPreciosEdit[item.id]=licPreciosEdit[item.id]||{precios:{},tasa:null};
+    ed.tasa=tasa.value;licPreciosActualizar(sec,item);
+  });
+  var g=sec.querySelector("[data-lic-guardar-precios]");
+  if(g)g.addEventListener("click",function(){var live=findLicitacion(item.id);if(live)licGuardarPrecios(live);});
+  var gen=sec.querySelector("[data-lic-generar-carga]"),arch=sec.querySelector("[data-lic-carga-archivo]");
+  if(gen&&arch){
+    gen.addEventListener("click",function(){
+      if(!can("manageLicitaciones")||!licVePrecios()){denyAction();return;}
+      var live=findLicitacion(item.id)||item,est=licPreciosEstado(live),LP=LicitacionesPrecios;
+      if(est.pendientes){toast("Primero guarda los precios; el archivo se llena con lo guardado.");return;}
+      var c=licPartidasCache[item.id];
+      if(!c||c.estado!=="listo"){toast("Espera a que carguen las partidas.");return;}
+      if(!LP.ofertas(c.lista,function(n){return LP.precioDe(est.doc,n);}).length){
+        toast("Captura y guarda al menos un precio antes de generar el archivo.");return;}
+      arch.value="";arch.click();
+    });
+    arch.addEventListener("change",function(){
+      var f=arch.files&&arch.files[0];var live=findLicitacion(item.id);
+      if(f&&live)licGenerarCarga(live,f);
+    });
+  }
+}
 /* ---------- Fase 4: apartados de Compras MX en la etapa 4 ----------
    Lógica en licitaciones-apartados.js (probada en pruebas/). La etapa 4
    se ordena como la proposición en Compras MX: grupos plegables
@@ -8849,6 +9307,7 @@ function renderLicitacionDetail(el,item){
       +'<span class="chevron">⌄</span></div>'
       +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
       +'<div class="stage-body">';
+    if(licEsEtapaPropuesta(stage)&&licTienePartidas(item))html+=licPreciosAvisoHtml(item);
     var LA=LicitacionesApartados;
     if(LA.etapaAgrupada(stage))html+=licEtapaAgrupadaHtml(item,stage);
     else{
@@ -8865,12 +9324,14 @@ function renderLicitacionDetail(el,item){
   });
   if(can("addStage"))
     html+='<button type="button" class="btn-soft" id="btnAddLicStage">+ Agregar etapa</button>';
+  html+=licPartidasSeccionHtml(item);
   el.innerHTML=html;
   bindLicitacionDetail(el,item);
 }
 function bindLicitacionDetail(el,item){
   var licId=item.id;
   bindLicFechas(el,item);
+  bindLicPartidas(el,item);
   el.querySelectorAll("[data-lic-lista-subir]").forEach(function(b){
     b.addEventListener("click",function(e){
       e.preventDefault();e.stopPropagation();

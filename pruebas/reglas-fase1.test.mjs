@@ -101,6 +101,22 @@ await t("Fase 4: Colaborador palomea documentos del apartado (docsListos) y nada
   await assertFails(setDoc(ref,{descalificaSiFalta:false},{merge:true}));
   await assertFails(setDoc(ref,{grupo:"Técnico"},{merge:true}));
 });
+await t("Fase 5: Supervisor guarda precios con forma válida; Colaborador ni lee ni escribe",async()=>{
+  const P="preciosLicitaciones/lic-LA-50-GYR-050GYR003-T-129-2026";
+  const s=db("sup@bajacs.com"),c=db("col@bajacs.com");
+  await assertSucceeds(updateDoc(doc(s,P),{partidas:{"12":{precioUnitario:1000,origen:"portal"}},tasaIva:0.16,
+    tasaIvaOrigen:"portal",actualizadoEn:"2026-12-23T10:00:00Z",actualizadoPor:"sup@bajacs.com"}));
+  await assertSucceeds(updateDoc(doc(s,P),{partidas:{},tasaIva:0.08}));
+  await assertFails(updateDoc(doc(s,P),{tasaIva:8}));
+  await assertFails(updateDoc(doc(s,P),{tasaIva:"8%"}));
+  await assertFails(updateDoc(doc(s,P),{partidas:"12=1000"}));
+  await assertFails(updateDoc(doc(s,P),{licitacionId:"otra"}));
+  await assertFails(setDoc(doc(s,"preciosLicitaciones/lic-otra"),{licitacionId:"lic-x",partidas:{},tasaIva:0.08}));
+  await assertSucceeds(setDoc(doc(s,"preciosLicitaciones/lic-sin-excel"),{licitacionId:"lic-sin-excel",partidas:{},tasaIva:0.08}));
+  await assertFails(getDoc(doc(c,P)));
+  await assertFails(updateDoc(doc(c,P),{partidas:{"12":{precioUnitario:1}}}));
+  await assertFails(setDoc(doc(c,"preciosLicitaciones/lic-col"),{licitacionId:"lic-col",partidas:{},tasaIva:0.08}));
+});
 await t("Importaciones son inmutables (ni Admin las cambia)",async()=>{
   const a=db("cervantes.gaeel@gmail.com");
   const list=await getDocs(collection(a,L+"/importaciones"));
