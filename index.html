@@ -3927,7 +3927,7 @@ function reiniciarSincronizacionSesion(){
   if(typeof licPreciosParar==="function"){licPreciosParar();licPreciosEdit={};licPartidasCache={};licCargaReporte={};}
   if(typeof licitacionesListenerManager!=="undefined")licitacionesListenerManager=null;
   if(typeof licitacionesKnownHashes!=="undefined"){
-    licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
+    registrosRemotos={};baseDetalle={};licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
     licitacionesSyncDetailId=null;clearTimeout(licitacionesSyncTimer);licitacionesSyncTimer=null;
     licitacionesSyncQueuedAgain=false;
   }
@@ -4798,8 +4798,18 @@ function fase0Adapter(adapterOpts){
       (ops||[]).forEach(function(op){
         var ref=db.doc(op.path);
         if(op.type==="delete")batch.delete(ref);
-        else batch.set(ref,cloneFirestoreData(op.data),
-          {merge:op.merge!==false});
+        else{
+          var datosOp=cloneFirestoreData(op.data);
+          /* v62: con merge Firestore junta los mapas, así que quitar una
+             palomita de docsListos no se guardaba. Se borran solo las que
+             esta persona quitó; las que otra persona puso se conservan. */
+          var remOp=op.merge!==false&&op.kind==="paso"&&registrosRemotos[op.path];
+          if(remOp&&remOp.docsListos&&datosOp.docsListos)
+            Object.keys(remOp.docsListos).forEach(function(k){
+              if(!(k in op.data.docsListos))
+                datosOp.docsListos[k]=firebase.firestore.FieldValue.delete();});
+          batch.set(ref,datosOp,{merge:op.merge!==false});
+        }
       });
       return batch.commit();},
     listCollection:function(path,listOpts){
@@ -4932,6 +4942,22 @@ function bindFase0Tool(el){
 }
 var licitacionesRootData={};
 var licitacionesKnownHashes={};
+/* v62: última copia guardada de cada registro (para limitar al Colaborador
+   y no volver a marcar lo que ya está borrado). */
+var registrosRemotos={};
+/* v62: lo último que llegó de cada licitación/proyecto abierto, para
+   distinguir lo que cambié yo de lo que cambió otra persona. */
+var baseDetalle={};
+function normalizarDetalle(tipo,x){
+  var tmp={projects:tipo==="proyectos"?[x]:[],licitaciones:tipo==="licitaciones"?[x]:[],activity:[],activitySeeded:true};
+  ensureStateShape(tmp);return (tipo==="proyectos"?tmp.projects:tmp.licitaciones)[0]||x;
+}
+function recordarEscritos(ops){(ops||[]).forEach(function(op){
+  if(op.kind==="historial")return;
+  if(op.type==="delete"){delete registrosRemotos[op.path];return;}
+  registrosRemotos[op.path]=Object.assign({},op.merge===false?{}:registrosRemotos[op.path],cloneJSON(op.data));});}
+function raicesRemotas(col,raices){var m={};Object.keys(raices||{}).forEach(function(id){m[col+"/"+id]=raices[id];});return m;}
+function rolSupervisa(){return currentRole==="admin"||currentRole==="supervisor";}
 var licitacionesListenerManager=null;
 var licitacionesDetailRecords=null;
 var licitacionesPendingDetail=null;
@@ -5124,10 +5150,9 @@ function applyLicDetailRecords(){
   if(!rec||!rec.received.root||!rec.received.etapas||!rec.received.pasos
       ||!rec.received.comentarios||!rec.received.adjuntos)return;
   licCargaCompleta();
-  if(isEditingDraft()&&view.name==="licitacion"){
-    licitacionesPendingDetail=cloneJSON(rec);return;
-  }
-  licitacionesPendingDetail=null;
+  var editando=isEditingDraft()&&view.name==="licitacion";
+  licitacionesPendingDetail=editando?cloneJSON(rec):null;
+  if(editando&&(!rec.root||rec.root.eliminado))return;
   if(!rec.root||rec.root.eliminado){
     state.licitaciones=(state.licitaciones||[]).filter(function(x){
       return licDocIdForItem(x)!==rec.docId;});
@@ -5137,7 +5162,13 @@ function applyLicDetailRecords(){
     licitaciones:[rec.root],etapas:rec.etapas,pasos:rec.pasos,
     comentarios:rec.comentarios,adjuntos:rec.adjuntos});
   if(!list.length)return;
-  var item=list[0];item._docId=rec.docId;item.resumen=rec.root.resumen;
+  var item=normalizarDetalle("licitaciones",list[0]),antesLocal=(state.licitaciones||[]).filter(function(x){
+    return x.id===item.id||licDocIdForItem(x)===rec.docId;})[0];
+  var baseLic=cloneJSON(item);
+  item=LicitacionesFase0.fusionarLocal(baseDetalle["licitaciones/"+rec.docId],antesLocal,item,
+    ["institucion","numero","objeto","estado","responsable","juntaAt","aperturaAt","enlace","notas","currentStageId"]);
+  baseDetalle["licitaciones/"+rec.docId]=baseLic;
+  item._docId=rec.docId;item.resumen=rec.root.resumen;
   var replaced=false;
   state.licitaciones=(state.licitaciones||[]).map(function(x){
     if(x.id===item.id||licDocIdForItem(x)===rec.docId){replaced=true;return item;}
@@ -5145,6 +5176,7 @@ function applyLicDetailRecords(){
   });
   if(!replaced)state.licitaciones.push(item);
   ensureStateShape(state);saveLocal();
+  if(editando)return; /* los datos ya están; se pinta al terminar de editar */
   if(pendingHashLicitacion===item.id)pendingHashLicitacion=null;
   render();
 }
@@ -5194,6 +5226,7 @@ function ensureLicitacionesListeners(){
     }
     var key="detail:"+docId;
     if(licitacionesListenerManager.current()===key)return;
+    delete baseDetalle["licitaciones/"+docId];
     licitacionesDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     licFechasDoc={docId:docId,filas:null};licLineaSel="";
@@ -5206,6 +5239,7 @@ function ensureLicitacionesListeners(){
             var data=d.data()||{};data.id=d.id;
             licitacionesKnownHashes["licitaciones/"+docId+"/"+kind+"/"+d.id]=
               LicitacionesFase0.docHash(data);
+            registrosRemotos["licitaciones/"+docId+"/"+kind+"/"+d.id]=data;
             return data;
           });
           licitacionesDetailRecords.received[kind]=true;
@@ -5329,6 +5363,8 @@ async function syncLicitacionesNueva(){
          guardado intentaba marcarlo "eliminado", las reglas lo negaban y
          se caía TODO el lote (el segundo cambio no se guardaba). */
       if(/\/historial\//.test(path))return false;
+      /* v62: lo que ya está borrado no se vuelve a marcar en cada guardado. */
+      if(registrosRemotos[path]&&registrosRemotos[path].eliminado)return false;
       var m=path.match(/^licitaciones\/([^/]+)\//);
       if(!m)return false;
       var item=(state.licitaciones||[]).filter(function(x){
@@ -5359,6 +5395,9 @@ async function syncLicitacionesNueva(){
         if(d.data[k]!==undefined)limitada[k]=d.data[k];});
       d.data=limitada;return true;
     });
+    if(!rolSupervisa())docs=LicitacionesFase0.limitarColaborador(docs,
+      Object.assign({},registrosRemotos,raicesRemotas("licitaciones",licitacionesRootData)),
+      currentUser?currentUser.email:"");
     var diff=LicitacionesFase0.diffDocs(
       licitacionesKnownHashes,docs,knownPaths,{merge:true});
     if(diff.ops.length){
@@ -5380,6 +5419,7 @@ async function syncLicitacionesNueva(){
       });
       await LicitacionesFase0.writeOpsInBatches(adapter,diff.ops);
       if(tokenSync!==sessionToken)return;
+      recordarEscritos(diff.ops);
       diff.ops.forEach(function(op){
         if(op.kind==="eliminado"&&/^licitaciones\/[^/]+$/.test(op.path))
           delete borradosExplicitos[op.path];});
@@ -5563,11 +5603,14 @@ function applyPortalActivity(snap){
   state.activity=items;ensureStateShape(state);saveLocal();
   if(view.name==="activity")render();
 }
+var portalDetallePendiente=false;
 function applyPortalDetail(){
   var rec=portalDetailRecords;
   if(!rec||!rec.received.root||!rec.received.etapas||!rec.received.pasos
     ||!rec.received.comentarios||!rec.received.adjuntos)return;
-  if(isEditingDraft()&&view.name==="project")return;
+  var editando=isEditingDraft()&&view.name==="project";
+  portalDetallePendiente=editando;
+  if(editando&&(!rec.root||rec.root.eliminado))return;
   if(!rec.root||rec.root.eliminado){
     state.projects=(state.projects||[]).filter(function(p){
       return portalDocIdForProject(p)!==rec.docId;});
@@ -5577,17 +5620,27 @@ function applyPortalDetail(){
     pasos:rec.pasos,comentarios:rec.comentarios,adjuntos:rec.adjuntos,
     programas:[],actividad:[]});
   if(!out.projects.length)return;
-  var project=out.projects[0];project._docId=rec.docId;project.resumen=rec.root.resumen;
+  var project=normalizarDetalle("proyectos",out.projects[0]),antesLocal=(state.projects||[]).filter(function(p){
+    return p.id===project.id||portalDocIdForProject(p)===rec.docId;})[0];
+  var baseProy=cloneJSON(project);
+  project=LicitacionesFase0.fusionarLocal(baseDetalle["proyectos/"+rec.docId],antesLocal,project,
+    ["name","desc","archived","archivedAt","archivedBy","photos","cover","coverUrl","coverAdjunto","currentStageId"]);
+  baseDetalle["proyectos/"+rec.docId]=baseProy;
+  project._docId=rec.docId;project.resumen=rec.root.resumen;
   var replaced=false;
   state.projects=(state.projects||[]).map(function(p){
     if(p.id===project.id||portalDocIdForProject(p)===rec.docId){replaced=true;return project;}
     return p;});
   if(!replaced)state.projects.push(project);
-  ensureStateShape(state);saveLocal();render();
+  ensureStateShape(state);saveLocal();
+  if(editando)return;
+  render();
 }
 function ensurePortalListeners(){
   if(!portalFuenteNueva||!db||!currentUser||accessRevoked){
     stopPortalListeners();return;}
+  if(portalDetallePendiente&&portalDetailRecords&&!isEditingDraft()){
+    portalDetallePendiente=false;applyPortalDetail();return;}
   if(!portalListenerManager){
     portalListenerManager=LicitacionesFase0.createScopedListenerManager(function(spec){
       var ref;
@@ -5616,6 +5669,7 @@ function ensurePortalListeners(){
     var docId=portalDocIdForProject(project)||view.projectId;
     var key="proyecto:"+docId;
     if(portalListenerManager.current()===key)return;
+    delete baseDetalle["proyectos/"+docId];portalDetallePendiente=false;
     portalDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     function collectionSpec(kind){
@@ -5626,7 +5680,8 @@ function ensurePortalListeners(){
           portalDetailRecords[kind]=snap.docs.map(function(d){
             var data=d.data()||{};data.id=d.id;
             portalKnownHashes["proyectos/"+docId+"/"+kind+"/"+d.id]=
-              PortalFase0b.docHash(data);return data;});
+              PortalFase0b.docHash(data);
+            registrosRemotos["proyectos/"+docId+"/"+kind+"/"+d.id]=data;return data;});
           portalDetailRecords.received[kind]=true;applyPortalDetail();}};
     }
     portalListenerManager.ensure(key,[
@@ -5714,17 +5769,22 @@ async function syncPortalNueva(){
       if(/^actividad\//.test(path))return false;
       if(/^proyectos\/[^/]+$/.test(path)||/^programas\//.test(path))
         return !!borradosExplicitos[path];
+      if(registrosRemotos[path]&&registrosRemotos[path].eliminado)return false;
       var m=path.match(/^proyectos\/([^/]+)\//);if(!m)return false;
       var project=(state.projects||[]).filter(function(p){
         return portalDocIdForProject(p)===m[1];})[0];
       return !!(project&&detailIds[project.id]&&(project.stages||[]).length);
     });
+    if(!rolSupervisa())docs=LicitacionesFase0.limitarColaborador(docs,
+      Object.assign({},registrosRemotos,raicesRemotas("proyectos",portalRootData)),
+      currentUser?currentUser.email:"");
     var diff=PortalFase0b.diffDocs(portalKnownHashes,docs,knownPaths,{merge:true});
     if(diff.ops.length){
       var decision=usageRecord(0,diff.ops.length);
       if(decision&&decision.allowed===false){saveLocal();return;}
       await PortalFase0b.writeOpsInBatches(fase0Adapter(),diff.ops);
       if(tokenSyncP!==sessionToken)return;
+      recordarEscritos(diff.ops);
       diff.ops.forEach(function(op){
         if(op.kind==="eliminado")delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){

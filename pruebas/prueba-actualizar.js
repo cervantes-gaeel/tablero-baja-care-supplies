@@ -204,6 +204,46 @@ prueba("Un apartado en gris no cuenta en avance, lista para subir ni descalifica
   assert.strictEqual(AP.listaParaSubir(it).length,l-1);assert.strictEqual(F0.licitacionResumen(it).pasos,n-1);
 });
 
+prueba("limitarColaborador: solo manda lo que sus reglas permiten",function(){
+  var F0=require("../licitaciones-fase0.js"),B="licitaciones/x",yo="col@bajacs.com";
+  var rem={};rem[B]={id:"x",orden:7,estado:"Participar",resumen:{}};rem[B+"/etapas/e"]={id:"e",name:"E",orden:3};
+  rem[B+"/pasos/p"]={id:"p",title:"T",orden:2,done:false};
+  rem[B+"/comentarios/a"]={id:"a",orden:1,text:"de otro",authorEmail:"sup@bajacs.com"};
+  var docs=[{path:B,kind:"licitacion",data:{id:"x",orden:0,estado:"Ganada",resumen:{pasos:1}}},
+    {path:B+"/etapas/e",kind:"etapa",data:{id:"e",name:"Otro",orden:0}},
+    {path:B+"/pasos/p",kind:"paso",data:{id:"p",title:"Otro",orden:0,done:true}},
+    {path:B+"/pasos/nuevo",kind:"paso",data:{id:"nuevo"}},
+    {path:B+"/comentarios/a",kind:"comentario",data:{id:"a",orden:0,text:"cambiado",authorEmail:"sup@bajacs.com"}},
+    {path:B+"/comentarios/mio",kind:"comentario",data:{id:"mio",text:"hola",authorEmail:"Col@bajacs.com"}},
+    {path:"programas/g",kind:"programa",data:{orden:0}},{path:"actividad/z",kind:"actividad",data:{text:"q"}}];
+  var r={};F0.limitarColaborador(docs,rem,yo).forEach(function(d){r[d.path]=d.data;});
+  assert.deepStrictEqual(r[B],{id:"x",orden:7,estado:"Participar",resumen:{pasos:1}});
+  assert.deepStrictEqual(r[B+"/etapas/e"],rem[B+"/etapas/e"]);
+  assert.deepStrictEqual(r[B+"/pasos/p"],{id:"p",title:"T",orden:2,done:true});
+  assert.deepStrictEqual(r[B+"/comentarios/a"],rem[B+"/comentarios/a"]);
+  assert.ok(r[B+"/comentarios/mio"]);assert.ok(r["actividad/z"]);
+  assert.ok(!r[B+"/pasos/nuevo"]);assert.ok(!r["programas/g"]);
+});
+
+prueba("fusionarLocal: lo mío sin guardar + lo que llega de otra persona",function(){
+  var F0=require("../licitaciones-fase0.js");
+  function P(id,x){return Object.assign({id:id,title:id,done:false,comments:[],docs:[]},x||{});}
+  function L(pasos,x){return Object.assign({id:"l",estado:"Participar",stages:[{id:"e",name:"E",steps:pasos}]},x||{});}
+  var ids=function(l){return l.stages[0].steps.map(function(p){return p.id;}).join();};
+  var com=function(i){return {id:i,text:i};};
+  var base=L([P("a",{docsListos:{x:{por:"1"}}}),P("b",{comments:[com("c1")]}),P("c")]);
+  var local=L([P("a",{done:true,docsListos:{y:{por:"yo"}}}),P("nuevo"),P("b",{comments:[com("c1"),com("mio")]})]); /* borré c, agregué nuevo */
+  var remoto=L([P("a",{owner:"Otra",docsListos:{x:{por:"1"},z:{por:"2"}}}),P("b",{comments:[com("c1"),com("suyo")]}),P("c"),P("d")],{estado:"Ganada"});
+  var r=F0.fusionarLocal(base,local,remoto,["estado"]);
+  assert.strictEqual(ids(r),"a,nuevo,b,d");assert.strictEqual(r.estado,"Ganada");
+  var a=r.stages[0].steps[0];assert.ok(a.done&&a.owner==="Otra");assert.deepStrictEqual(Object.keys(a.docsListos).sort(),["y","z"]);
+  assert.deepStrictEqual(r.stages[0].steps[2].comments.map(function(c){return c.id;}),["c1","suyo","mio"].sort(function(x,y){return ["c1","mio","suyo"].indexOf(x)-["c1","mio","suyo"].indexOf(y);}));
+  /* Sin nada mío pendiente, manda lo que llega (también borrados ajenos). */
+  assert.deepStrictEqual(F0.fusionarLocal(base,base,L([P("b")]),[]).stages[0].steps.map(function(p){return p.id;}),["b"]);
+  /* Sin base (primera vez) toma lo remoto. */
+  assert.strictEqual(F0.fusionarLocal(null,local,remoto,[]),remoto);
+});
+
 prueba("Pasos de siempre: su información se actualiza solo si nadie la editó",async function(){
   var b=await leer(),d=await leer(function(wb){var w=wb.getWorksheet("Partidas");V.poner(w,V.buscarFila(w,"Partida",1),{Participamos:"SI"});});
   var ant=carga(b,"i1","2026-12-01T10:00:00.000Z").item,nuevo=carga(d,"i2","2026-12-22T10:00:00.000Z").item,id=L+"-deteccion-giro";
