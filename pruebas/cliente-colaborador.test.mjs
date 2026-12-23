@@ -694,5 +694,33 @@ await t("Fase 5: Colaborador ve las partidas sin precios y no lee preciosLicitac
   check(!pg.__errores.some(e=>/permission-denied|PAGEERROR/.test(e)),"sin lecturas negadas: "+pg.__errores.join(" | "));
   await ctx.close();
 });
+/* Corrección v61: en producción "Partidas" se quedaba en "Cargando
+   partidas…" al abrirla tocando su título (el foco quedaba en el título
+   y la sección nunca se volvía a pintar). */
+for(const [quien,email] of [["Administrador","cervantes.gaeel@gmail.com"],["Colaborador","col@bajacs.com"]]){
+  await t("Fase 5: "+quien+" abre Partidas tocando su título y la tabla carga",async()=>{
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+    await entrar(pg,email);
+    await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+    await pg.waitForSelector("#licPartidas > summary");
+    await pg.click("#licPartidas > summary");   /* clic real: el foco queda en el título */
+    check(await pg.evaluate(()=>document.activeElement&&document.activeElement.closest("#licPartidas")!==null),"foco dentro de la sección");
+    try{await pg.waitForSelector("#licPartidas[open] tr:not([hidden])[data-lic-fila]",{timeout:10000});}
+    catch(e){throw new Error("se quedó: "+(await pg.textContent("#licPartidas")).slice(0,120));}
+    const filas=await pg.$$eval("#licPartidas tr:not([hidden])[data-lic-fila]",e=>e.length);
+    check(filas===6,"6 partidas en que participamos: "+filas);
+    check(!/Cargando partidas/.test(await pg.textContent("#licPartidas")),"sin 'Cargando'");
+    if(quien==="Administrador"){
+      check((await pg.inputValue("[data-lic-tasa]"))==="8","IVA 8%");
+      await pg.waitForFunction(()=>!/Cargando precios/.test(document.getElementById("licPartidas").textContent),null,{timeout:10000});
+    }else check((await pg.$$("[data-lic-precio]")).length===0,"sin precios");
+    /* Buscar no pierde el foco aunque llegue una actualización. */
+    await pg.fill("[data-lic-partidas-buscar]","185");
+    await pg.evaluate(()=>licPreciosRefrescar());
+    check(await pg.evaluate(()=>document.activeElement&&document.activeElement.matches("[data-lic-partidas-buscar]")),"foco en buscar");
+    check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
+    await ctx.close();
+  });
+}
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);

@@ -8605,11 +8605,26 @@ function licPreciosRevisar(){
     });
   }catch(e){licPreciosSub.recibido=true;licPreciosSub.error="error";}
 }
+/* Corrección v61: antes se volvía a pintar toda la página y se saltaba
+   si el foco estaba dentro de la sección. Al abrirla tocando su título,
+   el foco queda en ese título, así que nunca se pintaba y se quedaba en
+   "Cargando partidas…". Ahora se pinta solo la sección, en su lugar, y
+   solo se espera si la persona está escribiendo en un campo de precio. */
 function licPreciosRefrescar(){
-  if(view.name!=="licitacion"||isEditingDraft())return;
+  if(view.name!=="licitacion")return;
+  var sec=document.getElementById("licPartidas");
+  var item=findLicitacion(view.licitacionId);
+  if(!sec||!item)return;
   var a=document.activeElement;
-  if(a&&a.closest&&a.closest(".lic-partidas"))return; /* no interrumpir mientras escribe */
-  render();
+  if(a&&sec.contains(a)&&a.matches&&a.matches("input[data-lic-precio],input[data-lic-tasa]"))return;
+  var buscando=a&&a.matches&&a.matches("[data-lic-partidas-buscar]");
+  var tmp=document.createElement("div");tmp.innerHTML=licPartidasSeccionHtml(item);
+  var nuevo=tmp.firstElementChild;if(!nuevo)return;
+  sec.parentNode.replaceChild(nuevo,sec);
+  bindLicPartidasSeccion(nuevo,item);
+  if(buscando){var b=nuevo.querySelector("[data-lic-partidas-buscar]");
+    if(b){b.focus();try{b.setSelectionRange(b.value.length,b.value.length);}catch(e){}}}
+  else if(a&&sec.contains(a)){var sm=nuevo.querySelector("summary");if(sm)try{sm.focus();}catch(e){}}
 }
 function licPartidasKey(item){return item.id+"|"+((item.excel&&item.excel.importacionId)||"");}
 function licCargarPartidas(item,forzar){
@@ -8621,9 +8636,16 @@ function licCargarPartidas(item,forzar){
   db.collection("licitaciones/"+id+"/datosExcel").where("hoja","==","partidas").get().then(function(qs){
     if(tok!==sessionToken)return;
     usageRecord(Math.max(1,qs.size),0);
-    var docs=qs.docs.map(function(d){return d.data()||{};})
-      .filter(function(d){return d.importacionId===(item.excel&&item.excel.importacionId)||!d.importacionId;})
-      .sort(function(a,b){return (a.parte||0)-(b.parte||0);});
+    var todos=qs.docs.map(function(d){return d.data()||{};});
+    var imp=item.excel&&item.excel.importacionId;
+    var docs=todos.filter(function(d){return d.importacionId===imp||!d.importacionId;});
+    /* Si la raíz se restauró y su importacionId no coincide, usar la
+       última importación que sí está en datosExcel. */
+    if(!docs.length&&todos.length){
+      var ult=todos.map(function(d){return String(d.importacionId||"");}).sort().pop();
+      docs=todos.filter(function(d){return String(d.importacionId||"")===ult;});
+    }
+    docs.sort(function(a,b){return (a.parte||0)-(b.parte||0);});
     var filas=[];docs.forEach(function(d){(d.filas||[]).forEach(function(f){filas.push(f);});});
     licPartidasCache[id]={clave:clave,estado:"listo",lista:LicitacionesPrecios.partidasDeFilas(filas),error:""};
     licPreciosRefrescar();
@@ -8891,14 +8913,16 @@ function bindLicPartidas(el,item){
       var d2=document.getElementById("licPartidas");if(d2)d2.scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
-  if(!sec)return;
+  if(sec)bindLicPartidasSeccion(sec,item);
+}
+function bindLicPartidasSeccion(sec,item){
   sec.addEventListener("toggle",function(){
     openStageIds[stageKey(item.id,"~partidas")]=sec.open;
     if(sec.open){var c=licPartidasCache[item.id];
       if(!c||c.clave!==licPartidasKey(item))licCargarPartidas(item);}
   });
   var re=sec.querySelector("[data-lic-partidas-reintentar]");
-  if(re)re.addEventListener("click",function(){licCargarPartidas(item,true);render();});
+  if(re)re.addEventListener("click",function(){licCargarPartidas(item,true);licPreciosRefrescar();});
   sec.querySelectorAll("[data-lic-partidas-filtro]").forEach(function(b){
     b.addEventListener("click",function(){
       licPartidasVista.todas=b.getAttribute("data-lic-partidas-filtro")==="todas";licPartidasFiltrar(sec);});
