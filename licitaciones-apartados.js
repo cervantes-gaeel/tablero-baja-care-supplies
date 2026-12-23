@@ -93,7 +93,7 @@ function grupos(etapa){
     var vigentes=g.pasos.filter(function(x){return !x.paso.yaNoAparece;});
     g.total=vigentes.length;
     g.listos=vigentes.filter(function(x){return x.paso.done;}).length;
-    g.descalificaPendientes=g.pasos.reduce(function(s,x){return s+estado(x.paso).descalificaPendientes;},0);
+    g.descalificaPendientes=vigentes.reduce(function(s,x){return s+estado(x.paso).descalificaPendientes;},0);
     g.slug=n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     return g;
   });

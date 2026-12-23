@@ -36,7 +36,7 @@ prueba("Qué cambia de antes del fallo a después: fechas, documentos, partidas,
   assert.strictEqual(c.resultadosNuevos.length,204);assert.strictEqual(c.contratosNuevos.length,24);
   var r12=c.resultadosNuevos.filter(function(x){return x.partida===12;})[0];
   assert.deepStrictEqual(r12,{partida:12,resultado:"ADJUDICADA",ganador:"MEDICAL ADVANCED SUPPLIES SA DE CV",participamos:true,nuestro:"DESECHADA TECNICA"});
-  assert.strictEqual(LA.resumenCorto(c),"2 fechas cambiaron, 1 documento nuevo, 1 documento ya no aparece, 1 partida ya no aparece, 204 resultados nuevos, 24 contratos nuevos");
+  assert.strictEqual(LA.resumenCorto(c),"2 fechas cambiaron, 1 documento nuevo, 1 documento ya no aparece, 1 partida ya no aparece, 204 resultados nuevos, 24 contratos nuevos, 3 cambios más");
   var g=LA.grupos(c,function(f){return f?f.slice(8,10)+"/"+f.slice(5,7):"Por definir";});
   assert.strictEqual(g[0].renglones[0],"APERTURA: 24/08 → 09/11");
   assert.ok(g.some(function(x){return /quedan en gris/.test(x.titulo)&&x.renglones[0]==="E-098 · Carta de crédito (ya no se pide)";}));
@@ -144,6 +144,74 @@ prueba("Hojas guardadas en datosExcel se leen igual que el Excel (solo la últim
   assert.deepStrictEqual(d.fechas,[{Evento:"A"}]);assert.deepStrictEqual(d.partidas.map(function(p){return p.Partida;}),[1,2]);
   assert.strictEqual(d.licitacion.Numero_procedimiento,"X");
   assert.deepStrictEqual(LA.datosDeBloques(bloques,"no-existe").fechas,[{Evento:"A"}]);
+});
+
+prueba("Ningún cambio del Excel pasa como 'no trae cambios'",async function(){
+  var b=await leer();
+  var casos={
+    contrato:function(wb){V.poner(wb.getWorksheet("Contratos_adjudicados"),2,{Importe_sin_IVA:123});},
+    descalifica:function(wb){var w=wb.getWorksheet("Entregables");V.poner(w,V.buscarFila(w,"ID","E-023"),{Desecha_si_falta:"SI"});},
+    requisito:function(wb){var w=wb.getWorksheet("Entregables");V.poner(w,V.buscarFila(w,"ID","E-023"),{Que_debe_contener:"Otra cosa"});},
+    riesgo:function(wb){V.poner(wb.getWorksheet("Riesgos_Dudas"),2,{Descripcion:"Texto nuevo"});},
+    cancelada:function(wb){var w=wb.getWorksheet("Fechas");V.poner(w,V.buscarFila(w,"Evento","OSD"),{Estado_fecha:"CANCELADA"});},
+    lugar:function(wb){var w=wb.getWorksheet("Fechas");V.poner(w,V.buscarFila(w,"Evento","OSD"),{Lugar:"Otro lugar"});},
+    participamos:function(wb){var w=wb.getWorksheet("Partidas");V.poner(w,V.buscarFila(w,"Partida",1),{Participamos:"SI"});},
+    iva:function(wb){wb.getWorksheet("Licitacion").eachRow(function(r){if(r.getCell(1).value==="Tasa_IVA_oferta")r.getCell(2).value="16%";});},
+    fechaQuitada:function(wb){V.borrarFilas(wb.getWorksheet("Fechas"),"Evento","ENTREGA_BIENES");}
+  };
+  for(var k in casos){
+    var c=LA.queCambia(b,await leer(casos[k]));
+    assert.strictEqual(c.hayCambios,true,k);
+    assert.ok(LA.grupos(c).length>=1,k+" se muestra en pantalla");
+  }
+  /* Dos contratos del mismo licitante no se enciman. */
+  var dos=[{Licitante:"A",Numero_contrato:"1"},{Licitante:"A",Numero_contrato:"2"}];
+  assert.strictEqual(LA.queCambia({contratos:dos.slice(0,1)},{contratos:dos}).contratosNuevos.length,1);
+});
+
+prueba("Lo que el equipo borró, movió de etapa o renombró se respeta",async function(){
+  var b=await leer(),d=await leer(V.despuesDeJunta);
+  var ant=carga(b,"i1","2026-12-01T10:00:00.000Z").item,nuevo=carga(d,"i2","2026-12-22T10:00:00.000Z").item;
+  var viejo=JSON.parse(JSON.stringify(ant));
+  /* Borró un paso, movió otro, renombró otro y borró la etapa 3. */
+  var bor=viejo.stages[4].steps.filter(function(s){return s.origen==="excel";})[0];
+  viejo.stages[4].steps=viejo.stages[4].steps.filter(function(s){return s!==bor;});
+  var mov=paso(viejo,L+"-propuesta-x-LA-14");
+  viejo.stages[3].steps=viejo.stages[3].steps.filter(function(s){return s!==mov;});viejo.stages[5].steps.push(mov);
+  paso(viejo,L+"-propuesta-x-LA-01").title="Nombre que puso el equipo";
+  viejo.stages.splice(2,1);
+  var r=LA.fusionar(viejo,nuevo,LA.queCambia(b,d),{anterior:ant,borrados:{pasos:{},refs:{},etapas:{}}});
+  assert.strictEqual(paso(r.item,bor.id),null,"no revive");
+  assert.strictEqual(etapaDe(r.item,mov.id).id,L+"-fallo","sigue donde lo pusieron");
+  assert.strictEqual(paso(r.item,L+"-propuesta-x-LA-01").title,"Nombre que puso el equipo");
+  assert.strictEqual(r.item.stages.length,5,"la etapa borrada no revive");
+  assert.ok(r.conteo.borradosRespetados>=1);
+  assert.strictEqual(r.conteo.nuevos,1);assert.ok(paso(r.item,L+"-fallo-x-E-099"));
+  /* Borrado que no estaba en el Excel anterior (marca en la base). */
+  var id=L+"-fallo-x-E-099",r2=LA.fusionar(ant,nuevo,LA.queCambia(b,d),{anterior:ant,borrados:{pasos:(function(){var o={};o[id]=true;return o;})()}});
+  assert.strictEqual(paso(r2.item,id),null);
+});
+
+prueba("Un apartado en gris no cuenta en avance, lista para subir ni descalificación",async function(){
+  var AP=require("../licitaciones-apartados.js"),F0=require("../licitaciones-fase0.js");
+  var it=carga(await leer(),"i1","2026-12-01T10:00:00.000Z").item,et=it.stages[3];
+  var a=AP.resumenEtapa(et).apartados,g=AP.grupos(et).grupos[0],n=F0.licitacionResumen(it).pasos,l=AP.listaParaSubir(it).length;
+  paso(it,L+"-propuesta-x-LA-13").yaNoAparece=true;
+  var g2=AP.grupos(et).grupos[0];
+  assert.strictEqual(AP.resumenEtapa(et).apartados,a-1);assert.strictEqual(g2.total,g.total-1);
+  assert.strictEqual(g2.pasos.length,g.pasos.length,"sigue a la vista");
+  assert.strictEqual(g2.descalificaPendientes,g.descalificaPendientes-1);
+  assert.strictEqual(AP.listaParaSubir(it).length,l-1);assert.strictEqual(F0.licitacionResumen(it).pasos,n-1);
+});
+
+prueba("Pasos de siempre: su información se actualiza solo si nadie la editó",async function(){
+  var b=await leer(),d=await leer(function(wb){var w=wb.getWorksheet("Partidas");V.poner(w,V.buscarFila(w,"Partida",1),{Participamos:"SI"});});
+  var ant=carga(b,"i1","2026-12-01T10:00:00.000Z").item,nuevo=carga(d,"i2","2026-12-22T10:00:00.000Z").item,id=L+"-deteccion-giro";
+  var r=LA.fusionar(ant,nuevo,LA.queCambia(b,d),{anterior:ant});
+  assert.strictEqual(paso(r.item,id).value,"Partidas en que participamos: 1, 12, 13, 185, 186, 189, 190");
+  var v=JSON.parse(JSON.stringify(ant));paso(v,id).value="Lo decidió Gael";
+  r=LA.fusionar(v,nuevo,LA.queCambia(b,d),{anterior:ant});
+  assert.strictEqual(paso(r.item,id).value,"Lo decidió Gael");assert.strictEqual(r.conteo.infoConservada,1);
 });
 
 (async function(){

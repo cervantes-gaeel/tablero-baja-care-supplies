@@ -7256,17 +7256,18 @@ function cargaExcelOverlay(){
   });
   return overlay;
 }
-function openCargaExcel(){
+function openCargaExcel(soloLicId){
   if(!canManageLicitaciones()){denyAction();return;}
   if(typeof LicitacionesExcel==="undefined"){
     appAlert("Falta cargar la parte del portal que lee el Excel. Recarga la página.","No se pudo abrir");return;}
   if(!licitacionesFuenteNueva||!db){
     appAlert("Las licitaciones todavía no están en su base propia, así que no se puede cargar el Excel. Avísale al Administrador.","Todavía no disponible");return;}
   ensureStateShape(state);
-  if((state.licitaciones||[]).length>=MAX_LICITACIONES){
+  soloLicId=typeof soloLicId==="string"?soloLicId:"";
+  if(!soloLicId&&(state.licitaciones||[]).length>=MAX_LICITACIONES){
     toast("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");return;}
   var overlay=cargaExcelOverlay();
-  cargaExcelState={paso:1,returnFocus:document.activeElement,lectura:null,
+  cargaExcelState={paso:1,soloLicId:soloLicId,returnFocus:document.activeElement,lectura:null,
     archivo:null,existe:null,guardando:false,error:""};
   overlay.classList.remove("hidden");
   document.body.classList.add("dialog-open");
@@ -7409,6 +7410,10 @@ async function leerArchivoCargaExcel(file){
     st.lectura=lectura;
     var ex=await cargaExcelExistente(lectura.resumen.numero);
     if(cargaExcelState!==st)return;
+    if(st.soloLicId&&ex.licId!==licDocIdForItem(findLicitacion(st.soloLicId)||{id:st.soloLicId})){
+      st.leyendo=false;st.lectura=null;
+      st.error="Este Excel es de otra licitación ("+lectura.resumen.numero+"). Elige el Excel de la licitación que estás actualizando.";
+      renderCargaExcel();return;}
     st.modo="nueva";st.existe="";st.actualizacion=null;
     if(ex.estado==="borrada"||ex.estado==="otra")st.existe=ex.msg;
     else if(ex.estado==="existe"){
@@ -7463,7 +7468,11 @@ async function cargaExcelLeerExistente(licId){
   var tmp={projects:[],licitaciones:[item],activity:[],activitySeeded:true};
   ensureStateShape(tmp);item=tmp.licitaciones[0];
   var bloques=lecturas[5].docs.map(function(d){return d.data()||{};});
-  return {licId:licId,raiz:raiz,item:item,remotos:remotos,
+  var borrados={pasos:{},refs:{},etapas:{}};
+  rec.pasos.forEach(function(x){if(!x.eliminado)return;borrados.pasos[x.idAnterior||x.id]=true;
+    if(x.origenHoja&&x.origenRef)borrados.refs[x.origenHoja+"|"+x.origenRef]=true;});
+  rec.etapas.forEach(function(x){if(x.eliminado)borrados.etapas[x.idAnterior||x.id]=true;});
+  return {licId:licId,raiz:raiz,item:item,remotos:remotos,borrados:borrados,
     datosViejos:LicitacionesActualizar.datosDeBloques(bloques,raiz.excel&&raiz.excel.importacionId),
     idsBloques:lecturas[5].docs.map(function(d){return d.id;}),
     precios:lecturas[6].exists?(lecturas[6].data()||{}):null};
@@ -7472,7 +7481,22 @@ function prepararActualizacionExcel(st){
   var LA=LicitacionesActualizar;
   var carga=armarCargaExcelActual(st.lectura,st);
   var cambios=LA.queCambia(st.actual.datosViejos,st.lectura.datos);
-  var fusion=LA.fusionar(st.actual.item,carga.item,cambios,{ahora:carga.item.createdAt});
+  /* Lo que generó el Excel anterior, para saber qué cambió el Excel y qué
+     cambió el equipo. */
+  var anterior=null;
+  try{if(st.actual.datosViejos.licitacion.Numero_procedimiento)
+    anterior=armarCargaExcelActual({datos:Object.assign({versionPlantilla:st.lectura.datos.versionPlantilla},
+      st.actual.datosViejos),noEncontrados:[],avisos:[]},st).item;}
+  catch(e){console.warn("[Fase6a] sin Excel anterior para comparar",e&&e.message);}
+  var fusion=LA.fusionar(st.actual.item,carga.item,cambios,{ahora:carga.item.createdAt,
+    anterior:anterior,borrados:st.actual.borrados});
+  /* Precios que trae el Excel y sí se aplicarían (sin montos en ningún lado). */
+  var pn=(carga.docs.extra.filter(function(d){return d.kind==="precios";})[0]||{}).data;
+  if(pn){var pv=st.actual.precios||{},pf=LA.fusionarPrecios(pv,pn),n=Object.keys(pf.partidas).filter(function(x){
+      return ((pv.partidas||{})[x]||{}).precioUnitario!==pf.partidas[x].precioUnitario;}).length;
+    if(n)cambios.otros.push("Precios nuestros que trae el Excel: "+(n===1?"1 partida":n+" partidas"));
+    if(st.actual.precios&&pv.tasaIva!==pf.tasaIva)cambios.otros.push("Tasa de IVA de la oferta");
+    cambios.total+=n?1:0;cambios.hayCambios=cambios.hayCambios||cambios.otros.length>0;}
   return {carga:carga,cambios:cambios,fusion:fusion};
 }
 function armarCargaExcelActual(lectura,st){
@@ -7533,6 +7557,7 @@ function cargaExcelQueCambiaHtml(st){
   if(k.yaNoAparecen)p.push(k.yaNoAparecen+(k.yaNoAparecen===1?' paso queda':' pasos quedan')+' en gris (ya no aparece)');
   if(k.regresan)p.push(k.regresan+(k.regresan===1?' paso vuelve':' pasos vuelven')+' a aparecer');
   if(k.infoConservada)p.push(k.infoConservada+(k.infoConservada===1?' información escrita se conserva':' informaciones escritas se conservan')+' aunque el Excel trae otra');
+  if(k.borradosRespetados)p.push(k.borradosRespetados+(k.borradosRespetados===1?' que el equipo borró sigue borrado':' que el equipo borró siguen borrados'));
   if(k.fechasLiberadas)p.push(k.fechasLiberadas+(k.fechasLiberadas===1?' vencimiento toma':' vencimientos toman')+' la fecha nueva');
   if(p.length)h+='<p class="carga-excel-pasos">En los pasos: '+esc(p.join(" · "))+'.</p>';
   var cur=(a.fusion.item.stages||[]).filter(function(x){return x.id===a.fusion.item.currentStageId;})[0];
@@ -7556,7 +7581,8 @@ async function guardarActualizacionExcel(st){
     var plan=F0.planMigration({licitaciones:[cloneJSON(item)],activity:[]},{actor:actor,now:ahora});
     var docs=[];
     plan.docs.forEach(function(d){
-      if(["configuracion","precios","historial","adjuntoContenido"].indexOf(d.kind)>=0)return;
+      /* Comentarios y ligas nunca se reescriben: son del equipo. */
+      if(["licitacion","etapa","paso"].indexOf(d.kind)<0)return;
       var data=cloneJSON(d.data);delete data.migracionFase0;delete data._docId;
       if(d.kind==="licitacion"){
         var r0=st.actual.raiz||{};
@@ -7940,7 +7966,7 @@ function licFechasBloquesHtml(item){
 }
 /* Texto de vencimiento de un paso para el acordeón y el detalle. */
 function licPasoVence(item,stage,step){
-  if(typeof LicitacionesFechas==="undefined")return null;
+  if(typeof LicitacionesFechas==="undefined"||step.yaNoAparece)return null;
   var m=licPasoVence._m;
   if(!m||m.itemId!==item.id||m.t!==licPasoVence._t){
     var mod=licModeloFechas(item);
@@ -9237,7 +9263,7 @@ function licEtapaAgrupadaHtml(item,stage){
       ||(Object.prototype.hasOwnProperty.call(openStageIds,key)?openStageIds[key]:false);
     var pct=gr.total?Math.round(gr.listos*100/gr.total):0;
     var riesgo=gr.pasos.filter(function(x){
-      return !x.paso.done&&LA.estado(x.paso).descalificaPendientes;}).length;
+      return !x.paso.done&&!x.paso.yaNoAparece&&LA.estado(x.paso).descalificaPendientes;}).length;
     h+='<details class="lic-grupo-cmx'+(gr.sinApartado?' lic-grupo-sin':'')
       +(gr.total&&gr.listos===gr.total?' lic-grupo-listo':'')+'" data-stage-key="'+esc(key)
       +'" data-lic-grupo="'+esc(gr.slug)+'"'+(open?' open':'')+'>'
@@ -9629,7 +9655,7 @@ function bindLicitacionDetail(el,item){
       else if(action==="delete")deleteLicitacion(licId);
       else if(action==="add-stage")addStage();
       else if(action==="excel-original")descargarExcelOriginal(licId);
-      else if(action==="excel-nuevo")openCargaExcel();
+      else if(action==="excel-nuevo")openCargaExcel(licId);
       else if(action==="open-link"){
         var live=findLicitacion(licId);
         if(live&&live.enlace)window.open(live.enlace,"_blank","noopener");

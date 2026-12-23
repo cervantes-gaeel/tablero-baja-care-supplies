@@ -804,5 +804,56 @@ await t("Fase 6a: Colaborador no ve 'Actualizar con un Excel nuevo' y ve el paso
   check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
   await ctx.close();
 });
+await t("Fase 6a: actualizar desde la página abierta; nada se revierte al seguir trabajando",async()=>{
+  const P=id=>"licitaciones/"+LIC+"/pasos/"+LIC+"-"+id,B="licitaciones/"+LIC;
+  /* Comentario de otra persona con orden 5, y el equipo borró E-042. */
+  await sinReglas(async f=>{
+    await setDoc(doc(f,B+"/comentarios/cm-6a"),{id:"cm-6a",idAnterior:"cm-6a",licitacionId:LIC,etapaId:LIC+"-fallo",
+      pasoId:LIC+"-fallo-x-E-043",text:"Ojo con la fianza",author:"Colaboradora",authorEmail:"col@bajacs.com",at:"2026-12-20",orden:5,eliminado:false});
+    await setDoc(doc(f,P("fallo-x-E-042")),{eliminado:true},{merge:true});
+  });
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"sup@bajacs.com");await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  const abrirAct=()=>pg.evaluate(()=>document.querySelector('[data-lic-action="excel-nuevo"]').click());
+  /* Excel de OTRA licitación: lo dice y no sigue. */
+  await abrirAct();await pg.setInputFiles("#cargaExcelFile",path.join(REPO,"pruebas","datos","T-130_plantilla_1.3.xlsx"));
+  await pg.waitForSelector(".carga-excel-error",{timeout:30000});
+  check(/es de otra licitación/.test(await pg.textContent("#cargaExcelBody")),"avisa que es de otra licitación");
+  /* El de la T-129: E-043 regresa, E-099 ya no viene, OSD vuelve al 7 de diciembre. */
+  await pg.setInputFiles("#cargaExcelFile",path.join(REPO,"pruebas","datos","T-129_plantilla_1.3.xlsx"));
+  await pg.waitForSelector(".carga-excel-actualiza",{timeout:30000});
+  await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(200);
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6a-celular.png"});
+  check(await pg.evaluate(()=>{const d=document.querySelector(".carga-excel-dialog");return d.scrollWidth<=d.clientWidth+1;}),"sin scroll horizontal en celular");
+  await pg.setViewportSize({width:1280,height:900});
+  check(/que el equipo borró sigue borrado/.test(await pg.textContent("#cargaExcelBody")),"dice que lo borrado sigue borrado");
+  /* Mientras se revisa, otra persona palomea E-044. */
+  await sinReglas(async f=>{await setDoc(doc(f,P("fallo-x-E-044")),{done:true,doneBy:"Colaboradora",doneByEmail:"col@bajacs.com"},{merge:true});});
+  await pg.click("#cargaExcelSave");
+  await pg.waitForFunction(()=>!cargaExcelState,null,{timeout:30000});
+  await pg.waitForFunction(L=>{const it=findLicitacion(L);let a=null,b=null;it.stages.forEach(s=>s.steps.forEach(p=>{
+    if(/x-E-043$/.test(p.id))a=p;if(/x-E-099$/.test(p.id))b=p;}));return a&&!a.yaNoAparece&&b&&b.yaNoAparece;},LIC,{timeout:15000});
+  /* Sigue trabajando: palomea un paso de la misma página. */
+  const id=await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),st=it.stages.find((x,i)=>i!==3&&x.steps.some(p=>!p.done&&!p.yaNoAparece));
+    openStageIds[stageKey(it.id,st.id)]=true;const d=document.getElementById("lic-stage-"+st.id);if(d)d.open=true;render();
+    const li=Array.from(document.querySelectorAll('#lic-stage-'+CSS.escape(st.id)+' [data-lic-step]')).find(x=>x.querySelector("[data-lic-step-complete]"));
+    li.querySelector("[data-lic-step-complete]").click();return li.getAttribute("data-lic-step");});
+  let g=null;
+  for(let i=0;i<20;i++){await pg.waitForTimeout(500);
+    await sinReglas(async f=>{const leer=async x=>(await getDoc(doc(f,x))).data();
+      g={r:await leer(B),n:await leer(B+"/pasos/"+id),e42:await leer(P("fallo-x-E-042")),e43:await leer(P("fallo-x-E-043")),
+        e44:await leer(P("fallo-x-E-044")),e99:await leer(P("fallo-x-E-099")),cm:await leer(B+"/comentarios/cm-6a"),fe:await leer(B+"/datosExcel/fechas-01")};});
+    if(g.n.done)break;}
+  check(g.n.done===true,"la palomita posterior se guardó");
+  await pg.waitForTimeout(2500); /* deja pasar guardados diferidos */
+  await sinReglas(async f=>{g.r=(await getDoc(doc(f,B))).data();g.e43=(await getDoc(doc(f,P("fallo-x-E-043")))).data();});
+  check(g.r.excel.importacionId===g.fe.importacionId&&g.r.excel.historialFechas.OSD.length===2,"la raíz no volvió al Excel anterior");
+  check(!g.e43.yaNoAparece&&g.e43.done===true,"E-043 regresa con su palomita");
+  check(g.e99.yaNoAparece===true,"E-099 en gris");check(g.e42.eliminado===true,"E-042 sigue borrado");
+  check(g.e44.done===true,"lo palomeado mientras se revisaba se respeta");
+  check(g.cm.text==="Ojo con la fianza"&&g.cm.authorEmail==="col@bajacs.com","comentario intacto");
+  check(!pg.__errores.some(e=>/PAGEERROR|permission-denied|no sincronizó/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);
