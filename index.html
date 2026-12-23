@@ -1291,6 +1291,24 @@ button.portal-activity-item:hover{background:#f7f9fb}
   .lic-partidas-tabla.con-precios td.num small{display:inline;margin-left:4px}
   .lic-partidas-tabla.con-precios td.lic-cant::before{content:"Cantidad";color:var(--muted)}
 }
+/* Fase 6a: actualizar con un Excel nuevo. */
+.carga-excel-actualiza{border-left:4px solid var(--navy)}
+.carga-excel-sub{font-size:15px;margin:14px 0 6px}
+.carga-excel-sin{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#f7f9fc}
+.carga-excel-cambios{display:grid;gap:6px}
+.carga-excel-cambio{border:1px solid var(--line);border-radius:6px;background:#fff}
+.carga-excel-cambio>summary{cursor:pointer;padding:8px 10px;font-weight:600;font-size:14px}
+.carga-excel-cambio>summary span{color:var(--muted);font-weight:500}
+.carga-excel-cambio ul{margin:0;padding:0 12px 10px 28px;font-size:13.5px}
+.carga-excel-cambio li{margin:3px 0}
+.carga-excel-cambio.tono-aviso{border-left:4px solid #d4a514}
+.carga-excel-cambio.tono-gris{border-left:4px solid #9aa3ad;background:#fafbfc}
+.carga-excel-mas{color:var(--muted);list-style:none}
+.carga-excel-pasos{font-size:13.5px;color:var(--ink);margin:10px 0 0}
+.lic-ya-no{color:#4a5560!important;background:#eceff2!important;border-color:#cfd5db!important}
+.lic-paso-ya-no .step-name{color:var(--muted);text-decoration:line-through;text-decoration-color:#b5bcc4}
+.lic-paso-ya-no .step-check{opacity:.6}
+.lic-ya-no-nota{margin:10px 0;padding:9px 12px;border-radius:6px;background:#eceff2;color:#3b4550;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -1612,6 +1630,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="/licitaciones-fechas.js"></script>
 <script src="/licitaciones-apartados.js"></script>
 <script src="/licitaciones-precios.js"></script>
+<script src="/licitaciones-actualizar.js"></script>
 <script>
 "use strict";
 /* ===== Firebase (proyecto existente tablero-baja-care-supplies) ===== */
@@ -3908,7 +3927,7 @@ function reiniciarSincronizacionSesion(){
   if(typeof licPreciosParar==="function"){licPreciosParar();licPreciosEdit={};licPartidasCache={};licCargaReporte={};}
   if(typeof licitacionesListenerManager!=="undefined")licitacionesListenerManager=null;
   if(typeof licitacionesKnownHashes!=="undefined"){
-    licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
+    registrosRemotos={};baseDetalle={};licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
     licitacionesSyncDetailId=null;clearTimeout(licitacionesSyncTimer);licitacionesSyncTimer=null;
     licitacionesSyncQueuedAgain=false;
   }
@@ -4314,7 +4333,9 @@ function counts(project){
     return {total:rt,done:rd,pct:rt?Math.round(rd*100/rt):0};
   }
   var total=0,done=0;
-  (project.stages||[]).forEach(function(st){(st.steps||[]).forEach(function(s){total++;if(s.done)done++;});});
+  (project.stages||[]).forEach(function(st){(st.steps||[]).forEach(function(s){
+    if(s.yaNoAparece)return; /* Fase 6a: ya no aparece en el último Excel */
+    total++;if(s.done)done++;});});
   return {total:total,done:done,pct:total?Math.round(done*100/total):0};
 }
 function projectStageCount(project){
@@ -4777,8 +4798,19 @@ function fase0Adapter(adapterOpts){
       (ops||[]).forEach(function(op){
         var ref=db.doc(op.path);
         if(op.type==="delete")batch.delete(ref);
-        else batch.set(ref,cloneFirestoreData(op.data),
-          {merge:op.merge!==false});
+        else{
+          var datosOp=cloneFirestoreData(op.data);
+          /* v62: palomitas de documentos quitadas: se borran una por una. */
+          (op.quitar||[]).forEach(function(k){
+            datosOp.docsListos[k]=firebase.firestore.FieldValue.delete();});
+          /* v62: actualización con Excel: reemplaza solo los campos que
+             cambiaron y quita los que ya no van. */
+          if(op.borrar){
+            op.borrar.forEach(function(k){datosOp[k]=firebase.firestore.FieldValue.delete();});
+            batch.set(ref,datosOp,{mergeFields:Object.keys(datosOp)});return;
+          }
+          batch.set(ref,datosOp,{merge:op.merge!==false});
+        }
       });
       return batch.commit();},
     listCollection:function(path,listOpts){
@@ -4911,6 +4943,29 @@ function bindFase0Tool(el){
 }
 var licitacionesRootData={};
 var licitacionesKnownHashes={};
+/* v62: última copia guardada de cada registro (para limitar al Colaborador
+   y no volver a marcar lo que ya está borrado). */
+var registrosRemotos={};
+/* v62: lo último que llegó de cada licitación/proyecto abierto, para
+   distinguir lo que cambié yo de lo que cambió otra persona. */
+var baseDetalle={};
+function normalizarDetalle(tipo,x){
+  var tmp={projects:tipo==="proyectos"?[x]:[],licitaciones:tipo==="licitaciones"?[x]:[],activity:[],activitySeeded:true};
+  ensureStateShape(tmp);return (tipo==="proyectos"?tmp.projects:tmp.licitaciones)[0]||x;
+}
+/* Con el detalle abierto, los avisos de Firestore ya traen lo guardado (y
+   quizá algo más nuevo de otra persona): no se encima con mi copia. */
+function detalleEnVivo(path){
+  var m=String(path).match(/^(licitaciones|proyectos)\/([^/]+)/);if(!m)return false;
+  var rec=m[1]==="licitaciones"?licitacionesDetailRecords:portalDetailRecords;
+  return !!(rec&&rec.docId===m[2]&&rec.received.root&&rec.received.pasos);
+}
+function recordarEscritos(ops){(ops||[]).forEach(function(op){
+  if(op.kind==="historial"||detalleEnVivo(op.path))return;
+  if(op.type==="delete"){delete registrosRemotos[op.path];return;}
+  registrosRemotos[op.path]=Object.assign({},op.merge===false?{}:registrosRemotos[op.path],cloneJSON(op.completo||op.data));});}
+function raicesRemotas(col,raices){var m={};Object.keys(raices||{}).forEach(function(id){m[col+"/"+id]=raices[id];});return m;}
+function rolSupervisa(){return currentRole==="admin"||currentRole==="supervisor";}
 var licitacionesListenerManager=null;
 var licitacionesDetailRecords=null;
 var licitacionesPendingDetail=null;
@@ -5103,10 +5158,9 @@ function applyLicDetailRecords(){
   if(!rec||!rec.received.root||!rec.received.etapas||!rec.received.pasos
       ||!rec.received.comentarios||!rec.received.adjuntos)return;
   licCargaCompleta();
-  if(isEditingDraft()&&view.name==="licitacion"){
-    licitacionesPendingDetail=cloneJSON(rec);return;
-  }
-  licitacionesPendingDetail=null;
+  var editando=isEditingDraft()&&view.name==="licitacion";
+  licitacionesPendingDetail=editando?cloneJSON(rec):null;
+  if(editando&&(!rec.root||rec.root.eliminado))return;
   if(!rec.root||rec.root.eliminado){
     state.licitaciones=(state.licitaciones||[]).filter(function(x){
       return licDocIdForItem(x)!==rec.docId;});
@@ -5116,7 +5170,13 @@ function applyLicDetailRecords(){
     licitaciones:[rec.root],etapas:rec.etapas,pasos:rec.pasos,
     comentarios:rec.comentarios,adjuntos:rec.adjuntos});
   if(!list.length)return;
-  var item=list[0];item._docId=rec.docId;item.resumen=rec.root.resumen;
+  var item=normalizarDetalle("licitaciones",list[0]),antesLocal=(state.licitaciones||[]).filter(function(x){
+    return x.id===item.id||licDocIdForItem(x)===rec.docId;})[0];
+  var baseLic=cloneJSON(item);
+  item=LicitacionesFase0.fusionarLocal(baseDetalle["licitaciones/"+rec.docId],antesLocal,item,
+    ["institucion","numero","objeto","estado","responsable","juntaAt","aperturaAt","enlace","notas","currentStageId"]);
+  baseDetalle["licitaciones/"+rec.docId]=baseLic;
+  item._docId=rec.docId;item.resumen=rec.root.resumen;
   var replaced=false;
   state.licitaciones=(state.licitaciones||[]).map(function(x){
     if(x.id===item.id||licDocIdForItem(x)===rec.docId){replaced=true;return item;}
@@ -5124,6 +5184,7 @@ function applyLicDetailRecords(){
   });
   if(!replaced)state.licitaciones.push(item);
   ensureStateShape(state);saveLocal();
+  if(editando)return; /* los datos ya están; se pinta al terminar de editar */
   if(pendingHashLicitacion===item.id)pendingHashLicitacion=null;
   render();
 }
@@ -5173,6 +5234,7 @@ function ensureLicitacionesListeners(){
     }
     var key="detail:"+docId;
     if(licitacionesListenerManager.current()===key)return;
+    delete baseDetalle["licitaciones/"+docId];
     licitacionesDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     licFechasDoc={docId:docId,filas:null};licLineaSel="";
@@ -5185,6 +5247,7 @@ function ensureLicitacionesListeners(){
             var data=d.data()||{};data.id=d.id;
             licitacionesKnownHashes["licitaciones/"+docId+"/"+kind+"/"+d.id]=
               LicitacionesFase0.docHash(data);
+            registrosRemotos["licitaciones/"+docId+"/"+kind+"/"+d.id]=data;
             return data;
           });
           licitacionesDetailRecords.received[kind]=true;
@@ -5246,12 +5309,14 @@ async function checkLicitacionesSource(token){
   }
 }
 function scheduleLicitacionesNuevaSync(){
+  licRepaso=false; /* cambio nuevo: después toca su propio repaso */
   if(!licitacionesFuenteNueva||accessRevoked)return;
   if(view.name==="licitacion"&&view.licitacionId)
     licitacionesSyncDetailId=view.licitacionId;
   clearTimeout(licitacionesSyncTimer);
   licitacionesSyncTimer=setTimeout(syncLicitacionesNueva,900);
 }
+var licRepaso=false,portalRepaso=false;
 async function syncLicitacionesNueva(){
   if(!licitacionesFuenteNueva)return;
   if(licitacionesSyncing){licitacionesSyncQueuedAgain=true;return;}
@@ -5308,6 +5373,8 @@ async function syncLicitacionesNueva(){
          guardado intentaba marcarlo "eliminado", las reglas lo negaban y
          se caía TODO el lote (el segundo cambio no se guardaba). */
       if(/\/historial\//.test(path))return false;
+      /* v62: lo que ya está borrado no se vuelve a marcar en cada guardado. */
+      if(registrosRemotos[path]&&registrosRemotos[path].eliminado)return false;
       var m=path.match(/^licitaciones\/([^/]+)\//);
       if(!m)return false;
       var item=(state.licitaciones||[]).filter(function(x){
@@ -5338,8 +5405,13 @@ async function syncLicitacionesNueva(){
         if(d.data[k]!==undefined)limitada[k]=d.data[k];});
       d.data=limitada;return true;
     });
+    if(!rolSupervisa())docs=LicitacionesFase0.limitarColaborador(docs,
+      Object.assign({},registrosRemotos,raicesRemotas("licitaciones",licitacionesRootData)),
+      currentUser?currentUser.email:"");
     var diff=LicitacionesFase0.diffDocs(
       licitacionesKnownHashes,docs,knownPaths,{merge:true});
+    diff.ops=LicitacionesFase0.soloLoQueCambio(diff.ops,
+      Object.assign({},registrosRemotos,raicesRemotas("licitaciones",licitacionesRootData)));
     if(diff.ops.length){
       var byLic={};
       diff.ops.forEach(function(op){
@@ -5359,20 +5431,27 @@ async function syncLicitacionesNueva(){
       });
       await LicitacionesFase0.writeOpsInBatches(adapter,diff.ops);
       if(tokenSync!==sessionToken)return;
+      recordarEscritos(diff.ops);
       diff.ops.forEach(function(op){
         if(op.kind==="eliminado"&&/^licitaciones\/[^/]+$/.test(op.path))
           delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
-        if(op.kind==="historial")return;
+        if(op.kind==="historial"||detalleEnVivo(op.path))return;
         if(op.type==="delete")delete licitacionesKnownHashes[op.path];
         else licitacionesKnownHashes[op.path]=
-          LicitacionesFase0.docHash(op.data);
+          LicitacionesFase0.docHash(op.completo||op.data);
       });
       docs.forEach(function(doc){
-        if(doc.kind==="licitacion")
+        if(doc.kind==="licitacion"&&!detalleEnVivo(doc.path))
           licitacionesRootData[doc.path.split("/")[1]]=cloneJSON(doc.data);
       });
     }
+    /* Un segundo repaso: si alguien guardó a la vez, el avance de la
+       portada (resumen) se recalcula con lo de los dos. Solo una vez. */
+    if(diff.ops.length&&!licRepaso){licRepaso=true;
+      clearTimeout(licitacionesSyncTimer);
+      licitacionesSyncTimer=setTimeout(syncLicitacionesNueva,1500);}
+    else licRepaso=false;
     licitacionesKnownPaths=diff.present;
     var changed=false;
     planDocsAll.filter(function(d){return d.kind==="adjunto"&&d.data.contenidoRef;})
@@ -5542,11 +5621,14 @@ function applyPortalActivity(snap){
   state.activity=items;ensureStateShape(state);saveLocal();
   if(view.name==="activity")render();
 }
+var portalDetallePendiente=false;
 function applyPortalDetail(){
   var rec=portalDetailRecords;
   if(!rec||!rec.received.root||!rec.received.etapas||!rec.received.pasos
     ||!rec.received.comentarios||!rec.received.adjuntos)return;
-  if(isEditingDraft()&&view.name==="project")return;
+  var editando=isEditingDraft()&&view.name==="project";
+  portalDetallePendiente=editando;
+  if(editando&&(!rec.root||rec.root.eliminado))return;
   if(!rec.root||rec.root.eliminado){
     state.projects=(state.projects||[]).filter(function(p){
       return portalDocIdForProject(p)!==rec.docId;});
@@ -5556,17 +5638,27 @@ function applyPortalDetail(){
     pasos:rec.pasos,comentarios:rec.comentarios,adjuntos:rec.adjuntos,
     programas:[],actividad:[]});
   if(!out.projects.length)return;
-  var project=out.projects[0];project._docId=rec.docId;project.resumen=rec.root.resumen;
+  var project=normalizarDetalle("proyectos",out.projects[0]),antesLocal=(state.projects||[]).filter(function(p){
+    return p.id===project.id||portalDocIdForProject(p)===rec.docId;})[0];
+  var baseProy=cloneJSON(project);
+  project=LicitacionesFase0.fusionarLocal(baseDetalle["proyectos/"+rec.docId],antesLocal,project,
+    ["name","desc","archived","archivedAt","archivedBy","photos","cover","coverUrl","coverAdjunto","currentStageId"]);
+  baseDetalle["proyectos/"+rec.docId]=baseProy;
+  project._docId=rec.docId;project.resumen=rec.root.resumen;
   var replaced=false;
   state.projects=(state.projects||[]).map(function(p){
     if(p.id===project.id||portalDocIdForProject(p)===rec.docId){replaced=true;return project;}
     return p;});
   if(!replaced)state.projects.push(project);
-  ensureStateShape(state);saveLocal();render();
+  ensureStateShape(state);saveLocal();
+  if(editando)return;
+  render();
 }
 function ensurePortalListeners(){
   if(!portalFuenteNueva||!db||!currentUser||accessRevoked){
     stopPortalListeners();return;}
+  if(portalDetallePendiente&&portalDetailRecords&&!isEditingDraft()){
+    portalDetallePendiente=false;applyPortalDetail();return;}
   if(!portalListenerManager){
     portalListenerManager=LicitacionesFase0.createScopedListenerManager(function(spec){
       var ref;
@@ -5595,6 +5687,7 @@ function ensurePortalListeners(){
     var docId=portalDocIdForProject(project)||view.projectId;
     var key="proyecto:"+docId;
     if(portalListenerManager.current()===key)return;
+    delete baseDetalle["proyectos/"+docId];portalDetallePendiente=false;
     portalDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     function collectionSpec(kind){
@@ -5605,7 +5698,8 @@ function ensurePortalListeners(){
           portalDetailRecords[kind]=snap.docs.map(function(d){
             var data=d.data()||{};data.id=d.id;
             portalKnownHashes["proyectos/"+docId+"/"+kind+"/"+d.id]=
-              PortalFase0b.docHash(data);return data;});
+              PortalFase0b.docHash(data);
+            registrosRemotos["proyectos/"+docId+"/"+kind+"/"+d.id]=data;return data;});
           portalDetailRecords.received[kind]=true;applyPortalDetail();}};
     }
     portalListenerManager.ensure(key,[
@@ -5636,6 +5730,7 @@ async function checkPortalSource(token){
   }catch(e){console.error("[Fase0b] fuente no disponible",e&&e.code);}
 }
 function schedulePortalNuevaSync(){
+  portalRepaso=false; /* cambio nuevo: después toca su propio repaso */
   if(!portalFuenteNueva||accessRevoked)return;
   if(view.name==="project"&&view.projectId)portalSyncDetailId=view.projectId;
   clearTimeout(portalSyncTimer);
@@ -5693,26 +5788,37 @@ async function syncPortalNueva(){
       if(/^actividad\//.test(path))return false;
       if(/^proyectos\/[^/]+$/.test(path)||/^programas\//.test(path))
         return !!borradosExplicitos[path];
+      if(registrosRemotos[path]&&registrosRemotos[path].eliminado)return false;
       var m=path.match(/^proyectos\/([^/]+)\//);if(!m)return false;
       var project=(state.projects||[]).filter(function(p){
         return portalDocIdForProject(p)===m[1];})[0];
       return !!(project&&detailIds[project.id]&&(project.stages||[]).length);
     });
+    if(!rolSupervisa())docs=LicitacionesFase0.limitarColaborador(docs,
+      Object.assign({},registrosRemotos,raicesRemotas("proyectos",portalRootData)),
+      currentUser?currentUser.email:"");
     var diff=PortalFase0b.diffDocs(portalKnownHashes,docs,knownPaths,{merge:true});
+    diff.ops=LicitacionesFase0.soloLoQueCambio(diff.ops,
+      Object.assign({},registrosRemotos,raicesRemotas("proyectos",portalRootData)));
     if(diff.ops.length){
       var decision=usageRecord(0,diff.ops.length);
       if(decision&&decision.allowed===false){saveLocal();return;}
       await PortalFase0b.writeOpsInBatches(fase0Adapter(),diff.ops);
       if(tokenSyncP!==sessionToken)return;
+      recordarEscritos(diff.ops);
       diff.ops.forEach(function(op){
         if(op.kind==="eliminado")delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
+        if(detalleEnVivo(op.path))return;
         if(op.type==="delete")delete portalKnownHashes[op.path];
-        else portalKnownHashes[op.path]=PortalFase0b.docHash(op.data);});
+        else portalKnownHashes[op.path]=PortalFase0b.docHash(op.completo||op.data);});
       docs.forEach(function(doc){
-        if(doc.kind==="proyecto")
+        if(doc.kind==="proyecto"&&!detalleEnVivo(doc.path))
           portalRootData[doc.path.split("/")[1]]=cloneJSON(doc.data);});
     }
+    if(diff.ops.length&&!portalRepaso){portalRepaso=true;
+      clearTimeout(portalSyncTimer);portalSyncTimer=setTimeout(syncPortalNueva,1500);}
+    else portalRepaso=false;
     pendingStateWrite=false;setStateDirty(false);refreshSyncPill();
   }catch(e){
     console.error("[Fase0b] no sincronizó",e);
@@ -6935,9 +7041,12 @@ function licitacionCurrentStage(item){
   var c=licitacionCounts(item);
   return c.total?"Todas las etapas completadas":"Sin pasos todavía";
 }
+/* Fase 6a: lo que ya no aparece en el último Excel no cuenta en el avance. */
+function licPasosVigentes(stage){return (stage&&stage.steps||[]).filter(function(x){return !x.yaNoAparece;});}
 function licitacionStageState(stage,item){
-  var done=stage.steps.filter(function(step){return step.done;}).length;
-  if(stage.steps.length&&done===stage.steps.length)return "done";
+  var vig=licPasosVigentes(stage);
+  var done=vig.filter(function(step){return step.done;}).length;
+  if(vig.length&&done===vig.length)return "done";
   var current=licitacionCurrentStageObj(item);
   return current&&current.id===stage.id?"current":"pending";
 }
@@ -7232,17 +7341,18 @@ function cargaExcelOverlay(){
   });
   return overlay;
 }
-function openCargaExcel(){
+function openCargaExcel(soloLicId){
   if(!canManageLicitaciones()){denyAction();return;}
   if(typeof LicitacionesExcel==="undefined"){
     appAlert("Falta cargar la parte del portal que lee el Excel. Recarga la página.","No se pudo abrir");return;}
   if(!licitacionesFuenteNueva||!db){
     appAlert("Las licitaciones todavía no están en su base propia, así que no se puede cargar el Excel. Avísale al Administrador.","Todavía no disponible");return;}
   ensureStateShape(state);
-  if((state.licitaciones||[]).length>=MAX_LICITACIONES){
+  soloLicId=typeof soloLicId==="string"?soloLicId:"";
+  if(!soloLicId&&(state.licitaciones||[]).length>=MAX_LICITACIONES){
     toast("Licitaciones ya tiene el máximo de "+MAX_LICITACIONES+" registros.");return;}
   var overlay=cargaExcelOverlay();
-  cargaExcelState={paso:1,returnFocus:document.activeElement,lectura:null,
+  cargaExcelState={paso:1,soloLicId:soloLicId,returnFocus:document.activeElement,lectura:null,
     archivo:null,existe:null,guardando:false,error:""};
   overlay.classList.remove("hidden");
   document.body.classList.add("dialog-open");
@@ -7293,6 +7403,8 @@ function renderCargaExcel(){
     if(st.existe){
       html+='<div class="carga-excel-error" role="alert"><b>Esta licitación ya está en el portal</b>'
         +'<p>'+esc(st.existe)+'</p></div>';
+    }else if(st.modo==="actualizar"&&st.actualizacion){
+      html+=cargaExcelQueCambiaHtml(st);
     }else{
       var c=st.vistaPrevia;
       html+='<div class="carga-excel-crea"><b>Qué se va a crear</b><ul>'
@@ -7321,7 +7433,7 @@ function renderCargaExcel(){
     body.innerHTML=html;
     actions.innerHTML=cargaExcelBoton("cargaExcelBack","Elegir otro Excel")
       +cargaExcelBoton("cargaExcelCancel","Cancelar")
-      +(st.existe?"":cargaExcelBoton("cargaExcelSave",st.guardando?"Guardando…":"Guardar","btn-main",st.guardando));
+      +(st.existe?"":cargaExcelBoton("cargaExcelSave",st.guardando?"Guardando…":(st.modo==="actualizar"?"Guardar cambios":"Guardar"),"btn-main",st.guardando));
     focusId=st.existe?"cargaExcelBack":"cargaExcelSave";
     if(st.error){
       body.insertAdjacentHTML("beforeend",'<div class="carga-excel-error" role="alert"><b>No se guardó nada</b><p>'
@@ -7339,7 +7451,8 @@ function bindCargaExcel(){
   if(back)back.addEventListener("click",function(){
     if(!cargaExcelState||cargaExcelState.guardando)return;
     cargaExcelState.paso=1;cargaExcelState.error="";cargaExcelState.lectura=null;
-    cargaExcelState.existe=null;renderCargaExcel();});
+    cargaExcelState.existe=null;cargaExcelState.modo="nueva";cargaExcelState.actualizacion=null;
+    cargaExcelState.actual=null;renderCargaExcel();});
   var save=document.getElementById("cargaExcelSave");
   if(save)save.addEventListener("click",guardarCargaExcel);
   var input=document.getElementById("cargaExcelFile");
@@ -7380,9 +7493,21 @@ async function leerArchivoCargaExcel(file){
     st.archivoBase64=LX.base64DesdeBytes(new Uint8Array(buf));
     if(!lectura.ok){st.leyendo=false;st.error=lectura.errores.join("\n");renderCargaExcel();return;}
     st.lectura=lectura;
-    st.existe=await cargaExcelYaExiste(lectura.resumen.numero);
+    var ex=await cargaExcelExistente(lectura.resumen.numero);
     if(cargaExcelState!==st)return;
-    if(!st.existe)st.vistaPrevia=vistaPreviaCargaExcel(lectura);
+    if(st.soloLicId&&ex.licId!==licDocIdForItem(findLicitacion(st.soloLicId)||{id:st.soloLicId})){
+      st.leyendo=false;st.lectura=null;
+      st.error="Este Excel es de otra licitación ("+lectura.resumen.numero+"). Elige el Excel de la licitación que estás actualizando.";
+      renderCargaExcel();return;}
+    st.modo="nueva";st.existe="";st.actualizacion=null;
+    if(ex.estado==="borrada"||ex.estado==="otra")st.existe=ex.msg;
+    else if(ex.estado==="existe"){
+      /* Fase 6a: ya está en el portal -> actualizar con "Qué cambia". */
+      st.modo="actualizar";
+      st.actual=await cargaExcelLeerExistente(ex.licId);
+      if(cargaExcelState!==st)return;
+      st.actualizacion=prepararActualizacionExcel(st);
+    }else st.vistaPrevia=vistaPreviaCargaExcel(lectura);
     st.leyendo=false;st.paso=2;renderCargaExcel();
   }catch(e){
     console.error("[Fase1] leer Excel",e);
@@ -7391,18 +7516,73 @@ async function leerArchivoCargaExcel(file){
   }
 }
 function numeroNormal(s){return String(s||"").toUpperCase().replace(/\s+/g,"");}
-async function cargaExcelYaExiste(numero){
-  var n=numeroNormal(numero);
-  var local=(state.licitaciones||[]).filter(function(x){return numeroNormal(x.numero)===n;})[0];
-  var msg="La "+numero+" ya está cargada. Actualizarla con un Excel nuevo (con la pantalla “Qué cambia”) llega en la siguiente fase; por ahora no se guarda nada y la licitación queda como está.";
-  if(local)return msg;
-  var snap=await db.doc("licitaciones/"+LicitacionesExcel.idLicitacion(numero)).get();
+/* Fase 6a: {estado:"nueva"|"existe"|"borrada"|"otra", licId, msg}. */
+async function cargaExcelExistente(numero){
+  var licId=LicitacionesExcel.idLicitacion(numero);
+  var snap=await db.doc("licitaciones/"+licId).get();
   usageRecord(1,0);
   if(snap.exists){
     var d=snap.data()||{};
-    return d.eliminado?"La "+numero+" se borró del portal antes. Pide al Administrador que la recupere; no se carga de nuevo para no duplicarla.":msg;
+    if(d.eliminado)return {estado:"borrada",licId:licId,
+      msg:"La "+numero+" se borró del portal antes. Pide al Administrador que la recupere; no se carga de nuevo para no duplicarla."};
+    return {estado:"existe",licId:licId};
   }
-  return "";
+  var n=numeroNormal(numero);
+  var local=(state.licitaciones||[]).filter(function(x){return numeroNormal(x.numero)===n;})[0];
+  if(local)return {estado:"otra",licId:licId,
+    msg:"Ya hay una licitación con el número "+numero+" que se creó a mano en el portal. Para no duplicarla, este Excel no se carga; si quieres usar el Excel, borra la que se hizo a mano o cámbiale el número."};
+  return {estado:"nueva",licId:licId};
+}
+/* Lee completa la licitación guardada (raíz, etapas, pasos, comentarios,
+   ligas, datos del Excel anterior y precios) para comparar y fusionar. */
+async function cargaExcelLeerExistente(licId){
+  var base="licitaciones/"+licId;
+  var lecturas=await Promise.all([db.doc(base).get(),db.collection(base+"/etapas").get(),
+    db.collection(base+"/pasos").get(),db.collection(base+"/comentarios").get(),
+    db.collection(base+"/adjuntos").get(),db.collection(base+"/datosExcel").get(),
+    db.doc("preciosLicitaciones/"+licId).get()]);
+  var n=2;[1,2,3,4,5].forEach(function(i){n+=Math.max(1,lecturas[i].size);});
+  usageRecord(n,0);
+  var remotos={};
+  function datos(qs,col){return qs.docs.map(function(d){var x=d.data()||{};
+    remotos[base+"/"+col+"/"+d.id]=x;if(!x.id)x.id=d.id;return x;});}
+  var raiz=lecturas[0].data()||{};raiz.id=raiz.id||lecturas[0].id;remotos[base]=lecturas[0].data()||{};
+  var rec={licitaciones:[raiz],etapas:datos(lecturas[1],"etapas"),pasos:datos(lecturas[2],"pasos"),
+    comentarios:datos(lecturas[3],"comentarios"),adjuntos:datos(lecturas[4],"adjuntos")};
+  var item=LicitacionesFase0.reconstruct(rec)[0];
+  var tmp={projects:[],licitaciones:[item],activity:[],activitySeeded:true};
+  ensureStateShape(tmp);item=tmp.licitaciones[0];
+  var bloques=lecturas[5].docs.map(function(d){return d.data()||{};});
+  var borrados={pasos:{},refs:{},etapas:{}};
+  rec.pasos.forEach(function(x){if(!x.eliminado)return;borrados.pasos[x.idAnterior||x.id]=true;
+    if(x.origenHoja&&x.origenRef)borrados.refs[x.origenHoja+"|"+x.origenRef]=true;});
+  rec.etapas.forEach(function(x){if(x.eliminado)borrados.etapas[x.idAnterior||x.id]=true;});
+  return {licId:licId,raiz:raiz,item:item,remotos:remotos,borrados:borrados,
+    datosViejos:LicitacionesActualizar.datosDeBloques(bloques,raiz.excel&&raiz.excel.importacionId),
+    idsBloques:lecturas[5].docs.map(function(d){return d.id;}),
+    precios:lecturas[6].exists?(lecturas[6].data()||{}):null};
+}
+function prepararActualizacionExcel(st){
+  var LA=LicitacionesActualizar;
+  var carga=armarCargaExcelActual(st.lectura,st);
+  var cambios=LA.queCambia(st.actual.datosViejos,st.lectura.datos);
+  /* Lo que generó el Excel anterior, para saber qué cambió el Excel y qué
+     cambió el equipo. */
+  var anterior=null;
+  try{if(st.actual.datosViejos.licitacion.Numero_procedimiento)
+    anterior=armarCargaExcelActual({datos:Object.assign({versionPlantilla:st.lectura.datos.versionPlantilla},
+      st.actual.datosViejos),noEncontrados:[],avisos:[]},st).item;}
+  catch(e){console.warn("[Fase6a] sin Excel anterior para comparar",e&&e.message);}
+  var fusion=LA.fusionar(st.actual.item,carga.item,cambios,{ahora:carga.item.createdAt,
+    anterior:anterior,borrados:st.actual.borrados});
+  /* Precios que trae el Excel y sí se aplicarían (sin montos en ningún lado). */
+  var pn=(carga.docs.extra.filter(function(d){return d.kind==="precios";})[0]||{}).data;
+  if(pn){var pv=st.actual.precios||{},pf=LA.fusionarPrecios(pv,pn),n=Object.keys(pf.partidas).filter(function(x){
+      return ((pv.partidas||{})[x]||{}).precioUnitario!==pf.partidas[x].precioUnitario;}).length;
+    if(n)cambios.otros.push("Precios nuestros que trae el Excel: "+(n===1?"1 partida":n+" partidas"));
+    if(st.actual.precios&&pv.tasaIva!==pf.tasaIva)cambios.otros.push("Tasa de IVA de la oferta");
+    cambios.total+=n?1:0;cambios.hayCambios=cambios.hayCambios||cambios.otros.length>0;}
+  return {carga:carga,cambios:cambios,fusion:fusion};
 }
 function armarCargaExcelActual(lectura,st){
   var cfg=licitacionesConfig||{};
@@ -7434,14 +7614,150 @@ function vistaPreviaCargaExcel(lectura){
   if(enviar&&enviar.value)c.preguntas=(enviar.value.match(/\n• /g)||[]).length;
   return c;
 }
+/* ---------- Fase 6a: actualizar con un Excel nuevo ("Qué cambia") ---------- */
+function cargaExcelFechaTxt(v){
+  if(!v)return "Por definir";
+  var LF=LicitacionesFechas;
+  return LF.fmtDia(String(v).slice(0,10),true)+(String(v).length>10?", "+LF.fmtHora(v):"");
+}
+function cargaExcelQueCambiaHtml(st){
+  var LA=LicitacionesActualizar,LX=LicitacionesExcel,a=st.actualizacion,c=a.cambios,k=a.fusion.conteo;
+  var nombreEv=function(e){return (LX.NOMBRES_EVENTO&&LX.NOMBRES_EVENTO[e])||e;};
+  var g=LA.grupos(c,cargaExcelFechaTxt,nombreEv);
+  var h='<div class="carga-excel-crea carga-excel-actualiza"><b>Esta licitación ya está en el portal: se actualiza</b>'
+    +'<p>Se cambia lo que trae el Excel. <b>Lo que hizo el equipo no se toca:</b> palomitas, responsables, comentarios, ligas, '
+    +'fechas puestas a mano, información escrita, documentos palomeados y precios capturados.</p></div>';
+  h+='<h3 class="carga-excel-sub">Qué cambia</h3>';
+  if(!c.hayCambios)h+='<p class="carga-excel-sin">Este Excel no trae cambios. Si lo guardas, solo queda registrado como la carga más reciente.</p>';
+  else h+='<div class="carga-excel-cambios">'+g.map(function(x,i){
+    var lista=x.renglones.slice(0,40);
+    return '<details class="carga-excel-cambio'+(x.tono?' tono-'+x.tono:'')+'"'+(i<4||x.renglones.length<=3?' open':'')+'>'
+      +'<summary>'+esc(x.titulo)+' <span>('+x.renglones.length+')</span></summary><ul>'
+      +lista.map(function(r){return '<li>'+esc(r)+'</li>';}).join("")
+      +(x.renglones.length>lista.length?'<li class="carga-excel-mas">…y '+(x.renglones.length-lista.length)+' más</li>':'')
+      +'</ul></details>';}).join("")+'</div>';
+  var p=[];
+  if(k.nuevos)p.push(k.nuevos+(k.nuevos===1?' paso nuevo':' pasos nuevos'));
+  if(k.actualizados)p.push(k.actualizados+(k.actualizados===1?' paso se actualiza':' pasos se actualizan'));
+  if(k.yaNoAparecen)p.push(k.yaNoAparecen+(k.yaNoAparecen===1?' paso queda':' pasos quedan')+' en gris (ya no aparece)');
+  if(k.regresan)p.push(k.regresan+(k.regresan===1?' paso vuelve':' pasos vuelven')+' a aparecer');
+  if(k.infoConservada)p.push(k.infoConservada+(k.infoConservada===1?' información escrita se conserva':' informaciones escritas se conservan')+' aunque el Excel trae otra');
+  if(k.borradosRespetados)p.push(k.borradosRespetados+(k.borradosRespetados===1?' que el equipo borró sigue borrado':' que el equipo borró siguen borrados'));
+  if(k.fechasLiberadas)p.push(k.fechasLiberadas+(k.fechasLiberadas===1?' vencimiento toma':' vencimientos toman')+' la fecha nueva');
+  if(p.length)h+='<p class="carga-excel-pasos">En los pasos: '+esc(p.join(" · "))+'.</p>';
+  var cur=(a.fusion.item.stages||[]).filter(function(x){return x.id===a.fusion.item.currentStageId;})[0];
+  if(cur)h+='<p class="carga-excel-pasos">Etapa actual según las fechas: <b>'+esc(cur.name)+'</b>.</p>';
+  return h;
+}
+async function guardarActualizacionExcel(st){
+  st.guardando=true;st.error="";renderCargaExcel();
+  var LA=LicitacionesActualizar,F0=LicitacionesFase0;
+  try{
+    var numero=st.lectura.resumen.numero;
+    var ex=await cargaExcelExistente(numero);
+    if(ex.estado!=="existe")throw new Error(ex.msg||"La licitación ya no está en el portal; no se guardó nada.");
+    /* Se vuelve a leer justo antes de guardar: si alguien palomeó algo
+       mientras revisabas, también se respeta. */
+    st.actual=await cargaExcelLeerExistente(ex.licId);
+    var a=prepararActualizacionExcel(st);st.actualizacion=a;
+    var item=a.fusion.item,licId=st.actual.licId,actor=currentUser?String(currentUser.email||"").toLowerCase():"";
+    var ahora=a.carga.item.createdAt;
+    /* 1) Raíz, etapas, pasos, comentarios y ligas: solo lo que cambió. */
+    var plan=F0.planMigration({licitaciones:[cloneJSON(item)],activity:[]},{actor:actor,now:ahora});
+    var docs=[];
+    plan.docs.forEach(function(d){
+      /* Comentarios y ligas nunca se reescriben: son del equipo. */
+      if(["licitacion","etapa","paso"].indexOf(d.kind)<0)return;
+      var data=cloneJSON(d.data);delete data.migracionFase0;delete data._docId;
+      if(d.kind==="licitacion"){
+        var r0=st.actual.raiz||{};
+        data.resumen=F0.licitacionResumen(item);
+        if(r0.resumen&&r0.resumen.agenda)data.resumen.agenda=r0.resumen.agenda;
+        if(r0.creadoPor)data.creadoPor=r0.creadoPor;if(r0.origen)data.origen=r0.origen;
+        data.actualizadoPor=actor;
+      }
+      var rem=st.actual.remotos[d.path];
+      if(rem&&F0.docHash(rem)===F0.docHash(data))return;
+      /* Solo los campos que cambiaron: si alguien palomea en este mismo
+         instante, no se pisa. */
+      if(rem){var cb=F0.cambiosDeRegistro(rem,data);
+        docs.push({path:d.path,kind:d.kind,data:cb.data,borrar:cb.borrar});}
+      else docs.push({path:d.path,kind:d.kind,data:data});
+    });
+    /* 2) Excel nuevo: datos, original, importación e historial. Precios
+       fusionados (lo capturado en el portal manda). */
+    var cfg=licitacionesConfig||{};
+    var idsNuevos=[];
+    a.carga.docs.extra.forEach(function(d){
+      var data=d.data;
+      if(d.kind==="datosExcel")idsNuevos.push(data.id);
+      if(d.kind==="precios")data=LA.fusionarPrecios(st.actual.precios,data,
+        typeof cfg.ivaPorDefecto==="number"?cfg.ivaPorDefecto:0.08);
+      if(d.kind==="importacion"){data=Object.assign({},data,{tipo:"actualización",
+        cambios:{resumen:LA.resumenCorto(a.cambios),total:a.cambios.total,
+          fechasMovidas:a.cambios.fechasMovidas.length,docsNuevos:a.cambios.docsNuevos.length,
+          docsQuitados:a.cambios.docsQuitados.length,partidasQuitadas:a.cambios.partidasQuitadas.length,
+          resultadosNuevos:a.cambios.resultadosNuevos.length,contratosNuevos:a.cambios.contratosNuevos.length},
+        pasos:a.fusion.conteo});}
+      if(d.kind==="historial")data=Object.assign({},data,{tipo:"actualizacion-excel",
+        texto:"Se actualizó con el Excel de la IA ("+(st.archivo&&st.archivo.nombre||"plantilla")+"): "
+          +LA.resumenCorto(a.cambios)+"."});
+      docs.push({path:d.path,kind:d.kind,data:data});
+    });
+    LA.bloquesSobrantes(st.actual.idsBloques,idsNuevos).forEach(function(id){
+      var m=id.match(/^([A-Za-z]+)-(\d{2})$/);if(!m)return;
+      var parte=Number(m[2]);
+      docs.push({path:"licitaciones/"+licId+"/datosExcel/"+id,kind:"datosExcel",data:{id:id,licitacionId:licId,
+        hoja:m[1],parte:parte,partes:parte,filas:[],importacionId:item.excel.importacionId,
+        versionPlantilla:item.excel.versionPlantilla||"",actualizadoEn:ahora,actualizadoPor:actor}});
+    });
+    var evento=null;
+    if(portalFuenteNueva){
+      evento={id:uid("act"),at:ahora,type:"editar",
+        text:"Licitación actualizada con el Excel de la IA: "+licitacionLabel(item)+" · "+LA.resumenCorto(a.cambios),
+        actor:currentUser?(currentUser.displayName||currentUser.email):"",
+        actorEmail:actor,authorEmail:actor,email:actor,projectId:item.id,projectName:licitacionLabel(item)};
+      var evDoc=cloneJSON(evento);evDoc.idAnterior=evento.id;evDoc.orden=0;evDoc.eliminado=false;
+      docs.push({path:"actividad/"+evento.id,kind:"actividad",data:evDoc});
+    }
+    if(docs.length>F0.MAX_BATCH_WRITES)
+      throw new Error("La actualización genera "+docs.length+" registros; el máximo para guardarla de una sola vez es "+F0.MAX_BATCH_WRITES+". No se guardó nada.");
+    /* Un solo lote: todo junto o nada. */
+    await F0.cargarExcelEnLotes(fase0Adapter({bypass:true,operationId:"actualiza-excel-"+licId}),docs,{merge:false});
+    window.__bcsUltimaActualizacion={escrituras:docs.length,
+      tipos:docs.reduce(function(m,d){m[d.kind]=(m[d.kind]||0)+1;return m;},{})};
+    st.guardando=false;
+    if(evento){ensureStateShape(state);state.activity.unshift(evento);
+      portalKnownHashes["actividad/"+evento.id]=PortalFase0b.docHash(docs[docs.length-1].data);saveLocal();}
+    else licitacionActivity("editar","Licitación actualizada con el Excel de la IA: "+licitacionLabel(item),item);
+    closeCargaExcel();
+    if(!evento)persist();
+    flushDeferredBeforeNavigation();
+    openLicStepId=null;
+    view={name:"licitacion",projectId:null,stepId:null,licitacionId:item.id};
+    render();
+    toast("Se actualizó la "+item.numero+" con el Excel nuevo: "+LA.resumenCorto(a.cambios)+".");
+  }catch(e){
+    console.error("[Fase6a] actualizar Excel",e&&e.code,e);
+    if(cargaExcelState!==st)return;
+    st.guardando=false;
+    st.error=e&&e.code==="permission-denied"
+      ?"Tu cuenta no tiene permiso para actualizar licitaciones. Solo Administrador o Supervisor pueden cargar el Excel."
+      :((e&&e.message&&!e.code)?e.message:"Falló la conexión al guardar. Vuelve a intentar; como se guarda todo junto, no quedó nada a medias.");
+    renderCargaExcel();
+  }
+}
 async function guardarCargaExcel(){
   var st=cargaExcelState;if(!st||st.guardando||st.existe||!st.lectura)return;
   if(!canManageLicitaciones()){closeCargaExcel();denyAction();return;}
+  if(st.modo==="actualizar"){await guardarActualizacionExcel(st);return;}
   st.guardando=true;st.error="";renderCargaExcel();
   try{
     /* Vuelve a revisar justo antes de escribir (otra persona pudo cargarla). */
-    var existe=await cargaExcelYaExiste(st.lectura.resumen.numero);
-    if(existe){st.guardando=false;st.existe=existe;renderCargaExcel();return;}
+    var ex=await cargaExcelExistente(st.lectura.resumen.numero);
+    if(ex.estado!=="nueva"){st.guardando=false;
+      st.existe=ex.msg||"La "+st.lectura.resumen.numero+" se cargó mientras revisabas. Elige otra vez el Excel para ver qué cambia.";
+      renderCargaExcel();return;}
     var carga=armarCargaExcelActual(st.lectura,st);
     var actor=currentUser?String(currentUser.email||"").toLowerCase():"";
     var docs=LicitacionesExcel.documentosFirestore(carga,LicitacionesFase0.planMigration,
@@ -7713,7 +8029,7 @@ function licCalendarioHtml(m,item){
       return '<li id="lic-agenda-'+esc(d.dia)+'"'+(d.hoy?' class="hoy"':'')+'><h4>'+esc(LF.fmtDia(d.dia,true))+(d.hoy?' · Hoy':'')+'</h4><ul>'
         +d.items.map(function(it){
           return '<li><button type="button" class="lic-agenda-item"'+licIrAttr(it)+'>'
-            +'<span><b>'+esc(it.titulo)+'</b><small>'+esc([LF.fmtHora(it.fecha),it.subtitulo].filter(Boolean).join(" · "))+'</small></span>'
+            +'<span><b>'+esc(it.titulo)+'</b><small>'+esc([LF.fmtHora(it.fecha),it.subtitulo,licMovidasTexto(item,it)].filter(Boolean).join(" · "))+'</small></span>'
             +licEstadoChip(it.estado)+'</button></li>';}).join("")+'</ul></li>';
     }).join("")+'</ol>';
   }
@@ -7723,6 +8039,14 @@ function licCalendarioHtml(m,item){
   }
   return html+'</section>';
 }
+/* Fase 6a: "Se movió 2 veces (antes: …)" para fechas del Excel. */
+function licMovidasTexto(item,it){
+  if(!it||it.tipo!=="evento"||!it.evento)return "";
+  var h=item&&item.excel&&item.excel.historialFechas,l=h&&h[it.evento.codigo];
+  if(!l||!l.length)return "";
+  var ant=l[l.length-1].antes;
+  return "Se movió "+(l.length===1?"1 vez":l.length+" veces")+(ant?" (antes: "+cargaExcelFechaTxt(ant)+")":"");
+}
 function licFechasBloquesHtml(item){
   var m=licModeloFechas(item);
   if(!m)return "";
@@ -7731,7 +8055,7 @@ function licFechasBloquesHtml(item){
 }
 /* Texto de vencimiento de un paso para el acordeón y el detalle. */
 function licPasoVence(item,stage,step){
-  if(typeof LicitacionesFechas==="undefined")return null;
+  if(typeof LicitacionesFechas==="undefined"||step.yaNoAparece)return null;
   var m=licPasoVence._m;
   if(!m||m.itemId!==item.id||m.t!==licPasoVence._t){
     var mod=licModeloFechas(item);
@@ -8989,6 +9313,7 @@ function licApartadoCabezaHtml(step){
 }
 function licApartadoEtiquetasHtml(step){
   var LA=LicitacionesApartados,e=LA.estado(step),t=[];
+  if(step.yaNoAparece)return '<div class="lic-ap-etiquetas"><span class="lic-ya-no">Ya no aparece en el último Excel</span></div>';
   if(e.tipo==="apartado"){
     if(e.total)t.push('<span class="lic-ap-docs'+(e.faltanDocs?'':' completo')+'">'+e.listos+' de '+e.total
       +(e.total===1?' documento':' documentos')+'</span>');
@@ -9027,7 +9352,7 @@ function licEtapaAgrupadaHtml(item,stage){
       ||(Object.prototype.hasOwnProperty.call(openStageIds,key)?openStageIds[key]:false);
     var pct=gr.total?Math.round(gr.listos*100/gr.total):0;
     var riesgo=gr.pasos.filter(function(x){
-      return !x.paso.done&&LA.estado(x.paso).descalificaPendientes;}).length;
+      return !x.paso.done&&!x.paso.yaNoAparece&&LA.estado(x.paso).descalificaPendientes;}).length;
     h+='<details class="lic-grupo-cmx'+(gr.sinApartado?' lic-grupo-sin':'')
       +(gr.total&&gr.listos===gr.total?' lic-grupo-listo':'')+'" data-stage-key="'+esc(key)
       +'" data-lic-grupo="'+esc(gr.slug)+'"'+(open?' open':'')+'>'
@@ -9046,6 +9371,11 @@ function licEtapaAgrupadaHtml(item,stage){
   return h;
 }
 function licApartadoDetalleHtml(item,step){
+  var aviso=step.yaNoAparece?'<p class="lic-ya-no-nota">Este paso venía en un Excel anterior y <b>ya no aparece en el último</b>. '
+    +'No se borró ni se tocó lo que hizo el equipo. Si ya no aplica, el Supervisor o Administrador puede eliminarlo desde ⚙.</p>':'';
+  return aviso+licApartadoDetalleCuerpoHtml(item,step);
+}
+function licApartadoDetalleCuerpoHtml(item,step){
   var LA=LicitacionesApartados,e=LA.estado(step);
   if(e.tipo==="sin-apartado"){
     var d=step.documento||{};
@@ -9180,7 +9510,8 @@ function licStepItemHtml(item,stage,step,idx){
       var lastComment=(step.comments||[]).length?step.comments[step.comments.length-1]:null;
       var esAp=LicitacionesApartados.esApartado(step);
       h+='<li class="step-item'+(step.done?" done":"")
-        +(esAp&&step.apartado.obligatorio===false?" lic-paso-opcional":"")+'" data-lic-stage="'+esc(stage.id)
+        +(esAp&&step.apartado.obligatorio===false?" lic-paso-opcional":"")
+        +(step.yaNoAparece?" lic-paso-ya-no":"")+'" data-lic-stage="'+esc(stage.id)
         +'" data-lic-step="'+esc(step.id)+'">'
         +'<div class="step-row" data-lic-step-row tabindex="0" role="button" aria-label="'
         +esc((step.title||"Paso sin nombre")
@@ -9258,6 +9589,7 @@ function renderLicitacionDetail(el,item){
     +gearMenu("Opciones de la licitación",
         (canManage?'<button type="button" data-lic-action="edit">Editar licitación</button>':"")
         +(item.enlace?'<button type="button" data-lic-action="open-link">Abrir enlace ↗</button>':"")
+        +(canManage&&item.excel&&item.excel.importacionId?'<button type="button" data-lic-action="excel-nuevo">Actualizar con un Excel nuevo</button>':"")
         +(canManage&&item.excel&&item.excel.importacionId?'<button type="button" data-lic-action="excel-original">Descargar el Excel original</button>':"")
         +(can("addStage")?'<button type="button" data-lic-action="add-stage">Agregar etapa</button>':"")
         +(canManage?'<div class="gear-sep"></div><button type="button" class="danger" data-lic-action="delete">Borrar licitación</button>':""),
@@ -9282,17 +9614,18 @@ function renderLicitacionDetail(el,item){
     +'<nav class="stage-tabs" aria-label="Etapas de la licitación">'
     +item.stages.map(function(stage,si){
         var stateName=licitacionStageState(stage,item);
-        var doneCount=stage.steps.filter(function(x){return x.done;}).length;
+        var vig=licPasosVigentes(stage);
+        var doneCount=vig.filter(function(x){return x.done;}).length;
         var isCurrent=stateName==="current";
         if(stateName!=="done"&&doneCount>0)stateName="progress";
         var label=stateName==="done"?"✓ Completada"
-          :doneCount>0?("En curso · "+doneCount+" de "+stage.steps.length)
+          :doneCount>0?("En curso · "+doneCount+" de "+vig.length)
           :isCurrent?"Etapa actual":"Pendiente";
         var clean=stage.name.replace(/^\d+\.\s*/,"");
         var key=stageKey(item.id,stage.id);
         var isOpen=Object.prototype.hasOwnProperty.call(openStageIds,key)
           ?openStageIds[key]:isCurrent;
-        var pct=stage.steps.length?Math.round(doneCount*100/stage.steps.length):0;
+        var pct=vig.length?Math.round(doneCount*100/vig.length):0;
         return '<button type="button" class="stage-tab '+stateName+(isCurrent?" current":"")
           +(isOpen?" open":"")+'" data-lic-goto="'+esc(stage.id)
           +'" aria-expanded="'+(isOpen?"true":"false")+'" aria-label="'
@@ -9305,11 +9638,12 @@ function renderLicitacionDetail(el,item){
       }).join("")
     +'</nav>';
   item.stages.forEach(function(stage,si){
-    var doneCount=stage.steps.filter(function(x){return x.done;}).length;
-    var pct=stage.steps.length?Math.round(doneCount*100/stage.steps.length):0;
-    var stageDone=stage.steps.length&&doneCount===stage.steps.length;
+    var vigS=licPasosVigentes(stage);
+    var doneCount=vigS.filter(function(x){return x.done;}).length;
+    var pct=vigS.length?Math.round(doneCount*100/vigS.length):0;
+    var stageDone=vigS.length&&doneCount===vigS.length;
     var stageLabel=stageDone?"Completada"
-      :doneCount>0?("En curso · "+doneCount+" de "+stage.steps.length)
+      :doneCount>0?("En curso · "+doneCount+" de "+vigS.length)
       :(current&&current.id===stage.id)?"Etapa actual":"Pendiente";
     var key=stageKey(item.id,stage.id);
     var open=Object.prototype.hasOwnProperty.call(openStageIds,key)
@@ -9319,7 +9653,7 @@ function renderLicitacionDetail(el,item){
       +'<summary><div class="stage-head"><div class="stage-num">'
       +(stageDone?"✓":(si+1))+'</div><h3>'+esc(stage.name)
       +'<small>'+esc(stageLabel)+'</small></h3>'
-      +'<div class="stage-count num">'+doneCount+"/"+stage.steps.length+' pasos</div>'
+      +'<div class="stage-count num">'+doneCount+"/"+vigS.length+' pasos</div>'
       +(can("editStage")?gearMenu("Opciones de la etapa",
           '<button type="button" data-lic-stage-action="rename" data-stage-id="'+esc(stage.id)+'">Renombrar etapa</button>'
           +'<button type="button" data-lic-stage-action="move-up" data-stage-id="'+esc(stage.id)+'"'
@@ -9410,6 +9744,7 @@ function bindLicitacionDetail(el,item){
       else if(action==="delete")deleteLicitacion(licId);
       else if(action==="add-stage")addStage();
       else if(action==="excel-original")descargarExcelOriginal(licId);
+      else if(action==="excel-nuevo")openCargaExcel(licId);
       else if(action==="open-link"){
         var live=findLicitacion(licId);
         if(live&&live.enlace)window.open(live.enlace,"_blank","noopener");

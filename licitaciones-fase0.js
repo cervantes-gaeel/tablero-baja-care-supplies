@@ -150,10 +150,12 @@ var MAX_BATCH_WRITES=450;
 function licitacionResumen(item){
   var etapas=0,pasos=0,completados=0,etapaActual="",fechasPendientes=[];
   (item&&item.stages||[]).forEach(function(stage){
-    etapas++;var total=(stage.steps||[]).length;
-    var done=(stage.steps||[]).filter(function(x){return x.done;}).length;
+    /* Fase 6a: lo que ya no aparece en el último Excel no cuenta. */
+    var vig=(stage.steps||[]).filter(function(x){return !x.yaNoAparece;});
+    etapas++;var total=vig.length;
+    var done=vig.filter(function(x){return x.done;}).length;
     pasos+=total;completados+=done;
-    (stage.steps||[]).forEach(function(x){if(!x.done&&x.dueDate)fechasPendientes.push(x.dueDate);});
+    vig.forEach(function(x){if(!x.done&&x.dueDate)fechasPendientes.push(x.dueDate);});
     if(!etapaActual&&(!total||done<total))etapaActual=stage.name||"";
   });
   return {etapas:etapas,pasos:pasos,completados:completados,fechasPendientes:fechasPendientes,
@@ -208,6 +210,123 @@ function diffDocs(previousHashes,docs,knownPaths,opts){
   });
   return {ops:ops,present:present,nextHashes:nextHashes};
 }
+/* v62: un Colaborador solo puede escribir lo que sus reglas permiten. Al
+   borrar algo, el plan renumera "orden" en lo demás; si eso iba en el lote,
+   las reglas negaban TODO, también su palomita. Aquí se parte de lo que hay
+   guardado y solo se cambia lo suyo. Sirve para Licitaciones y Proyectos. */
+var CAMPOS_COLABORADOR={
+  raiz:["resumen","currentStageId","updatedAt"],
+  pasos:["value","owner","dueDate","done","doneBy","doneByEmail","doneAt","table","updatedAt","docsListos"]};
+function limitarColaborador(docs,remotos,email){
+  remotos=remotos||{};email=String(email||"").trim().toLowerCase();
+  var out=[];
+  (docs||[]).forEach(function(d){
+    var m=String(d&&d.path||"").match(/^(licitaciones|proyectos)\/[^/]+(?:\/([^/]+)\/[^/]+)?$/);
+    if(!m){if(!/^programas\//.test(d.path))out.push(d);return;}
+    var tipo=m[2]||"raiz",rem=remotos[d.path];
+    if(tipo==="comentarios"||tipo==="adjuntos"){
+      if(rem&&String(rem.authorEmail||"").toLowerCase()!==email)
+        out.push(Object.assign({},d,{data:clone(rem)}));
+      else if(rem||String(d.data.authorEmail||"").toLowerCase()===email)out.push(d);
+      return;
+    }
+    if(!rem)return; /* no crea etapas, pasos ni raíces */
+    var data=clone(rem);
+    (CAMPOS_COLABORADOR[tipo]||[]).forEach(function(k){
+      if(d.data[k]!==undefined)data[k]=clone(d.data[k]);});
+    out.push(Object.assign({},d,{data:data}));
+  });
+  return out;
+}
+/* v62: de cada registro que ya existe se manda SOLO lo que cambió contra lo
+   último recibido. Mandar el registro completo pisaba lo que otra persona
+   guardó en ese mismo instante (o las reglas negaban el lote completo).
+   En docsListos se manda cada palomita por separado; las quitadas van en
+   op.quitar para borrarlas una por una. */
+function soloLoQueCambio(ops,remotos){
+  remotos=remotos||{};var out=[];
+  (ops||[]).forEach(function(op){
+    var rem=op&&remotos[op.path];
+    if(!rem||op.type!=="set"||op.merge===false||op.kind==="eliminado"||op.kind==="historial"){out.push(op);return;}
+    var data={},quitar=[],n=0;
+    Object.keys(op.data).forEach(function(k){
+      var a=rem[k],b=op.data[k];if(b===undefined)return;
+      if(stableStringify(a===undefined?null:a)===stableStringify(b))return;
+      if(k==="docsListos"&&isObj(a)&&isObj(b)){
+        var m={};Object.keys(b).forEach(function(x){if(stableStringify(a[x]===undefined?null:a[x])!==stableStringify(b[x]))m[x]=clone(b[x]);});
+        Object.keys(a).forEach(function(x){if(!(x in b))quitar.push(x);});
+        if(Object.keys(m).length||quitar.length){data[k]=m;n++;}
+        return;
+      }
+      data[k]=clone(b);n++;
+    });
+    if(n)out.push(Object.assign({},op,{data:data,quitar:quitar,completo:op.data}));
+  });
+  return out;
+}
+/* Para reemplazos (actualizar con Excel): campos cambiados + campos que ya
+   no van. Los campos cambiados se reemplazan enteros. */
+function cambiosDeRegistro(rem,data){
+  var campos={},borrar=[];
+  Object.keys(data).forEach(function(k){if(data[k]!==undefined&&stableStringify(rem[k]===undefined?null:rem[k])!==stableStringify(data[k]))campos[k]=clone(data[k]);});
+  Object.keys(rem).forEach(function(k){if(data[k]===undefined)borrar.push(k);});
+  return {data:campos,borrar:borrar};
+}
+/* v62: llega un cambio de otra persona mientras hay algo mío sin guardar.
+   base = lo último que llegó; local = lo que tengo en pantalla; remoto = lo
+   que acaba de llegar. Lo que yo cambié (local distinto de base) se queda;
+   lo demás toma lo remoto. Antes se reemplazaba todo y mi palomita se perdía. */
+function listaConId(a){return Array.isArray(a)&&a.every(function(x){return isObj(x)&&x.id;});}
+function fusionarValor(b,l,r,k){
+  if(stableStringify(l===undefined?null:l)===stableStringify(b===undefined?null:b))return r;
+  if((k==="comments"||k==="docs"||k==="photos")&&listaConId(l||[])&&listaConId(r||[]))
+    return fusionarLista(b||[],l||[],r||[],function(bx,lx,rx){return fusionarCampos(bx,lx,rx);});
+  if(k==="docsListos"&&isObj(l)){
+    var o=clone(isObj(r)?r:{}),bb=isObj(b)?b:{};
+    Object.keys(l).forEach(function(x){if(!(x in bb))o[x]=clone(l[x]);});
+    Object.keys(bb).forEach(function(x){if(!(x in l))delete o[x];});
+    return o;
+  }
+  return clone(l);
+}
+function fusionarCampos(b,l,r,omitir){
+  var o=clone(r)||{},ks={};
+  Object.keys(b||{}).concat(Object.keys(l||{})).forEach(function(k){ks[k]=1;});
+  Object.keys(ks).forEach(function(k){
+    if(omitir&&omitir.indexOf(k)>=0)return;
+    var v=fusionarValor(b&&b[k],l&&l[k],r&&r[k],k);
+    if(v===undefined)delete o[k];else o[k]=v;
+  });
+  return o;
+}
+function fusionarLista(b,l,r,fn){
+  function porId(a){var m={};a.forEach(function(x){m[x.id]=x;});return m;}
+  var mb=porId(b),ml=porId(l),mr=porId(r),out=[];
+  r.forEach(function(x){
+    if(mb[x.id]&&!ml[x.id])return;                 /* yo lo borré */
+    out.push(mb[x.id]&&ml[x.id]?fn(mb[x.id],ml[x.id],x):x);
+  });
+  l.forEach(function(x,i){                          /* yo lo agregué */
+    if(mb[x.id]||mr[x.id])return;
+    var ant=i>0?l[i-1].id:"",j=-1;
+    out.forEach(function(y,n){if(y.id===ant)j=n;});
+    out.splice(i===0?0:(j<0?out.length:j+1),0,clone(x));
+  });
+  return out;
+}
+/* camposRaiz: los de la raíz que una persona edita. */
+function fusionarLocal(base,local,remoto,camposRaiz){
+  if(!base||!local||!(base.stages||[]).length||!(local.stages||[]).length)return remoto;
+  var o=clone(remoto);
+  (camposRaiz||[]).forEach(function(k){o[k]=fusionarValor(base[k],local[k],remoto[k],k);
+    if(o[k]===undefined)delete o[k];});
+  o.stages=fusionarLista(base.stages||[],local.stages||[],remoto.stages||[],function(bs,ls,rs){
+    var st=fusionarCampos(bs,ls,rs,["steps"]);
+    st.steps=fusionarLista(bs.steps||[],ls.steps||[],rs.steps||[],function(bp,lp,rp){return fusionarCampos(bp,lp,rp);});
+    return st;
+  });
+  return o;
+}
 async function writeOpsInBatches(adapter,ops,opts){
   opts=opts||{};var max=Math.min(MAX_BATCH_WRITES,
     Math.max(1,Number(opts.maxBatch)||MAX_BATCH_WRITES));
@@ -229,7 +348,7 @@ async function cargarExcelEnLotes(adapter,docs,opts){
     if(!doc||!doc.path||!isObj(doc.data))
       throw new Error("Documento Excel inválido: falta ruta o datos.");
     return {type:"set",path:doc.path,data:clone(doc.data),
-      merge:!(opts&&opts.merge===false),kind:doc.kind||"excel"};
+      merge:doc.borrar?true:!(opts&&opts.merge===false),borrar:doc.borrar,kind:doc.kind||"excel"};
   });
   var result=await writeOpsInBatches(adapter,ops,opts);
   result.documentos=ops.length;
@@ -536,7 +655,7 @@ return {clone:clone,canonical:canonical,stableStringify:stableStringify,
   byteLength:byteLength,sha256:sha256,safeDocId:safeDocId,
   countsFromLicitaciones:countsFromLicitaciones,countsEqual:countsEqual,
   oldDocumentBreakdown:oldDocumentBreakdown,defaultConfig:defaultConfig,
-  planMigration:planMigration,reconstruct:reconstruct,makeBackup:makeBackup,
+  limitarColaborador:limitarColaborador,fusionarLocal:fusionarLocal,soloLoQueCambio:soloLoQueCambio,cambiosDeRegistro:cambiosDeRegistro,planMigration:planMigration,reconstruct:reconstruct,makeBackup:makeBackup,
   createAndStoreBackup:createAndStoreBackup,migrate:migrate,
   readRecords:readRecords,readCounts:readCounts,
   activateNewSource:activateNewSource,HOLIDAYS:HOLIDAYS,

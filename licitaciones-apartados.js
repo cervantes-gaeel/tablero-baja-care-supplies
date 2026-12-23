@@ -89,9 +89,11 @@ function grupos(etapa){
   });
   var lista=orden.map(function(n){
     var g=porNombre[n];
-    g.total=g.pasos.length;
-    g.listos=g.pasos.filter(function(x){return x.paso.done;}).length;
-    g.descalificaPendientes=g.pasos.reduce(function(s,x){return s+estado(x.paso).descalificaPendientes;},0);
+    /* Fase 6a: lo que ya no aparece en el último Excel no cuenta. */
+    var vigentes=g.pasos.filter(function(x){return !x.paso.yaNoAparece;});
+    g.total=vigentes.length;
+    g.listos=vigentes.filter(function(x){return x.paso.done;}).length;
+    g.descalificaPendientes=vigentes.reduce(function(s,x){return s+estado(x.paso).descalificaPendientes;},0);
     g.slug=n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     return g;
   });
@@ -102,6 +104,7 @@ function grupos(etapa){
 function resumenEtapa(etapa){
   var ap=0,apListos=0,desc={},descListos={};
   (etapa&&etapa.steps||[]).forEach(function(p){
+    if(p.yaNoAparece)return;
     if(esApartado(p)){
       ap++;if(p.done)apListos++;
       estado(p).docs.forEach(function(d){
@@ -220,6 +223,7 @@ function listaParaSubir(item){
     g.grupos.forEach(function(gr){
       if(gr.sinApartado)return;
       gr.pasos.forEach(function(x){
+        if(x.paso.yaNoAparece)return;
         var p=x.paso,ap=p.apartado,e=estado(p),nom=nombreDelApartado(p);
         filas.push({grupo:gr.nombre,clave:ap.clave,num:ap.num||"",nombreCMX:ap.nombre||"",
           queSubir:p.title||"",archivo:nom.nombre,notaArchivo:nom.nota,listo:!!p.done,

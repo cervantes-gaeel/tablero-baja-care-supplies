@@ -295,6 +295,8 @@ function agenda(item,eventos,ctx,hoy){
   var grupos={};
   (item.stages||[]).forEach(function(etapa,i){
     (etapa.steps||[]).forEach(function(paso){
+      /* Fase 6a: lo que ya no aparece en el último Excel no vence. */
+      if(paso.yaNoAparece)return;
       var v=fechaDePaso(paso,etapa,i,ctx);if(!v)return;
       var clave=v.fecha+"|"+etapa.id+"|"+(paso.done?"1":"0")+"|"+v.regla;
       var g=grupos[clave];
@@ -478,7 +480,7 @@ function resumenAgenda(item,ag){
   items=items.slice(0,80);
   var etapa4=(item.stages||[])[3],docs=[],deExcel=true;
   if(etapa4){
-    docs=etapa4.steps.filter(esPasoDeDocumento);
+    docs=etapa4.steps.filter(function(p){return esPasoDeDocumento(p)&&!p.yaNoAparece;});
     /* Sin Excel no hay apartados: se cuentan los pasos de la etapa 4 y la
        tarjeta lo dice así ("pasos de la propuesta"), no "documentos". */
     if(!docs.length){docs=etapa4.steps.slice();deExcel=false;}
