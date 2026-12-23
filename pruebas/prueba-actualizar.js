@@ -244,6 +244,17 @@ prueba("fusionarLocal: lo mío sin guardar + lo que llega de otra persona",funct
   assert.strictEqual(F0.fusionarLocal(null,local,remoto,[]),remoto);
 });
 
+prueba("soloLoQueCambio: no manda lo que no toqué",function(){
+  var F0=require("../licitaciones-fase0.js"),p="licitaciones/x/pasos/p",rem={};
+  rem[p]={id:"p",title:"T",done:false,docsListos:{a:{por:"1"},b:{por:"1"}}};
+  var op=function(d,x){return Object.assign({type:"set",path:p,merge:true,kind:"paso",data:d},x||{});};
+  var r=F0.soloLoQueCambio([op({id:"p",title:"T",done:true,docsListos:{b:{por:"1"},c:{por:"2"}}})],rem);
+  assert.deepStrictEqual(r[0].data,{done:true,docsListos:{c:{por:"2"}}});assert.deepStrictEqual(r[0].quitar,["a"]);
+  assert.strictEqual(F0.soloLoQueCambio([op({id:"p",title:"T",done:false})],rem).length,0,"sin cambios no escribe");
+  assert.strictEqual(F0.soloLoQueCambio([op({id:"n"},{path:p+"2"})],rem)[0].data.id,"n","lo nuevo va completo");
+  assert.deepStrictEqual(F0.cambiosDeRegistro({a:1,b:2,c:{x:1,y:2}},{a:1,c:{x:1}}),{data:{c:{x:1}},borrar:["b"]});
+});
+
 prueba("Pasos de siempre: su información se actualiza solo si nadie la editó",async function(){
   var b=await leer(),d=await leer(function(wb){var w=wb.getWorksheet("Partidas");V.poner(w,V.buscarFila(w,"Partida",1),{Participamos:"SI"});});
   var ant=carga(b,"i1","2026-12-01T10:00:00.000Z").item,nuevo=carga(d,"i2","2026-12-22T10:00:00.000Z").item,id=L+"-deteccion-giro";

@@ -4800,14 +4800,15 @@ function fase0Adapter(adapterOpts){
         if(op.type==="delete")batch.delete(ref);
         else{
           var datosOp=cloneFirestoreData(op.data);
-          /* v62: con merge Firestore junta los mapas, así que quitar una
-             palomita de docsListos no se guardaba. Se borran solo las que
-             esta persona quitó; las que otra persona puso se conservan. */
-          var remOp=op.merge!==false&&op.kind==="paso"&&registrosRemotos[op.path];
-          if(remOp&&remOp.docsListos&&datosOp.docsListos)
-            Object.keys(remOp.docsListos).forEach(function(k){
-              if(!(k in op.data.docsListos))
-                datosOp.docsListos[k]=firebase.firestore.FieldValue.delete();});
+          /* v62: palomitas de documentos quitadas: se borran una por una. */
+          (op.quitar||[]).forEach(function(k){
+            datosOp.docsListos[k]=firebase.firestore.FieldValue.delete();});
+          /* v62: actualización con Excel: reemplaza solo los campos que
+             cambiaron y quita los que ya no van. */
+          if(op.borrar){
+            op.borrar.forEach(function(k){datosOp[k]=firebase.firestore.FieldValue.delete();});
+            batch.set(ref,datosOp,{mergeFields:Object.keys(datosOp)});return;
+          }
           batch.set(ref,datosOp,{merge:op.merge!==false});
         }
       });
@@ -4952,10 +4953,17 @@ function normalizarDetalle(tipo,x){
   var tmp={projects:tipo==="proyectos"?[x]:[],licitaciones:tipo==="licitaciones"?[x]:[],activity:[],activitySeeded:true};
   ensureStateShape(tmp);return (tipo==="proyectos"?tmp.projects:tmp.licitaciones)[0]||x;
 }
+/* Con el detalle abierto, los avisos de Firestore ya traen lo guardado (y
+   quizá algo más nuevo de otra persona): no se encima con mi copia. */
+function detalleEnVivo(path){
+  var m=String(path).match(/^(licitaciones|proyectos)\/([^/]+)/);if(!m)return false;
+  var rec=m[1]==="licitaciones"?licitacionesDetailRecords:portalDetailRecords;
+  return !!(rec&&rec.docId===m[2]&&rec.received.root&&rec.received.pasos);
+}
 function recordarEscritos(ops){(ops||[]).forEach(function(op){
-  if(op.kind==="historial")return;
+  if(op.kind==="historial"||detalleEnVivo(op.path))return;
   if(op.type==="delete"){delete registrosRemotos[op.path];return;}
-  registrosRemotos[op.path]=Object.assign({},op.merge===false?{}:registrosRemotos[op.path],cloneJSON(op.data));});}
+  registrosRemotos[op.path]=Object.assign({},op.merge===false?{}:registrosRemotos[op.path],cloneJSON(op.completo||op.data));});}
 function raicesRemotas(col,raices){var m={};Object.keys(raices||{}).forEach(function(id){m[col+"/"+id]=raices[id];});return m;}
 function rolSupervisa(){return currentRole==="admin"||currentRole==="supervisor";}
 var licitacionesListenerManager=null;
@@ -5301,12 +5309,14 @@ async function checkLicitacionesSource(token){
   }
 }
 function scheduleLicitacionesNuevaSync(){
+  licRepaso=false; /* cambio nuevo: después toca su propio repaso */
   if(!licitacionesFuenteNueva||accessRevoked)return;
   if(view.name==="licitacion"&&view.licitacionId)
     licitacionesSyncDetailId=view.licitacionId;
   clearTimeout(licitacionesSyncTimer);
   licitacionesSyncTimer=setTimeout(syncLicitacionesNueva,900);
 }
+var licRepaso=false,portalRepaso=false;
 async function syncLicitacionesNueva(){
   if(!licitacionesFuenteNueva)return;
   if(licitacionesSyncing){licitacionesSyncQueuedAgain=true;return;}
@@ -5400,6 +5410,8 @@ async function syncLicitacionesNueva(){
       currentUser?currentUser.email:"");
     var diff=LicitacionesFase0.diffDocs(
       licitacionesKnownHashes,docs,knownPaths,{merge:true});
+    diff.ops=LicitacionesFase0.soloLoQueCambio(diff.ops,
+      Object.assign({},registrosRemotos,raicesRemotas("licitaciones",licitacionesRootData)));
     if(diff.ops.length){
       var byLic={};
       diff.ops.forEach(function(op){
@@ -5424,16 +5436,22 @@ async function syncLicitacionesNueva(){
         if(op.kind==="eliminado"&&/^licitaciones\/[^/]+$/.test(op.path))
           delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
-        if(op.kind==="historial")return;
+        if(op.kind==="historial"||detalleEnVivo(op.path))return;
         if(op.type==="delete")delete licitacionesKnownHashes[op.path];
         else licitacionesKnownHashes[op.path]=
-          LicitacionesFase0.docHash(op.data);
+          LicitacionesFase0.docHash(op.completo||op.data);
       });
       docs.forEach(function(doc){
-        if(doc.kind==="licitacion")
+        if(doc.kind==="licitacion"&&!detalleEnVivo(doc.path))
           licitacionesRootData[doc.path.split("/")[1]]=cloneJSON(doc.data);
       });
     }
+    /* Un segundo repaso: si alguien guardó a la vez, el avance de la
+       portada (resumen) se recalcula con lo de los dos. Solo una vez. */
+    if(diff.ops.length&&!licRepaso){licRepaso=true;
+      clearTimeout(licitacionesSyncTimer);
+      licitacionesSyncTimer=setTimeout(syncLicitacionesNueva,1500);}
+    else licRepaso=false;
     licitacionesKnownPaths=diff.present;
     var changed=false;
     planDocsAll.filter(function(d){return d.kind==="adjunto"&&d.data.contenidoRef;})
@@ -5712,6 +5730,7 @@ async function checkPortalSource(token){
   }catch(e){console.error("[Fase0b] fuente no disponible",e&&e.code);}
 }
 function schedulePortalNuevaSync(){
+  portalRepaso=false; /* cambio nuevo: después toca su propio repaso */
   if(!portalFuenteNueva||accessRevoked)return;
   if(view.name==="project"&&view.projectId)portalSyncDetailId=view.projectId;
   clearTimeout(portalSyncTimer);
@@ -5779,6 +5798,8 @@ async function syncPortalNueva(){
       Object.assign({},registrosRemotos,raicesRemotas("proyectos",portalRootData)),
       currentUser?currentUser.email:"");
     var diff=PortalFase0b.diffDocs(portalKnownHashes,docs,knownPaths,{merge:true});
+    diff.ops=LicitacionesFase0.soloLoQueCambio(diff.ops,
+      Object.assign({},registrosRemotos,raicesRemotas("proyectos",portalRootData)));
     if(diff.ops.length){
       var decision=usageRecord(0,diff.ops.length);
       if(decision&&decision.allowed===false){saveLocal();return;}
@@ -5788,12 +5809,16 @@ async function syncPortalNueva(){
       diff.ops.forEach(function(op){
         if(op.kind==="eliminado")delete borradosExplicitos[op.path];});
       diff.ops.forEach(function(op){
+        if(detalleEnVivo(op.path))return;
         if(op.type==="delete")delete portalKnownHashes[op.path];
-        else portalKnownHashes[op.path]=PortalFase0b.docHash(op.data);});
+        else portalKnownHashes[op.path]=PortalFase0b.docHash(op.completo||op.data);});
       docs.forEach(function(doc){
-        if(doc.kind==="proyecto")
+        if(doc.kind==="proyecto"&&!detalleEnVivo(doc.path))
           portalRootData[doc.path.split("/")[1]]=cloneJSON(doc.data);});
     }
+    if(diff.ops.length&&!portalRepaso){portalRepaso=true;
+      clearTimeout(portalSyncTimer);portalSyncTimer=setTimeout(syncPortalNueva,1500);}
+    else portalRepaso=false;
     pendingStateWrite=false;setStateDirty(false);refreshSyncPill();
   }catch(e){
     console.error("[Fase0b] no sincronizó",e);
@@ -7653,7 +7678,11 @@ async function guardarActualizacionExcel(st){
       }
       var rem=st.actual.remotos[d.path];
       if(rem&&F0.docHash(rem)===F0.docHash(data))return;
-      docs.push({path:d.path,kind:d.kind,data:data});
+      /* Solo los campos que cambiaron: si alguien palomea en este mismo
+         instante, no se pisa. */
+      if(rem){var cb=F0.cambiosDeRegistro(rem,data);
+        docs.push({path:d.path,kind:d.kind,data:cb.data,borrar:cb.borrar});}
+      else docs.push({path:d.path,kind:d.kind,data:data});
     });
     /* 2) Excel nuevo: datos, original, importación e historial. Precios
        fusionados (lo capturado en el portal manda). */

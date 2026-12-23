@@ -932,12 +932,13 @@ for(const tipo of ["lic","proy"]){
       Object.assign(x.stages[0].steps.find(z=>z.id===id+"-p"+n),campos);persist();render();},[tipo,id,n,campos]);
     const otra=(n,campos)=>sinReglas(f=>setDoc(doc(f,B+"/pasos/"+id+"-p"+n),campos,{merge:true}));
     const lee=async n=>{let d;await sinReglas(async f=>{d=(await getDoc(doc(f,B+"/pasos/"+id+"-p"+n))).data();});return d;};
+    const hasta=async fn=>{for(let i=0;i<30;i++){if(await fn())return;await pg.waitForTimeout(400);}};
     /* 1) pasos distintos  2) el mismo paso, campos distintos */
     await mio(3,{done:true,doneBy:"Col"});await pg.waitForTimeout(200);await otra(4,{value:"De otra persona"});
-    await pg.waitForTimeout(4000);
+    await hasta(async()=>(await lee(3)).done===true&&(await lee(4)).value==="De otra persona");
     check((await lee(3)).done===true,"mi palomita se perdió");check((await lee(4)).value==="De otra persona","se pisó lo de la otra persona");
     await mio(4,{owner:"Gael"});await pg.waitForTimeout(200);await otra(4,{value:"Segundo cambio",done:true});
-    await pg.waitForTimeout(4000);const p4=await lee(4);
+    await hasta(async()=>(await lee(4)).owner==="Gael");await pg.waitForTimeout(2500);const p4=await lee(4);
     check(p4.owner==="Gael"&&p4.value==="Segundo cambio"&&p4.done===true,"mismo paso: "+JSON.stringify([p4.owner,p4.value,p4.done]));
     /* 3) desmarcar lo ajeno cuando ya no hay nada mío pendiente: manda lo que llega */
     await otra(3,{done:false});await pg.waitForTimeout(4000);
@@ -946,11 +947,85 @@ for(const tipo of ["lic","proy"]){
     await pg.evaluate(()=>{window.__ed=isEditingDraft;isEditingDraft=()=>true;});
     await otra(4,{value:"Mientras escribías"});await pg.waitForTimeout(800);
     await pg.evaluate(()=>{isEditingDraft=window.__ed;});
-    await mio(1,{value:"Mi texto"});await pg.waitForTimeout(4000);
+    await mio(1,{value:"Mi texto"});await hasta(async()=>(await lee(1)).value==="Mi texto");await pg.waitForTimeout(2500);
     check((await lee(1)).value==="Mi texto"&&(await lee(4)).value==="Mientras escribías","cambio durante la edición: "+JSON.stringify([(await lee(1)).value,(await lee(4)).value]));
     check(!pg.__errores.some(e=>/PAGEERROR|permission|no sincronizó/i.test(e)),pg.__errores.slice(-2).join(" | ").slice(0,300));
     await ctx.close();
   });
 }
+/* Hallazgo de Tecno: DOS navegadores reales guardando en el mismo instante. */
+for(const tipo of ["lic","proy"]){
+  await t("Dos cuentas reales en el mismo instante y el mismo paso ("+(tipo==="lic"?"Licitaciones":"Proyectos")+")",async()=>{
+    const {id,B}=await escenarioBorrado(tipo);
+    const abre=async email=>{const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,email);
+      await pg.waitForFunction(([tipo,id])=>((tipo==="lic"?state.licitaciones:state.projects)||[]).some(y=>y.id===id),[tipo,id],{timeout:20000});
+      await pg.waitForTimeout(800);await ir(pg,(tipo==="lic"?"#/licitacion/":"#/proyecto/")+id);
+      await pg.waitForFunction(([tipo,id])=>{const x=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id);
+        return x&&x.stages&&x.stages[0]&&x.stages[0].steps.length===3;},[tipo,id],{timeout:15000});return pg;};
+    const [sup,col]=await Promise.all([abre("sup@bajacs.com"),abre("col@bajacs.com")]);
+    const lee=async x=>{let d=null;await sinReglas(async f=>{const s=await getDoc(doc(f,B+x));d=s.exists()?s.data():null;});return d;};
+    const fallas=[];
+    for(let v=1;v<=6;v++){
+      const n=[1,3,4][v%3],ini=Date.now()+700;
+      /* Los dos cambian la pantalla y guardan exactamente a la misma hora. */
+      const hace=(pg,quien)=>pg.evaluate(async([tipo,id,n,v,quien,ini])=>{
+        await new Promise(r=>setTimeout(r,ini-Date.now()));
+        const x=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id),p=x.stages[0].steps.find(z=>z.id===id+"-p"+n);
+        if(quien==="col"){p.done=v%2===1||!p.done;p.doneBy="Col "+v;p.value="Valor "+v;window.__done=p.done;}
+        else{p.title="Título "+v;p.owner="Dueño "+v;if(tipo==="lic")x.notas="Nota "+v;else x.desc="Nota "+v;}
+        p.comments.push({id:id+"-"+quien+v,text:quien+" "+v,author:quien,authorEmail:quien+"@bajacs.com",at:"2026-12-23"});
+        persist();render();
+        /* En vueltas pares, también el envío sale en el mismo instante. */
+        if(v%2===0)await (tipo==="lic"?syncLicitacionesNueva():syncPortalNueva());
+        return p.done;},[tipo,id,n,v,quien,ini]);
+      const [,hecho]=await Promise.all([hace(sup,"sup"),hace(col,"col")]);
+      let r=null,mal=[];
+      for(let i=0;i<14;i++){await sup.waitForTimeout(500);
+        const [p,cs,cc,raiz]=await Promise.all([lee("/pasos/"+id+"-p"+n),lee("/comentarios/"+id+"-sup"+v),lee("/comentarios/"+id+"-col"+v),lee("")]);
+        mal=[];if(p.done!==hecho||p.value!=="Valor "+v)mal.push("palomita/valor del Colaborador");
+        if(p.title!=="Título "+v||p.owner!=="Dueño "+v)mal.push("título/responsable del Supervisor");
+        if(!cs||cs.eliminado)mal.push("comentario Supervisor");if(!cc||cc.eliminado)mal.push("comentario Colaborador");
+        if((tipo==="lic"?raiz.notas:raiz.desc)!=="Nota "+v)mal.push("raíz");
+        const ps=await Promise.all([1,3,4].map(k=>lee("/pasos/"+id+"-p"+k)));
+        if(raiz.resumen.completados!==ps.filter(q=>q.done).length)mal.push("avance "+raiz.resumen.completados);
+        if(!mal.length)break;}
+      if(mal.length)fallas.push("vuelta "+v+": "+mal.join(", "));
+      /* Las dos pantallas terminan iguales. */
+      const ver=pg=>pg.evaluate(([tipo,id,n])=>{const p=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id).stages[0].steps.find(z=>z.id===id+"-p"+n);
+        return JSON.stringify([p.done,p.value,p.title,p.owner,p.comments.map(c=>c.id).sort()]);},[tipo,id,n]);
+      const [a,b]=[await ver(sup),await ver(col)];if(a!==b)fallas.push("vuelta "+v+": pantallas distintas "+a+" / "+b);
+    }
+    const err=[...sup.__errores,...col.__errores].filter(e=>/PAGEERROR|permission|no sincronizó/i.test(e));
+    if(err.length)fallas.push(err.length+" errores: "+err[0].slice(0,160));
+    check(!fallas.length,"\n      "+fallas.join("\n      "));
+    await sup.context().close();await col.context().close();
+  });
+}
+await t("Actualizar con Excel y palomear en el mismo instante: se guardan los dos",async()=>{
+  const P="licitaciones/"+LIC+"/pasos/"+LIC+"-",{default:ExcelJS}=await import("exceljs");const V=require("./excel-variantes.js");
+  const wb=new ExcelJS.Workbook();await wb.xlsx.readFile(path.join(REPO,"pruebas","datos","T-129_plantilla_1.3.xlsx"));
+  const e=wb.getWorksheet("Entregables");
+  for(const [id,d] of [["E-044","Uno renombrado"],["E-045","Dos renombrado"]])V.poner(e,V.buscarFila(e,"ID",id),{Documento:d});
+  const ruta=path.join(process.env.CAPTURAS||"/tmp","T-129_simultaneo.xlsx");await wb.xlsx.writeFile(ruta);
+  await sinReglas(async f=>{for(const id of ["E-044","E-045"])await setDoc(doc(f,P+"fallo-x-"+id),{done:false,doneBy:"",owner:""},{merge:true});});
+  const abre=async email=>{const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,email);await pg.waitForTimeout(800);
+    await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);return pg;};
+  const [sup,col]=await Promise.all([abre("sup@bajacs.com"),abre("col@bajacs.com")]);
+  await sup.evaluate(()=>document.querySelector('[data-lic-action="excel-nuevo"]').click());
+  await sup.setInputFiles("#cargaExcelFile",ruta);await sup.waitForSelector(".carga-excel-actualiza",{timeout:30000});
+  /* La palomita entra después de la relectura y antes del guardado: el peor momento. */
+  await sup.evaluate(()=>{const o=LicitacionesFase0.cargarExcelEnLotes;LicitacionesFase0.cargarExcelEnLotes=async function(){
+    window.__espera=true;await new Promise(r=>{window.__sigue=r;});return o.apply(this,arguments);};});
+  await sup.click("#cargaExcelSave");await sup.waitForFunction(()=>window.__espera,null,{timeout:20000});
+  await col.evaluate(async L=>{const l=findLicStepInState(L+"-fallo-x-E-044");l.step.done=true;l.step.doneBy="Col";l.step.owner="Gael";persist();render();await syncLicitacionesNueva();},LIC);
+  await sup.evaluate(()=>window.__sigue());await sup.waitForFunction(()=>!cargaExcelState,null,{timeout:20000});
+  let a,b;for(let i=0;i<20;i++){await sup.waitForTimeout(400);await sinReglas(async f=>{a=(await getDoc(doc(f,P+"fallo-x-E-044"))).data();b=(await getDoc(doc(f,P+"fallo-x-E-045"))).data();});
+    if(a.title==="Uno renombrado"&&a.done)break;}
+  check(a.title==="Uno renombrado"&&b.title==="Dos renombrado","títulos del Excel: "+a.title+" / "+b.title);
+  check(a.done===true&&a.owner==="Gael","la palomita del Colaborador se perdió");
+  check(a.documento.documento==="Uno renombrado","dato interno del documento");
+  const err=[...sup.__errores,...col.__errores].filter(e=>/PAGEERROR|permission|no sincronizó/i.test(e));check(!err.length,err.join(" | ").slice(0,300));
+  await sup.context().close();await col.context().close();
+});
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);

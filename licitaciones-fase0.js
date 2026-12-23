@@ -238,6 +238,40 @@ function limitarColaborador(docs,remotos,email){
   });
   return out;
 }
+/* v62: de cada registro que ya existe se manda SOLO lo que cambió contra lo
+   último recibido. Mandar el registro completo pisaba lo que otra persona
+   guardó en ese mismo instante (o las reglas negaban el lote completo).
+   En docsListos se manda cada palomita por separado; las quitadas van en
+   op.quitar para borrarlas una por una. */
+function soloLoQueCambio(ops,remotos){
+  remotos=remotos||{};var out=[];
+  (ops||[]).forEach(function(op){
+    var rem=op&&remotos[op.path];
+    if(!rem||op.type!=="set"||op.merge===false||op.kind==="eliminado"||op.kind==="historial"){out.push(op);return;}
+    var data={},quitar=[],n=0;
+    Object.keys(op.data).forEach(function(k){
+      var a=rem[k],b=op.data[k];if(b===undefined)return;
+      if(stableStringify(a===undefined?null:a)===stableStringify(b))return;
+      if(k==="docsListos"&&isObj(a)&&isObj(b)){
+        var m={};Object.keys(b).forEach(function(x){if(stableStringify(a[x]===undefined?null:a[x])!==stableStringify(b[x]))m[x]=clone(b[x]);});
+        Object.keys(a).forEach(function(x){if(!(x in b))quitar.push(x);});
+        if(Object.keys(m).length||quitar.length){data[k]=m;n++;}
+        return;
+      }
+      data[k]=clone(b);n++;
+    });
+    if(n)out.push(Object.assign({},op,{data:data,quitar:quitar,completo:op.data}));
+  });
+  return out;
+}
+/* Para reemplazos (actualizar con Excel): campos cambiados + campos que ya
+   no van. Los campos cambiados se reemplazan enteros. */
+function cambiosDeRegistro(rem,data){
+  var campos={},borrar=[];
+  Object.keys(data).forEach(function(k){if(data[k]!==undefined&&stableStringify(rem[k]===undefined?null:rem[k])!==stableStringify(data[k]))campos[k]=clone(data[k]);});
+  Object.keys(rem).forEach(function(k){if(data[k]===undefined)borrar.push(k);});
+  return {data:campos,borrar:borrar};
+}
 /* v62: llega un cambio de otra persona mientras hay algo mío sin guardar.
    base = lo último que llegó; local = lo que tengo en pantalla; remoto = lo
    que acaba de llegar. Lo que yo cambié (local distinto de base) se queda;
@@ -314,7 +348,7 @@ async function cargarExcelEnLotes(adapter,docs,opts){
     if(!doc||!doc.path||!isObj(doc.data))
       throw new Error("Documento Excel inválido: falta ruta o datos.");
     return {type:"set",path:doc.path,data:clone(doc.data),
-      merge:!(opts&&opts.merge===false),kind:doc.kind||"excel"};
+      merge:doc.borrar?true:!(opts&&opts.merge===false),borrar:doc.borrar,kind:doc.kind||"excel"};
   });
   var result=await writeOpsInBatches(adapter,ops,opts);
   result.documentos=ops.length;
@@ -621,7 +655,7 @@ return {clone:clone,canonical:canonical,stableStringify:stableStringify,
   byteLength:byteLength,sha256:sha256,safeDocId:safeDocId,
   countsFromLicitaciones:countsFromLicitaciones,countsEqual:countsEqual,
   oldDocumentBreakdown:oldDocumentBreakdown,defaultConfig:defaultConfig,
-  limitarColaborador:limitarColaborador,fusionarLocal:fusionarLocal,planMigration:planMigration,reconstruct:reconstruct,makeBackup:makeBackup,
+  limitarColaborador:limitarColaborador,fusionarLocal:fusionarLocal,soloLoQueCambio:soloLoQueCambio,cambiosDeRegistro:cambiosDeRegistro,planMigration:planMigration,reconstruct:reconstruct,makeBackup:makeBackup,
   createAndStoreBackup:createAndStoreBackup,migrate:migrate,
   readRecords:readRecords,readCounts:readCounts,
   activateNewSource:activateNewSource,HOLIDAYS:HOLIDAYS,
