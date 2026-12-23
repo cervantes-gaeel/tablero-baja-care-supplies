@@ -33,7 +33,7 @@ prueba("Partidas de la T-129: 204 partidas, 268 renglones por sede, participamos
 });
 
 prueba("Captura: precios y tasa en palabras de la gente",function(){
-  assert.deepStrictEqual(LP.leerPrecio("237,500.00"),{vacio:false,valor:237500,error:""});
+  assert.deepStrictEqual(LP.leerPrecio("12,500.00"),{vacio:false,valor:12500,error:""});
   assert.strictEqual(LP.leerPrecio("$ 1,234.5").valor,1234.5);
   assert.strictEqual(LP.leerPrecio("1234,5").valor,1234.5);
   assert.strictEqual(LP.leerPrecio("0.1234567").error,"Compras MX acepta máximo 6 decimales");
@@ -43,14 +43,14 @@ prueba("Captura: precios y tasa en palabras de la gente",function(){
   assert.strictEqual(LP.leerTasa("8"),0.08);assert.strictEqual(LP.leerTasa("16 %"),0.16);
   assert.strictEqual(LP.leerTasa("8.5"),0.085);assert.strictEqual(LP.leerTasa("-1"),null);
   assert.strictEqual(LP.leerTasa("abc"),null);assert.strictEqual(LP.tasaEnPorcentaje(0.08),"8");
-  assert.strictEqual(LP.dinero(1860000),"$1,860,000.00");assert.strictEqual(LP.dinero(0.005),"$0.01");
+  assert.strictEqual(LP.dinero(1234567.8),"$1,234,567.80");assert.strictEqual(LP.dinero(0.005),"$0.01");
   assert.strictEqual(LP.precioTexto(3333.333333),"3,333.333333");assert.strictEqual(LP.precioTexto(5),"5.00");
 });
 
 prueba("Cálculo igual que Compras MX: subtotal, IVA 8% y total redondeados a centavos",function(){
-  /* El ejemplo de la guía (cantidad 25 al 8%). */
-  var c=LP.calcular(74400,25,0.08);
-  assert.deepStrictEqual([c.subtotal,c.iva,c.total],[1860000,148800,2008800]);
+  /* Cantidad 25 al 8% (precio inventado). */
+  var c=LP.calcular(1000,25,0.08);
+  assert.deepStrictEqual([c.subtotal,c.iva,c.total],[25000,2000,27000]);
   c=LP.calcular(3333.333333,3,0.16);
   assert.deepStrictEqual([c.subtotal,c.iva,c.total],[10000,1600,11600]);
   c=LP.calcular(0.125,1,0.08);assert.deepStrictEqual([c.subtotal,c.iva,c.total],[0.13,0.01,0.14]);

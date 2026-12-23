@@ -36,7 +36,7 @@ function leerPrecio(texto){
   var s=String(texto==null?"":texto).trim();
   if(!s)return {vacio:true,valor:null,error:""};
   var n=num(s);
-  if(!isFinite(n))return {vacio:false,valor:null,error:"Escribe solo el número, por ejemplo 237500 o 237,500.00"};
+  if(!isFinite(n))return {vacio:false,valor:null,error:"Escribe solo el número, por ejemplo 12500 o 12,500.00"};
   if(n<=0)return {vacio:false,valor:null,error:"El precio debe ser mayor que cero"};
   var dec=(String(s).split(".")[1]||"").replace(/[^0-9]/g,"");
   if(dec.length>DECIMALES_PU)return {vacio:false,valor:null,error:"Compras MX acepta máximo 6 decimales"};
@@ -123,7 +123,7 @@ function ofertas(lista,precioDeFn){
   return r;
 }
 /* Nuevo mapa de partidas para guardar: aplica cambios sobre lo guardado.
-   cambios = {"12": 237500 | null}. null quita el precio. */
+   cambios = {"12": 12500 | null}. null quita el precio. */
 function aplicarCambios(guardado,cambios,actor,ahora){
   var m={};
   Object.keys(guardado||{}).forEach(function(k){m[k]=Object.assign({},guardado[k]);});
