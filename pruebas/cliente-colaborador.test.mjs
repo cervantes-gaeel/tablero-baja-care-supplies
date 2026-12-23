@@ -722,5 +722,87 @@ for(const [quien,email] of [["Administrador","cervantes.gaeel@gmail.com"],["Cola
     await ctx.close();
   });
 }
+/* ---------- Fase 6a: actualizar con un Excel nuevo ("Qué cambia") ---------- */
+await t("Fase 6a: Supervisor actualiza la T-129 con un Excel nuevo; lo del equipo no se toca",async()=>{
+  const P=id=>"licitaciones/"+LIC+"/pasos/"+LIC+"-"+id;
+  /* Trabajo del equipo antes de actualizar (precio INVENTADO). */
+  await sinReglas(async f=>{
+    await setDoc(doc(f,P("fallo-x-E-043")),{done:true,doneBy:"Colaboradora",doneByEmail:"col@bajacs.com",doneAt:"2026-12-20",owner:"Gael"},{merge:true});
+    await setDoc(doc(f,P("fallo-x-E-042")),{value:"Firmamos en la oficina"},{merge:true});
+    await setDoc(doc(f,"preciosLicitaciones/"+LIC),{partidas:{"12":{precioUnitario:1000.5,origen:"portal"}},tasaIva:0.08,tasaIvaOrigen:"portal"},{merge:true});
+  });
+  let raizAntes=null;await sinReglas(async f=>{raizAntes=(await getDoc(doc(f,"licitaciones/"+LIC))).data();});
+  /* Excel "después de la junta": OSD se mueve, E-099 nuevo, E-043 ya no viene, E-042 cambia de nombre, contrato nuevo. */
+  const {default:ExcelJS}=await import("exceljs");const V=require("./excel-variantes.js");
+  const wb=new ExcelJS.Workbook();await wb.xlsx.readFile(path.join(REPO,"pruebas","datos","T-129_plantilla_1.3.xlsx"));
+  V.despuesDeJunta(wb);
+  const ruta=path.join(process.env.CAPTURAS||"/tmp","T-129_despues_junta.xlsx");await wb.xlsx.writeFile(ruta);
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"sup@bajacs.com");
+  await ir(pg,"#/licitaciones");await pg.waitForSelector("#btnCargaExcel");
+  await pg.click("#btnCargaExcel");await pg.setInputFiles("#cargaExcelFile",ruta);
+  await pg.waitForSelector(".carga-excel-actualiza",{timeout:30000});
+  const body=await pg.textContent("#cargaExcelBody");
+  check(/Lo que hizo el equipo no se toca/.test(body),"aviso de que no se toca");
+  check(/Fechas que se movieron \(1\)/.test(body)&&/14 de diciembre|14 dic/.test(body),"OSD movida: "+body.slice(0,400));
+  check(/E-099 · Póliza de responsabilidad civil/.test(body),"documento nuevo");
+  check(/ya no aparecen.*E-043 · Fianza de cumplimiento 10%/s.test(body),"E-043 en gris");
+  check(/E-042: “Firma del contrato” → “Firma del contrato en la oficina de la dependencia”/.test(body),"renombrado");
+  check(/EMPRESA DE PRUEBA SA DE CV · PRUEBA-001/.test(body),"contrato nuevo");
+  check(/1 paso nuevo/.test(body)&&/1 paso queda en gris/.test(body),"conteo de pasos: "+(body.match(/En los pasos:[^.]*\./)||[""])[0]);
+  check((await pg.textContent("#cargaExcelSave"))==="Guardar cambios","botón Guardar cambios");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6a-que-cambia.png"});
+  await pg.click("#cargaExcelSave");
+  await pg.waitForFunction(()=>view&&view.name==="licitacion",null,{timeout:30000});
+  let raiz=null,p43=null,p42=null,p99=null,pr=null;
+  for(let i=0;i<20;i++){await pg.waitForTimeout(400);
+    await sinReglas(async f=>{raiz=(await getDoc(doc(f,"licitaciones/"+LIC))).data();
+      p43=(await getDoc(doc(f,P("fallo-x-E-043")))).data();p42=(await getDoc(doc(f,P("fallo-x-E-042")))).data();
+      const s99=await getDoc(doc(f,P("fallo-x-E-099")));p99=s99.exists()?s99.data():null;
+      pr=(await getDoc(doc(f,"preciosLicitaciones/"+LIC))).data();});
+    if(p99)break;}
+  check(p99&&p99.title==="Póliza de responsabilidad civil"&&p99.done===false,"E-099 creado");
+  const esc=await pg.evaluate(()=>window.__bcsUltimaActualizacion);
+  check(esc&&esc.tipos.paso===3&&esc.escrituras<40,"solo lo que cambió: "+JSON.stringify(esc));
+  check(p43.yaNoAparece===true&&p43.done===true&&p43.owner==="Gael"&&p43.doneByEmail==="col@bajacs.com","E-043 en gris con su palomita: "+JSON.stringify({y:p43.yaNoAparece,d:p43.done,o:p43.owner}));
+  check(p42.title==="Firma del contrato en la oficina de la dependencia"&&p42.value==="Firmamos en la oficina","E-042: título del Excel, información del equipo");
+  check(raiz.excel.importacionId!==raizAntes.excel.importacionId,"importación nueva");
+  check(raiz.excel.historialFechas&&raiz.excel.historialFechas.OSD&&raiz.excel.historialFechas.OSD.length===1
+    &&raiz.excel.historialFechas.OSD[0].despues==="2026-12-14T12:00","historial de OSD: "+JSON.stringify(raiz.excel.historialFechas));
+  check(pr.partidas["12"].precioUnitario===1000.5&&pr.partidas["12"].origen==="portal"&&pr.tasaIvaOrigen==="portal","precio del portal intacto");
+  let imp=null,hist=null,fechas=null;await sinReglas(async f=>{
+    imp=(await getDoc(doc(f,"licitaciones/"+LIC+"/importaciones/"+raiz.excel.importacionId))).data();
+    hist=(await getDoc(doc(f,"licitaciones/"+LIC+"/historial/"+raiz.excel.importacionId))).data();
+    fechas=(await getDoc(doc(f,"licitaciones/"+LIC+"/datosExcel/fechas-01"))).data();});
+  check(imp&&imp.tipo==="actualización"&&imp.cambios.contratosNuevos===1&&imp.cargadoPor==="sup@bajacs.com","importación registrada");
+  check(hist&&/Se actualizó con el Excel de la IA/.test(hist.texto)&&/1 fecha cambió/.test(hist.texto),"historial: "+(hist&&hist.texto));
+  check(fechas.importacionId===raiz.excel.importacionId,"datos del Excel nuevos");
+  /* En la página: E-043 en gris. */
+  await esperarDetalle(pg);
+  await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),st=it.stages[5];
+    openStageIds[stageKey(it.id,st.id)]=true;const d=document.getElementById("lic-stage-"+st.id);if(d)d.open=true;render();});
+  await pg.waitForSelector('[data-lic-step="'+LIC+'-fallo-x-E-043"].lic-paso-ya-no',{timeout:15000});
+  check(/Ya no aparece en el último Excel/.test(await pg.textContent('[data-lic-step="'+LIC+'-fallo-x-E-043"]')),"chip en gris");
+  await pg.evaluate(()=>document.querySelector('[data-lic-step$="-fallo-x-E-043"]').scrollIntoView({block:"center"}));
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6a-gris.png"});
+  /* El mismo Excel otra vez: no trae cambios. */
+  await ir(pg,"#/licitaciones");await pg.waitForSelector("#btnCargaExcel");
+  await pg.click("#btnCargaExcel");await pg.setInputFiles("#cargaExcelFile",ruta);
+  await pg.waitForSelector(".carga-excel-actualiza",{timeout:30000});
+  check(/Este Excel no trae cambios/.test(await pg.textContent("#cargaExcelBody")),"sin cambios la segunda vez");
+  await pg.click("#cargaExcelCancel");
+  check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
+await t("Fase 6a: Colaborador no ve 'Actualizar con un Excel nuevo' y ve el paso en gris",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"col@bajacs.com");await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  check(!(await pg.$('[data-lic-action="excel-nuevo"]')),"sin opción de actualizar");
+  const gris=await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId);let x=null;
+    it.stages.forEach(s=>s.steps.forEach(p=>{if(/-fallo-x-E-043$/.test(p.id))x=p;}));return x&&x.yaNoAparece;});
+  check(gris===true,"E-043 marcado para el Colaborador");
+  check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);

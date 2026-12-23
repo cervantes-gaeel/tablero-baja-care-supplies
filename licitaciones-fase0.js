@@ -150,10 +150,12 @@ var MAX_BATCH_WRITES=450;
 function licitacionResumen(item){
   var etapas=0,pasos=0,completados=0,etapaActual="",fechasPendientes=[];
   (item&&item.stages||[]).forEach(function(stage){
-    etapas++;var total=(stage.steps||[]).length;
-    var done=(stage.steps||[]).filter(function(x){return x.done;}).length;
+    /* Fase 6a: lo que ya no aparece en el último Excel no cuenta. */
+    var vig=(stage.steps||[]).filter(function(x){return !x.yaNoAparece;});
+    etapas++;var total=vig.length;
+    var done=vig.filter(function(x){return x.done;}).length;
     pasos+=total;completados+=done;
-    (stage.steps||[]).forEach(function(x){if(!x.done&&x.dueDate)fechasPendientes.push(x.dueDate);});
+    vig.forEach(function(x){if(!x.done&&x.dueDate)fechasPendientes.push(x.dueDate);});
     if(!etapaActual&&(!total||done<total))etapaActual=stage.name||"";
   });
   return {etapas:etapas,pasos:pasos,completados:completados,fechasPendientes:fechasPendientes,
