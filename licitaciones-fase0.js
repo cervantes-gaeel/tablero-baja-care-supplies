@@ -316,8 +316,20 @@ function fusionarLista(b,l,r,fn){
 }
 /* camposRaiz: los de la raíz que una persona edita. */
 function fusionarLocal(base,local,remoto,camposRaiz){
-  if(!base||!local||!(base.stages||[]).length||!(local.stages||[]).length)return remoto;
+  if(!base||!local)return remoto;
   var o=clone(remoto);
+  if(!(base.stages||[]).length||!(local.stages||[]).length){
+    /* Todavía no bajaban las etapas: solo existe la ficha. Lo que la persona
+       cambió en ella justo al abrir se conserva; un campo que solo se rellenó
+       vacío no cuenta como cambio. Etapa actual, fotos y portada: siempre las
+       guardadas (sin el detalle no se sabe si están completas). */
+    (camposRaiz||[]).forEach(function(k){
+      if(["currentStageId","photos","cover","coverUrl","coverAdjunto"].indexOf(k)>=0)return;
+      var b=base[k]||"",l=local[k]||"";
+      if(JSON.stringify(b)===JSON.stringify(l)||local[k]===undefined)return;
+      o[k]=clone(local[k]);});
+    return o;
+  }
   (camposRaiz||[]).forEach(function(k){o[k]=fusionarValor(base[k],local[k],remoto[k],k);
     if(o[k]===undefined)delete o[k];});
   o.stages=fusionarLista(base.stages||[],local.stages||[],remoto.stages||[],function(bs,ls,rs){

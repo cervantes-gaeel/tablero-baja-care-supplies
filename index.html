@@ -4976,7 +4976,7 @@ var baseDetalle={};
 /* v63: al abrir, lo que ya se ve en pantalla es la base. Así un cambio hecho
    antes de que llegue la primera lectura no se pierde. */
 function baseAlAbrir(path,item){
-  if(item&&(item.stages||[]).length)baseDetalle[path]=cloneJSON(item);
+  if(item)baseDetalle[path]=cloneJSON(item);
   else delete baseDetalle[path];
 }
 function normalizarDetalle(tipo,x){

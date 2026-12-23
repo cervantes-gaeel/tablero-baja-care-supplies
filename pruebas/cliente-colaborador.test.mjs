@@ -1049,6 +1049,31 @@ for(const tipo of ["lic","proy"]){
     await ctx.close();
   });
 }
+for(const tipo of ["lic","proy"]){
+  await t("Ficha cambiada al abrir, antes de que bajen las etapas: no se pierde ("+(tipo==="lic"?"Licitaciones":"Proyectos")+")",async()=>{
+    const {id,B}=await escenarioBorrado(tipo),campo=tipo==="lic"?"institucion":"name",ajeno=tipo==="lic"?"objeto":"desc";
+    const foto=[{id:"f1",name:"Foto guardada",url:"https://example.com/f.jpg"}];
+    if(tipo==="proy")await sinReglas(f=>setDoc(doc(f,B),{photos:foto},{merge:true}));
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,"sup@bajacs.com");await pg.waitForTimeout(800);
+    await ir(pg,tipo==="lic"?"#/licitaciones":"#/proyectos");
+    await pg.waitForFunction(([tipo,id])=>((tipo==="lic"?state.licitaciones:state.projects)||[]).some(y=>y.id===id),[tipo,id],{timeout:15000});
+    await pg.waitForTimeout(600);
+    const sinEtapas=await pg.evaluate(async([tipo,id,campo])=>{
+      view=tipo==="lic"?{name:"licitacion",projectId:null,stepId:null,licitacionId:id}:{name:"project",projectId:id,stepId:null,licitacionId:null};render();
+      for(let i=0;i<40&&!(tipo==="lic"?licitacionesDetailRecords:portalDetailRecords);i++)await new Promise(r=>setTimeout(r,2));
+      const x=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id);const s=!(x.stages||[]).length;
+      x[campo]="Cambiado al abrir";persist();render();return s;},[tipo,id,campo]);
+    check(sinEtapas,"el ensayo necesita que aún no hayan bajado las etapas");
+    await sinReglas(f=>setDoc(doc(f,B),{[ajeno]:"Cambio ajeno"},{merge:true}));
+    let r;for(let i=0;i<20;i++){await pg.waitForTimeout(500);await sinReglas(async f=>{r=(await getDoc(doc(f,B))).data();});if(r[campo]==="Cambiado al abrir")break;}
+    await pg.waitForTimeout(1500);await sinReglas(async f=>{r=(await getDoc(doc(f,B))).data();});
+    check(r[campo]==="Cambiado al abrir","se perdió: "+r[campo]);check(r[ajeno]==="Cambio ajeno","se pisó lo ajeno: "+r[ajeno]);
+    check(r.currentStageId===id+"-e1"&&r.eliminado===false,"etapa actual intacta: "+r.currentStageId);
+    if(tipo==="proy")check((r.photos||[]).length===1,"fotos intactas: "+JSON.stringify(r.photos));
+    let n;await sinReglas(async f=>{n=(await getDocs(collection(f,B+"/pasos"))).docs.filter(d=>!d.data().eliminado).length;});check(n===3,"pasos intactos: "+n);
+    await ctx.close();
+  });
+}
 /* ---------- Fase 6b: resultado y consulta ---------- */
 async function abrirConsulta(email){
   const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,email);await pg.waitForTimeout(800);
