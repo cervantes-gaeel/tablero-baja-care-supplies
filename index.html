@@ -1309,6 +1309,28 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .lic-paso-ya-no .step-name{color:var(--muted);text-decoration:line-through;text-decoration-color:#b5bcc4}
 .lic-paso-ya-no .step-check{opacity:.6}
 .lic-ya-no-nota{margin:10px 0;padding:9px 12px;border-radius:6px;background:#eceff2;color:#3b4550;font-size:13.5px}
+/* Fase 6b: resultado y consulta. */
+.lic-consulta-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px}
+.lic-consulta-tabs button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:14.5px;padding:10px 12px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.lic-consulta-tabs button.activo{color:var(--navy);font-weight:650;border-color:var(--navy)}
+.lic-res-nuestro{padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#f7f9fc;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15.5px}
+.lic-res-nuestro.gano{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
+.lic-cierre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 16px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;font-size:14.5px}
+.lic-cierre span{flex:1 1 240px}
+.lic-res-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.lic-res-lista li{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:6px;padding:10px 12px;font-size:14.5px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.lic-res-lista li.gano{border-left-color:var(--green)}
+.lic-res-lista li.perdio{border-left-color:#d4a514}
+.lic-res-lista li.riesgo{border-left-color:#c0392b}
+.lic-res-lista small{color:var(--muted);font-size:13px}
+.lic-res-arriba{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.lic-res-monto{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.lic-chip-res{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:#f6f7f8;color:var(--muted)}
+.lic-chip-res.gano{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.lic-chip-res.perdio{color:#7a5b00;background:#fff7df;border-color:#ecdcae}
+.lic-chip-res.prioridad-alta{color:#8f1d14;background:#fdf0ee;border-color:#f0c9c3}
+.lic-res-desc{margin-top:3px}
+.lic-res-motivo{margin-top:5px;padding:7px 10px;border-radius:5px;background:#fbfcfd;border:1px solid var(--line);font-size:14px}
 </style>
 </head>
 <body>
@@ -1626,6 +1648,7 @@ window.__bcsBootTimer=setTimeout(function(){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/licitaciones-fase0.js"></script>
 <script src="/portal-fase0b.js"></script>
+<script src="/licitaciones-consulta.js"></script>
 <script src="/licitaciones-excel.js"></script>
 <script src="/licitaciones-fechas.js"></script>
 <script src="/licitaciones-apartados.js"></script>
@@ -2952,6 +2975,7 @@ function ensureStateShape(obj){
     item.juntaAt=validLicitacionDateTime(item.juntaAt);
     item.aperturaAt=validLicitacionDateTime(item.aperturaAt);
     item.estado=normalizeLicitacionEstado(item.estado);
+    if(item.terminada!==undefined)item.terminada=item.terminada===true;
     item.responsable=str(item.responsable,160).trim();
     item.enlace=item.enlace?validateProgramUrl(item.enlace):"";
     item.notas=str(item.notas,2000).trim();
@@ -3924,7 +3948,7 @@ function marcarBorradoExplicito(path){if(path)borradosExplicitos[path]=true;}
    de la sesión anterior (como al abrir la página de cero). */
 function reiniciarSincronizacionSesion(){
   if(typeof stopLicitacionesListeners==="function")stopLicitacionesListeners();
-  if(typeof licPreciosParar==="function"){licPreciosParar();licPreciosEdit={};licPartidasCache={};licCargaReporte={};}
+  if(typeof licPreciosParar==="function"){licPreciosParar();licPreciosEdit={};licPartidasCache={};licCargaReporte={};licConsultaCache={};}
   if(typeof licitacionesListenerManager!=="undefined")licitacionesListenerManager=null;
   if(typeof licitacionesKnownHashes!=="undefined"){
     registrosRemotos={};baseDetalle={};licitacionesKnownHashes={};licitacionesRootData={};licitacionesFuenteNueva=false;
@@ -4949,6 +4973,12 @@ var registrosRemotos={};
 /* v62: lo último que llegó de cada licitación/proyecto abierto, para
    distinguir lo que cambié yo de lo que cambió otra persona. */
 var baseDetalle={};
+/* v63: al abrir, lo que ya se ve en pantalla es la base. Así un cambio hecho
+   antes de que llegue la primera lectura no se pierde. */
+function baseAlAbrir(path,item){
+  if(item&&(item.stages||[]).length)baseDetalle[path]=cloneJSON(item);
+  else delete baseDetalle[path];
+}
 function normalizarDetalle(tipo,x){
   var tmp={projects:tipo==="proyectos"?[x]:[],licitaciones:tipo==="licitaciones"?[x]:[],activity:[],activitySeeded:true};
   ensureStateShape(tmp);return (tipo==="proyectos"?tmp.projects:tmp.licitaciones)[0]||x;
@@ -5174,7 +5204,7 @@ function applyLicDetailRecords(){
     return x.id===item.id||licDocIdForItem(x)===rec.docId;})[0];
   var baseLic=cloneJSON(item);
   item=LicitacionesFase0.fusionarLocal(baseDetalle["licitaciones/"+rec.docId],antesLocal,item,
-    ["institucion","numero","objeto","estado","responsable","juntaAt","aperturaAt","enlace","notas","currentStageId"]);
+    ["institucion","numero","objeto","estado","responsable","juntaAt","aperturaAt","enlace","notas","currentStageId","terminada"]);
   baseDetalle["licitaciones/"+rec.docId]=baseLic;
   item._docId=rec.docId;item.resumen=rec.root.resumen;
   var replaced=false;
@@ -5234,7 +5264,7 @@ function ensureLicitacionesListeners(){
     }
     var key="detail:"+docId;
     if(licitacionesListenerManager.current()===key)return;
-    delete baseDetalle["licitaciones/"+docId];
+    baseAlAbrir("licitaciones/"+docId,item);
     licitacionesDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     licFechasDoc={docId:docId,filas:null};licLineaSel="";
@@ -5342,7 +5372,7 @@ async function syncLicitacionesNueva(){
       }else if(licitacionesRootData[docId]){
         var root=cloneJSON(licitacionesRootData[docId]);
         ["institucion","numero","objeto","estado","responsable","juntaAt",
-         "aperturaAt","enlace","notas","currentStageId"].forEach(function(k){
+         "aperturaAt","enlace","notas","currentStageId","terminada"].forEach(function(k){
           if(item[k]!==undefined)root[k]=item[k];
         });
         docs.push({path:"licitaciones/"+docId,data:root,kind:"licitacion"});
@@ -5687,7 +5717,7 @@ function ensurePortalListeners(){
     var docId=portalDocIdForProject(project)||view.projectId;
     var key="proyecto:"+docId;
     if(portalListenerManager.current()===key)return;
-    delete baseDetalle["proyectos/"+docId];portalDetallePendiente=false;
+    baseAlAbrir("proyectos/"+docId,(state.projects||[]).filter(function(p){return portalDocIdForProject(p)===docId;})[0]);portalDetallePendiente=false;
     portalDetailRecords={docId:docId,root:null,etapas:[],pasos:[],
       comentarios:[],adjuntos:[],received:{}};
     function collectionSpec(kind){
@@ -7257,6 +7287,7 @@ function saveLicitacionDialog(){
     item.responsable=responsable;item.enlace=enlace;item.notas=notas;
     item.updatedAt=now;
     if(previousEstado!==estado){
+      item.terminada=false;
       var stageIndex=licitacionStageIndexForEstado(estado);
       if(item.stages[stageIndex])item.currentStageId=item.stages[stageIndex].id;
     }
@@ -7565,7 +7596,10 @@ async function cargaExcelLeerExistente(licId){
 function prepararActualizacionExcel(st){
   var LA=LicitacionesActualizar;
   var carga=armarCargaExcelActual(st.lectura,st);
-  var cambios=LA.queCambia(st.actual.datosViejos,st.lectura.datos);
+  /* Se compara lo que ve el equipo; los montos nuestros van aparte. */
+  function publico(d){d=LicitacionesConsulta.ocultarEnTextos(d);var p=LicitacionesConsulta.protegerMontos(d);
+    return Object.assign({},d,{resultados:p.resultados,contratos:p.contratos});}
+  var cambios=LA.queCambia(publico(st.actual.datosViejos),publico(st.lectura.datos));
   /* Lo que generó el Excel anterior, para saber qué cambió el Excel y qué
      cambió el equipo. */
   var anterior=null;
@@ -7581,6 +7615,9 @@ function prepararActualizacionExcel(st){
       return ((pv.partidas||{})[x]||{}).precioUnitario!==pf.partidas[x].precioUnitario;}).length;
     if(n)cambios.otros.push("Precios nuestros que trae el Excel: "+(n===1?"1 partida":n+" partidas"));
     if(st.actual.precios&&pv.tasaIva!==pf.tasaIva)cambios.otros.push("Tasa de IVA de la oferta");
+    if(JSON.stringify((pv.reservados||{}).resultados||{})!==JSON.stringify(pf.reservados.resultados||{})
+      ||JSON.stringify((pv.reservados||{}).contratos||{})!==JSON.stringify(pf.reservados.contratos||{})){
+      cambios.otros.push("Montos nuestros del fallo o del contrato");n++;}
     cambios.total+=n?1:0;cambios.hayCambios=cambios.hayCambios||cambios.otros.length>0;}
   return {carga:carga,cambios:cambios,fusion:fusion};
 }
@@ -8131,14 +8168,13 @@ function bindLicFechas(el,item){
 var licInicioTab="activas";
 var licCalGeneral={anio:0,mes:0,modo:"",filtro:""};
 var licIrPendiente=null;
-var LIC_TERMINADAS=["Descartada","Ganada","Perdida"];
 var licAgendaCalculada={};      /* docId -> resumen.agenda calculado en esta sesión */
 var licAgendaEscrita={};        /* docId -> texto del último resumen escrito */
 var licAgendaTimer={};
 var LIC_ZONAS=[["America/Tijuana","Baja California (Tijuana)"],["America/Hermosillo","Sonora (Hermosillo)"],
   ["America/Mazatlan","Baja California Sur, Sinaloa, Nayarit"],["America/Mexico_City","Centro (Ciudad de México)"],
   ["America/Chihuahua","Chihuahua"],["America/Cancun","Quintana Roo (Cancún)"]];
-function licTerminada(item){return LIC_TERMINADAS.indexOf(item&&item.estado)>=0;}
+function licTerminada(item){return LicitacionesConsulta.terminada(item);}
 function licZonaInicio(){return (licitacionesConfig&&licitacionesConfig.zonaPorDefecto)||"America/Tijuana";}
 function licHoyInicio(){
   var ahora=LicitacionesExcel.ahoraEnZona(licZonaInicio()),sim=licFechaSimulada();
@@ -8620,7 +8656,7 @@ function renderLicitaciones(el){
     +'</div>');
   var borradasHtml='';
   if(currentRole==="admin"&&licitacionesBorradas.length){
-    borradasHtml='<details class="lic-borradas"><summary>Licitaciones borradas ('+licitacionesBorradas.length+')</summary>'
+    borradasHtml='<details class="lic-borradas" data-stage-key="~licitaciones-borradas"'+(openStageIds["~licitaciones-borradas"]?" open":"")+'><summary>Licitaciones borradas ('+licitacionesBorradas.length+')</summary>'
       +'<p>Siguen guardadas. Al recuperarlas regresan a la lista con todo lo que tenían.</p><ul>'
       +licitacionesBorradas.map(function(b){
         return '<li><span><b>'+esc(b.numero||b.docId)+'</b> · '+esc(b.institucion||"")
@@ -8920,7 +8956,8 @@ function licPreciosRevisar(){
       usageRecord(1,0);
       licPreciosSub.doc=snap.exists?(snap.data()||{}):null;
       licPreciosSub.recibido=true;licPreciosSub.error="";
-      licPreciosRefrescar();
+      licPreciosRefrescar();licConsultaRefrescar();licMontosAvisoRefrescar();
+      var li=view.name==="licitacion"&&findLicitacion(view.licitacionId);if(li&&licPreciosSub.licId===li.id)licMontosRevisar(li);
     },function(err){
       if(licPreciosSub.licId!==id)return;
       console.error("[Fase5] precios",err&&err.code);
@@ -9290,6 +9327,299 @@ function bindLicPartidasSeccion(sec,item){
     });
   }
 }
+/* ---------- Fase 6b: resultado, contratos, cuidado, documentos, historial ----------
+   Lógica en licitaciones-consulta.js. Se lee de datosExcel al abrir la
+   sección (una vez por Excel cargado). Los montos los ven solo Supervisor
+   y Administrador; los nuestros viven en preciosLicitaciones. */
+var licConsultaCache={},licConsultaTab={},licConsultaVista={todas:false,buscar:"",soloCambian:false};
+var LIC_CONSULTA_TABS=[["resultado","Resultado"],["contratos","Contratos"],["cuidado","Puntos de cuidado"],["documentos","Documentos publicados"],["historial","Historial"]];
+function licConsultaCargar(item,forzar){
+  if(!licTienePartidas(item))return;
+  var c=licConsultaCache[item.id],clave=licPartidasKey(item);
+  if(c&&c.clave===clave&&!forzar&&c.estado!=="error")return;
+  licConsultaCache[item.id]={clave:clave,estado:"cargando"};
+  var id=item.id,base="licitaciones/"+licDocIdForItem(item),tok=sessionToken,imp=item.excel.importacionId;
+  Promise.all([db.collection(base+"/datosExcel").where("hoja","in",["resultados","contratos","riesgos","documentosFuente"]).get(),
+    db.collection(base+"/importaciones").get()]).then(function(r){
+    if(tok!==sessionToken)return;
+    usageRecord(Math.max(1,r[0].size)+Math.max(1,r[1].size),0);
+    licConsultaCache[id]={clave:clave,estado:"listo",
+      datos:LicitacionesActualizar.datosDeBloques(r[0].docs.map(function(d){return d.data()||{};}),imp),
+      importaciones:r[1].docs.map(function(d){return d.data()||{};})};
+    licConsultaRefrescar();
+  }).catch(function(e){
+    if(tok!==sessionToken)return;
+    console.error("[Fase6b] consulta",e&&e.code);
+    licConsultaCache[id]={clave:clave,estado:"error"};licConsultaRefrescar();
+  });
+}
+function licConsultaRefrescar(){
+  if(view.name!=="licitacion")return;
+  var sec=document.getElementById("licConsulta"),item=findLicitacion(view.licitacionId);
+  if(!sec||!item)return;
+  var a=document.activeElement,dentro=a&&sec.contains(a);
+  var sel=dentro&&(a.matches("[data-lic-consulta-buscar]")?"[data-lic-consulta-buscar]"
+    :a.hasAttribute("data-lic-consulta-tab")?'[data-lic-consulta-tab="'+a.getAttribute("data-lic-consulta-tab")+'"]':"summary");
+  var tmp=document.createElement("div");tmp.innerHTML=licConsultaHtml(item);
+  var n=tmp.firstElementChild;if(!n)return;
+  sec.parentNode.replaceChild(n,sec);bindLicConsultaSeccion(n,item);
+  if(sel){var f=n.querySelector(sel);if(f){f.focus({preventScroll:true});
+    if(f.setSelectionRange)try{f.setSelectionRange(f.value.length,f.value.length);}catch(e){}}}
+}
+function licConsultaDatos(item){
+  var LC=LicitacionesConsulta,d=licConsultaCache[item.id].datos,sup=licVePrecios();
+  var doc=sup&&licPreciosSub.licId===item.id?licPreciosSub.doc:null;
+  if(!sup){var p=LC.protegerMontos(d);return {resultados:p.resultados,contratos:p.contratos};}
+  return LC.conReservados(d,doc&&doc.reservados);
+}
+/* Textos del Excel: al Colaborador se le ocultan los montos escritos. */
+function licTexto(v){return esc(licVePrecios()?(v||""):LicitacionesConsulta.sinMontos(v));}
+function licMonto(v){return typeof v==="number"?LicitacionesPrecios.dinero(v):"";}
+function licResultadoClase(r){
+  if(LicitacionesConsulta.ganamos(r))return "gano";
+  return r.Participamos===true?"perdio":"";
+}
+function licResultadoHtml(item,x){
+  var LC=LicitacionesConsulta,r=LC.resumenResultado(x.resultados),sup=licVePrecios(),v=licConsultaVista;
+  if(!r.total)return '<p class="empty-note">Todavía no hay resultado del fallo. Cuando salga, pásale el acta a la IA y usa '
+    +'⚙ → “Actualizar con un Excel nuevo”.</p>';
+  var frase=!r.participamos?"No participamos en esta licitación."
+    :r.ganadas?"Ganamos "+r.ganadas+" de "+r.participamos+(r.participamos===1?" partida":" partidas")+" en que participamos."
+    :"No ganamos ninguna de las "+r.participamos+" partidas en que participamos.";
+  var h='<div class="lic-res-nuestro '+(r.ganadas?'gano':r.participamos?'perdio':'')+'"><b>'+esc(frase)+'</b>'
+    +(r.ganadas?'<span>'+(r.ganadas===1?'Partida ':'Partidas ')+esc(r.partidasGanadas.join(", "))+'</span>':'')+'</div>'
+    +'<p class="lic-nota">En total: '+r.adjudicadas+' adjudicadas · '+r.desiertas+' desiertas'
+    +(r.canceladas?' · '+r.canceladas+' canceladas':'')+'.</p>'+licCierreHtml(item,r);
+  var todas=v.todas||!r.participamos;
+  h+='<div class="lic-partidas-filtros" role="group" aria-label="Qué partidas mostrar">'
+    +(r.participamos?'<button type="button" class="lic-filtro'+(todas?'':' activo')+'" data-lic-consulta-filtro="mias" aria-pressed="'+!todas+'">Donde participamos ('+r.participamos+')</button>':'')
+    +'<button type="button" class="lic-filtro'+(todas?' activo':'')+'" data-lic-consulta-filtro="todas" aria-pressed="'+todas+'">Todas ('+r.total+')</button>'
+    +'<input type="search" class="lic-partidas-buscar" data-lic-consulta-buscar placeholder="Buscar partida, descripción o ganador" value="'+esc(v.buscar)+'" aria-label="Buscar en el resultado"></div>';
+  var q=v.buscar.trim().toLowerCase();
+  var lista=x.resultados.filter(function(f){
+    if(q)return [f.Partida,f.Descripcion,f.Licitante_ganador,LC.nombreResultado(f.Resultado)].join(" ").toLowerCase().indexOf(q)>=0;
+    return todas||f.Participamos===true;});
+  if(!lista.length)return h+'<p class="empty-note">Ninguna partida coincide con la búsqueda.</p>';
+  return h+'<ul class="lic-res-lista">'+lista.map(function(f){
+    var p=f.Participamos===true;
+    return '<li class="'+licResultadoClase(f)+'"><div class="lic-res-arriba"><b>Partida '+esc(f.Partida)+'</b>'
+      +'<span class="lic-chip-res '+esc(LC.nombreResultado(f.Resultado).toLowerCase())+'">'+esc(LC.nombreResultado(f.Resultado))+'</span>'
+      +(p?'<span class="lic-chip-res '+(LC.ganamos(f)?'gano':'perdio')+'">'+(LC.ganamos(f)?'✓ ':'')+esc(LC.nombreNuestro(f))+'</span>':'')+'</div>'
+      +'<div class="lic-res-desc">'+esc(f.Descripcion||"")+(f.Cantidad!=null?' <small>· '+esc(LicitacionesPrecios.cantidadTexto(f.Cantidad))+' piezas</small>':'')+'</div>'
+      +(f.Licitante_ganador?'<div class="lic-res-ganador">Ganó: <b>'+esc(f.Licitante_ganador)+'</b>'
+        +(sup&&typeof f.Precio_unitario==="number"?' · '+licMonto(f.Precio_unitario)+' c/u · '+licMonto(f.Importe_sin_IVA)+' sin IVA':'')+'</div>':'')
+      +(p&&f.Motivo?'<div class="lic-res-motivo"><b>Motivo:</b> '+licTexto(f.Motivo)+'</div>':'')+'</li>';}).join("")+'</ul>'
+    +(sup?'':'<p class="lic-nota">Los montos solo los ven Supervisor y Administrador.</p>');
+}
+/* Pasar a Ganada/Perdida y cerrar. Siempre decide la persona. */
+function licCierreHtml(item,r){
+  var LC=LicitacionesConsulta,sug=LC.estadoSugerido(r),puede=can("manageLicitaciones");
+  if(LC.terminada(item))return '<div class="lic-cierre"><span>Está en <b>Terminadas</b> como '+esc(item.estado)+'.</span>'
+    +(puede?'<button type="button" class="btn-soft" data-lic-cierre="regresar">Regresar a Activas</button>':'')+'</div>';
+  if(item.estado==="Ganada")return '<div class="lic-cierre"><span>Marcada como <b>Ganada</b>. Sigue en Activas hasta terminar contrato, fianzas, entrega y pago.</span>'
+    +(puede?'<button type="button" class="btn-soft" data-lic-cierre="cerrar">Todo terminado: pasar a Terminadas</button>':'')+'</div>';
+  if(!sug)return '';
+  if(!puede)return '<div class="lic-cierre"><span>Falta que el Supervisor o Administrador la marque como <b>'+esc(sug)+'</b>.</span></div>';
+  return '<div class="lic-cierre"><span>Según el fallo, corresponde marcarla como <b>'+esc(sug)+'</b>'
+    +(sug==="Ganada"?'. Seguirá en Activas por el contrato.':' y pasarla a Terminadas.')+'</span>'
+    +'<button type="button" class="btn-main" data-lic-cierre="'+esc(sug)+'">Marcar como '+esc(sug)+'</button></div>';
+}
+async function licCerrar(licId,accion){
+  if(!can("manageLicitaciones")){denyAction();return;}
+  var item=findLicitacion(licId);if(!item)return;
+  var pend=0;(item.stages||[]).forEach(function(s){licPasosVigentes(s).forEach(function(p){if(!p.done)pend++;});});
+  var quedan=pend?" Quedan "+pend+(pend===1?" paso pendiente":" pasos pendientes")+"; se conservan, pero dejan de salir en Inicio.":"";
+  var estado=accion==="regresar"?(item.estado==="Ganada"?"Ganada":"Presentada"):accion==="cerrar"?"Ganada":accion;
+  var titulo=accion==="regresar"?"Regresar a Activas":accion==="Ganada"?"Marcar como Ganada":accion==="cerrar"?"Pasar a Terminadas":"Marcar como "+accion;
+  var texto=accion==="regresar"?"La "+licitacionLabel(item)+" vuelve a Activas como "+estado+"."
+    :accion==="Ganada"?"La "+licitacionLabel(item)+" queda como Ganada y sigue en Activas para dar seguimiento al contrato."
+    :"La "+licitacionLabel(item)+" pasa a Terminadas"+(accion==="cerrar"?"":" como "+accion)+"."+quedan+" No se borra nada y se puede regresar.";
+  if(!await appConfirm(texto,titulo,titulo))return;
+  item=findLicitacion(licId);if(!item||!can("manageLicitaciones"))return;
+  var antes=item.estado;
+  item.estado=estado;item.terminada=accion==="cerrar";item.updatedAt=new Date().toISOString();
+  licitacionActivity("editar",titulo+": "+licitacionLabel(item),item);
+  persist(licitacionPersistLog(item,"Estado",antes,estado+(item.terminada?" · terminada":""),"modificar"));
+  render();toast("✓ "+(accion==="regresar"?"De regreso en Activas.":accion==="Ganada"?"Marcada como Ganada. ¡Felicidades!":"Ya está en Terminadas."));
+}
+function licContratosHtml(item,x){
+  var LC=LicitacionesConsulta,l=LC.ordenContratos(x.contratos),t=LC.resumenContratos(x.contratos),sup=licVePrecios();
+  if(!l.length)return '<p class="empty-note">Todavía no hay contratos en el Excel. Aparecen cuando la IA lee el acta de fallo o los contratos publicados.</p>';
+  function fecha(v){return v?LicitacionesFechas.fmtDia(String(v).slice(0,10),true):"";}
+  return '<p class="lic-nota"><b>'+t.total+(t.total===1?' contrato':' contratos')+'</b>'
+      +(sup?' por '+licMonto(t.suma)+' sin IVA':'')+(t.nuestros?' · <b>'+t.nuestros+(t.nuestros===1?' es nuestro':' son nuestros')+'</b>':' · ninguno es nuestro')+'.</p>'
+    +'<ul class="lic-res-lista">'+l.map(function(c){
+      return '<li class="'+(c.Es_nuestro===true?'gano':'')+'"><div class="lic-res-arriba"><b>'+esc(c.Licitante||"Sin nombre")+'</b>'
+        +(c.Es_nuestro===true?'<span class="lic-chip-res gano">✓ Nuestro</span>':'')
+        +(sup&&typeof c.Importe_sin_IVA==="number"?'<span class="lic-res-monto">'+licMonto(c.Importe_sin_IVA)+'</span>':'')+'</div>'
+        +'<div class="lic-res-desc">'+esc([c.Numero_contrato,c.Partidas_ganadas].filter(Boolean).join(" · "))+'</div>'
+        +(c.Fecha_inicio||c.Fecha_fin?'<small>'+esc([c.Fecha_inicio?"Del "+fecha(c.Fecha_inicio):"",c.Fecha_fin?"al "+fecha(c.Fecha_fin):""].filter(Boolean).join(" "))+'</small>':'')+'</li>';}).join("")+'</ul>'
+    +(sup?'':'<p class="lic-nota">Los montos solo los ven Supervisor y Administrador.</p>');
+}
+function licCuidadoHtml(item){
+  var g=LicitacionesConsulta.gruposCuidado(licConsultaCache[item.id].datos.riesgos),pasos={};
+  (item.stages||[]).forEach(function(s){(s.steps||[]).forEach(function(p){if(p.origenHoja==="Riesgos_Dudas")pasos[p.origenRef]={p:p,s:s};});});
+  if(!g.length)return '<p class="empty-note">El Excel no trae puntos de cuidado.</p>';
+  return g.map(function(x){return '<h4 class="lic-grupo-titulo">'+esc(x.nombre)+' ('+x.puntos.length+')</h4><ul class="lic-res-lista">'
+    +x.puntos.map(function(r){var q=pasos[r.ID],pr=String(r.Prioridad||"").toLowerCase();
+      return '<li class="'+(x.tipo==="DESECHAMIENTO"?'riesgo':'')+'"><div class="lic-res-arriba"><b>'+esc(r.ID||"")+'</b>'
+        +(pr?'<span class="lic-chip-res prioridad-'+esc(pr)+'">Prioridad '+esc(pr)+'</span>':'')
+        +(q?(q.p.done?'<span class="lic-chip-res gano">✓ Revisado</span>'
+          :'<button type="button" class="btn-link" data-lic-consulta-paso="'+esc(q.p.id)+'" data-etapa="'+esc(q.s.id)+'">Ir al paso ›</button>'):'')+'</div>'
+        +'<div class="lic-res-desc">'+licTexto(r.Descripcion)+'</div>'
+        +(r.Pregunta_para_junta?'<div class="lic-res-motivo"><b>Pregunta para la junta:</b> '+licTexto(r.Pregunta_para_junta)+'</div>':'')
+        +(r.Referencia_bases?'<small>En las bases: '+esc(r.Referencia_bases)+'</small>':'')+'</li>';}).join("")+'</ul>';}).join("");
+}
+function licDocumentosHtml(item){
+  var LC=LicitacionesConsulta,todos=licConsultaCache[item.id].datos.documentosFuente||[],solo=licConsultaVista.soloCambian;
+  if(!todos.length)return '<p class="empty-note">El Excel no trae la lista de documentos publicados.</p>';
+  var n=todos.filter(LC.cambiaAlgo).length;
+  return '<div class="lic-partidas-filtros" role="group" aria-label="Qué documentos mostrar">'
+    +'<button type="button" class="lic-filtro'+(solo?'':' activo')+'" data-lic-consulta-docs="todos" aria-pressed="'+!solo+'">Todos ('+todos.length+')</button>'
+    +'<button type="button" class="lic-filtro'+(solo?' activo':'')+'" data-lic-consulta-docs="cambian" aria-pressed="'+solo+'">Solo los que cambian algo ('+n+')</button></div>'
+    +LC.gruposDocumentos(solo?todos.filter(LC.cambiaAlgo):todos).map(function(g){
+      return '<h4 class="lic-grupo-titulo">'+esc(g.nombre)+' ('+g.docs.length+')</h4><ul class="lic-res-lista">'+g.docs.map(function(d){
+        return '<li><div class="lic-res-desc"><b>'+licTexto(d.Descripcion||d.Tipo_documento||d.Archivos||"Documento")+'</b></div>'
+          +(d.Que_cambia?'<div class="lic-res-motivo"><b>Qué cambia:</b> '+licTexto(d.Que_cambia)+'</div>':'')
+          +'<small>'+esc([d.Tipo_documento,d.Archivos,d.Leido_por_IA===false?"La IA no lo leyó":""].filter(Boolean).join(" · "))+'</small></li>';}).join("")+'</ul>';}).join("")
+    +'<p class="lic-nota">Es la lista de lo que publicó la dependencia. Los archivos se bajan de Compras MX'
+    +(item.enlace?': <a href="'+esc(item.enlace)+'" target="_blank" rel="noopener noreferrer">abrir la licitación ↗</a>':'')+'.</p>';
+}
+function licHistorialHtml(item){
+  var LX=LicitacionesExcel,l=LicitacionesConsulta.historial(licConsultaCache[item.id].importaciones,item.excel.historialFechas);
+  if(!l.length)return '<p class="empty-note">Todavía no hay movimientos.</p>';
+  return '<ul class="lic-res-lista lic-historial">'+l.map(function(x){
+    var cuando=x.en?fmtLicitacionDateTime(licFechaLocal(x.en)):"";
+    if(x.tipo==="fecha")return '<li><div class="lic-res-desc"><b>Se movió una fecha:</b> '+esc((LX.NOMBRES_EVENTO&&LX.NOMBRES_EVENTO[x.evento])||x.evento)+'</div>'
+      +'<div>'+esc(cargaExcelFechaTxt(x.antes))+' → <b>'+esc(cargaExcelFechaTxt(x.despues))+'</b></div><small>'+esc(cuando)+'</small></li>';
+    return '<li><div class="lic-res-desc"><b>'+esc(x.titulo)+'</b>'+(x.detalle?': '+esc(x.detalle):'')+'</div>'
+      +'<small>'+esc([cuando,personShortName("",x.quien)||x.quien,x.archivo].filter(Boolean).join(" · "))+'</small></li>';}).join("")+'</ul>'
+    +'<p class="lic-nota">Las palomitas, comentarios y demás cambios del equipo están en <button type="button" class="btn-link" data-lic-consulta-actividad>Actividad</button>.</p>';
+}
+/* Hora de la computadora de quien mira, en el formato que usa el portal. */
+function licFechaLocal(iso){
+  var d=new Date(iso);if(isNaN(d.getTime()))return "";
+  function p(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+function licConsultaTabActual(item){
+  var r=item.excel.resumen||{};
+  return licConsultaTab[item.id]||((r.resultados||r.contratos)?"resultado":"cuidado");
+}
+function licConsultaHtml(item){
+  if(!licTienePartidas(item))return "";
+  var key=stageKey(item.id,"~consulta"),open=openStageIds[key]===true,r=item.excel.resumen||{},tab=licConsultaTabActual(item);
+  var c=licConsultaCache[item.id],vale=c&&c.clave===licPartidasKey(item);
+  if(open&&!vale)setTimeout(function(){licConsultaCargar(item);},0);
+  var h='<details class="lic-partidas lic-consulta" id="licConsulta" data-stage-key="'+esc(key)+'"'+(open?' open':'')+'><summary><div><h3>Resultado y consulta</h3>'
+    +'<span class="lic-partidas-meta">'+esc([(r.resultados||r.contratos)?"Ya hay resultado del fallo":"Sin fallo todavía",
+      r.contratos?r.contratos+(r.contratos===1?" contrato":" contratos"):"",(r.puntosCuidado||0)+" puntos de cuidado"].filter(Boolean).join(" · "))+'</span></div>'
+    +'<span class="chevron" aria-hidden="true">⌄</span></summary><div class="lic-partidas-cuerpo">'
+    +'<div class="lic-consulta-tabs" role="tablist">'+LIC_CONSULTA_TABS.map(function(t){
+      return '<button type="button" role="tab" data-lic-consulta-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'" class="'+(t[0]===tab?'activo':'')+'">'+t[1]+'</button>';}).join("")+'</div>';
+  if(!vale||c.estado==="cargando")return h+'<p class="empty-note">Cargando…</p></div></details>';
+  if(c.estado==="error")return h+'<p class="lic-partidas-error">No se pudo leer. Revisa tu internet. <button type="button" class="btn-soft" data-lic-consulta-reintentar>Reintentar</button></p></div></details>';
+  var x=licConsultaDatos(item);
+  h+='<div role="tabpanel">'+(tab==="resultado"?licResultadoHtml(item,x):tab==="contratos"?licContratosHtml(item,x)
+    :tab==="cuidado"?licCuidadoHtml(item):tab==="documentos"?licDocumentosHtml(item):licHistorialHtml(item))+'</div>';
+  return h+'</div></details>';
+}
+/* Aviso en la etapa 6 cuando ya hay fallo. */
+/* Cargas anteriores a v63 pudieron guardar un precio nuestro dentro de una
+   nota del Excel, y esa nota la lee todo el equipo. Solo Supervisor y
+   Administrador ven el aviso; se limpia con un botón, nunca solo. */
+function licMontosPasos(item){
+  if(!can("manageLicitaciones")||!licVePrecios()||licPreciosSub.licId!==item.id||!licPreciosSub.doc)return [];
+  return LicitacionesConsulta.pasosConMontos(item,LicitacionesConsulta.ocultador({},licPreciosSub.doc));
+}
+/* Las hojas guardadas se revisan una vez por sesión, y solo en cargas
+   anteriores a v63 (las nuevas ya se guardan limpias y traen "reservados"). */
+var licMontosRevision={};
+function licMontosRevisar(item){
+  var id=item.id,doc=licPreciosSub.licId===id?licPreciosSub.doc:null;
+  if(!can("manageLicitaciones")||!licVePrecios()||!doc||doc.reservados||!licTienePartidas(item))return;
+  var clave=licPartidasKey(item);if(licMontosRevision[id]&&licMontosRevision[id].clave===clave)return;
+  var tok=sessionToken,mio=licMontosRevision[id]={clave:clave,n:0};
+  db.collection("licitaciones/"+licDocIdForItem(item)+"/datosExcel").where("hoja","in",
+    ["riesgos","documentosFuente","entregables","apartados","puntos","fechas","licitacion","partidas"]).get().then(function(qs){
+    if(tok!==sessionToken||licMontosRevision[id]!==mio)return;
+    usageRecord(Math.max(1,qs.size),0);
+    mio.n=LicitacionesConsulta.bloquesConMontos(qs.docs.map(function(d){return Object.assign({},d.data(),{id:d.id});}),doc).filas;
+    if(mio.n)licMontosAvisoRefrescar();
+  }).catch(function(e){delete licMontosRevision[id];console.warn("[Fase6b] revisar montos",e&&e.code);});
+}
+function licMontosCuantos(item){
+  var r=licMontosRevision[item.id],doc=licPreciosSub.licId===item.id?licPreciosSub.doc:null;
+  var pasos=licMontosPasos(item).length;
+  if(!can("manageLicitaciones")||!licVePrecios()||!doc)return 0;
+  return Math.max(pasos,!doc.reservados&&r&&r.clave===licPartidasKey(item)?r.n:0);
+}
+function licMontosAvisoHtml(item){
+  var n=licMontosCuantos(item);
+  return n?'<div class="lic-precios-aviso"><div><b>Un precio nuestro quedó guardado donde lo puede leer el Colaborador</b><span>Está escrito dentro de '
+    +(n===1?'una nota':n+' notas')+' del Excel.</span></div><button type="button" class="btn-soft" data-lic-ocultar-montos>Ocultarlo</button></div>':"";
+}
+function licMontosAvisoRefrescar(){
+  var d=document.getElementById("licMontosAviso"),item=view.name==="licitacion"&&findLicitacion(view.licitacionId);
+  if(d&&item){d.innerHTML=licMontosAvisoHtml(item);licMontosAvisoBind();}
+}
+function licMontosAvisoBind(){
+  var b=document.querySelector("[data-lic-ocultar-montos]");
+  if(b)b.addEventListener("click",function(){licOcultarMontos(view.licitacionId,b);});
+}
+async function licOcultarMontos(licId,boton){
+  var item=findLicitacion(licId);if(!item||!licMontosCuantos(item))return;
+  if(!await appConfirm("El precio se cambia por “(monto reservado)” en esas notas. No se borra: sigue en Partidas y precios y en el Excel original.","Ocultar precio","Ocultar"))return;
+  if(boton)boton.disabled=true;
+  try{
+    var base="licitaciones/"+licDocIdForItem(item),precios=licPreciosSub.doc;
+    var qs=await db.collection(base+"/datosExcel").get();usageRecord(Math.max(1,qs.size),0);
+    var r=LicitacionesConsulta.bloquesConMontos(qs.docs.map(function(d){return Object.assign({},d.data(),{id:d.id});}),precios);
+    {
+      var lote=db.batch(),ahora=new Date().toISOString(),actor=String(currentUser&&currentUser.email||"").toLowerCase();
+      r.bloques.forEach(function(b){lote.update(db.doc(base+"/datosExcel/"+b.id),{filas:b.filas,actualizadoEn:ahora,actualizadoPor:actor});});
+      if(!precios.reservados)lote.update(db.doc("preciosLicitaciones/"+licId),{reservados:{resultados:{},contratos:{},motivos:{}},actualizadoEn:ahora,actualizadoPor:actor});
+      await lote.commit();usageRecord(0,r.bloques.length+1);delete licMontosRevision[licId];
+    }
+    item=findLicitacion(licId);if(!item)return;
+    LicitacionesConsulta.pasosConMontos(item,r.limpia).forEach(function(p){p.title=r.limpia(p.title);p.field=r.limpia(p.field);});
+    item.updatedAt=new Date().toISOString();
+    licitacionActivity("editar","Se ocultó un monto reservado: "+licitacionLabel(item),item);
+    persist(licitacionPersistLog(item,"Monto reservado","","oculto","modificar"));
+    delete licConsultaCache[licId];render();toast("✓ Listo. El Colaborador ya no lo ve.");
+  }catch(e){console.error("[Fase6b] ocultar montos",e&&e.code);if(boton)boton.disabled=false;
+    toast("No se pudo ocultar. Revisa tu internet e inténtalo otra vez.");}
+}
+function licResultadoAvisoHtml(item){
+  var r=item.excel&&item.excel.resumen||{};
+  if(!(r.resultados||r.contratos))return "";
+  return '<div class="lic-precios-aviso"><div><b>Ya hay resultado del fallo</b><span>'
+    +(licTerminada(item)?'Está en Terminadas como '+esc(item.estado)+'.':item.estado==="Ganada"?'Marcada como Ganada.':'Revisa cómo nos fue y marca el resultado.')
+    +'</span></div><button type="button" class="btn-soft" data-lic-ir-consulta>Ver resultado ›</button></div>';
+}
+function bindLicConsulta(el,item){
+  el.querySelectorAll("[data-lic-ir-consulta]").forEach(function(b){b.addEventListener("click",function(e){
+    e.preventDefault();e.stopPropagation();
+    openStageIds[stageKey(item.id,"~consulta")]=true;licConsultaTab[item.id]="resultado";
+    var d=document.getElementById("licConsulta");if(d)d.open=true;
+    licConsultaCargar(item);licConsultaRefrescar();
+    d=document.getElementById("licConsulta");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});});});
+  var s=el.querySelector("#licConsulta");if(s)bindLicConsultaSeccion(s,item);
+}
+function bindLicConsultaSeccion(sec,item){
+  function on(sel,fn){sec.querySelectorAll(sel).forEach(function(b){b.addEventListener("click",function(){fn(b);});});}
+  sec.addEventListener("toggle",function(){openStageIds[stageKey(item.id,"~consulta")]=sec.open;
+    if(sec.open)licConsultaCargar(findLicitacion(item.id)||item);});
+  on("[data-lic-consulta-tab]",function(b){licConsultaTab[item.id]=b.getAttribute("data-lic-consulta-tab");licConsultaRefrescar();});
+  on("[data-lic-consulta-filtro]",function(b){licConsultaVista.todas=b.getAttribute("data-lic-consulta-filtro")==="todas";licConsultaVista.buscar="";licConsultaRefrescar();});
+  on("[data-lic-consulta-docs]",function(b){licConsultaVista.soloCambian=b.getAttribute("data-lic-consulta-docs")==="cambian";licConsultaRefrescar();});
+  on("[data-lic-consulta-reintentar]",function(){licConsultaCargar(findLicitacion(item.id)||item,true);licConsultaRefrescar();});
+  on("[data-lic-cierre]",function(b){licCerrar(item.id,b.getAttribute("data-lic-cierre"));});
+  on("[data-lic-consulta-paso]",function(b){licIrALicitacion(item.id,b.getAttribute("data-etapa"),b.getAttribute("data-lic-consulta-paso"));});
+  on("[data-lic-consulta-actividad]",function(){flushDeferredBeforeNavigation();view={name:"activity",projectId:null,stepId:null};render();});
+  var q=sec.querySelector("[data-lic-consulta-buscar]");
+  if(q)q.addEventListener("input",function(){licConsultaVista.buscar=q.value;licConsultaRefrescar();});
+}
 /* ---------- Fase 4: apartados de Compras MX en la etapa 4 ----------
    Lógica en licitaciones-apartados.js (probada en pruebas/). La etapa 4
    se ordena como la proposición en Compras MX: grupos plegables
@@ -9581,6 +9911,7 @@ function renderLicitacionDetail(el,item){
       {label:"Licitaciones",view:"licitaciones"},{label:licitacionLabel(item)}])
     +'<div class="back-row"><button type="button" class="btn-back" id="btnBackLicitaciones">← Licitaciones</button></div>'
     +licFalloHtml()
+    +'<div id="licMontosAviso">'+licMontosAvisoHtml(item)+'</div>'
     +'<section class="project-head licitacion-head"><div class="project-head-top">'
     +'<div class="licitacion-head-mark" aria-hidden="true">LI</div>'
     +'<div class="project-head-text"><h2>'+esc(item.institucion||"Institución sin registrar")+'</h2>'
@@ -9588,6 +9919,8 @@ function renderLicitacionDetail(el,item){
       ||"Sin número ni objeto registrado.")+'</p></div>'
     +gearMenu("Opciones de la licitación",
         (canManage?'<button type="button" data-lic-action="edit">Editar licitación</button>':"")
+        +(canManage&&item.estado==="Ganada"&&!item.terminada?'<button type="button" data-lic-action="cerrar">Pasar a Terminadas</button>':"")
+        +(canManage&&licTerminada(item)?'<button type="button" data-lic-action="regresar">Regresar a Activas</button>':"")
         +(item.enlace?'<button type="button" data-lic-action="open-link">Abrir enlace ↗</button>':"")
         +(canManage&&item.excel&&item.excel.importacionId?'<button type="button" data-lic-action="excel-nuevo">Actualizar con un Excel nuevo</button>':"")
         +(canManage&&item.excel&&item.excel.importacionId?'<button type="button" data-lic-action="excel-original">Descargar el Excel original</button>':"")
@@ -9665,6 +9998,7 @@ function renderLicitacionDetail(el,item){
       +'<span class="chevron">⌄</span></div>'
       +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
       +'<div class="stage-body">';
+    if(si===5&&licTienePartidas(item))html+=licResultadoAvisoHtml(item);
     if(licEsEtapaPropuesta(stage)&&licTienePartidas(item))html+=licPreciosAvisoHtml(item);
     var LA=LicitacionesApartados;
     if(LA.etapaAgrupada(stage))html+=licEtapaAgrupadaHtml(item,stage);
@@ -9682,7 +10016,7 @@ function renderLicitacionDetail(el,item){
   });
   if(can("addStage"))
     html+='<button type="button" class="btn-soft" id="btnAddLicStage">+ Agregar etapa</button>';
-  html+=licPartidasSeccionHtml(item);
+  html+=licPartidasSeccionHtml(item)+licConsultaHtml(item);
   el.innerHTML=html;
   bindLicitacionDetail(el,item);
 }
@@ -9690,6 +10024,7 @@ function bindLicitacionDetail(el,item){
   var licId=item.id;
   bindLicFechas(el,item);
   bindLicPartidas(el,item);
+  bindLicConsulta(el,item);licMontosAvisoBind();
   el.querySelectorAll("[data-lic-lista-subir]").forEach(function(b){
     b.addEventListener("click",function(e){
       e.preventDefault();e.stopPropagation();
@@ -9743,6 +10078,7 @@ function bindLicitacionDetail(el,item){
       if(action==="edit")openLicitacionDialog(licId);
       else if(action==="delete")deleteLicitacion(licId);
       else if(action==="add-stage")addStage();
+      else if(action==="cerrar"||action==="regresar")licCerrar(licId,action);
       else if(action==="excel-original")descargarExcelOriginal(licId);
       else if(action==="excel-nuevo")openCargaExcel(licId);
       else if(action==="open-link"){
@@ -10473,7 +10809,7 @@ function renderHome(el){
   if(!activeProjects.length)html+='<div class="project-row" style="cursor:default"><span class="project-main"><span class="project-text"><h3>Sin proyectos activos</h3><p>Crea un proyecto nuevo o restaura uno archivado.</p></span></span><span></span><span></span><span></span></div>';
   html+='</div>';
   if(currentRole==="admin"&&proyectosBorrados.length){
-    html+='<details class="lic-borradas proyectos-borrados"><summary>Proyectos borrados ('+proyectosBorrados.length+')</summary>'
+    html+='<details class="lic-borradas proyectos-borrados" data-stage-key="~proyectos-borrados"'+(openStageIds["~proyectos-borrados"]?" open":"")+'><summary>Proyectos borrados ('+proyectosBorrados.length+')</summary>'
       +'<p>Siguen guardados. Al recuperarlos regresan a la lista con sus etapas, pasos y fotos.</p><ul>'
       +proyectosBorrados.map(function(b){
         return '<li><span><b>'+esc(b.name)+'</b>'
@@ -10482,7 +10818,7 @@ function renderHome(el){
       }).join("")+'</ul></details>';
   }
   {
-    html+='<details class="archived-section"><summary>Proyectos archivados ('+archivedProjects.length+')</summary>';
+    html+='<details class="archived-section" data-stage-key="~proyectos-archivados"'+(openStageIds["~proyectos-archivados"]?" open":"")+'><summary>Proyectos archivados ('+archivedProjects.length+')</summary>';
     if(!archivedProjects.length)
       html+='<p class="empty-note" style="padding:8px 2px">No hay proyectos archivados. Al archivar un proyecto desde sus Opciones, aparecerá aquí y podrás restaurarlo.</p>';
     archivedProjects.forEach(function(p){

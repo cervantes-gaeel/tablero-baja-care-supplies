@@ -3,7 +3,7 @@
   "private": true,
   "description": "Pruebas en Node de los módulos del portal (no se despliega).",
   "scripts": {
-    "test": "node prueba-carga-excel.js && node prueba-fechas.js && node prueba-apartados.js && node prueba-precios.js && node prueba-actualizar.js",
+    "test": "node prueba-carga-excel.js && node prueba-fechas.js && node prueba-apartados.js && node prueba-precios.js && node prueba-actualizar.js && node prueba-consulta.js",
     "test:reglas": "firebase emulators:exec --only firestore --project demo-fase1 \"node reglas-fase1.test.mjs\"",
     "test:cliente": "firebase emulators:exec --only firestore,auth --project demo-fase1 \"node cliente-colaborador.test.mjs\""
   },
