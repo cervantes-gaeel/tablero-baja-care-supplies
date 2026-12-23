@@ -552,11 +552,16 @@ service cloud.firestore {
       match /pasos/{pasoId} {
         allow get, list: if registered();
         allow create: if isSupervisor();
+        // Fase 4: Colaborador también palomea documentos de un apartado
+        // de Compras MX (docsListos, un mapa por documento).
         allow update: if isSupervisor()
           || (registered() && request.resource.data.diff(resource.data)
                 .affectedKeys().hasOnly([
                   'value','owner','dueDate','done','doneBy','doneByEmail',
-                  'doneAt','table','updatedAt','eliminado']));
+                  'doneAt','table','updatedAt','eliminado','docsListos'])
+              && (!('docsListos' in request.resource.data)
+                  || (request.resource.data.docsListos is map
+                      && request.resource.data.docsListos.size() <= 200)));
         allow delete: if isAdmin();
       }
       match /comentarios/{comentarioId} {

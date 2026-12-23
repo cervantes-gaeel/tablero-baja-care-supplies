@@ -29,7 +29,8 @@ const ROLES={"cervantes.gaeel@gmail.com":{role:"admin",name:"Gael"},
   "sup@bajacs.com":{role:"supervisor",name:"Sup"},"col@bajacs.com":{role:"colaborador",name:"Colaboradora"}};
 
 let ok=0,bad=0;
-async function t(n,f){try{await f();ok++;console.log("  ✓ "+n);}
+/* SOLO="Fase 4" corre solo las pruebas cuyo nombre lo contiene. */
+async function t(n,f){if(process.env.SOLO&&n.indexOf(process.env.SOLO)<0)return;try{await f();ok++;console.log("  ✓ "+n);}
   catch(e){bad++;console.log("  ✗ "+n+"\n    "+(e&&e.message||e)+"\n    "+String(e&&e.stack||"").split("\n").filter(l=>/cliente-colaborador/.test(l)).slice(0,3).join(" <- "));}}
 function check(c,m){if(!c)throw new Error(m);}
 
@@ -465,6 +466,123 @@ await t("Fase 3: Configuración del Administrador (día inhábil recorre vencimi
   check(f==="2026-11-03","con el 5 inhábil, TE-03 vence el 3 de nov: "+f);
   await sinReglas(async fs=>{const {updateDoc}=await import("firebase/firestore");
     await updateDoc(doc(fs,"configuracion/licitaciones"),{diasInhabiles:[]});});
+  await ctx.close();
+});
+/* Corrección encontrada en Fase 4: el segundo guardado de la misma
+   sesión en una licitación abierta se caía (intentaba marcar el
+   historial, que es inmutable, y las reglas negaban todo el lote). */
+await t("Dos cambios seguidos en la misma licitación: se guardan los dos (Colaborador)",async()=>{
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/licitacion/"+LIC);
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  const ids=[];
+  for(let k=0;k<2;k++){
+    const id=await pg.evaluate(()=>{const b=document.querySelector("[data-lic-step-complete]");
+      const li=b&&b.closest("[data-lic-step]");b.click();return li&&li.getAttribute("data-lic-step");});
+    check(id,"no hay paso para marcar");ids.push(id);
+    let hecho=false;
+    for(let i=0;i<20&&!hecho;i++){await pg.waitForTimeout(500);
+      await sinReglas(async f=>{const s=await getDoc(doc(f,"licitaciones/"+LIC+"/pasos/"+id));hecho=s.exists()&&s.data().done===true;});}
+    check(hecho,"el cambio "+(k+1)+" ("+id+") no se guardó; errores: "+pg.__errores.slice(-3).join(" | "));
+  }
+  check(ids[0]!==ids[1],"marcó el mismo paso dos veces");
+  check(!pg.__errores.some(e=>/no sincronizó|permission-denied|PAGEERROR/i.test(e)),pg.__errores.join(" | "));
+  await ctx.close();
+});
+/* ---------- Fase 4: apartados de Compras MX en la etapa 4 ---------- */
+await t("Fase 4: Colaborador ve la etapa 4 como Compras MX, palomea un documento compartido y agrega la liga",async()=>{
+  const ctx=await abrirConFecha("2026-11-05");const pg=await abrir(ctx,"#/licitaciones");
+  await entrar(pg,"col@bajacs.com");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  const st4=await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),st=it.stages[3];
+    /* render() vuelve a leer qué etapas están abiertas en pantalla. */
+    openStageIds[stageKey(it.id,st.id)]=true;const d=document.getElementById("lic-stage-"+st.id);if(d)d.open=true;
+    render();return st.id;});
+  try{await pg.waitForSelector("details.lic-grupo-cmx",{timeout:10000});}
+  catch(e){throw new Error("sin grupos: "+JSON.stringify(await pg.evaluate(()=>{const it=findLicitacion(view.licitacionId),st=it.stages[3];
+    return {n:st.steps.length,ap:st.steps.filter(p=>p.apartado).length,gr:st.steps.filter(p=>p.grupo).length,
+      agr:typeof LicitacionesApartados!=="undefined"&&LicitacionesApartados.etapaAgrupada(st),
+      open:!!document.querySelector("#lic-stage-"+st.id+"[open]"),ej:JSON.stringify(st.steps[10]).slice(0,300)};}))+" "+pg.__errores.slice(-5).join(" | "));}
+  const grupos=await pg.$$eval("details.lic-grupo-cmx > summary",e=>e.map(x=>x.querySelector(".lic-grupo-nombre").textContent+" | "+x.querySelector(".lic-grupo-cuenta").textContent));
+  check(JSON.stringify(grupos)===JSON.stringify(["Legal-administrativo | 0 de 32 listos","Técnico | 0 de 6 listos",
+    "Económico | 0 de 1 listo","Extra obligatorio | 0 de 1 listo","Sin apartado en Compras MX: preguntar en la junta | 0 de 2 listos"]),"grupos: "+grupos.join(" / "));
+  const res=await pg.textContent(".lic-cmx-resumen");
+  check(/0 de 40 apartados listos/.test(res)&&/29 de 29 documentos que nos descalifican si faltan siguen pendientes/.test(res),"resumen: "+res);
+  check(await pg.$$eval("details.lic-grupo-cmx[open]",e=>e.length)===0,"los grupos empiezan cerrados");
+  await pg.evaluate(()=>document.querySelector(".lic-cmx-head").scrollIntoView({block:"start"}));
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase4-grupos.png"});
+  /* Sin apartado: pregunta para la junta. */
+  await pg.click('details[data-lic-grupo="sin-apartado-en-compras-mx-preguntar-en-la-junta"] > summary');
+  const sin=await pg.$$eval('details[data-lic-grupo^="sin-apartado"] .step-item',e=>e.map(x=>x.textContent));
+  check(sin.length===2&&sin.every(x=>/Pregunta para la junta/.test(x)),"sin apartado: "+sin.join(" / "));
+  /* Legal-administrativo: LA-13 lleva E-022, que también va en LA-01 y LA-08. */
+  await pg.click('details[data-lic-grupo="legal-administrativo"] > summary');
+  const la=n=>"lic-LA-50-GYR-050GYR003-T-129-2026-propuesta-x-LA-"+n;
+  const fila=await pg.textContent('[data-lic-step="'+la("13")+'"] .step-row');
+  check(/LA-13 · 13 /.test(fila)&&/0 de 1 documento/.test(fila)&&/LA13\.pdf/.test(fila)&&/Si falta, nos descalifican/.test(fila),"fila LA-13: "+fila);
+  check(/Opcional · se puede dejar vacío/.test(await pg.textContent('[data-lic-step="'+la("09")+'"] .step-row')),"LA-09 opcional");
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-lic-step-row]');
+  await pg.waitForSelector('[data-lic-step="'+la("13")+'"] .lic-ap-detalle');
+  const det=await pg.textContent('[data-lic-step="'+la("13")+'"] .lic-ap-detalle');
+  check(/E-022/.test(det)&&/También va en LA-01, LA-08/.test(det)&&/Para quedar listo: falta 1 documento por palomear y falta la liga del PDF/.test(det),"detalle: "+det);
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-lic-doc-check="E-022"]');
+  async function pasoFS(id){let d=null;await sinReglas(async f=>{d=(await getDoc(doc(f,"licitaciones/"+LIC+"/pasos/"+id))).data();});return d;}
+  let ok3=false;
+  for(let i=0;i<20&&!ok3;i++){await pg.waitForTimeout(500);
+    const ds=await Promise.all(["01","08","13"].map(n=>pasoFS(la(n))));
+    ok3=ds.every(d=>d.docsListos&&d.docsListos["E-022"]&&d.docsListos["E-022"].email==="col@bajacs.com"&&!d.done);}
+  check(ok3,"E-022 palomeado en LA-01, LA-08 y LA-13 (sin completar: falta la liga)");
+  /* Liga: nombre largo → propone LA13.pdf; la liga va también a LA-01 y LA-08 y los tres quedan listos. */
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-lic-step-mode="attach"]');
+  await pg.waitForSelector('[data-lic-step="'+la("13")+'"] [data-lic-liga-hermano]');
+  const herm=await pg.$$eval('[data-lic-step="'+la("13")+'"] .lic-ap-hermanos label',e=>e.map(x=>x.textContent+(x.querySelector("input").checked?" ✓":"")));
+  check(herm.length===2&&herm.every(x=>/✓$/.test(x))&&/LA-01/.test(herm.join())&&/LA-08/.test(herm.join()),"hermanos: "+herm.join(" / "));
+  await pg.fill('[data-lic-step="'+la("13")+'"] .f-lic-doc-title',"Escrito_de_facultades_final.pdf");
+  await pg.fill('[data-lic-step="'+la("13")+'"] .f-lic-doc-url',"https://drive.google.com/file/d/prueba-la13");
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-add-lic-doc]');
+  check((await pg.inputValue('[data-lic-step="'+la("13")+'"] .f-lic-doc-title'))==="LA13.pdf","propone LA13.pdf");
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-add-lic-doc]');
+  let listos=false;
+  for(let i=0;i<20&&!listos;i++){await pg.waitForTimeout(500);
+    const ds=await Promise.all(["01","08","13"].map(n=>pasoFS(la(n))));listos=ds.every(d=>d.done===true);}
+  if(!listos)throw new Error("LA-01, LA-08 y LA-13 listos en Firestore: "+JSON.stringify(await pg.evaluate(()=>{
+    const it=findLicitacion(view.licitacionId);return it.stages[3].steps.filter(p=>p.apartado&&/LA-(01|08|13)$/.test(p.apartado.clave))
+      .map(p=>[p.apartado.clave,p.done,(p.docs||[]).length,JSON.stringify(p.docsListos)]);}))
+    +" FS: "+JSON.stringify(await Promise.all(["01","08","13"].map(async n=>{const d=await pasoFS(la(n));return [n,d.done,JSON.stringify(d.docsListos)];})))
+    +" "+pg.__errores.slice(-5).join(" | ")); 
+  let adj=[];await sinReglas(async f=>{const {collection,getDocs}=await import("firebase/firestore");
+    adj=(await getDocs(collection(f,"licitaciones/"+LIC+"/adjuntos"))).docs.map(d=>d.data())
+      .filter(d=>d.url==="https://drive.google.com/file/d/prueba-la13"&&!d.eliminado);});
+  check(adj.length===3&&adj.every(d=>d.title==="LA13.pdf"&&d.authorEmail==="col@bajacs.com"),"3 ligas: "+JSON.stringify(adj.map(d=>[d.pasoId,d.title])));
+  await pg.waitForFunction(()=>/3 de 32 listos/.test(document.querySelector('details[data-lic-grupo="legal-administrativo"] .lic-grupo-cuenta').textContent),null,{timeout:10000});
+  check(/3 de 40 apartados listos/.test(await pg.textContent(".lic-cmx-resumen")),"resumen 3 de 40");
+  check(/Apartado listo/.test(await pg.textContent('[data-lic-step="'+la("13")+'"] .lic-ap-detalle')),"detalle dice listo");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase4-etapa4.png",fullPage:false});
+  /* Quitar la liga de LA-13 la regresa a pendiente (LA-01 y LA-08 siguen listos). */
+  await pg.click('[data-lic-step="'+la("13")+'"] [data-delete-lic-doc]');
+  await pg.waitForSelector("#appDialogOverlay:not(.hidden) #appDialogConfirm");
+  await pg.click("#appDialogOverlay:not(.hidden) #appDialogConfirm");
+  let pend=false;
+  for(let i=0;i<20&&!pend;i++){await pg.waitForTimeout(500);
+    const [a,b,c]=await Promise.all(["01","08","13"].map(n=>pasoFS(la(n))));pend=c.done===false&&a.done&&b.done;}
+  check(pend,"LA-13 pendiente, LA-01 y LA-08 siguen listos");
+  /* Lista para subir. */
+  await pg.click("[data-lic-lista-subir]");await pg.waitForSelector("#licListaOverlay:not(.hidden) .lic-lista-fila");
+  const filas=await pg.$$eval("#licListaOverlay .lic-lista-fila",e=>e.map(x=>x.textContent));
+  check(filas.length===40,"40 renglones: "+filas.length);
+  check(/^✓LA-01LA01\.pdf/.test(filas[0])&&/LA13\.pdf ↗/.test(filas[0]),"LA-01 listo con liga: "+filas[0]);
+  check(/Pendiente: falta la liga del PDF/.test(filas.filter(x=>/^LA-13/.test(x))[0]||""),"LA-13 pendiente en la lista");
+  check(/2 de 40/.test(await pg.textContent("#licListaOverlay .lic-nota")),"2 de 40 en la lista");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase4-lista.png"});
+  await pg.click("#licListaCerrar");
+  /* Nada de precios para el Colaborador. */
+  const txt=await pg.textContent("main");
+  check(!/Precio_unitario|Nuestro_precio|precio unitario ofertado/i.test(txt),"sin precios");
+  await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{const d=document.querySelector('details[data-lic-grupo="legal-administrativo"]');if(d)d.scrollIntoView();});
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase4-etapa4-celular.png"});
+  check(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"sin scroll horizontal en celular");
+  check(!pg.__errores.some(e=>/PAGEERROR|permission-denied/.test(e)),pg.__errores.join(" | "));
   await ctx.close();
 });
 await browser.close();await env.cleanup();server.close();
