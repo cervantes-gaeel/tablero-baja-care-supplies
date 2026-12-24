@@ -354,6 +354,8 @@ function fusionarPrecios(viejo,nuevo,ivaPorDefecto){
     licitacionId:nuevo.licitacionId||viejo.licitacionId,moneda:viejo.moneda||nuevo.moneda||"MXN",
     partidas:partidas,tasaIva:tasa,tasaIvaOrigen:origen,
     nuestroPrecioFallo:Object.assign({},viejo.nuestroPrecioFallo||{},nuevo.nuestroPrecioFallo||{}),
+    /* Montos del fallo que son nuestros: manda el último Excel. */
+    reservados:nuevo.reservados||viejo.reservados||{resultados:{},contratos:{},motivos:{}},
     actualizadoEn:nuevo.actualizadoEn||viejo.actualizadoEn,actualizadoPor:nuevo.actualizadoPor||viejo.actualizadoPor});
   delete out.migracionFase0;
   if(!out.creadoEn)out.creadoEn=nuevo.creadoEn||nuevo.actualizadoEn||"";

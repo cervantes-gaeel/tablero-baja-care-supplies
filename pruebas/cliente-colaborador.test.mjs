@@ -15,7 +15,7 @@
    el SDK de Firebase se sirve desde node_modules/firebase (misma versión
    10.12.2 que la página) y el navegador bloquea todo lo que no sea local. */
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
-import {doc,setDoc,getDoc,writeBatch} from "firebase/firestore";
+import {doc,setDoc,getDoc,getDocs,collection,writeBatch} from "firebase/firestore";
 import {chromium} from "playwright-core";
 import fs from "fs";import path from "path";import http from "http";import crypto from "crypto";
 import {createRequire} from "module";
@@ -313,6 +313,8 @@ await t("Proyecto borrado: el Administrador lo ve en Proyectos borrados y lo rec
   await ir(pg,"#/proyectos");
   await pg.waitForSelector(".proyectos-borrados",{timeout:15000});
   await pg.evaluate(()=>{window.appConfirm=async()=>true;document.querySelector(".proyectos-borrados").open=true;});
+  await pg.evaluate(()=>render());
+  check(await pg.evaluate(()=>document.querySelector(".proyectos-borrados").open),"la lista se cerró sola al repintar");
   await pg.click("[data-recuperar-proyecto]");
   let ok2=false;for(let i=0;i<20&&!ok2;i++){await pg.waitForTimeout(500);
     await sinReglas(async f=>{const d=await getDoc(doc(f,"proyectos/proy-ia"));ok2=d.exists()&&d.data().eliminado===false;});}
@@ -1026,6 +1028,200 @@ await t("Actualizar con Excel y palomear en el mismo instante: se guardan los do
   check(a.documento.documento==="Uno renombrado","dato interno del documento");
   const err=[...sup.__errores,...col.__errores].filter(e=>/PAGEERROR|permission|no sincronizó/i.test(e));check(!err.length,err.join(" | ").slice(0,300));
   await sup.context().close();await col.context().close();
+});
+for(const tipo of ["lic","proy"]){
+  await t("Cambio hecho justo al volver a abrir: no se pierde ("+(tipo==="lic"?"Licitaciones":"Proyectos")+")",async()=>{
+    const {id,B}=await escenarioBorrado(tipo);const ruta=(tipo==="lic"?"#/licitacion/":"#/proyecto/")+id;
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,"col@bajacs.com");await pg.waitForTimeout(800);
+    const listo=()=>pg.waitForFunction(([tipo,id])=>{const x=((tipo==="lic"?state.licitaciones:state.projects)||[]).find(y=>y.id===id);
+      return x&&x.stages&&x.stages[0]&&x.stages[0].steps.length===3;},[tipo,id],{timeout:15000});
+    await ir(pg,ruta);await listo();await pg.waitForTimeout(1500);
+    await ir(pg,"#/");await pg.waitForTimeout(500);
+    /* Mientras estaba en Inicio, otra persona cambió algo. */
+    await sinReglas(f=>setDoc(doc(f,B+"/pasos/"+id+"-p4"),{value:"Cambio ajeno"},{merge:true}));
+    await pg.evaluate(async([tipo,id])=>{view=tipo==="lic"?{name:"licitacion",projectId:null,stepId:null,licitacionId:id}:{name:"project",projectId:id,stepId:null,licitacionId:null};
+      render();const x=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id);
+      const p=x.stages[0]&&x.stages[0].steps.find(z=>z.id===id+"-p3");window.__habia=!!p;if(p){p.done=true;persist();render();}},[tipo,id]);
+    if(await pg.evaluate(()=>window.__habia)){
+      let a,b;for(let i=0;i<16;i++){await pg.waitForTimeout(500);await sinReglas(async f=>{a=(await getDoc(doc(f,B+"/pasos/"+id+"-p3"))).data();b=(await getDoc(doc(f,B+"/pasos/"+id+"-p4"))).data();});if(a.done)break;}
+      check(a.done===true,"se perdió el cambio hecho al abrir");check(b.value==="Cambio ajeno","se pisó lo ajeno");
+    }else console.log("    (al volver no había pasos en pantalla: no aplica)");
+    await ctx.close();
+  });
+}
+for(const tipo of ["lic","proy"]){
+  await t("Ficha cambiada al abrir, antes de que bajen las etapas: no se pierde ("+(tipo==="lic"?"Licitaciones":"Proyectos")+")",async()=>{
+    const {id,B}=await escenarioBorrado(tipo),campo=tipo==="lic"?"institucion":"name",ajeno=tipo==="lic"?"objeto":"desc";
+    const foto=[{id:"f1",name:"Foto guardada",url:"https://example.com/f.jpg"}];
+    if(tipo==="proy")await sinReglas(f=>setDoc(doc(f,B),{photos:foto},{merge:true}));
+    const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,"sup@bajacs.com");await pg.waitForTimeout(800);
+    await ir(pg,tipo==="lic"?"#/licitaciones":"#/proyectos");
+    await pg.waitForFunction(([tipo,id])=>((tipo==="lic"?state.licitaciones:state.projects)||[]).some(y=>y.id===id),[tipo,id],{timeout:15000});
+    await pg.waitForTimeout(600);
+    const sinEtapas=await pg.evaluate(async([tipo,id,campo])=>{
+      view=tipo==="lic"?{name:"licitacion",projectId:null,stepId:null,licitacionId:id}:{name:"project",projectId:id,stepId:null,licitacionId:null};render();
+      for(let i=0;i<40&&!(tipo==="lic"?licitacionesDetailRecords:portalDetailRecords);i++)await new Promise(r=>setTimeout(r,2));
+      const x=(tipo==="lic"?state.licitaciones:state.projects).find(y=>y.id===id);const s=!(x.stages||[]).length;
+      x[campo]="Cambiado al abrir";persist();render();return s;},[tipo,id,campo]);
+    check(sinEtapas,"el ensayo necesita que aún no hayan bajado las etapas");
+    await sinReglas(f=>setDoc(doc(f,B),{[ajeno]:"Cambio ajeno"},{merge:true}));
+    let r;for(let i=0;i<20;i++){await pg.waitForTimeout(500);await sinReglas(async f=>{r=(await getDoc(doc(f,B))).data();});if(r[campo]==="Cambiado al abrir")break;}
+    await pg.waitForTimeout(1500);await sinReglas(async f=>{r=(await getDoc(doc(f,B))).data();});
+    check(r[campo]==="Cambiado al abrir","se perdió: "+r[campo]);check(r[ajeno]==="Cambio ajeno","se pisó lo ajeno: "+r[ajeno]);
+    check(r.currentStageId===id+"-e1"&&r.eliminado===false,"etapa actual intacta: "+r.currentStageId);
+    if(tipo==="proy")check((r.photos||[]).length===1,"fotos intactas: "+JSON.stringify(r.photos));
+    let n;await sinReglas(async f=>{n=(await getDocs(collection(f,B+"/pasos"))).docs.filter(d=>!d.data().eliminado).length;});check(n===3,"pasos intactos: "+n);
+    await ctx.close();
+  });
+}
+/* ---------- Fase 6b: resultado y consulta ---------- */
+async function abrirConsulta(email){
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,email);await pg.waitForTimeout(800);
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);
+  await pg.click("#licConsulta > summary");await pg.waitForSelector("#licConsulta [role=tabpanel]",{timeout:15000});return pg;
+}
+const tab=async(pg,k)=>{await pg.click('[data-lic-consulta-tab="'+k+'"]');return pg.textContent("#licConsulta [role=tabpanel]");};
+const raizLic=async()=>{let d;await sinReglas(async f=>{d=(await getDoc(doc(f,"licitaciones/"+LIC))).data();});return d;};
+const hastaRaiz=async fn=>{let r;for(let i=0;i<25;i++){r=await raizLic();if(fn(r))return r;await new Promise(z=>setTimeout(z,400));}return r;};
+const confirma=async pg=>{await pg.waitForSelector("#appDialogOverlay:not(.hidden) #appDialogConfirm");await pg.click("#appDialogOverlay:not(.hidden) #appDialogConfirm");};
+await t("Fase 6b: Supervisor consulta resultado, contratos, cuidado, documentos e historial; Perdida pasa a Terminadas y regresa",async()=>{
+  const pg=await abrirConsulta("sup@bajacs.com");
+  let x=await pg.textContent("#licConsulta");
+  check(/No ganamos ninguna de las 6 partidas/.test(x)&&/83 adjudicadas · 121 desiertas/.test(x),"resultado: "+x.slice(0,300));
+  check((await pg.$$("#licConsulta .lic-res-lista > li")).length===6,"6 partidas nuestras");
+  check(/MEDICAL ADVANCED SUPPLIES SA DE CV · \$230,000\.00 c\/u/.test(x)&&/Nos descalificaron en lo técnico/.test(x)&&/Anexo 4\.1/.test(x),"ganador, monto y motivo");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-resultado-arriba.png"});
+  await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-resultado.png"});
+  await pg.type("[data-lic-consulta-buscar]","fehlmex");
+  check(await pg.evaluate(()=>document.activeElement.matches("[data-lic-consulta-buscar]")&&document.activeElement.value==="fehlmex"),"el buscador conserva el cursor");
+  check((await pg.$$eval("#licConsulta .lic-res-lista > li",e=>e.map(y=>y.textContent))).every(y=>/FEHLMEX/.test(y)),"búsqueda");
+  await pg.click('[data-lic-consulta-filtro="todas"]');check((await pg.$$("#licConsulta .lic-res-lista > li")).length===204,"todas");
+  x=await tab(pg,"contratos");check(/contratos? por \$\d/.test(x)&&/ACE MEDICAL SA DE CV/.test(x),"contratos: "+x.slice(0,120));
+  x=await tab(pg,"cuidado");check(/Nos puede descalificar \(10\)/.test(x)&&/R-001/.test(x),"cuidado");
+  await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-cuidado.png"});
+  x=await tab(pg,"documentos");check(/Todos \(32\)/.test(x)&&/132_CONVOCATORIA/.test(x),"documentos");
+  x=await tab(pg,"historial");check(/Se cargó el Excel/.test(x),"historial: "+x.slice(0,200));
+  check(!/undefined|NaN|null|Invalid/.test(await pg.textContent("#licConsulta")),"textos limpios");
+  await pg.setViewportSize({width:390,height:844});await tab(pg,"resultado");await pg.click('[data-lic-consulta-filtro="mias"]');
+  check(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"celular sin scroll horizontal");
+  for(const ancho of [320,360,390,768]){await pg.setViewportSize({width:ancho,height:844});
+    const fuera=await pg.$$eval("[data-lic-consulta-tab]",l=>l.filter(b=>{const r=b.getBoundingClientRect(),c=b.parentElement.getBoundingClientRect();
+      return r.left<c.left-1||r.right>Math.min(c.right,innerWidth)+1||r.width<30;}).map(b=>b.textContent));
+    check(!fuera.length,"pestañas escondidas a "+ancho+"px: "+fuera);}
+  await pg.setViewportSize({width:390,height:844});
+  /* Ninguna pestaña muestra claves del Excel (CAMBIO_FECHA, Osd...). */
+  for(const k of ["documentos","cuidado","historial","contratos","resultado"]){await tab(pg,k);
+    const crudo=await pg.$eval("#licConsulta",s=>(s.innerText.match(/\S*[A-Za-zÁ-ú]_[A-Za-zÁ-ú]\S*|\bOsd\b/g)||[]).filter(t=>!/\.(docx?|pdf|xlsx?|zip|rar)\W*$/i.test(t)));
+    check(!crudo.length,"claves crudas en "+k+": "+crudo.slice(0,5));
+    if(k==="documentos"){await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());
+      await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-celular-documentos.png"});}}
+  await pg.click('[data-lic-consulta-filtro="mias"]');
+  await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-celular.png"});
+  await pg.setViewportSize({width:1280,height:900});
+  /* Ir al paso desde un punto de cuidado. */
+  await tab(pg,"cuidado");const ir1=pg.locator("[data-lic-consulta-paso]").first();
+  if(await ir1.count()){const id=await ir1.getAttribute("data-lic-consulta-paso");await ir1.click();await pg.waitForFunction(i=>openLicStepId===i,id,{timeout:8000});}
+  /* Perdida -> Terminadas -> regresar. */
+  await tab(pg,"resultado");await pg.click('[data-lic-cierre="Perdida"]');await confirma(pg);
+  let r=await hastaRaiz(z=>z.estado==="Perdida");check(r.estado==="Perdida"&&!r.terminada,"Perdida guardada");
+  await ir(pg,"#/licitaciones");await pg.waitForFunction(()=>view.name==="licitaciones");await pg.waitForTimeout(600);
+  check(await pg.evaluate(L=>licTerminada(findLicitacion(L)),LIC),"en Terminadas");
+  await ir(pg,"#/licitacion/"+LIC);await esperarDetalle(pg);await pg.waitForSelector('[data-lic-cierre="regresar"]',{timeout:10000});
+  await pg.click('[data-lic-cierre="regresar"]');await confirma(pg);
+  r=await hastaRaiz(z=>z.estado==="Presentada");check(r.estado==="Presentada","de regreso en Activas");
+  const e=pg.__errores.filter(z=>/PAGEERROR|permission|no sincronizó/i.test(z));check(!e.length,e.join(" | ").slice(0,300));
+  await pg.context().close();
+});
+await t("Fase 6b: si ganamos, el Colaborador no puede leer nuestros montos ni en pantalla ni en la base",async()=>{
+  /* Montos INVENTADOS. */
+  const {default:ExcelJS}=await import("exceljs");const V=require("./excel-variantes.js");
+  const wb=new ExcelJS.Workbook();await wb.xlsx.readFile(path.join(REPO,"pruebas","datos","T-129_plantilla_1.3.xlsx"));
+  const w=wb.getWorksheet("Resultado_partidas");V.poner(w,V.buscarFila(w,"Partida",12),{Nuestro_resultado:"ADJUDICADA",Licitante_ganador:"BAJA CARE SUPPLIES",
+    Precio_unitario:9191,Importe_sin_IVA:110292,Nuestro_precio_unitario:9191,Motivo:"Ganamos con $9,191.00 por pieza"});
+  V.copiarFila(wb.getWorksheet("Contratos_adjudicados"),2,{Licitante:"BAJA CARE SUPPLIES",Numero_contrato:"NUESTRO-1",Importe_sin_IVA:110292,Es_nuestro:"SI"});
+  const ruta=path.join(process.env.CAPTURAS||"/tmp","T-129_ganamos.xlsx");await wb.xlsx.writeFile(ruta);
+  const pg=await abrirConsulta("sup@bajacs.com");
+  const subir=async()=>{await pg.evaluate(()=>document.querySelector('[data-lic-action="excel-nuevo"]').click());
+    await pg.setInputFiles("#cargaExcelFile",ruta);await pg.waitForSelector(".carga-excel-actualiza",{timeout:30000});return pg.textContent("#cargaExcelBody");};
+  const b=await subir();check(!/no trae cambios/.test(b)&&/Montos nuestros del fallo/.test(b),"avisa montos nuestros: "+b.slice(-500));
+  await pg.click("#cargaExcelSave");await pg.waitForFunction(()=>!cargaExcelState,null,{timeout:30000});
+  await pg.waitForFunction(()=>/Ganamos 1 de 6/.test((document.getElementById("licConsulta")||{}).textContent||""),null,{timeout:15000});
+  await pg.waitForFunction(()=>/\$9,191\.00 c\/u/.test(document.getElementById("licConsulta").textContent),null,{timeout:10000});
+  check(/Este Excel no trae cambios/.test(await subir()),"el mismo Excel no inventa cambios");await pg.click("#cargaExcelCancel");
+  /* Ganada: sigue activa; se cierra aparte. */
+  await pg.click('[data-lic-cierre="Ganada"]');await confirma(pg);let r=await hastaRaiz(z=>z.estado==="Ganada");
+  check(r.estado==="Ganada"&&!r.terminada&&!await pg.evaluate(L=>licTerminada(findLicitacion(L)),LIC),"Ganada sigue en Activas");
+  await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-ganada.png"});
+  /* Colaborador: ni en pantalla ni leyendo la base con su cuenta. */
+  const c=await abrirConsulta("col@bajacs.com");let todo="";
+  for(const k of ["resultado","contratos","cuidado","documentos","historial"])todo+=await tab(c,k);
+  check(!/\$|9,191|110,292/.test(todo),"montos en pantalla del Colaborador: "+(todo.match(/.{40}\$.{30}/)||[""])[0]);
+  check(/Ganamos 1 de 6/.test(await tab(c,"resultado"))&&!(await c.$('[data-lic-cierre]')),"ve el resultado, sin botones de cierre");
+  const base=await c.evaluate(async L=>{const B="licitaciones/"+L;let s=JSON.stringify((await db.doc(B).get()).data());
+    for(const k of ["etapas","pasos","datosExcel","importaciones","historial","comentarios"])s+=(await db.collection(B+"/"+k).get()).docs.map(d=>JSON.stringify(d.data())).join();
+    let neg=0;for(const q of [()=>db.doc("preciosLicitaciones/"+L).get(),()=>db.collection(B+"/excelOriginal").get()])try{await q();}catch(e){neg++;}
+    return {hay:/9191|9,191|110292|110,292/.test(s),neg,n:s.length};},LIC);
+  check(!base.hay&&base.neg===2&&base.n>50000,"lectura directa de la base: "+JSON.stringify(base));
+  await c.context().close();
+  await pg.click('[data-lic-cierre="cerrar"]');await confirma(pg);r=await hastaRaiz(z=>z.terminada===true);
+  check(r.terminada===true&&r.estado==="Ganada","cerrada en Terminadas");
+  await pg.waitForSelector('[data-lic-cierre="regresar"]');await pg.click('[data-lic-cierre="regresar"]');await confirma(pg);
+  r=await hastaRaiz(z=>z.terminada===false);check(r.terminada===false&&r.estado==="Ganada","de regreso como Ganada");
+  const e=pg.__errores.filter(z=>/PAGEERROR|permission|no sincronizó/i.test(z));check(!e.length,e.join(" | ").slice(0,300));
+  await pg.context().close();
+});
+await t("Fase 6b: un precio nuestro que ya estaba guardado en una nota se oculta con un botón (solo Supervisor)",async()=>{
+  /* Precio INVENTADO; así quedaron guardadas las cargas anteriores a v63. */
+  const B="licitaciones/"+LIC,frase="Nuestro precio ($8,642) era menor que $75,000";let paso,bloque;
+  const {updateDoc,deleteField}=await import("firebase/firestore");
+  /* Primero como en la T-129 real (la nota no genera paso); luego con paso. */
+  for(const conPaso of [false,true]){
+  await sinReglas(async f=>{
+    const ps=(await getDocs(collection(f,B+"/pasos"))).docs.filter(d=>d.data().origenHoja==="Riesgos_Dudas"&&!d.data().eliminado);
+    paso=ps[0].id;if(conPaso)await setDoc(doc(f,B+"/pasos/"+paso),{title:"Revisar: "+frase},{merge:true});
+    const bs=(await getDocs(collection(f,B+"/datosExcel"))).docs.filter(d=>d.data().hoja==="riesgos"&&d.data().filas.length);
+    bloque=bs[0].id;const filas=bs[0].data().filas;filas[0]={...filas[0],Descripcion:frase};
+    await setDoc(doc(f,B+"/datosExcel/"+bloque),{filas},{merge:true});
+    await updateDoc(doc(f,"preciosLicitaciones/"+LIC),{partidas:{"12":{precioUnitario:8642,origen:"excel",actualizadoEn:"2026-12-23T00:00:00Z"}},...(conPaso?{}:{reservados:deleteField()})});});
+  const leer=async()=>{const o={};await sinReglas(async f=>{
+    for(const k of ["pasos","datosExcel"])o[k]=Object.fromEntries((await getDocs(collection(f,B+"/"+k))).docs.map(d=>[d.id,d.data()]));
+    o.precio=(await getDoc(doc(f,"preciosLicitaciones/"+LIC))).data();});return o;};
+  const antes=await leer();
+  const c=await abrirConsulta("col@bajacs.com");await c.waitForTimeout(1500);
+  check(!(await c.$("[data-lic-ocultar-montos]")),"el Colaborador no ve el aviso");
+  const pg=await abrirConsulta("sup@bajacs.com");
+  await pg.waitForSelector("[data-lic-ocultar-montos]",{timeout:15000});
+  await pg.locator("#licMontosAviso").screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-aviso-precio.png"});
+  await pg.click("[data-lic-ocultar-montos]");await confirma(pg);
+  let d;for(let i=0;i<30;i++){await pg.waitForTimeout(400);d=await leer();if(!/8,642/.test(JSON.stringify([d.pasos,d.datosExcel])))break;}
+  check(!/8,642/.test(JSON.stringify([d.pasos,d.datosExcel])),"ya no está en la base");
+  if(conPaso)check(d.pasos[paso].title==="Revisar: Nuestro precio (monto reservado) era menor que $75,000",d.pasos[paso].title+" | "+JSON.stringify(d.precio));
+  check(!!d.precio.reservados,"queda marcada como revisada");
+  check(JSON.stringify(d.datosExcel[bloque].filas[0]).includes("(monto reservado) era menor que $75,000"),"nota de la hoja");
+  check(d.precio.partidas["12"].precioUnitario===8642,"el precio sigue en su lugar");
+  /* Nada más cambió: ni pasos (palomitas, notas) ni otros bloques. */
+  const otros=Object.keys(antes.pasos).filter(k=>k!==paso&&JSON.stringify(antes.pasos[k])!==JSON.stringify(d.pasos[k]));
+  check(!otros.length&&Object.keys(d.pasos).length===Object.keys(antes.pasos).length,"otros pasos intactos: "+otros);
+  const sinT=x=>{const y={...x};delete y.title;delete y.updatedAt;return JSON.stringify(y,Object.keys(y).sort());};
+  check(sinT(antes.pasos[paso])===sinT(d.pasos[paso]),"del paso solo cambió el título");
+  const blo=Object.keys(antes.datosExcel).filter(k=>JSON.stringify(antes.datosExcel[k].filas)!==JSON.stringify(d.datosExcel[k].filas));
+  check(blo.length===1&&blo[0]===bloque,"solo cambió ese bloque: "+blo);
+  await pg.waitForFunction(()=>!document.querySelector("[data-lic-ocultar-montos]"),null,{timeout:8000});
+  await c.waitForFunction(()=>!/8,642/.test(document.body.textContent),null,{timeout:10000});
+  const e=[...pg.__errores,...c.__errores].filter(z=>/PAGEERROR|permission|no sincronizó/i.test(z));check(!e.length,e.join(" | ").slice(0,300));
+  await pg.context().close();await c.context().close();}
+});
+await t("Fase 6b: una licitación SIN Excel marcada Ganada se puede cerrar y regresar desde ⚙",async()=>{
+  const {id,B}=await escenarioBorrado("lic");await sinReglas(f=>setDoc(doc(f,B),{estado:"Ganada"},{merge:true}));
+  const lee=async()=>{let d;await sinReglas(async f=>{d=(await getDoc(doc(f,B))).data();});return d;};
+  const ctx=await ctxNuevo();const pg=await abrir(ctx,"#/");await entrar(pg,"sup@bajacs.com");await pg.waitForTimeout(800);await ir(pg,"#/licitacion/"+id);
+  for(const [a,fin] of [["cerrar",true],["regresar",false]]){
+    await pg.waitForFunction(a=>!!document.querySelector('[data-lic-action="'+a+'"]'),a,{timeout:15000});
+    await pg.evaluate(a=>document.querySelector('[data-lic-action="'+a+'"]').click(),a);await confirma(pg);
+    let d;for(let i=0;i<20;i++){await pg.waitForTimeout(400);d=await lee();if(d.terminada===fin)break;}
+    check(d.terminada===fin&&d.estado==="Ganada",a+": "+JSON.stringify([d.estado,d.terminada]));}
+  check(!(await pg.$("#licConsulta")),"sin Excel no hay sección de consulta");
+  const e=pg.__errores.filter(z=>/PAGEERROR|permission|no sincronizó/i.test(z));check(!e.length,e.join(" | ").slice(0,300));await ctx.close();
 });
 await browser.close();await env.cleanup();server.close();
 console.log("\n"+ok+" pasaron, "+bad+" fallaron");process.exit(bad?1:0);

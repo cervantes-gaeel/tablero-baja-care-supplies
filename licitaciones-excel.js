@@ -517,6 +517,7 @@ function armarCarga(datos,opciones){
   var now=opciones.now||new Date().toISOString();
   var actor=String(opciones.actor||"").toLowerCase();
   var actorNombre=opciones.actorNombre||actor;
+  datos=consulta().ocultarEnTextos(datos);
   var lic=datos.licitacion||{};
   var numero=texto(lic.Numero_procedimiento);
   var licId="lic-"+idSeguro(numero,100);
@@ -668,7 +669,8 @@ function armarCarga(datos,opciones){
     versionPlantilla:datos.versionPlantilla,cargadoEn:now,cargadoPor:actor,
     resumen:{fechas:res.fechas,partidas:res.partidas,renglones:res.renglones,
       participamos:res.participamos,entregables:res.entregables,
-      apartados:res.apartados,puntosCuidado:res.puntosCuidado,contratos:res.contratos}};
+      apartados:res.apartados,puntosCuidado:res.puntosCuidado,contratos:res.contratos,
+      resultados:datos.resultados.length}};
 
   /* El portal pasa su ensureStateShape: así lo guardado ya está en la forma
      normalizada y la primera edición no reescribe todos los pasos. */
@@ -691,15 +693,22 @@ function sinPrecios(fila){
   var x={};Object.keys(fila).forEach(function(k){if(!COLUMNAS_PRECIO_PROPIO[k])x[k]=fila[k];});
   return x;
 }
+function consulta(){
+  return (typeof module!=="undefined"&&module.exports&&typeof require==="function")
+    ?require("./licitaciones-consulta.js"):(typeof window!=="undefined"?window:globalThis).LicitacionesConsulta;
+}
 function documentosExcel(datos,item,opciones,now,actor){
   var licId=item.id,docs=[];
   var importacionId=item.excel.importacionId;
+  /* Fase 6b: si ganamos, el precio ganador es el nuestro: va aparte. */
+  var LC=consulta();
+  var pub=LC.protegerMontos(datos);
   var hojas={
     licitacion:[{campos:datos.licitacion,fuentes:datos.fuentesLicitacion||{}}],
     fechas:datos.fechas,partidas:datos.partidas.map(sinPrecios),
     entregables:datos.entregables,apartados:datos.apartados,riesgos:datos.riesgos,
-    documentosFuente:datos.documentosFuente,contratos:datos.contratos,
-    resultados:datos.resultados.map(sinPrecios),puntos:datos.puntos
+    documentosFuente:datos.documentosFuente,contratos:pub.contratos,
+    resultados:pub.resultados.map(sinPrecios),puntos:datos.puntos
   };
   Object.keys(hojas).forEach(function(hoja){
     var partes=bloques(hojas[hoja]||[],MAX_BYTES_BLOQUE);
@@ -728,7 +737,7 @@ function documentosExcel(datos,item,opciones,now,actor){
     licitacionId:licId,moneda:"MXN",
     tasaIva:typeof tasa==="number"?tasa:(typeof opciones.ivaPorDefecto==="number"?opciones.ivaPorDefecto:0.08),
     tasaIvaOrigen:typeof tasa==="number"?"excel":"configuracion",
-    partidas:precios,nuestroPrecioFallo:nuestroFallo,
+    partidas:precios,nuestroPrecioFallo:nuestroFallo,reservados:pub.reservados,
     creadoEn:now,actualizadoEn:now,actualizadoPor:actor}});
   /* Excel original byte por byte (puede traer nuestros precios): en
      excelOriginal, que solo leen Supervisor/Administrador. */
@@ -754,7 +763,8 @@ function documentosExcel(datos,item,opciones,now,actor){
     id:importacionId,licitacionId:licId,tipo:"primera carga",
     archivo:opciones.archivo||{},versionPlantilla:datos.versionPlantilla,
     excelOriginalPartes:partesB64.length,
-    resumen:res,noEncontrados:(opciones.noEncontrados||[]).length,
+    /* La suma de contratos incluiría el nuestro: no se guarda aquí. */
+    resumen:(function(){var x=clone(res);delete x.sumaContratos;return x;})(),noEncontrados:(opciones.noEncontrados||[]).length,
     avisos:(opciones.avisos||[]).slice(0,50),
     cargadoPor:actor,cargadoEn:now}});
   docs.push({path:"licitaciones/"+licId+"/historial/"+importacionId,kind:"historial",data:{

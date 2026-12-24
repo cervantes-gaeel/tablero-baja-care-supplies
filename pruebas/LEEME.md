@@ -7,3 +7,5 @@
 - `npx playwright-core install chromium` (una vez) y `npm run test:cliente` (o `CHROME=/ruta/a/chrome npm run test:cliente`). No necesita internet: el SDK de Firebase se sirve desde `node_modules`. la página real contra los emuladores (Firestore + Auth, proyecto demo-fase1): Colaborador ve y abre la licitación y marca un paso; rol bajado en plena sesión y recarga; lectura negada muestra aviso con Reintentar; dos cambios seguidos se guardan los dos; etapa 4 agrupada como Compras MX (Fase 4); Supervisor captura precios, guarda y genera la carga masiva; Colaborador ve partidas sin precios (Fase 5); Supervisor actualiza la T-129 con un Excel "después de la junta" y se revisa en Firestore que solo cambió lo del Excel (Fase 6a). `SOLO="Fase 4" npm run test:cliente` corre solo las pruebas cuyo nombre lo contiene.
 
 Los Excel de `datos/` NO traen nuestros precios (el repositorio es público); la prueba los inyecta en memoria. Ninguna prueba toca producción.
+
+- `prueba-consulta.js` (Fase 6b): resultado, contratos, puntos de cuidado, documentos, historial y que ningún monto nuestro quede donde lo lee el Colaborador (montos inventados).
