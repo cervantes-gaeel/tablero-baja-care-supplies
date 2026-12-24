@@ -1104,11 +1104,23 @@ await t("Fase 6b: Supervisor consulta resultado, contratos, cuidado, documentos 
   check(!/undefined|NaN|null|Invalid/.test(await pg.textContent("#licConsulta")),"textos limpios");
   await pg.setViewportSize({width:390,height:844});await tab(pg,"resultado");await pg.click('[data-lic-consulta-filtro="mias"]');
   check(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"celular sin scroll horizontal");
+  for(const ancho of [320,360,390,768]){await pg.setViewportSize({width:ancho,height:844});
+    const fuera=await pg.$$eval("[data-lic-consulta-tab]",l=>l.filter(b=>{const r=b.getBoundingClientRect(),c=b.parentElement.getBoundingClientRect();
+      return r.left<c.left-1||r.right>Math.min(c.right,innerWidth)+1||r.width<30;}).map(b=>b.textContent));
+    check(!fuera.length,"pestañas escondidas a "+ancho+"px: "+fuera);}
+  await pg.setViewportSize({width:390,height:844});
+  /* Ninguna pestaña muestra claves del Excel (CAMBIO_FECHA, Osd...). */
+  for(const k of ["documentos","cuidado","historial","contratos","resultado"]){await tab(pg,k);
+    const crudo=await pg.$eval("#licConsulta",s=>(s.innerText.match(/\S*[A-Za-zÁ-ú]_[A-Za-zÁ-ú]\S*|\bOsd\b/g)||[]).filter(t=>!/\.(docx?|pdf|xlsx?|zip|rar)\W*$/i.test(t)));
+    check(!crudo.length,"claves crudas en "+k+": "+crudo.slice(0,5));
+    if(k==="documentos"){await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());
+      await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-celular-documentos.png"});}}
+  await pg.click('[data-lic-consulta-filtro="mias"]');
   await pg.evaluate(()=>document.getElementById("licConsulta").scrollIntoView());await pg.screenshot({path:(process.env.CAPTURAS||"/tmp")+"/fase6b-celular.png"});
   await pg.setViewportSize({width:1280,height:900});
   /* Ir al paso desde un punto de cuidado. */
-  await tab(pg,"cuidado");const ir1=await pg.$("[data-lic-consulta-paso]");
-  if(ir1){const id=await ir1.getAttribute("data-lic-consulta-paso");await ir1.click();await pg.waitForFunction(i=>openLicStepId===i,id,{timeout:8000});}
+  await tab(pg,"cuidado");const ir1=pg.locator("[data-lic-consulta-paso]").first();
+  if(await ir1.count()){const id=await ir1.getAttribute("data-lic-consulta-paso");await ir1.click();await pg.waitForFunction(i=>openLicStepId===i,id,{timeout:8000});}
   /* Perdida -> Terminadas -> regresar. */
   await tab(pg,"resultado");await pg.click('[data-lic-cierre="Perdida"]');await confirma(pg);
   let r=await hastaRaiz(z=>z.estado==="Perdida");check(r.estado==="Perdida"&&!r.terminada,"Perdida guardada");

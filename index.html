@@ -1310,9 +1310,15 @@ button.portal-activity-item:hover{background:#f7f9fb}
 .lic-paso-ya-no .step-check{opacity:.6}
 .lic-ya-no-nota{margin:10px 0;padding:9px 12px;border-radius:6px;background:#eceff2;color:#3b4550;font-size:13.5px}
 /* Fase 6b: resultado y consulta. */
-.lic-consulta-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px}
+.lic-consulta-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px}
 .lic-consulta-tabs button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:14.5px;padding:10px 12px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .lic-consulta-tabs button.activo{color:var(--navy);font-weight:650;border-color:var(--navy)}
+/* En celular las cinco pestañas se ven siempre, sin deslizar. */
+@media (max-width:700px){
+.lic-consulta-tabs{gap:6px;border-bottom:0}
+.lic-consulta-tabs button{flex:1 1 auto;min-height:44px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;color:var(--ink)}
+.lic-consulta-tabs button.activo{background:var(--navy);border-color:var(--navy);color:#fff}
+}
 .lic-res-nuestro{padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#f7f9fc;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15.5px}
 .lic-res-nuestro.gano{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
 .lic-cierre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 16px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;font-size:14.5px}
@@ -7659,7 +7665,7 @@ function cargaExcelFechaTxt(v){
 }
 function cargaExcelQueCambiaHtml(st){
   var LA=LicitacionesActualizar,LX=LicitacionesExcel,a=st.actualizacion,c=a.cambios,k=a.fusion.conteo;
-  var nombreEv=function(e){return (LX.NOMBRES_EVENTO&&LX.NOMBRES_EVENTO[e])||e;};
+  var nombreEv=function(e){return LicitacionesFechas.nombreEvento(e);};
   var g=LA.grupos(c,cargaExcelFechaTxt,nombreEv);
   var h='<div class="carga-excel-crea carga-excel-actualiza"><b>Esta licitación ya está en el portal: se actualiza</b>'
     +'<p>Se cambia lo que trae el Excel. <b>Lo que hizo el equipo no se toca:</b> palomitas, responsables, comentarios, ligas, '
@@ -9373,7 +9379,7 @@ function licConsultaDatos(item){
   return LC.conReservados(d,doc&&doc.reservados);
 }
 /* Textos del Excel: al Colaborador se le ocultan los montos escritos. */
-function licTexto(v){return esc(licVePrecios()?(v||""):LicitacionesConsulta.sinMontos(v));}
+function licTexto(v){var LC=LicitacionesConsulta;return esc(LC.sinHojas(licVePrecios()?(v||""):LC.sinMontos(v)));}
 function licMonto(v){return typeof v==="number"?LicitacionesPrecios.dinero(v):"";}
 function licResultadoClase(r){
   if(LicitacionesConsulta.ganamos(r))return "gano";
@@ -9468,7 +9474,7 @@ function licCuidadoHtml(item){
           :'<button type="button" class="btn-link" data-lic-consulta-paso="'+esc(q.p.id)+'" data-etapa="'+esc(q.s.id)+'">Ir al paso ›</button>'):'')+'</div>'
         +'<div class="lic-res-desc">'+licTexto(r.Descripcion)+'</div>'
         +(r.Pregunta_para_junta?'<div class="lic-res-motivo"><b>Pregunta para la junta:</b> '+licTexto(r.Pregunta_para_junta)+'</div>':'')
-        +(r.Referencia_bases?'<small>En las bases: '+esc(r.Referencia_bases)+'</small>':'')+'</li>';}).join("")+'</ul>';}).join("");
+        +(r.Referencia_bases?'<small>'+(/^\s*(documentos_fuente|requerimientos_comprasmx)\s*$/i.test(r.Referencia_bases)?'Está en: ':'En las bases: ')+licTexto(r.Referencia_bases)+'</small>':'')+'</li>';}).join("")+'</ul>';}).join("");
 }
 function licDocumentosHtml(item){
   var LC=LicitacionesConsulta,todos=licConsultaCache[item.id].datos.documentosFuente||[],solo=licConsultaVista.soloCambian;
@@ -9481,16 +9487,16 @@ function licDocumentosHtml(item){
       return '<h4 class="lic-grupo-titulo">'+esc(g.nombre)+' ('+g.docs.length+')</h4><ul class="lic-res-lista">'+g.docs.map(function(d){
         return '<li><div class="lic-res-desc"><b>'+licTexto(d.Descripcion||d.Tipo_documento||d.Archivos||"Documento")+'</b></div>'
           +(d.Que_cambia?'<div class="lic-res-motivo"><b>Qué cambia:</b> '+licTexto(d.Que_cambia)+'</div>':'')
-          +'<small>'+esc([d.Tipo_documento,d.Archivos,d.Leido_por_IA===false?"La IA no lo leyó":""].filter(Boolean).join(" · "))+'</small></li>';}).join("")+'</ul>';}).join("")
+          +'<small>'+esc([LC.frase(d.Tipo_documento),d.Archivos,d.Leido_por_IA===false?"La IA no lo leyó":""].filter(Boolean).join(" · "))+'</small></li>';}).join("")+'</ul>';}).join("")
     +'<p class="lic-nota">Es la lista de lo que publicó la dependencia. Los archivos se bajan de Compras MX'
     +(item.enlace?': <a href="'+esc(item.enlace)+'" target="_blank" rel="noopener noreferrer">abrir la licitación ↗</a>':'')+'.</p>';
 }
 function licHistorialHtml(item){
-  var LX=LicitacionesExcel,l=LicitacionesConsulta.historial(licConsultaCache[item.id].importaciones,item.excel.historialFechas);
+  var l=LicitacionesConsulta.historial(licConsultaCache[item.id].importaciones,item.excel.historialFechas);
   if(!l.length)return '<p class="empty-note">Todavía no hay movimientos.</p>';
   return '<ul class="lic-res-lista lic-historial">'+l.map(function(x){
     var cuando=x.en?fmtLicitacionDateTime(licFechaLocal(x.en)):"";
-    if(x.tipo==="fecha")return '<li><div class="lic-res-desc"><b>Se movió una fecha:</b> '+esc((LX.NOMBRES_EVENTO&&LX.NOMBRES_EVENTO[x.evento])||x.evento)+'</div>'
+    if(x.tipo==="fecha")return '<li><div class="lic-res-desc"><b>Se movió una fecha:</b> '+esc(LicitacionesFechas.nombreEvento(x.evento))+'</div>'
       +'<div>'+esc(cargaExcelFechaTxt(x.antes))+' → <b>'+esc(cargaExcelFechaTxt(x.despues))+'</b></div><small>'+esc(cuando)+'</small></li>';
     return '<li><div class="lic-res-desc"><b>'+esc(x.titulo)+'</b>'+(x.detalle?': '+esc(x.detalle):'')+'</div>'
       +'<small>'+esc([cuando,personShortName("",x.quien)||x.quien,x.archivo].filter(Boolean).join(" · "))+'</small></li>';}).join("")+'</ul>'

@@ -63,6 +63,11 @@ prueba("Un precio nuestro escrito por la IA dentro de una nota no se guarda dond
   var q=LC.ocultador({},{partidas:{1:{precioUnitario:2026},2:{precioUnitario:250},3:{precioUnitario:1234.5}}});
   assert.strictEqual(q("Año 2026, 250 piezas, motivo 250, RS 1234C2026, $250 y 1,234.50"),"Año 2026, 250 piezas, motivo 250, RS 1234C2026, "+R+" y "+R);
 });
+prueba("Categorías y claves del Excel con nombre legible",async function(){
+  var g=LC.gruposDocumentos([{Categoria:"CAMBIO_FECHA"},{Categoria:"Modifica_bases"},{Categoria:"OSD"},{Categoria:""},{Categoria:"OTRO"},{Categoria:"ACTA_DE_VISITA"}]).map(function(x){return x.nombre;});
+  assert.deepStrictEqual(g,["Cambios de fecha","Cambios a las bases","Ronda de descuentos (OSD)","Otros","Acta de visita"]);
+  assert.strictEqual(LC.frase("NOTA_OSD"),"Nota OSD");
+});
 prueba("Actualizar: comparar protegido contra protegido no inventa cambios; precios lleva lo reservado",async function(){
   var d=await leer("T-129",ganando),p=LC.protegerMontos(d),pub=Object.assign({},d,{resultados:p.resultados,contratos:p.contratos});
   assert.strictEqual(LA.queCambia(pub,pub).hayCambios,false);

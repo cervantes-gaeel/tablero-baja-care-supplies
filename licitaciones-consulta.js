@@ -133,7 +133,21 @@ var NOMBRE_RESULTADO={ADJUDICADA:"Adjudicada",DESIERTA:"Desierta",CANCELADA:"Can
 var NOMBRE_NUESTRO={"NO PARTICIPAMOS":"No participamos","DESECHADA TECNICA":"Nos descalificaron en lo técnico",
   "DESECHADA ECONOMICA":"Nos descalificaron en lo económico","DESECHADA LEGAL":"Nos descalificaron en lo legal",
   "NO GANAMOS POR PRECIO":"Perdimos por precio","SOLVENTE NO GANADORA":"Cumplimos, pero ganó otro"};
-function frase(v){var s=txt(v).toLowerCase();return s?s.charAt(0).toUpperCase()+s.slice(1):"";}
+/* Clave del Excel -> texto legible: "CAMBIO_FECHA" -> "Cambio fecha". */
+var SIGLAS=/\b(osd|cfdi|pdf|rfc|sat|imss|issste|issstecali|isesalud|cofepris)\b/g;
+function frase(v){var s=txt(v).replace(/_+/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  if(!s)return "";
+  s=s.replace(SIGLAS,function(x){return x.toUpperCase();});
+  return s.charAt(0).toUpperCase()+s.slice(1);}
+/* La IA a veces cita hojas del Excel por su nombre técnico. */
+var NOMBRE_HOJA={"documentos_fuente":"Documentos publicados","requerimientos_comprasmx":"Apartados de Compras MX",
+  "riesgos_dudas":"Puntos de cuidado","contratos_adjudicados":"Contratos","resultado_partidas":"Resultado"};
+function sinHojas(t){return String(t==null?"":t).replace(/\b(documentos_fuente|requerimientos_comprasmx|riesgos_dudas|contratos_adjudicados|resultado_partidas)\b/gi,
+  function(x){return NOMBRE_HOJA[x.toLowerCase()];});}
+var NOMBRE_CATEGORIA={BASES:"Bases",ESPECIFICACIONES:"Especificaciones técnicas",CONDICIONES:"Términos y condiciones",
+  FORMATOS:"Formatos",CONTRATO:"Contrato","CAMBIO FECHA":"Cambios de fecha","MODIFICA BASES":"Cambios a las bases",
+  RESULTADO:"Resultado",OSD:"Ronda de descuentos (OSD)",OTRO:"Otros"};
+function nombreCategoria(v){return NOMBRE_CATEGORIA[plano(v).replace(/_+/g," ")]||frase(v)||"Otros";}
 function nombreResultado(v){return NOMBRE_RESULTADO[plano(v)]||frase(v)||"Sin resultado";}
 function nombreNuestro(r){
   if(ganamos(r))return "Ganamos";
@@ -191,7 +205,7 @@ function gruposCuidado(riesgos){
 }
 function gruposDocumentos(docs){
   var m={},o=[];
-  (docs||[]).forEach(function(d){var k=frase(d.Categoria)||"Otros";if(!m[k]){m[k]=[];o.push(k);}m[k].push(d);});
+  (docs||[]).forEach(function(d){var k=nombreCategoria(d.Categoria);if(!m[k]){m[k]=[];o.push(k);}m[k].push(d);});
   return o.map(function(k){return {nombre:k,docs:m[k]};});
 }
 function cambiaAlgo(d){return d.Cambia_algo===true;}
@@ -205,7 +219,7 @@ function historial(importaciones,historialFechas){
       l.push({en:txt(h.en),tipo:"fecha",evento:ev,antes:h.antes||"",despues:h.despues||""});});});
   return l.sort(function(a,b){return a.en<b.en?1:a.en>b.en?-1:0;});
 }
-return {RESERVADO:RESERVADO,ganamos:ganamos,sinMontos:sinMontos,ocultarEnTextos:ocultarEnTextos,ocultador:ocultador,pasosConMontos:pasosConMontos,bloquesConMontos:bloquesConMontos,protegerMontos:protegerMontos,conReservados:conReservados,
+return {RESERVADO:RESERVADO,frase:frase,sinHojas:sinHojas,nombreCategoria:nombreCategoria,ganamos:ganamos,sinMontos:sinMontos,ocultarEnTextos:ocultarEnTextos,ocultador:ocultador,pasosConMontos:pasosConMontos,bloquesConMontos:bloquesConMontos,protegerMontos:protegerMontos,conReservados:conReservados,
   nombreResultado:nombreResultado,nombreNuestro:nombreNuestro,resumenResultado:resumenResultado,estadoSugerido:estadoSugerido,
   terminada:terminada,resumenContratos:resumenContratos,ordenContratos:ordenContratos,gruposCuidado:gruposCuidado,
   gruposDocumentos:gruposDocumentos,cambiaAlgo:cambiaAlgo,historial:historial};
